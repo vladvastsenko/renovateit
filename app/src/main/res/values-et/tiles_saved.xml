@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Laadi salvestatud parameetrid</string>
+    <string name="tile_restored">Parameetrid taastatud. Arvuta uuesti.</string>
+    <string name="tile_not_saved">Selle pinna arvutust pole salvestatud.</string>
+    <string name="tile_stale">Ruumi geomeetria muutus. Arvuta paigutus uuesti.</string>
+    <string name="tile_saved">Arvutus salvestatud.</string>
+</resources>

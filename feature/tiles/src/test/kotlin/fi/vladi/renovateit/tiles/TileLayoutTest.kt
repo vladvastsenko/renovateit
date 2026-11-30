@@ -90,6 +90,12 @@ class TileLayoutTest {
         val r=TileEngine.layout(rect(3*m,2*m),spec,Placement(TilePattern.HERRINGBONE))
         assertTrue(r.full>0);assertTrue(r.installedM2<6.0);assertTrue(r.installedM2>5.7)
     }
+    @Test fun savedParametersRoundTripAndDetectPlanChange() {
+        val plan=RoomPlan.rectangle(2*m,3*m,2*m)
+        val value=SavedTile(s,Placement(TilePattern.THIRD,90.0,-100,200,true),TileSavedCodec.fingerprint(plan))
+        assertEquals(value,TileSavedCodec.decode(TileSavedCodec.encode(value)))
+        assertNotEquals(value.planHash,TileSavedCodec.fingerprint(plan.copy(wallHeight=3*m)))
+    }
     @Test(expected=IllegalArgumentException::class) fun limits() {
         TileEngine.layout(rect(100*m,100*m),s.copy(width=1000,height=1000),Placement())
     }

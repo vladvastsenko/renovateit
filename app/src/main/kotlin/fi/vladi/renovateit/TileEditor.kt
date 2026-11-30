@@ -45,6 +45,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
 @Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem) {
     var room by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(roomId==null) }
+    var savedNotice by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var surfaceW by rememberSaveable(units) { mutableStateOf(inputLength(4000,units)) }
@@ -113,9 +114,43 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     LaunchedEffect(roomId) {
         if(roomId!=null) try { room=repository.loadPlan(roomId);loaded=true } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
     }
+    fun restoreSaved() {
+        val id=roomId ?: return
+        val current=room ?: return
+        val surface=edge
+        busy=true;error=false;savedNotice=0
+        scope.launch {
+            try {
+                val stored=repository.loadTileCalculation(id,surface)
+                if(stored==null) { savedNotice=2;return@launch }
+                val saved=TileSavedCodec.decode(stored)
+                fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+                val s=saved.spec;val p=saved.placement
+                tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
+                pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
+                shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name
+                variants=emptyList();params=true
+                savedNotice=if(saved.planHash==TileSavedCodec.fingerprint(current)) 1 else 3
+            } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
+            finally{busy=false}
+        }
+    }
+    fun saveSelected(value:LayoutResult) {
+        val id=roomId ?: return
+        val current=room ?: return
+        val surface=edge
+        busy=true;error=false;savedNotice=0
+        scope.launch {
+            try {
+                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current)))
+                repository.saveTileCalculation(id,surface,payload);savedNotice=4
+            } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
+            finally{busy=false}
+        }
+    }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy) return
-        busy=true;error=false;variants=emptyList()
+        busy=true;error=false;savedNotice=0;variants=emptyList()
         scope.launch {
             try {
                 val spec=TileSpec(length(tileW,units),length(tileH,units),length(joint,units),length(kerf,units),length(narrow,units),
@@ -139,6 +174,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         if(error) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
         if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(savedNotice!=0) Text(stringResource(when(savedNotice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
         if(params || result==null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
@@ -147,10 +183,11 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     Field(surfaceH,{surfaceH=it},R.string.tile_surface_h,!busy)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                        FilterChip(selected=edge<0,onClick={edge=-1},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
-                        for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
+                        FilterChip(selected=edge<0,onClick={edge=-1;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
+                        for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i;savedNotice=0},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
+                if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
                 Field(tileW,{tileW=it},R.string.tile_width,!busy);Field(tileH,{tileH=it},R.string.tile_height,!busy)
                 Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -189,7 +226,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 runCatching { p.copy(shiftX=(p.shiftX+x).coerceIn(-1_000_000_000L,1_000_000_000L),shiftY=(p.shiftY+y).coerceIn(-1_000_000_000L,1_000_000_000L)) }.onSuccess { calculate(false,it) }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                OutlinedButton(onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
+                if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
+                OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }
@@ -274,7 +312,7 @@ private fun formatDimension(value:Long,units:UnitSystem):String =
 private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int) {
     val unit=if(units==UnitSystem.METRIC) "mm" else "in"
     // Print every assigned piece; chunk exceptionally busy stock tiles over pages.
-    val groups=r.cuts.groupBy{it.stockId}.toSortedMap()
+    val groups=r.cuts.filter{!r.pieces[it.pieceId-1].full}.groupBy{it.stockId}.toSortedMap()
     var pageNo=2
     val slots=if(w>h) 3 else 4
     val blockHeight=(h-72f)/slots

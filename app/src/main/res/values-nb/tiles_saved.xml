@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Last inn lagrede parametere</string>
+    <string name="tile_restored">Parametere gjenopprettet. Beregn på nytt.</string>
+    <string name="tile_not_saved">Ingen lagret beregning for flaten.</string>
+    <string name="tile_stale">Romgeometrien er endret. Beregn på nytt.</string>
+    <string name="tile_saved">Beregningen er lagret.</string>
+</resources>

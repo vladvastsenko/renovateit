@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Läs in sparade parametrar</string>
+    <string name="tile_restored">Parametrar återställda. Beräkna igen.</string>
+    <string name="tile_not_saved">Ingen sparad beräkning för ytan.</string>
+    <string name="tile_stale">Rummets geometri har ändrats. Beräkna på nytt.</string>
+    <string name="tile_saved">Beräkningen sparad.</string>
+</resources>

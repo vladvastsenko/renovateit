@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Lataa tallennetut parametrit</string>
+    <string name="tile_restored">Parametrit palautettu. Laske uudelleen.</string>
+    <string name="tile_not_saved">Pinnalle ei ole tallennettua laskelmaa.</string>
+    <string name="tile_stale">Huoneen geometria muuttui. Laske ladonta uudelleen.</string>
+    <string name="tile_saved">Laskelma tallennettu.</string>
+</resources>

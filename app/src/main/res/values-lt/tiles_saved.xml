@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Įkelti išsaugotus parametrus</string>
+    <string name="tile_restored">Parametrai atkurti. Perskaičiuokite.</string>
+    <string name="tile_not_saved">Paviršiaus skaičiavimas neišsaugotas.</string>
+    <string name="tile_stale">Geometrija pasikeitė. Perskaičiuokite išdėstymą.</string>
+    <string name="tile_saved">Skaičiavimas išsaugotas.</string>
+</resources>

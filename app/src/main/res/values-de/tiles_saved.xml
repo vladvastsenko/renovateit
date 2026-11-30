@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Gespeicherte Parameter laden</string>
+    <string name="tile_restored">Parameter wiederhergestellt. Neu berechnen.</string>
+    <string name="tile_not_saved">Keine gespeicherte Berechnung für diese Fläche.</string>
+    <string name="tile_stale">Raumgeometrie geändert. Neu berechnen.</string>
+    <string name="tile_saved">Berechnung gespeichert.</string>
+</resources>

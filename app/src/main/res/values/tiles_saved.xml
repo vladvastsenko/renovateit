@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Load saved parameters</string>
+    <string name="tile_restored">Parameters restored. Recalculate to view.</string>
+    <string name="tile_not_saved">No saved calculation for this surface.</string>
+    <string name="tile_stale">Room geometry changed. Recalculate before using the layout.</string>
+    <string name="tile_saved">Calculation saved.</string>
+</resources>

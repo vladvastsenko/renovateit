@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Indlæs gemte parametre</string>
+    <string name="tile_restored">Parametre gendannet. Beregn igen.</string>
+    <string name="tile_not_saved">Ingen gemt beregning for fladen.</string>
+    <string name="tile_stale">Rummets geometri er ændret. Beregn igen.</string>
+    <string name="tile_saved">Beregning gemt.</string>
+</resources>

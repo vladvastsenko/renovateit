@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Wczytaj zapisane parametry</string>
+    <string name="tile_restored">Przywrócono parametry. Przelicz ponownie.</string>
+    <string name="tile_not_saved">Brak zapisanego obliczenia dla powierzchni.</string>
+    <string name="tile_stale">Geometria się zmieniła. Przelicz układ.</string>
+    <string name="tile_saved">Zapisano obliczenie.</string>
+</resources>

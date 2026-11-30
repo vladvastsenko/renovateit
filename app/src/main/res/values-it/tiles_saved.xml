@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Carica parametri salvati</string>
+    <string name="tile_restored">Parametri ripristinati. Ricalcola.</string>
+    <string name="tile_not_saved">Nessun calcolo salvato per la superficie.</string>
+    <string name="tile_stale">La geometria è cambiata. Ricalcola.</string>
+    <string name="tile_saved">Calcolo salvato.</string>
+</resources>

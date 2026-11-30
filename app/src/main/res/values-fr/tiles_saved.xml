@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Charger les paramètres enregistrés</string>
+    <string name="tile_restored">Paramètres restaurés. Recalculer.</string>
+    <string name="tile_not_saved">Aucun calcul enregistré pour cette surface.</string>
+    <string name="tile_stale">La géométrie a changé. Recalculer le calepinage.</string>
+    <string name="tile_saved">Calcul enregistré.</string>
+</resources>

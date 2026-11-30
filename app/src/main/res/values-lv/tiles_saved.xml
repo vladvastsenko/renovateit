@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Ielādēt saglabātos parametrus</string>
+    <string name="tile_restored">Parametri atjaunoti. Aprēķiniet vēlreiz.</string>
+    <string name="tile_not_saved">Virsmai nav saglabāta aprēķina.</string>
+    <string name="tile_stale">Ģeometrija mainījās. Pārrēķiniet izkārtojumu.</string>
+    <string name="tile_saved">Aprēķins saglabāts.</string>
+</resources>

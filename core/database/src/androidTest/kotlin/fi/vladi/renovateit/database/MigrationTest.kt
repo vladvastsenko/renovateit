@@ -29,4 +29,22 @@ class MigrationTest {
             close()
         }
     }
+    @Test fun preservesPlansFromVersionTwo() {
+        val name = "renovateit-migration-2-3"
+        helper.createDatabase(name, 2).apply {
+            execSQL("INSERT INTO projects (id,name,createdAt,updatedAt) VALUES ('p','Home',1,1)")
+            execSQL("INSERT INTO rooms (id,projectId,name) VALUES ('r','p','Kitchen')")
+            execSQL("INSERT INTO room_plans (roomId,payload) VALUES ('r','oldplan')")
+            close()
+        }
+        helper.runMigrationsAndValidate(name, 3, true, ProjectDatabase.MIGRATION_2_3).apply {
+            query("SELECT payload FROM room_plans WHERE roomId='r'").use {
+                assertTrue(it.moveToFirst()); assertEquals("oldplan",it.getString(0))
+            }
+            execSQL("INSERT INTO tile_calculations (roomId,surface,payload) VALUES ('r',-1,'test')")
+            execSQL("DELETE FROM projects WHERE id='p'")
+            query("SELECT COUNT(*) FROM tile_calculations").use { assertTrue(it.moveToFirst()); assertEquals(0,it.getInt(0)) }
+            close()
+        }
+    }
 }

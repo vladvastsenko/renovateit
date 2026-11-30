@@ -22,10 +22,15 @@ class ProjectDatabaseTest {
             val plan = RoomPlan.rectangle(4_000_000, 3_000_000, 2_500_000)
             repo.savePlan(roomId, plan)
             assertEquals(plan, repo.loadPlan(roomId))
+            repo.saveTileCalculation(roomId,-1,"floor")
+            repo.saveTileCalculation(roomId,0,"wall")
+            assertEquals("floor",repo.loadTileCalculation(roomId,-1))
+            assertEquals("wall",repo.loadTileCalculation(roomId,0))
             repo.delete(id)
             assertTrue(repo.projects.first().isEmpty())
             assertTrue(repo.rooms(id).first().isEmpty())
             assertNull(repo.loadPlan(roomId))
+            assertNull(repo.loadTileCalculation(roomId,-1))
         } finally { db.close() }
     }
 }

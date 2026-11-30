@@ -25,6 +25,10 @@ data class RoomEntity(@PrimaryKey val id: String, val projectId: String, val nam
     parentColumns = ["id"], childColumns = ["roomId"], onDelete = ForeignKey.CASCADE)])
 data class RoomPlanEntity(@PrimaryKey val roomId: String, val payload: String)
 
+@Entity(tableName = "tile_calculations", primaryKeys = ["roomId","surface"],
+    foreignKeys = [ForeignKey(entity = RoomEntity::class, parentColumns = ["id"], childColumns = ["roomId"], onDelete = ForeignKey.CASCADE)])
+data class TileCalculationEntity(val roomId:String,val surface:Int,val payload:String)
+
 @Dao interface ProjectDao {
     @Query("SELECT * FROM projects ORDER BY updatedAt DESC, id") fun observe(): Flow<List<ProjectEntity>>
     @Insert suspend fun insert(project: ProjectEntity)
@@ -35,10 +39,12 @@ data class RoomPlanEntity(@PrimaryKey val roomId: String, val payload: String)
     fun observeRooms(projectId: String): Flow<List<RoomEntity>>
     @Query("SELECT payload FROM room_plans WHERE roomId = :roomId") suspend fun plan(roomId: String): String?
     @Upsert suspend fun savePlan(plan: RoomPlanEntity)
+    @Query("SELECT payload FROM tile_calculations WHERE roomId=:roomId AND surface=:surface") suspend fun tileCalculation(roomId:String,surface:Int):String?
+    @Upsert suspend fun saveTileCalculation(value:TileCalculationEntity)
     @Insert suspend fun insertRoom(room: RoomEntity)
     @Query("DELETE FROM rooms WHERE id = :id") suspend fun deleteRoom(id: String): Int
 }
-@Database(entities = [ProjectEntity::class, RoomEntity::class, RoomPlanEntity::class], version = 2, exportSchema = true)
+@Database(entities = [ProjectEntity::class, RoomEntity::class, RoomPlanEntity::class, TileCalculationEntity::class], version = 3, exportSchema = true)
 abstract class ProjectDatabase : RoomDatabase() {
     abstract fun projects(): ProjectDao
     companion object {
@@ -47,8 +53,13 @@ abstract class ProjectDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS room_plans (roomId TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL, FOREIGN KEY(roomId) REFERENCES rooms(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
             }
         }
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS tile_calculations (roomId TEXT NOT NULL, surface INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(roomId,surface), FOREIGN KEY(roomId) REFERENCES rooms(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            }
+        }
         fun open(context: Context): ProjectDatabase =
-            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3).build()
     }
 }
 class ProjectRepository(private val dao: ProjectDao) {
@@ -69,6 +80,14 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun loadPlan(roomId: String): RoomPlan? = dao.plan(roomId)?.let(PlanCodec::decode)
     suspend fun savePlan(roomId: String, plan: RoomPlan) {
         dao.savePlan(RoomPlanEntity(roomId, PlanCodec.encode(plan)))
+    }
+    suspend fun loadTileCalculation(roomId:String,surface:Int):String? {
+        require(surface in -1..127)
+        return dao.tileCalculation(roomId,surface)
+    }
+    suspend fun saveTileCalculation(roomId:String,surface:Int,payload:String) {
+        require(surface in -1..127 && payload.length in 1..4096)
+        dao.saveTileCalculation(TileCalculationEntity(roomId,surface,payload))
     }
     suspend fun deleteRoom(id: String) { check(dao.deleteRoom(id) == 1) }
 }

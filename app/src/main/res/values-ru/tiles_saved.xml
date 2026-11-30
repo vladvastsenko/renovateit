@@ -1,0 +1,7 @@
+<resources>
+    <string name="tile_restore_saved">Загрузить сохранённые параметры</string>
+    <string name="tile_restored">Параметры восстановлены. Выполните расчёт для просмотра.</string>
+    <string name="tile_not_saved">Для этой поверхности нет сохранённого расчёта.</string>
+    <string name="tile_stale">Геометрия помещения изменилась. Пересчитайте раскладку.</string>
+    <string name="tile_saved">Расчёт сохранён.</string>
+</resources>
