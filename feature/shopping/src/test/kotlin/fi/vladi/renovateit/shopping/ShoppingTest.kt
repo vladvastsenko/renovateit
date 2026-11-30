@@ -92,4 +92,16 @@ class ShoppingTest {
         assertTrue(lines.all{it.size==10});assertEquals("4 L",lines[1][2]);assertEquals("",lines[2][2]);assertEquals("",lines[2][3])
         assertEquals("25",lines[3][7]);assertEquals("25",lines[4][7]);assertEquals("Review",lines[5][1])
     }
+    @Test fun differentNamedShadesCannotMergeEvenWithSameRgb(){
+        val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000)
+        val a=ShadeRef("Tikkurila","A","A",0xffffff)
+        val coating=Coating("Paint",0xffffff,ProductKind.PAINT,listOf(0),1,b("10"),RateUnit.M2_PER_L,b("0"),listOf(Can(1000,b("10"))),Goal.COST,a)
+        fun source(id:String,c:Coating)=SourceRoom(id,id,PlanCodec.encode(p),listOf(SavedCalculation(id,id,"painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(c),false,PaintSavedCodec.fingerprint(p))))))
+        val src=DemandEngine.collect(listOf(source("a",coating),source("b",coating.copy(shade=a.copy(code="B")))))
+        assertEquals(2,src.demands.size)
+        val state=ShoppingState(edits=src.demands.associate{it.id to ItemEdit("","same")})
+        assertEquals(2,ShoppingEngine.calculate(src,state).rows.size)
+        val old=DemandEngine.collect(listOf(source("c",coating.copy(shade=null))))
+        assertEquals("16777215",old.demands.single().compatibility)
+    }
 }

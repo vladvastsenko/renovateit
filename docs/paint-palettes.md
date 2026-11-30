@@ -25,3 +25,5 @@ Initial curated digital selection, not complete fan decks. RGB/HEX from individu
 | Flügger | FL0603 | Sand 03 | #DCD4C3 | https://www.flugger.dk/farver/sand-03-fl0603/cp-067253/ |
 | Flügger | FL0204 | Sky 04 | #CECDCC | https://www.flugger.dk/cp-067255/ |
 | Flügger | 3358 | 3358 | #A47247 | https://www.flugger.dk/farver/3358/cp-009896/ |
+
+Full manufacturer collections can be opened in an external browser. Existing custom-colour shopping signatures remain unchanged. Added ZIP round-trip and conflicting shade procurement tests.

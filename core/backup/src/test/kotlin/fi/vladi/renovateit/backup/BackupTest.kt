@@ -81,4 +81,16 @@ class BackupTest{
         val raw="1\nE|eA|QnJ1c2g|1|1E+1000000000|false"
         rejected{BackupArchive.validate(data.copy(projects=listOf(p.copy(shopping=raw))))}
     }
+    @Test fun manufacturerShadeSurvivesArchiveAndRemap()=file{f->
+        val shade=PaintPalette.search("Teknos","T1758").single().shade
+        val paint=Coating("Interior paint",shade.rgb,ProductKind.PAINT,listOf(0),2,BigDecimal.TEN,RateUnit.M2_PER_L,
+            BigDecimal.ZERO,listOf(Can(1000,BigDecimal.TEN)),Goal.COST,shade)
+        val payload=PaintSavedCodec.encode(SavedPaint(listOf(paint),false,PaintSavedCodec.fingerprint(plan)))
+        val p=data.projects.single()
+        val r=p.rooms.single().copy(calculations=listOf(BackupCalculation("painting",-1,payload)))
+        val full=data.copy(projects=listOf(p.copy(rooms=listOf(r),shopping=null)))
+        BackupArchive.write(full,f.outputStream())
+        val restored=BackupRemap.copy(BackupArchive.read(f).projects.single())
+        assertEquals(shade,PaintSavedCodec.decode(restored.rooms.single().calculations.single().payload).coatings.single().shade)
+    }
 }

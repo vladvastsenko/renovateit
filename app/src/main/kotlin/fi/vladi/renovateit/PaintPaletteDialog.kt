@@ -27,6 +27,7 @@ import fi.vladi.renovateit.painting.*
             }
             OutlinedTextField(query,{query=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
             Text(stringResource(R.string.palette_note),style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick={runCatching{browser.openUri(PaintPalette.catalogue(manufacturer))}}){Text(stringResource(R.string.palette_catalogue))}
             if(results.isEmpty())Text(stringResource(R.string.shop_empty))
             LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
                 items(results,key={it.shade.identity}){entry->

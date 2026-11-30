@@ -39,6 +39,12 @@ object PaintPalette {
         PaletteShade(ShadeRef("Flügger","FL0204","Sky 04",0xCECDCC),"Flügger colours","https://www.flugger.dk/cp-067255/"),
         PaletteShade(ShadeRef("Flügger","3358","3358",0xA47247),"Flügger colours","https://www.flugger.dk/farver/3358/cp-009896/")
     )
+    fun catalogue(manufacturer:String):String=when(manufacturer){
+        "Tikkurila"->"https://tikkurila.fi/varit/sisavarikartat"
+        "Teknos"->"https://www.teknos.com/fi-FI/kuluttajat-ja-ammattilaiset/varit/sisavarit/"
+        "Flügger"->"https://www.flugger.dk/farver/"
+        else->error("Unknown manufacturer")
+    }
     val manufacturers get()=entries.map{it.shade.manufacturer}.distinct()
     fun search(manufacturer:String?,query:String):List<PaletteShade> {
         val q=query.trim().lowercase(Locale.ROOT)

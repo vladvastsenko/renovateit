@@ -26,6 +26,8 @@ object PaintSavedCodec {
     fun decode(raw:String):SavedPaint{
         require(raw.length<=64000)
         val a=raw.split('\n');require(a.size in 4..35 && a[0] in setOf("1","2"))
-        return SavedPaint(a.drop(3).map(::decodeCoating),a[2].toBooleanStrict(),a[1])
+        val coatings=a.drop(3).map(::decodeCoating)
+        require(a[0]=="2" || coatings.none{it.shade!=null})
+        return SavedPaint(coatings,a[2].toBooleanStrict(),a[1])
     }
 }
