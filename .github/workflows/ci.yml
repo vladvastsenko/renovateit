@@ -26,7 +26,7 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Compile and unit test
-        run: gradle --no-daemon :core:math:test :core:geometry:test :feature:tiles:test :feature:flooring:test :feature:wallpaper:test :feature:painting:test :feature:shopping:test :core:backup:test :core:ads:test :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
+        run: gradle --no-daemon :core:math:test :core:geometry:test :feature:tiles:test :feature:flooring:test :feature:wallpaper:test :feature:painting:test :feature:shopping:test :core:backup:test :core:ads:test :core:settings:testDebugUnitTest :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
       - name: Check committed Room schemas
         run: git diff --exit-code -- core/database/schemas && test -z "$(git status --porcelain -- core/database/schemas)"
       - name: Lint
@@ -46,6 +46,7 @@ jobs:
             feature/shopping/build/reports/tests/
             core/backup/build/reports/tests/
             core/ads/build/reports/tests/
+            core/settings/build/reports/tests/
             app/build/reports/
             core/database/schemas/
           if-no-files-found: warn

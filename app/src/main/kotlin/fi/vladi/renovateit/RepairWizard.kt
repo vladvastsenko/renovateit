@@ -278,7 +278,7 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
         val s=minOf((w-margin).coerceAtLeast(1f)/spanX,(h-margin).coerceAtLeast(1f)/spanY)
         return plan.vertices.map{Offset((w-spanX*s)/2+(it.x-minX)*s,(h-spanY*s)/2+(it.y-minY)*s)}
     }
-    val doorColor=MaterialTheme.colorScheme.error;val windowColor=MaterialTheme.colorScheme.tertiary
+    val openingColor=Color(0xffD00000)
     val latest by rememberUpdatedState(onSelect)
     Canvas(modifier.pointerInput(plan){detectTapGestures{tap->
         val pts=points(size.width.toFloat(),size.height.toFloat(),40.dp.toPx())
@@ -310,7 +310,7 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
             val a=pts[o.edge];val b=pts[(o.edge+1)%pts.size]
             val length=RoomGeometry.edgeLength(plan,o.edge).toDouble()
             fun along(d:Long)=a+(b-a)*(d/length).toFloat()
-            drawLine(if(o.kind==OpeningKind.DOOR)doorColor else windowColor,along(o.offset),along(o.offset+o.width),4.dp.toPx())
+            drawLine(openingColor,along(o.offset),along(o.offset+o.width),4.dp.toPx())
         }
     }
 }

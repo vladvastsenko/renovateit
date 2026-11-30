@@ -197,8 +197,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     val outlineColor = MaterialTheme.colorScheme.primary
     val fillColor = MaterialTheme.colorScheme.primaryContainer
     val obstacleColor = MaterialTheme.colorScheme.tertiary
-    val doorColor = MaterialTheme.colorScheme.error
-    val windowColor = MaterialTheme.colorScheme.secondary
+    val openingColor = androidx.compose.ui.graphics.Color(0xffD00000)
     val labelColor=MaterialTheme.colorScheme.onSurface
     val gestures=if(!enabled) Modifier else if(vertexMode) Modifier.pointerInput(plan,units,snap) {
         var finger=Offset.Zero
@@ -244,7 +243,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
             fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)
-            drawLine(if(o.kind==OpeningKind.DOOR) doorColor else windowColor,along(o.offset),along(o.offset+o.width),5.dp.toPx())
+            drawLine(openingColor,along(o.offset),along(o.offset+o.width),5.dp.toPx())
         }
         val textPaint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color=labelColor.toArgb();textSize=12.dp.toPx();textAlign=android.graphics.Paint.Align.CENTER

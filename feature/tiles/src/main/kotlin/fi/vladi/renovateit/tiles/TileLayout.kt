@@ -23,14 +23,14 @@ data class Placement(val pattern: TilePattern=TilePattern.STRAIGHT, val angle: D
     init {
         require(angle.isFinite() && angle in -360.0..360.0 && shiftX in -MAX_COORD..MAX_COORD && shiftY in -MAX_COORD..MAX_COORD)
         // True floor datum in the top-left wall coordinate system, including openings.
-        require(floorAnchor==null || (floorAnchor in 1..MAX_COORD && pattern==TilePattern.STRAIGHT && angle==0.0 && centered && shiftX==0L && shiftY==0L))
+        require(floorAnchor==null || (floorAnchor in 1..MAX_COORD && angle==0.0 && centered && shiftX==0L && shiftY==0L))
     }
 }
 data class XY(val x: Double,val y: Double)
 data class Ring(val points: List<XY>)
 data class Shape(val shell: Ring,val holes: List<Ring>)
 data class TilePiece(val id: Int,val shapes: List<Shape>,val width: Long,val height: Long,
-    val full: Boolean,val reusableRectangle: Boolean,val narrow: Boolean,val areaM2: Double)
+    val full: Boolean,val reusableRectangle: Boolean,val narrow: Boolean,val areaM2: Double,val sideBelowHalf:Boolean=false)
 data class CutAssignment(val pieceId: Int,val stockId: Int,val x: Long,val y: Long,val width: Long,val height: Long)
 data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pieces: List<TilePiece>,
     val cuts: List<CutAssignment>,val stock: Int,val packs: Long,val price: BigDecimal,val installedM2: Double,
@@ -38,7 +38,7 @@ data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pi
     val full get()=pieces.count { it.full }
     val trimmed get()=pieces.size-full
     val narrow get()=pieces.count { it.narrow }
-    val belowHalf get()=pieces.count { !it.full && (it.width*2<spec.width || (placement.floorAnchor==null && it.height*2<spec.height)) }
+    val belowHalf get()=pieces.count { !it.full && (if(placement.floorAnchor!=null)it.sideBelowHalf else it.width*2<spec.width || it.height*2<spec.height) }
     val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil((installedM2 / tileAreaM2)-1e-9).toInt().coerceAtLeast(0)
 }
 object TileSurface {
@@ -127,8 +127,10 @@ object TileEngine {
                 val h=roundedUp(if(vertical) e.width else e.height,spec.height)
                 val rect=p.isRectangle
                 val full=rect && abs(e.width-width)<EPS && abs(e.height-height)<EPS
+                val sideWidth=if(vertical)h else w
+                val sideBelow=placement.floorAnchor!=null&&sideWidth*2<width
                 pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
-                    !full && (if(placement.floorAnchor!=null) w<spec.narrow || w*2<spec.width else min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12))
+                    !full && (if(placement.floorAnchor!=null) sideWidth<spec.narrow || sideBelow else min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12,sideBelow))
             }
         }
         if(placement.pattern==TilePattern.HERRINGBONE) {
@@ -137,7 +139,7 @@ object TileEngine {
             require(px%py==0L && px/py in 2L..20L) { "Herringbone requires (long+joint) = n*(short+joint), n=2..20" }
             val n=px/py; val period=2*n
             val ox=bounds.minX+(if(placement.centered) (bounds.width-spec.width)/2 else 0.0)+Math.floorMod(placement.shiftX,period*py)
-            val oy=bounds.minY+(if(placement.centered) (bounds.height-spec.height)/2 else 0.0)+Math.floorMod(placement.shiftY,period*py)
+            val oy=placement.floorAnchor?.let{it.toDouble()-spec.height}?: (bounds.minY+(if(placement.centered) (bounds.height-spec.height)/2 else 0.0)+Math.floorMod(placement.shiftY,period*py))
             val c0=floor((bounds.minX-ox)/py).toLong()-n
             val c1=ceil((bounds.maxX-ox)/py).toLong()
             val r0=floor((bounds.minY-oy)/py).toLong()-n

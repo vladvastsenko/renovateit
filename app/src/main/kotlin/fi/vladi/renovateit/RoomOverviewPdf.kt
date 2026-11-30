@@ -136,6 +136,22 @@ private class OverviewDraw(val c:Canvas){
         c.drawPath(path,p);p.pathEffect=null
     }
 }
+private val openingRed=0xffd00000.toInt()
+private fun openingCorners(o:Opening,height:Double)=listOf(
+    P2(o.offset.toDouble(),height-o.sill-o.height),P2((o.offset+o.width).toDouble(),height-o.sill-o.height),
+    P2((o.offset+o.width).toDouble(),height-o.sill),P2(o.offset.toDouble(),height-o.sill))
+private fun drawOpening(d:OverviewDraw,o:Opening,height:Double,project:(P2)->PointF){
+    val pts=openingCorners(o,height).map(project)
+    for(i in pts.indices)d.line(pts[i],pts[(i+1)%pts.size],openingRed,1.8f)
+}
+private fun drawPlanOpenings(d:OverviewDraw,plan:RoomPlan,project:(P2)->PointF){
+    for(o in plan.openings){
+        val a=plan.vertices[o.edge];val b=plan.vertices[(o.edge+1)%plan.vertices.size]
+        val len=RoomGeometry.edgeLength(plan,o.edge)
+        fun at(n:Long)=project(P2(a.x+(b.x-a.x)*n/len,a.y+(b.y-a.y)*n/len))
+        d.line(at(o.offset),at(o.offset+o.width),openingRed,2.4f)
+    }
+}
 private fun corners(f:Face)=listOf(f.origin,P2(f.origin.x+f.width,f.origin.y),P2(f.origin.x+f.width,f.origin.y+f.height),P2(f.origin.x,f.origin.y+f.height))
 private fun title(context:Context,id:Int)=when(id){FLOOR->context.getString(R.string.tile_floor);CEILING->context.getString(R.string.paint_ceiling);else->context.getString(R.string.tile_wall,id+1)}
 private fun dim(v:Double,units:UnitSystem):String=java.math.BigDecimal.valueOf(v/(if(units==UnitSystem.METRIC)1000.0 else 25400.0)).setScale(1,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
@@ -179,6 +195,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         val face=faces.getValue(i);val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         fun wallPoint(v:P2):PointF{val t=v.x/face.width;return project(raw(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,plan.wallHeight-v.y))}
         face.shapes.forEach{d.shape(it,::wallPoint)}
+        plan.openings.filter{it.edge==i}.forEach{drawOpening(d,it,face.height,::wallPoint)}
         if(face.wet)d.dashedOutline(corners(face).map(::wallPoint))
         val at=wallPoint(P2(face.width/2,0.0));d.text(title(context,i),at.x,at.y-6,10f,100f,true)
     }
@@ -188,6 +205,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         val p=floorPoint(P2(a.x.toDouble(),a.y.toDouble()));val q=floorPoint(P2(b.x.toDouble(),b.y.toDouble()))
         if(i !in visible){d.line(p,q,0xff657783.toInt(),1.1f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+11,10f,40f,true)}
     }
+    drawPlanOpenings(d,plan,::floorPoint)
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
     d.text(context.getString(R.string.wall_height)+": "+dim(plan.wallHeight.toDouble(),units)+" "+unit,615f,97f,11f,200f)
     d.text(context.getString(R.string.pdf_surface_key),615f,118f,12f,200f)
@@ -198,14 +216,16 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     }
     if(faces.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,556f,10f,780f,color=0xff147da3.toInt())
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList()){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null){
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
     val scale=minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
     fun project(v:P2)=PointF((rect.centerX()+(v.x-f.origin.x-f.width/2)*scale).toFloat(),(rect.top+40+(rect.height()-60-f.height*scale)/2+(v.y-f.origin.y)*scale).toFloat())
     f.shapes.forEach{d.shape(it,::project)}
+    if(plan!=null)drawPlanOpenings(d,plan,::project)
     for(o in openings){
+        drawOpening(d,o,f.height,::project)
         val middle=project(P2(o.offset+o.width/2.0,f.height-o.sill-o.height/2.0))
         val available=(o.width*scale).toFloat()-4f
         if(available>=25f && o.height*scale>=20){
@@ -229,7 +249,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
     page{c,n->drawAxon(c,context,name,plan,f,units,n)}
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
-        drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units)
+        drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
         drawFlat(d,context,f.getValue(CEILING),RectF(432f,82f,818f,548f),units)
         if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
     }

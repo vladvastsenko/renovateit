@@ -23,6 +23,21 @@ class TileLayoutTest {
         assertEquals(0,r.narrow)
         assertEquals(r.placement,TileEngine.compare(rect(1_900_000,height),spec,r.placement).single().placement)
     }
+    @Test fun floorStartKeepsAllPatternsAndFullBottomRowWherePossible(){
+        val height=2_500_000L
+        val spec=s.copy(width=400_000,height=200_000,joint=0)
+        val wall=rect(1_900_000,height)
+        for(pattern in TilePattern.entries){
+            val pos=Placement(pattern,centered=true,floorAnchor=height)
+            val result=TileEngine.layout(wall,spec,pos)
+            assertEquals(4.75,result.installedM2,1e-8)
+            val bottom=result.pieces.filter{piece->piece.shapes.flatMap{it.shell.points}.any{kotlin.math.abs(it.y-height)<0.001}}
+            assertTrue(bottom.isNotEmpty())
+            if(pattern!=TilePattern.HERRINGBONE)assertTrue(bottom.all{it.height==spec.height})
+            val saved=SavedTile(spec,pos,TileSavedCodec.fingerprint(RoomPlan.rectangle(1_900_000,m,height)))
+            assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
+        }
+    }
     @Test fun floorDatumSurvivesOpeningsAndBackup(){
         val plan=RoomPlan.rectangle(2*m,3*m,2_500_000).copy(openings=listOf(Opening(0,0,2*m,0,m,OpeningKind.DOOR)))
         val value=SavedTile(s,Placement(centered=true,floorAnchor=plan.wallHeight),TileSavedCodec.fingerprint(plan))

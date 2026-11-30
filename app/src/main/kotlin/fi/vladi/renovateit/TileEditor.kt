@@ -240,7 +240,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             try {
                 val spec=TileSpec(length(tileW,units),length(tileH,units),length(joint,units),length(kerf,units),length(narrow,units),
                     pack.toInt(),decimal(reserve),decimal(price))
-                val placement=if(floorStart)Placement(centered=true,floorAnchor=requireNotNull(room).wallHeight)
+                val placement=if(floorStart)Placement(TilePattern.valueOf(pattern),centered=true,floorAnchor=requireNotNull(room).wallHeight)
                     else overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 val p=room
                 val w=if(roomId==null) length(surfaceW,units) else 0L
@@ -312,16 +312,16 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Field(joint,{if(joint!=it && wetPlan!=null)wetReview=true;joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 if(wallMode){
                     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                        Checkbox(checked=fromFloor,onCheckedChange={fromFloor=it;if(it){pattern=TilePattern.STRAIGHT.name;angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}},enabled=!busy)
+                        Checkbox(checked=fromFloor,onCheckedChange={fromFloor=it;if(it){angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}},enabled=!busy)
                         Text(floorStartLabel)
                     }
                     if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
                 }
-                if(!floorStart){
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
                 if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall)
+                if(!floorStart){
                 Field(angle,{angle=it},R.string.tile_angle,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(a in listOf("0","45","90")) AssistChip(onClick={angle=a},label={Text(a+"°")},enabled=!busy)
