@@ -113,7 +113,9 @@ object FloorEngine {
         val a=spec.angle*PI/180
         val toGrid=AffineTransformation.rotationInstance(-a)
         val toWorld=AffineTransformation.rotationInstance(a)
-        val local=toGrid.transform(buffered);val b=local.envelopeInternal
+        // The room geometry factory has a fixed 1 micrometre precision model.
+        // Copy to a floating factory before rotation so diagonal coordinates are not snapped twice.
+        val local=toGrid.transform(factory.createGeometry(buffered));val b=local.envelopeInternal
         val pieces=mutableListOf<BoardPiece>()
         val seams=sortedMapOf<Long,MutableList<Double>>()
         fun add(x:Double,y:Double,row:Long,vertical:Boolean=false) {

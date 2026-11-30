@@ -62,7 +62,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         dim(400_000,units),"0","0","0","8","10","0","0","0","0","0"))}
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
-    val nf=remember(LocalConfiguration.current.locales[0]){NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0]).apply{maximumFractionDigits=3}}
+    val locale=LocalConfiguration.current.locales[0]
+    val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply{maximumFractionDigits=3}}
     val r=variants.getOrNull(index)
     val title=stringResource(R.string.flooring)
     val rowLabel=stringResource(R.string.floor_row)
