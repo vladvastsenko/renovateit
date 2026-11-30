@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Vapaa kohdistus</string>
+    <string name="paper_straight">Tasakohdistus</string>
+    <string name="paper_offset">Vuorokohdistus</string>
+    <string name="paper_reverse">Vuorota vastakkaiseen suuntaan</string>
+    <string name="paper_assumptions">Noudata valmistajan ohjeita. Kaikkien uusien rullien on alettava annetusta vaiheesta. Seinät alkavat erikseen. Vuorokääntö vain vapaalla kohdistuksella.</string>
+    <string name="paper_roll_width">Rullan leveys</string>
+    <string name="paper_roll_length">Rullan pituus</string>
+    <string name="paper_repeat">Kuviokerta</string>
+    <string name="paper_drop">Kuviosiirtymä</string>
+    <string name="paper_top_trim">Ylävara</string>
+    <string name="paper_bottom_trim">Alavara</string>
+    <string name="paper_first_phase">Kuvion vaihe katossa</string>
+    <string name="paper_roll_phase">Rullan alkuvaihe</string>
+    <string name="paper_roll_price">Rullan hinta</string>
+    <string name="paper_glue_rate">Valmis liima (g/m²)</string>
+    <string name="paper_glue_pack">Liimapakkaus (kg)</string>
+    <string name="paper_glue_price">Liimapakkauksen hinta</string>
+    <string name="paper_roll">Rulla</string>
+    <string name="paper_strip">Vuota</string>
+    <string name="paper_phase">Vaihe</string>
+    <string name="paper_remaining">Jäljellä oleva pituus</string>
+    <string name="paper_skip">Kohdistushukka</string>
+    <string name="paper_pieces">Leikatut palat</string>
+    <string name="paper_rolls_used">Käytetyt rullat</string>
+    <string name="paper_rolls_buy">Ostettavat rullat</string>
+    <string name="paper_glue">Liima</string>
+    <string name="paper_legend">#pala/rulla · nuoli = asennussuunta</string>
+    <string name="paper_quick_openings">Aukot: x leveys alareuna korkeus, yksi rivillä</string>
+</resources>

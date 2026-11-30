@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Fri passning</string>
+    <string name="paper_straight">Rak passning</string>
+    <string name="paper_offset">Förskjuten passning</string>
+    <string name="paper_reverse">Vänd varannan våd</string>
+    <string name="paper_assumptions">Följ produktens instruktioner. Nya rullar måste börja i angiven fas. Väggar börjar separat. Växelvändning endast vid fri passning.</string>
+    <string name="paper_roll_width">Rullbredd</string>
+    <string name="paper_roll_length">Rullängd</string>
+    <string name="paper_repeat">Mönsterrapport</string>
+    <string name="paper_drop">Mönsterförskjutning</string>
+    <string name="paper_top_trim">Övre skärmån</string>
+    <string name="paper_bottom_trim">Nedre skärmån</string>
+    <string name="paper_first_phase">Mönsterfas vid tak</string>
+    <string name="paper_roll_phase">Fas vid rullstart</string>
+    <string name="paper_roll_price">Pris per rulle</string>
+    <string name="paper_glue_rate">Färdigt lim (g/m²)</string>
+    <string name="paper_glue_pack">Limförpackning (kg)</string>
+    <string name="paper_glue_price">Pris per limförpackning</string>
+    <string name="paper_roll">Rulle</string>
+    <string name="paper_strip">Våd</string>
+    <string name="paper_phase">Fas</string>
+    <string name="paper_remaining">Återstående längd</string>
+    <string name="paper_skip">Passningsspill</string>
+    <string name="paper_pieces">Kapade bitar</string>
+    <string name="paper_rolls_used">Använda rullar</string>
+    <string name="paper_rolls_buy">Rullar att köpa</string>
+    <string name="paper_glue">Lim</string>
+    <string name="paper_legend">#bit/rulle · pil = riktning</string>
+    <string name="paper_quick_openings">Öppningar: x bredd underkant höjd, en per rad</string>
+</resources>

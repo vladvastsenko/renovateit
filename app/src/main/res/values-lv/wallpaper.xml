@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Brīva saskaņošana</string>
+    <string name="paper_straight">Tieša saskaņošana</string>
+    <string name="paper_offset">Saskaņošana ar nobīdi</string>
+    <string name="paper_reverse">Pārmaiņus apgriezt slejas</string>
+    <string name="paper_assumptions">Ievērojiet ražotāja norādījumus. Jauniem ruļļiem jāsākas norādītajā fāzē. Katra siena sākas atsevišķi. Apgriešana tikai brīvai saskaņošanai.</string>
+    <string name="paper_roll_width">Ruļļa platums</string>
+    <string name="paper_roll_length">Ruļļa garums</string>
+    <string name="paper_repeat">Raksta atkārtojums</string>
+    <string name="paper_drop">Raksta nobīde</string>
+    <string name="paper_top_trim">Augšējā rezerve</string>
+    <string name="paper_bottom_trim">Apakšējā rezerve</string>
+    <string name="paper_first_phase">Raksta fāze pie griestiem</string>
+    <string name="paper_roll_phase">Ruļļa sākuma fāze</string>
+    <string name="paper_roll_price">Ruļļa cena</string>
+    <string name="paper_glue_rate">Gatava līme (g/m²)</string>
+    <string name="paper_glue_pack">Līmes iepakojums (kg)</string>
+    <string name="paper_glue_price">Līmes iepakojuma cena</string>
+    <string name="paper_roll">Rullis</string>
+    <string name="paper_strip">Sleja</string>
+    <string name="paper_phase">Fāze</string>
+    <string name="paper_remaining">Atlikušais garums</string>
+    <string name="paper_skip">Saskaņošanas zudumi</string>
+    <string name="paper_pieces">Izgrieztās daļas</string>
+    <string name="paper_rolls_used">Izmantotie ruļļi</string>
+    <string name="paper_rolls_buy">Pērkamie ruļļi</string>
+    <string name="paper_glue">Līme</string>
+    <string name="paper_legend">#daļa/rullis · bulta = līmēšanas virziens</string>
+    <string name="paper_quick_openings">Atveres: x platums apakšas augstums augstums, viena rindā</string>
+</resources>

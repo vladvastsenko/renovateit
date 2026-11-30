@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Ansatzfrei</string>
+    <string name="paper_straight">Gerader Ansatz</string>
+    <string name="paper_offset">Versetzter Ansatz</string>
+    <string name="paper_reverse">Gestürzt kleben</string>
+    <string name="paper_assumptions">Herstellervorgaben beachten. Neue Rollen müssen mit der angegebenen Phase beginnen. Wände beginnen separat. Gestürztes Kleben nur bei ansatzfreiem Muster.</string>
+    <string name="paper_roll_width">Rollenbreite</string>
+    <string name="paper_roll_length">Rollenlänge</string>
+    <string name="paper_repeat">Rapport</string>
+    <string name="paper_drop">Muster­versatz</string>
+    <string name="paper_top_trim">Obere Zugabe</string>
+    <string name="paper_bottom_trim">Untere Zugabe</string>
+    <string name="paper_first_phase">Musterphase an Decke</string>
+    <string name="paper_roll_phase">Phase am Rollenanfang</string>
+    <string name="paper_roll_price">Rollenpreis</string>
+    <string name="paper_glue_rate">Fertiger Kleister (g/m²)</string>
+    <string name="paper_glue_pack">Kleisterpackung (kg)</string>
+    <string name="paper_glue_price">Preis Kleisterpackung</string>
+    <string name="paper_roll">Rolle</string>
+    <string name="paper_strip">Bahn</string>
+    <string name="paper_phase">Phase</string>
+    <string name="paper_remaining">Restlänge</string>
+    <string name="paper_skip">Ansatzverlust</string>
+    <string name="paper_pieces">Zuschnitte</string>
+    <string name="paper_rolls_used">Verwendete Rollen</string>
+    <string name="paper_rolls_buy">Zu kaufende Rollen</string>
+    <string name="paper_glue">Kleister</string>
+    <string name="paper_legend">#Teil/Rolle · Pfeil = Kleberichtung</string>
+    <string name="paper_quick_openings">Öffnungen: x Breite Unterkante Höhe, je eine Zeile</string>
+</resources>

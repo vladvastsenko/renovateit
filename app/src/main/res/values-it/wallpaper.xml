@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Raccordo libero</string>
+    <string name="paper_straight">Raccordo diritto</string>
+    <string name="paper_offset">Raccordo sfalsato</string>
+    <string name="paper_reverse">Posa alternata invertita</string>
+    <string name="paper_assumptions">Seguire le istruzioni del produttore. I rotoli nuovi devono iniziare dalla fase indicata. Ogni parete inizia separatamente. Posa invertita solo con raccordo libero.</string>
+    <string name="paper_roll_width">Larghezza rotolo</string>
+    <string name="paper_roll_length">Lunghezza rotolo</string>
+    <string name="paper_repeat">Rapporto motivo</string>
+    <string name="paper_drop">Sfalsamento motivo</string>
+    <string name="paper_top_trim">Margine superiore</string>
+    <string name="paper_bottom_trim">Margine inferiore</string>
+    <string name="paper_first_phase">Fase al soffitto</string>
+    <string name="paper_roll_phase">Fase a inizio rotolo</string>
+    <string name="paper_roll_price">Prezzo rotolo</string>
+    <string name="paper_glue_rate">Colla pronta (g/m²)</string>
+    <string name="paper_glue_pack">Confezione colla (kg)</string>
+    <string name="paper_glue_price">Prezzo confezione colla</string>
+    <string name="paper_roll">Rotolo</string>
+    <string name="paper_strip">Telo</string>
+    <string name="paper_phase">Fase</string>
+    <string name="paper_remaining">Lunghezza residua</string>
+    <string name="paper_skip">Scarto di raccordo</string>
+    <string name="paper_pieces">Pezzi tagliati</string>
+    <string name="paper_rolls_used">Rotoli usati</string>
+    <string name="paper_rolls_buy">Rotoli da acquistare</string>
+    <string name="paper_glue">Colla</string>
+    <string name="paper_legend">#pezzo/rotolo · freccia = direzione di posa</string>
+    <string name="paper_quick_openings">Aperture: x larghezza quota inferiore altezza, una per riga</string>
+</resources>

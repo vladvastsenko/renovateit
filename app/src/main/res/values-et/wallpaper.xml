@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Vaba sobitus</string>
+    <string name="paper_straight">Otse sobitus</string>
+    <string name="paper_offset">Nihkega sobitus</string>
+    <string name="paper_reverse">Vahelduv vastassuunas paigaldus</string>
+    <string name="paper_assumptions">Järgi tootja juhiseid. Kõik uued rullid peavad algama määratud faasist. Seinad algavad eraldi. Vastassuunas paigaldus ainult vaba sobitusega.</string>
+    <string name="paper_roll_width">Rulli laius</string>
+    <string name="paper_roll_length">Rulli pikkus</string>
+    <string name="paper_repeat">Mustri kordus</string>
+    <string name="paper_drop">Mustri nihe</string>
+    <string name="paper_top_trim">Ülemine varu</string>
+    <string name="paper_bottom_trim">Alumine varu</string>
+    <string name="paper_first_phase">Mustri faas laes</string>
+    <string name="paper_roll_phase">Rulli algfaas</string>
+    <string name="paper_roll_price">Rulli hind</string>
+    <string name="paper_glue_rate">Valmis liim (g/m²)</string>
+    <string name="paper_glue_pack">Liimipakk (kg)</string>
+    <string name="paper_glue_price">Liimipaki hind</string>
+    <string name="paper_roll">Rull</string>
+    <string name="paper_strip">Paan</string>
+    <string name="paper_phase">Faas</string>
+    <string name="paper_remaining">Järelejäänud pikkus</string>
+    <string name="paper_skip">Sobituskadu</string>
+    <string name="paper_pieces">Lõigatud tükid</string>
+    <string name="paper_rolls_used">Kasutatud rullid</string>
+    <string name="paper_rolls_buy">Ostetavad rullid</string>
+    <string name="paper_glue">Liim</string>
+    <string name="paper_legend">#tükk/rull · nool = paigaldussuund</string>
+    <string name="paper_quick_openings">Avad: x laius alumine kõrgus kõrgus, üks real</string>
+</resources>

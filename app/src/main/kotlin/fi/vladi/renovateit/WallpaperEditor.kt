@@ -1,0 +1,290 @@
+package fi.vladi.renovateit
+
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fi.vladi.renovateit.database.ProjectRepository
+import fi.vladi.renovateit.geometry.*
+import fi.vladi.renovateit.settings.UnitSystem
+import fi.vladi.renovateit.wallpaper.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.text.NumberFormat
+import kotlinx.coroutines.*
+
+private fun factor(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
+private fun dim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(factor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+private fun d(s:String)=BigDecimal(s.trim().replace(',','.'))
+private fun len(s:String,u:UnitSystem)=d(s).multiply(BigDecimal.valueOf(factor(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
+private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.STRAIGHT->R.string.paper_straight;Match.OFFSET->R.string.paper_offset}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable internal fun WallpaperEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem) {
+    var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
+    var loaded by remember(roomId){mutableStateOf(roomId==null)}
+    var busy by remember{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    var notice by remember{mutableIntStateOf(0)}
+    var params by rememberSaveable{mutableStateOf(true)}
+    var landscape by rememberSaveable{mutableStateOf(true)}
+    var cutDialog by rememberSaveable{mutableStateOf(false)}
+    var variants by remember{mutableStateOf<List<PaperResult>>(emptyList())}
+    var index by remember{mutableIntStateOf(0)}
+    var wallIndex by rememberSaveable{mutableIntStateOf(0)}
+    var match by rememberSaveable{mutableStateOf(Match.FREE.name)}
+    var reverse by rememberSaveable{mutableStateOf(false)}
+    var selected by rememberSaveable(roomId){mutableStateOf(arrayListOf<Int>())}
+    var openings by rememberSaveable(units){mutableStateOf("")}
+    var values by rememberSaveable(units){mutableStateOf(arrayListOf(
+        dim(4000_000,units),dim(2500_000,units),dim(530_000,units),dim(10050_000,units),
+        dim(640_000,units),dim(320_000,units),dim(50_000,units),dim(50_000,units),
+        "0","0","0","10","0","0","0","0"))}
+    val scope=rememberCoroutineScope()
+    val context=LocalContext.current
+    val locale=LocalConfiguration.current.locales[0]
+    val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply{maximumFractionDigits=3}}
+    val r=variants.getOrNull(index)
+    val wall=r?.walls?.getOrNull(wallIndex)
+    val title=stringResource(R.string.wallpaper)
+    val rollLabel=stringResource(R.string.paper_roll)
+    val stripLabel=stringResource(R.string.paper_strip)
+    val wallLabel=stringResource(R.string.tile_wall,1).substringBeforeLast('1').trim()
+    val phaseLabel=stringResource(R.string.paper_phase)
+    val remainingLabel=stringResource(R.string.paper_remaining)
+    val skipLabel=stringResource(R.string.paper_skip)
+    val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
+    val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
+    val areaFactor=if(units==UnitSystem.METRIC)1.0 else 0.09290304
+    val legend=stringResource(R.string.paper_legend)
+    val summary=r?.let{q->listOf(
+        stringResource(matchLabel(q.spec.match))+(if(q.spec.reverse)" · "+stringResource(R.string.paper_reverse) else ""),
+        stringResource(R.string.paper_roll_width)+" × "+stringResource(R.string.paper_roll_length)+": "+dim(q.spec.width,units)+" × "+dim(q.spec.rollLength,units)+" "+unitLabel,
+        stringResource(R.string.paper_repeat)+": "+dim(q.spec.repeat,units)+" · "+stringResource(R.string.paper_drop)+": "+dim(q.spec.offset,units),
+        stringResource(R.string.paper_top_trim)+" / "+stringResource(R.string.paper_bottom_trim)+": "+dim(q.spec.topTrim,units)+" / "+dim(q.spec.bottomTrim,units),
+        stringResource(R.string.paper_first_phase)+" / "+stringResource(R.string.paper_roll_phase)+": "+dim(q.spec.firstPhase,units)+" / "+dim(q.spec.rollPhase,units),
+        stringResource(R.string.tile_shift_x)+": "+dim(q.spec.horizontalShift,units),
+        stringResource(R.string.wall_area)+": "+nf.format(q.netM2/areaFactor)+" "+areaLabel,
+        stringResource(R.string.paper_pieces)+": "+q.pieces.size,
+        stringResource(R.string.paper_rolls_used)+": "+q.rolls.size+" · "+stringResource(R.string.paper_rolls_buy)+": "+q.purchasedRolls,
+        skipLabel+": "+dim(q.phaseWaste,units)+" "+unitLabel,
+        remainingLabel+": "+dim(q.remaining,units)+" "+unitLabel,
+        stringResource(R.string.paper_glue)+": "+nf.format(q.glueKg)+" kg · "+q.gluePacks+" "+stringResource(R.string.tile_packs),
+        stringResource(R.string.tile_total)+": "+nf.format(q.total)
+    )}?:emptyList()
+    fun export(uri:android.net.Uri?,format:String){
+        val result=r?:return
+        val chosenWall=wall?:return
+        if(uri==null)return
+        scope.launch{
+            try{withContext(Dispatchers.IO){
+                val w=if(landscape)842 else 595;val h=if(landscape)595 else 842
+                val out=context.contentResolver.openOutputStream(uri)?:kotlin.error("No stream")
+                out.use{stream->
+                    if(format=="PDF"){
+                        val doc=PdfDocument()
+                        try{
+                            var pageNo=1
+                            for(v in result.walls){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+                                drawPaperPage(p.canvas,result,v,title,wallLabel,summary,legend,w,h)
+                                doc.finishPage(p)
+                            }
+                            val perPage=((h-76)/16).coerceAtLeast(1)
+                            val lines=result.rolls.flatMap{roll->
+                                listOf(rollLabel+" #"+roll.id+" · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel)+
+                                    roll.cuts.map{c->val p=result.pieces[c.piece-1]
+                                        "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
+                                    }
+                            }
+                            for(group in lines.chunked(perPage)){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+                                val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
+                                p.canvas.drawText(rollLabel+" · "+unitLabel,24f,28f,paint)
+                                paint.textSize=10f
+                                group.forEachIndexed{i,line->paint.textSize=10f;while(paint.measureText(line)>w-48&&paint.textSize>6)paint.textSize-=.5f;p.canvas.drawText(line,24f,48f+i*16f,paint)}
+                                doc.finishPage(p)
+                            }
+                            doc.writeTo(stream)
+                        }finally{doc.close()}
+                    }else{
+                        val bmp=Bitmap.createBitmap(w*2,h*2,Bitmap.Config.ARGB_8888)
+                        try{val c=android.graphics.Canvas(bmp);c.scale(2f,2f);drawPaperPage(c,result,chosenWall,title,wallLabel,summary,legend,w,h)
+                            check(bmp.compress(if(format=="PNG")Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,95,stream))
+                        }finally{bmp.recycle()}
+                    }
+                }
+            }}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
+        }
+    }
+    val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,"PDF")}
+    val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")){export(it,"PNG")}
+    val jpg=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")){export(it,"JPG")}
+    LaunchedEffect(roomId){if(roomId!=null)try{
+        room=repository.loadPlan(roomId);if(selected.isEmpty())selected=ArrayList(room?.vertices?.indices?.toList()?:emptyList());loaded=true
+    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
+    fun spec():PaperSpec{
+        fun n(i:Int)=len(values[i],units)
+        val mode=Match.valueOf(match)
+        return PaperSpec(n(2),n(3),if(mode==Match.FREE)0 else n(4),if(mode==Match.OFFSET)n(5)else 0,mode,reverse,
+            n(6),n(7),if(mode==Match.FREE)0 else n(8),if(mode==Match.FREE)0 else n(9),n(10),
+            d(values[11]),d(values[12]),d(values[13]),d(values[14]),d(values[15]))
+    }
+    fun apply(s:PaperSpec){
+        val a=ArrayList(values);fun set(i:Int,v:Long){a[i]=dim(v,units)}
+        set(2,s.width);set(3,s.rollLength);set(4,s.repeat);set(5,s.offset);set(6,s.topTrim);set(7,s.bottomTrim)
+        set(8,s.firstPhase);set(9,s.rollPhase);set(10,s.horizontalShift);a[11]=s.reserve.toPlainString();a[12]=s.rollPrice.toPlainString()
+        a[13]=s.glueGramsM2.toPlainString();a[14]=s.gluePackKg.toPlainString();a[15]=s.gluePrice.toPlainString();values=a
+        match=s.match.name;reverse=s.reverse
+    }
+    fun quickPlan():RoomPlan{
+        val w=len(values[0],units);val h=len(values[1],units);require(w>0&&h>0)
+        val list=openings.lineSequence().filter{it.isNotBlank()}.map{line->
+            val a=line.trim().split(Regex("\\s+"));require(a.size==4)
+            val x=len(a[0],units);val width=len(a[1],units);val sill=len(a[2],units);val height=len(a[3],units)
+            Opening(0,x,width,sill,height,if(sill==0L)OpeningKind.DOOR else OpeningKind.WINDOW)
+        }.toList()
+        return RoomPlan.rectangle(w,1_000_000,h).copy(openings=list)
+    }
+    fun calculate(compare:Boolean){
+        if(busy)return
+        busy=true;failed=false;notice=0;variants=emptyList()
+        scope.launch{
+            try{val s=spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
+                val walls=if(roomId==null)listOf(0)else selected.sorted()
+                variants=runInterruptible(Dispatchers.Default){if(compare)WallpaperEngine.compare(p,s,walls)else listOf(WallpaperEngine.calculate(p,s,walls))}
+                index=0;wallIndex=0;params=false
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
+        }
+    }
+    fun save(){
+        val id=roomId?:return;val p=room?:return;val result=r?:return
+        busy=true;scope.launch{
+            try{repository.saveRoomCalculation(id,"wallpaper",PaperSavedCodec.encode(SavedPaper(result.spec,result.walls.map{it.index},PaperSavedCodec.fingerprint(p))));notice=4}
+            catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
+        }
+    }
+    fun restore(){
+        val id=roomId?:return;val p=room?:return
+        busy=true;scope.launch{
+            try{val raw=repository.loadRoomCalculation(id,"wallpaper")
+                if(raw==null){notice=2;return@launch}
+                val saved=PaperSavedCodec.decode(raw);apply(saved.spec);selected=ArrayList(saved.walls.filter{it in p.vertices.indices})
+                variants=emptyList();params=true;notice=if(saved.hash==PaperSavedCodec.fingerprint(p))1 else 3
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
+        }
+    }
+    if(!loaded){if(failed)Text(stringResource(R.string.operation_failed))else CircularProgressIndicator();return}
+    if(roomId!=null&&room==null){Text(stringResource(R.string.no_plan));return}
+    Column(Modifier.fillMaxSize().padding(12.dp)){
+        if(failed)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
+        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(notice!=0)Text(stringResource(when(notice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
+        if(params||r==null||wall==null){
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                Text(stringResource(R.string.units)+": "+unitLabel)
+                if(roomId!=null){
+                    OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        for(i in room!!.vertices.indices)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
+                    }
+                }
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    for(m in Match.entries)FilterChip(selected=match==m.name,onClick={match=m.name;if(m!=Match.FREE)reverse=false},label={Text(stringResource(matchLabel(m)))},enabled=!busy)
+                }
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=reverse,onCheckedChange={reverse=it},enabled=!busy&&match==Match.FREE.name);Text(stringResource(R.string.paper_reverse))}
+                Text(stringResource(R.string.paper_assumptions),style=MaterialTheme.typography.bodySmall)
+                val labels=listOf(R.string.tile_surface_w,R.string.tile_surface_h,R.string.paper_roll_width,R.string.paper_roll_length,R.string.paper_repeat,R.string.paper_drop,R.string.paper_top_trim,R.string.paper_bottom_trim,R.string.paper_first_phase,R.string.paper_roll_phase,R.string.tile_shift_x,R.string.tile_reserve,R.string.paper_roll_price,R.string.paper_glue_rate,R.string.paper_glue_pack,R.string.paper_glue_price)
+                for(i in labels.indices){
+                    if(i<2&&roomId!=null)continue
+                    if(i in listOf(4,8,9)&&match==Match.FREE.name)continue
+                    if(i==5&&match!=Match.OFFSET.name)continue
+                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                }
+                if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings))},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                Button(onClick={calculate(false)},enabled=!busy&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_calculate))}
+                OutlinedButton(onClick={calculate(true)},enabled=!busy&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_compare))}
+            }
+        }else{
+            Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())){
+                if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i;wallIndex=0},label={Text("#"+(i+1)+" · "+variants[i].purchasedRolls)},enabled=!busy)}
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in r.walls.indices)FilterChip(selected=i==wallIndex,onClick={wallIndex=i},label={Text(stringResource(R.string.tile_wall,r.walls[i].index+1))})}
+                summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            }
+            PaperCanvas(r,wall,Modifier.weight(1f).fillMaxWidth())
+            Text(legend,style=MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                OutlinedButton(enabled=!busy,onClick={apply(r.spec);params=true;variants=emptyList()}){Text(stringResource(R.string.edit_plan))}
+                if(roomId!=null)Button(enabled=!busy,onClick={save()}){Text(stringResource(R.string.save))}
+                OutlinedButton(onClick={cutDialog=true}){Text(stringResource(R.string.tile_cut_list))}
+                OutlinedButton(onClick={landscape=!landscape}){Text(if(landscape)"A4 ↔" else "A4 ↕")}
+                OutlinedButton(onClick={pdf.launch("renovateit-wallpaper.pdf")}){Text("PDF")}
+                OutlinedButton(onClick={png.launch("renovateit-wallpaper.png")}){Text("PNG")}
+                OutlinedButton(onClick={jpg.launch("renovateit-wallpaper.jpg")}){Text("JPG")}
+            }
+        }
+    }
+    if(cutDialog&&r!=null)AlertDialog(onDismissRequest={cutDialog=false},title={Text(stringResource(R.string.tile_cut_list))},text={
+        LazyColumn{
+            for(roll in r.rolls){
+                item{Text(rollLabel+" #"+roll.id+" · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel,style=MaterialTheme.typography.titleMedium)}
+                items(roll.cuts.size){i->val c=roll.cuts[i];val p=r.pieces[c.piece-1]
+                    Text("#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" "+unitLabel+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑"))
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={cutDialog=false}){Text(stringResource(R.string.back))}})
+}
+private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc7d7e7.toInt(),0xffe4c9c7.toInt(),0xffd9d4e5.toInt())[(n-1)%5]
+@Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,modifier:Modifier){
+    var zoom by remember(r,wall){mutableFloatStateOf(1f)};var pan by remember(r,wall){mutableStateOf(Offset.Zero)}
+    val cutMap=remember(r){r.rolls.flatMap{it.cuts}.associateBy{it.piece}}
+    Canvas(modifier.pointerInput(r,wall){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}){
+        val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/wall.width,(size.height-16.dp.toPx()).coerceAtLeast(1f)/wall.height)*zoom
+        fun p(v:PaperPoint)=Offset(((v.x-wall.width/2.0)*scale).toFloat()+center.x+pan.x,((v.y-wall.height/2.0)*scale).toFloat()+center.y+pan.y)
+        fun path(s:PaperShape)=Path().apply{fillType=PathFillType.EvenOdd;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()}}
+        val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=10.dp.toPx();textAlign=Paint.Align.CENTER}
+        for(piece in r.pieces.filter{it.wall==wall.index})for(s in piece.shapes){
+            val shape=path(s);val roll=cutMap.getValue(piece.id).roll
+            drawPath(shape,Color(paperColor(roll)));drawPath(shape,Color(0xff67777e),style=Stroke(.8.dp.toPx()))
+            val box=shape.getBounds();val label="#"+piece.id+"/"+roll+(if(piece.reversed)" ↓" else " ↑")
+            if(box.width>paint.measureText(label)+4&&box.height>paint.textSize+4)drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)
+        }
+    }
+}
+private fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall,title:String,wallLabel:String,rows:List<String>,legend:String,w:Int,h:Int){
+    c.drawColor(android.graphics.Color.WHITE)
+    val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
+    c.drawText("RenovateIt — "+title+" · "+wallLabel+" "+(wall.index+1),24f,30f,paint)
+    val split=(rows.size+1)/2;val cw=(w-48f)/2
+    rows.forEachIndexed{i,s->val x=24f+(i/split)*cw;val y=50f+(i%split)*15f;paint.textSize=11f;while(paint.measureText(s)>cw-6&&paint.textSize>7)paint.textSize-=.5f;c.save();c.clipRect(x,y-12,x+cw-3,y+4);c.drawText(s,x,y,paint);c.restore()}
+    val top=62f+split*15f;paint.textSize=9f;c.drawText(legend,24f,top-5,paint)
+    val scale=minOf((w-48.0)/wall.width,(h-top-24.0)/wall.height)
+    fun path(s:PaperShape)=android.graphics.Path().apply{fillType=android.graphics.Path.FillType.EVEN_ODD;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val x=(24+v.x*scale).toFloat();val y=(top+v.y*scale).toFloat();if(i==0)moveTo(x,y)else lineTo(x,y)};close()}}
+    val cuts=r.rolls.flatMap{it.cuts}.associateBy{it.piece}
+    for(p in r.pieces.filter{it.wall==wall.index})for(s in p.shapes){val shape=path(s);val roll=cuts.getValue(p.id).roll
+        paint.style=Paint.Style.FILL;paint.color=paperColor(roll);c.drawPath(shape,paint);paint.style=Paint.Style.STROKE;paint.color=0xff67777e.toInt();paint.strokeWidth=.5f;c.drawPath(shape,paint)
+        paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=8f;val box=android.graphics.RectF();shape.computeBounds(box,true);val label="#"+p.id+"/"+roll+(if(p.reversed)" ↓" else " ↑");if(box.width()>paint.measureText(label)+4&&box.height()>10)c.drawText(label,box.left+2,box.centerY(),paint)
+    }
+}

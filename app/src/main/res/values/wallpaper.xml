@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Free match</string>
+    <string name="paper_straight">Straight match</string>
+    <string name="paper_offset">Offset match</string>
+    <string name="paper_reverse">Reverse alternate strips</string>
+    <string name="paper_assumptions">Use product instructions. All new rolls must start at the entered phase. Walls start independently. Reverse hanging is available only for free match.</string>
+    <string name="paper_roll_width">Roll width</string>
+    <string name="paper_roll_length">Roll length</string>
+    <string name="paper_repeat">Pattern repeat</string>
+    <string name="paper_drop">Pattern offset</string>
+    <string name="paper_top_trim">Top allowance</string>
+    <string name="paper_bottom_trim">Bottom allowance</string>
+    <string name="paper_first_phase">Pattern phase at ceiling</string>
+    <string name="paper_roll_phase">Phase at roll start</string>
+    <string name="paper_roll_price">Price per roll</string>
+    <string name="paper_glue_rate">Prepared glue (g/m²)</string>
+    <string name="paper_glue_pack">Glue pack (kg)</string>
+    <string name="paper_glue_price">Glue pack price</string>
+    <string name="paper_roll">Roll</string>
+    <string name="paper_strip">Strip</string>
+    <string name="paper_phase">Phase</string>
+    <string name="paper_remaining">Remaining length</string>
+    <string name="paper_skip">Phase waste</string>
+    <string name="paper_pieces">Cut pieces</string>
+    <string name="paper_rolls_used">Rolls used</string>
+    <string name="paper_rolls_buy">Rolls to buy</string>
+    <string name="paper_glue">Glue</string>
+    <string name="paper_legend">#piece/roll · arrow = hanging direction</string>
+    <string name="paper_quick_openings">Openings: x width sill height, one per line</string>
+</resources>

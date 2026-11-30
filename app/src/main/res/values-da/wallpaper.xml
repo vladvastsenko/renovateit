@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Fri tilpasning</string>
+    <string name="paper_straight">Lige tilpasning</string>
+    <string name="paper_offset">Forskudt tilpasning</string>
+    <string name="paper_reverse">Vend hver anden bane</string>
+    <string name="paper_assumptions">Følg produktets vejledning. Nye ruller skal starte i angivet fase. Vægge starter separat. Vekselvending kun ved fri tilpasning.</string>
+    <string name="paper_roll_width">Rullebredde</string>
+    <string name="paper_roll_length">Rullelængde</string>
+    <string name="paper_repeat">Mønsterrapport</string>
+    <string name="paper_drop">Mønsterforskydning</string>
+    <string name="paper_top_trim">Topmargin</string>
+    <string name="paper_bottom_trim">Bundmargin</string>
+    <string name="paper_first_phase">Mønsterfase ved loft</string>
+    <string name="paper_roll_phase">Fase ved rullestart</string>
+    <string name="paper_roll_price">Pris pr. rulle</string>
+    <string name="paper_glue_rate">Færdig lim (g/m²)</string>
+    <string name="paper_glue_pack">Limpakke (kg)</string>
+    <string name="paper_glue_price">Pris pr. limpakke</string>
+    <string name="paper_roll">Rulle</string>
+    <string name="paper_strip">Bane</string>
+    <string name="paper_phase">Fase</string>
+    <string name="paper_remaining">Resterende længde</string>
+    <string name="paper_skip">Tilpasningsspild</string>
+    <string name="paper_pieces">Skårne dele</string>
+    <string name="paper_rolls_used">Brugte ruller</string>
+    <string name="paper_rolls_buy">Ruller til køb</string>
+    <string name="paper_glue">Lim</string>
+    <string name="paper_legend">#del/rulle · pil = opsætningsretning</string>
+    <string name="paper_quick_openings">Åbninger: x bredde underkant højde, én pr. linje</string>
+</resources>

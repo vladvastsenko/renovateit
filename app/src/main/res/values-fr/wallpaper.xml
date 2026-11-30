@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Raccord libre</string>
+    <string name="paper_straight">Raccord droit</string>
+    <string name="paper_offset">Raccord sauté</string>
+    <string name="paper_reverse">Pose inversée alternée</string>
+    <string name="paper_assumptions">Respecter les instructions du fabricant. Les rouleaux neufs doivent commencer à la phase indiquée. Chaque mur démarre séparément. Pose inversée uniquement en raccord libre.</string>
+    <string name="paper_roll_width">Largeur du rouleau</string>
+    <string name="paper_roll_length">Longueur du rouleau</string>
+    <string name="paper_repeat">Rapport du motif</string>
+    <string name="paper_drop">Décalage du motif</string>
+    <string name="paper_top_trim">Marge haute</string>
+    <string name="paper_bottom_trim">Marge basse</string>
+    <string name="paper_first_phase">Phase au plafond</string>
+    <string name="paper_roll_phase">Phase au début du rouleau</string>
+    <string name="paper_roll_price">Prix du rouleau</string>
+    <string name="paper_glue_rate">Colle préparée (g/m²)</string>
+    <string name="paper_glue_pack">Paquet de colle (kg)</string>
+    <string name="paper_glue_price">Prix du paquet de colle</string>
+    <string name="paper_roll">Rouleau</string>
+    <string name="paper_strip">Lé</string>
+    <string name="paper_phase">Phase</string>
+    <string name="paper_remaining">Longueur restante</string>
+    <string name="paper_skip">Perte de raccord</string>
+    <string name="paper_pieces">Pièces découpées</string>
+    <string name="paper_rolls_used">Rouleaux utilisés</string>
+    <string name="paper_rolls_buy">Rouleaux à acheter</string>
+    <string name="paper_glue">Colle</string>
+    <string name="paper_legend">#pièce/rouleau · flèche = sens de pose</string>
+    <string name="paper_quick_openings">Ouvertures : x largeur allège hauteur, une par ligne</string>
+</resources>

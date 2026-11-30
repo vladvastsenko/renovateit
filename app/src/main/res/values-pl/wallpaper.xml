@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Pasowanie dowolne</string>
+    <string name="paper_straight">Pasowanie proste</string>
+    <string name="paper_offset">Pasowanie z przesunięciem</string>
+    <string name="paper_reverse">Naprzemienne odwracanie brytów</string>
+    <string name="paper_assumptions">Stosuj instrukcje producenta. Nowe rolki muszą zaczynać się od podanej fazy. Każda ściana zaczyna się osobno. Odwracanie tylko przy dowolnym pasowaniu.</string>
+    <string name="paper_roll_width">Szerokość rolki</string>
+    <string name="paper_roll_length">Długość rolki</string>
+    <string name="paper_repeat">Raport wzoru</string>
+    <string name="paper_drop">Przesunięcie wzoru</string>
+    <string name="paper_top_trim">Zapas górny</string>
+    <string name="paper_bottom_trim">Zapas dolny</string>
+    <string name="paper_first_phase">Faza przy suficie</string>
+    <string name="paper_roll_phase">Faza początku rolki</string>
+    <string name="paper_roll_price">Cena rolki</string>
+    <string name="paper_glue_rate">Gotowy klej (g/m²)</string>
+    <string name="paper_glue_pack">Opakowanie kleju (kg)</string>
+    <string name="paper_glue_price">Cena opakowania kleju</string>
+    <string name="paper_roll">Rolka</string>
+    <string name="paper_strip">Bryt</string>
+    <string name="paper_phase">Faza</string>
+    <string name="paper_remaining">Pozostała długość</string>
+    <string name="paper_skip">Strata na dopasowanie</string>
+    <string name="paper_pieces">Wycięte części</string>
+    <string name="paper_rolls_used">Użyte rolki</string>
+    <string name="paper_rolls_buy">Rolki do zakupu</string>
+    <string name="paper_glue">Klej</string>
+    <string name="paper_legend">#część/rolka · strzałka = kierunek klejenia</string>
+    <string name="paper_quick_openings">Otwory: x szerokość wysokość dolna wysokość, jeden na wiersz</string>
+</resources>

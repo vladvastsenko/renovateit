@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Свободная стыковка</string>
+    <string name="paper_straight">Прямая подгонка</string>
+    <string name="paper_offset">Смещённая подгонка</string>
+    <string name="paper_reverse">Встречная наклейка</string>
+    <string name="paper_assumptions">Следуйте инструкции производителя. Все новые рулоны должны начинаться с указанной фазы. Каждая стена начинается независимо. Встречная наклейка доступна только при свободной стыковке.</string>
+    <string name="paper_roll_width">Ширина рулона</string>
+    <string name="paper_roll_length">Длина рулона</string>
+    <string name="paper_repeat">Раппорт</string>
+    <string name="paper_drop">Смещение рисунка</string>
+    <string name="paper_top_trim">Верхний припуск</string>
+    <string name="paper_bottom_trim">Нижний припуск</string>
+    <string name="paper_first_phase">Фаза рисунка у потолка</string>
+    <string name="paper_roll_phase">Фаза начала рулона</string>
+    <string name="paper_roll_price">Цена рулона</string>
+    <string name="paper_glue_rate">Готовый клей (г/м²)</string>
+    <string name="paper_glue_pack">Упаковка клея (кг)</string>
+    <string name="paper_glue_price">Цена упаковки клея</string>
+    <string name="paper_roll">Рулон</string>
+    <string name="paper_strip">Полоса</string>
+    <string name="paper_phase">Фаза</string>
+    <string name="paper_remaining">Остаток длины</string>
+    <string name="paper_skip">Потери на подгонку</string>
+    <string name="paper_pieces">Детали раскроя</string>
+    <string name="paper_rolls_used">Рулонов в раскрое</string>
+    <string name="paper_rolls_buy">Рулонов к покупке</string>
+    <string name="paper_glue">Клей</string>
+    <string name="paper_legend">#деталь/рулон · стрелка = направление наклейки</string>
+    <string name="paper_quick_openings">Проёмы: x ширина высота низа высота, по одному в строке</string>
+</resources>

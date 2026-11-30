@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Laisvas derinimas</string>
+    <string name="paper_straight">Tiesus derinimas</string>
+    <string name="paper_offset">Derinimas su poslinkiu</string>
+    <string name="paper_reverse">Pakaitinis juostų apvertimas</string>
+    <string name="paper_assumptions">Laikykitės gamintojo nurodymų. Nauji ritiniai turi prasidėti nurodyta faze. Sienos pradedamos atskirai. Apvertimas tik laisvam derinimui.</string>
+    <string name="paper_roll_width">Ritinio plotis</string>
+    <string name="paper_roll_length">Ritinio ilgis</string>
+    <string name="paper_repeat">Rašto pasikartojimas</string>
+    <string name="paper_drop">Rašto poslinkis</string>
+    <string name="paper_top_trim">Viršutinė užlaida</string>
+    <string name="paper_bottom_trim">Apatinė užlaida</string>
+    <string name="paper_first_phase">Rašto fazė prie lubų</string>
+    <string name="paper_roll_phase">Ritinio pradžios fazė</string>
+    <string name="paper_roll_price">Ritinio kaina</string>
+    <string name="paper_glue_rate">Paruošti klijai (g/m²)</string>
+    <string name="paper_glue_pack">Klijų pakuotė (kg)</string>
+    <string name="paper_glue_price">Klijų pakuotės kaina</string>
+    <string name="paper_roll">Ritinys</string>
+    <string name="paper_strip">Juosta</string>
+    <string name="paper_phase">Fazė</string>
+    <string name="paper_remaining">Likęs ilgis</string>
+    <string name="paper_skip">Derinimo nuostolis</string>
+    <string name="paper_pieces">Iškirptos dalys</string>
+    <string name="paper_rolls_used">Naudoti ritiniai</string>
+    <string name="paper_rolls_buy">Perkami ritiniai</string>
+    <string name="paper_glue">Klijai</string>
+    <string name="paper_legend">#dalis/ritinys · rodyklė = klijavimo kryptis</string>
+    <string name="paper_quick_openings">Angos: x plotis apačios aukštis aukštis, po vieną eilutėje</string>
+</resources>

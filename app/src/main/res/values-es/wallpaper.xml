@@ -1,0 +1,30 @@
+<resources>
+    <string name="paper_free">Case libre</string>
+    <string name="paper_straight">Case recto</string>
+    <string name="paper_offset">Case desplazado</string>
+    <string name="paper_reverse">Colocación alterna invertida</string>
+    <string name="paper_assumptions">Sigue las instrucciones del fabricante. Los rollos nuevos deben comenzar en la fase indicada. Cada pared empieza por separado. Colocación invertida solo con case libre.</string>
+    <string name="paper_roll_width">Ancho del rollo</string>
+    <string name="paper_roll_length">Longitud del rollo</string>
+    <string name="paper_repeat">Rapport del dibujo</string>
+    <string name="paper_drop">Desfase del dibujo</string>
+    <string name="paper_top_trim">Margen superior</string>
+    <string name="paper_bottom_trim">Margen inferior</string>
+    <string name="paper_first_phase">Fase en techo</string>
+    <string name="paper_roll_phase">Fase al inicio del rollo</string>
+    <string name="paper_roll_price">Precio por rollo</string>
+    <string name="paper_glue_rate">Cola preparada (g/m²)</string>
+    <string name="paper_glue_pack">Paquete de cola (kg)</string>
+    <string name="paper_glue_price">Precio del paquete de cola</string>
+    <string name="paper_roll">Rollo</string>
+    <string name="paper_strip">Tira</string>
+    <string name="paper_phase">Fase</string>
+    <string name="paper_remaining">Longitud restante</string>
+    <string name="paper_skip">Pérdida por ajuste</string>
+    <string name="paper_pieces">Piezas cortadas</string>
+    <string name="paper_rolls_used">Rollos utilizados</string>
+    <string name="paper_rolls_buy">Rollos a comprar</string>
+    <string name="paper_glue">Cola</string>
+    <string name="paper_legend">#pieza/rollo · flecha = dirección de colocación</string>
+    <string name="paper_quick_openings">Huecos: x ancho altura inferior altura, uno por línea</string>
+</resources>
