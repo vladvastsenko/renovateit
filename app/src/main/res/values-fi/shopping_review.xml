@@ -1,0 +1,4 @@
+<resources>
+    <string name="shop_no_calculations">Huoneessa ei ole tallennettuja laskelmia</string>
+    <string name="shop_remaining_cost">Jäljellä olevat ostokustannukset</string>
+</resources>

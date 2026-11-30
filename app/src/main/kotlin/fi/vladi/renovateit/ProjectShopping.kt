@@ -33,7 +33,7 @@ private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
 private fun parse(v:String)=BigDecimal(v.trim().replace(',','.'))
 private fun issue(i:Issue)=when(i){
     Issue.STALE->R.string.shop_stale;Issue.INVALID->R.string.shop_invalid;Issue.LOCAL_REMNANTS->R.string.shop_remnants
-    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid
+    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations
 }
 @Composable internal fun ShoppingProjects(repo:ProjectRepository,open:(String,String)->Unit){
     val projects by repo.projects.collectAsStateWithLifecycle(initialValue=emptyList())
@@ -86,7 +86,9 @@ private fun issue(i:Issue)=when(i){
                     r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})
             })}
             val next=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(collected,s)}
-            snapshot=p;source=collected;state=s;result=next
+            val clean=ShoppingEngine.prune(collected,next,s)
+            if(clean!=s)repo.saveShopping(projectId,ShoppingCodec.encode(clean))
+            snapshot=p;source=collected;state=clean;result=next
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true;result=null}finally{busy=false}}
     }
     fun update(next:ShoppingState){
@@ -95,8 +97,9 @@ private fun issue(i:Issue)=when(i){
         busy=true;error=false
         scope.launch{try{
             val calculated=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(src,next)}
-            repo.saveShopping(projectId,ShoppingCodec.encode(next))
-            state=next;result=calculated
+            val clean=ShoppingEngine.prune(src,calculated,next)
+            repo.saveShopping(projectId,ShoppingCodec.encode(clean))
+            state=clean;result=calculated
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }
     LaunchedEffect(projectId){refresh()}
@@ -107,12 +110,13 @@ private fun issue(i:Issue)=when(i){
     val skuLabel=stringResource(R.string.shop_sku)
     val acquiredLabel=stringResource(R.string.shop_acquired)
     val totalLabel=stringResource(R.string.tile_total)
+    val remainingLabel=stringResource(R.string.shop_remaining_cost)
     val nameLabel=stringResource(R.string.name)
     val warningLabel=stringResource(R.string.shop_incomplete)
     val r=result
     val p=snapshot
     val names=r?.rows?.associate{it.id to (it.name.ifBlank{stringResource(mat(it.material))})}?:emptyMap()
-    val warnings=r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList()
+    val warnings=r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList()
     val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price),totalLabel,acquiredLabel,stringResource(R.string.rooms))
     val csvRows=r?.rows?.flatMap{row->
         (row.orders.map{it as Order?}.ifEmpty{listOf(null)}).map{o->
@@ -131,7 +135,7 @@ private fun issue(i:Issue)=when(i){
                 else{
                     val doc=PdfDocument()
                     try{
-                        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total))
+                        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total),remainingLabel+": "+num(r.remainingCost))
                         for((i,group)in all.flatMap{it.chunked(100)}.chunked(43).withIndex()){
                             val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
                             val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
@@ -158,13 +162,14 @@ private fun issue(i:Issue)=when(i){
         }
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(r!=null){
-                item{Text(totalLabel+": "+num(r.total),style=MaterialTheme.typography.titleLarge)}
+                item{Text(totalLabel+": "+num(r.total),style=MaterialTheme.typography.titleLarge);Text(remainingLabel+": "+num(r.remainingCost))}
                 if(warnings.isNotEmpty())item{Text(warningLabel,color=MaterialTheme.colorScheme.error);warnings.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}}
                 if(showSources){
                     item{Text(stringResource(R.string.shop_merge_note))}
                     items(source?.demands?:emptyList(),key={it.id}){d->
                         OutlinedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(8.dp)){
                             Text(d.room+" · "+stringResource(mat(d.material))+" · "+d.name)
+                            d.surface?.let{Text(if(it<0)stringResource(R.string.tile_floor)else stringResource(R.string.tile_wall,it+1))}
                             Text(num(d.need)+" "+unit(d.unit)+" · "+(state.edits[d.id]?.sku?:""))
                             TextButton(onClick={editSource=d},enabled=!busy){Text(stringResource(R.string.edit_plan))}
                         }}

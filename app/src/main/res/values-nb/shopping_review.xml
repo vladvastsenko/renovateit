@@ -1,0 +1,4 @@
+<resources>
+    <string name="shop_no_calculations">Rommet har ingen lagrede beregninger</string>
+    <string name="shop_remaining_cost">Gjenværende innkjøpskostnad</string>
+</resources>

@@ -1,6 +1,9 @@
 package fi.vladi.renovateit.shopping
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.tiles.*
+import fi.vladi.renovateit.flooring.*
+import fi.vladi.renovateit.wallpaper.*
+import fi.vladi.renovateit.painting.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.math.BigDecimal
@@ -41,5 +44,43 @@ class ShoppingTest {
     @Test fun stateRoundTrip(){
         val s=ShoppingState(mapOf("a" to ItemEdit("Плитка | 1","ABC")),mapOf("id" to RowEdit(b("1.25"),true)),listOf(Extra("x","Кисть",2,b("5.5"),true)))
         assertEquals(s,ShoppingCodec.decode(ShoppingCodec.encode(s)))
+    }
+    @Test fun allFourModulesAndAncillaryMaterials(){
+        val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000);val raw=PlanCodec.encode(p)
+        val ts=TileSpec(500_000,500_000,0,0,0,5,b("0"),b("20"))
+        val fs=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,b("0"),b("20"),underlayPackM2=b("2"),underlayPrice=b("5"),skirtingLength=2_000_000,skirtingPrice=b("3"))
+        val ps=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,b("0"),b("20"),b("200"),b("1"),b("5"),listOf(ExistingRoll(2_500_000,0)))
+        val cs=Coating("White",0xffffff,ProductKind.PAINT,listOf(1),2,b("10"),RateUnit.M2_PER_L,b("0"),listOf(Can(1000,b("10")),Can(3000,b("20"))),Goal.COST)
+        val records=listOf(
+            SavedCalculation("r","Kitchen","tiles",-1,TileSavedCodec.encode(SavedTile(ts,Placement(),TileSavedCodec.fingerprint(p)))),
+            SavedCalculation("r","Kitchen","flooring",-1,FloorSavedCodec.encode(SavedFloor(fs,FloorSavedCodec.fingerprint(p)))),
+            SavedCalculation("r","Kitchen","wallpaper",-1,PaperSavedCodec.encode(SavedPaper(ps,listOf(0),PaperSavedCodec.fingerprint(p)))),
+            SavedCalculation("r","Kitchen","painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(cs,cs.copy(kind=ProductKind.PRIMER)),false,PaintSavedCodec.fingerprint(p)))))
+        val result=DemandEngine.collect(listOf(SourceRoom("r","Kitchen",raw,records)))
+        assertEquals(8,result.demands.size)
+        assertEquals(setOf(Material.TILE,Material.BOARD,Material.UNDERLAY,Material.SKIRTING,Material.PAPER,Material.GLUE,Material.PAINT,Material.PRIMER),result.demands.map{it.material}.toSet())
+        assertEquals(listOf(Issue.LOCAL_REMNANTS),result.warnings.map{it.issue})
+        assertEquals(0,b("1").compareTo(result.demands.first{it.material==Material.PAPER}.need))
+        assertTrue(ShoppingEngine.calculate(result,ShoppingState()).total.signum()>0)
+    }
+    @Test fun paintReoptimizesAfterCombining(){
+        fun d(id:String)=Demand(id,"r",id,Material.PAINT,"White",Measure.L,b("1.2"),
+            listOf(Pack(b("1"),b("10")),Pack(b("3"),b("15"))),"white")
+        val src=SourceResult(listOf(d("a"),d("b")),emptyList())
+        val s=ShoppingState(edits=mapOf("a" to ItemEdit("","sku"),"b" to ItemEdit("","sku")))
+        val r=ShoppingEngine.calculate(src,s)
+        assertEquals(b("15"),r.total);assertEquals(0,b("3").compareTo(r.rows.single().purchased))
+    }
+    @Test fun pruningRemovesObsoleteInventoryAndSourceEdits(){
+        val r=ShoppingEngine.calculate(source,ShoppingState())
+        val s=ShoppingState(edits=mapOf("old" to ItemEdit("","old"),"a" to ItemEdit("","")),rows=mapOf("old" to RowEdit(b("9"),true),r.rows.first().id to RowEdit(b("1"),false)))
+        val clean=ShoppingEngine.prune(source,r,s)
+        assertEquals(setOf("a"),clean.edits.keys);assertEquals(setOf(r.rows.first().id),clean.rows.keys)
+    }
+    @Test fun uncalculatedRoomWarningAndRemainingCost(){
+        assertEquals(Issue.NO_CALCULATIONS,DemandEngine.collect(listOf(SourceRoom("r","Kitchen",null,emptyList()))).warnings.single().issue)
+        val row=ShoppingEngine.calculate(source,ShoppingState()).rows.first()
+        val r=ShoppingEngine.calculate(source,ShoppingState(rows=mapOf(row.id to RowEdit(acquired=true))))
+        assertEquals(b("40"),r.total);assertEquals(b("20"),r.remainingCost)
     }
 }

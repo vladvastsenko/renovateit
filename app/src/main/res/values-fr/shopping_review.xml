@@ -1,0 +1,4 @@
+<resources>
+    <string name="shop_no_calculations">Aucun calcul enregistré dans la pièce</string>
+    <string name="shop_remaining_cost">Coût restant des achats</string>
+</resources>

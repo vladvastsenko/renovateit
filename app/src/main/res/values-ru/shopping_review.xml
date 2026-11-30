@@ -1,0 +1,4 @@
+<resources>
+    <string name="shop_no_calculations">В помещении нет сохранённых расчётов</string>
+    <string name="shop_remaining_cost">Осталось потратить</string>
+</resources>

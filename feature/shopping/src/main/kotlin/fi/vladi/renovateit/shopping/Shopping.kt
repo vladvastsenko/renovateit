@@ -11,7 +11,7 @@ import java.security.MessageDigest
 
 enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA }
 enum class Measure { PIECE, M2, KG, L }
-enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT }
+enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS }
 data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
     val id get()="$roomId/$kind/$surface"
 }
@@ -21,11 +21,11 @@ data class Pack(val size:BigDecimal,val price:BigDecimal){
     init { require(size.signum()>0 && price.signum()>=0) }
 }
 data class Demand(val id:String,val revision:String,val room:String,val material:Material,val name:String,val unit:Measure,
-    val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST){
+    val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST,val surface:Int?=null){
     init { require(need.signum()>=0 && packs.isNotEmpty()) }
 }
 data class SourceResult(val demands:List<Demand>,val warnings:List<Warning>)
-data class ItemEdit(val name:String="",val sku:String="")
+data class ItemEdit(val name:String="",val sku:String="") { init { require(name.length<=120 && sku.length<=120) } }
 data class RowEdit(val inventory:BigDecimal=BigDecimal.ZERO,val acquired:Boolean=false){
     init { require(inventory.signum()>=0 && inventory<=BigDecimal("1000000000")) }
 }
@@ -42,6 +42,7 @@ data class ShoppingRow(val id:String,val material:Material,val unit:Measure,val 
 }
 data class ShoppingResult(val rows:List<ShoppingRow>,val warnings:List<Warning>){
     val total get()=rows.fold(BigDecimal.ZERO){a,b->a+b.cost}
+    val remainingCost get()=rows.filter{!it.acquired}.fold(BigDecimal.ZERO){a,b->a+b.cost}
 }
 internal fun hash(s:String)=MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}
 private fun canonical(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
@@ -50,7 +51,9 @@ private fun bd(n:Number)=BigDecimal(n.toString())
 object DemandEngine {
     fun collect(rooms:List<SourceRoom>):SourceResult {
         val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>()
-        for(room in rooms)for(c in room.calculations){
+        for(room in rooms){
+            if(room.calculations.isEmpty())warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
+            for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
             try{
                 val p=room.plan?.let(PlanCodec::decode)
@@ -58,7 +61,7 @@ object DemandEngine {
                 val fingerprint=hash(PlanCodec.encode(p))
                 val revision=hash(c.payload)
                 fun add(material:Material,unit:Measure,quantity:BigDecimal,pack:BigDecimal,price:BigDecimal,signature:String,name:String="",suffix:String=material.name){
-                    if(quantity.signum()>0)demands.add(Demand(c.id+"/"+suffix,revision,room.name,material,name,unit,quantity,listOf(Pack(pack,price)),signature))
+                    if(quantity.signum()>0)demands.add(Demand(c.id+"/"+suffix+"/"+revision,revision,room.name,material,name,unit,quantity,listOf(Pack(pack,price)),signature,surface=if(c.kind=="tiles")c.surface else null))
                 }
                 val start=demands.size
                 try{
@@ -99,7 +102,7 @@ object DemandEngine {
                             r.materials.forEachIndexed{i,m->
                                 val a=m.coating
                                 val type=if(a.kind==ProductKind.PAINT)Material.PAINT else Material.PRIMER
-                                if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i",revision,room.name,type,a.name,Measure.L,m.requiredL,
+                                if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i/"+revision,revision,room.name,type,a.name,Measure.L,m.requiredL,
                                     a.cans.map{Pack(BigDecimal.valueOf(it.ml,3),it.price)}.sortedBy{it.size},"${a.rgb}",a.goal))
                             }
                         }
@@ -108,12 +111,15 @@ object DemandEngine {
                 }catch(e:Exception){while(demands.size>start)demands.removeAt(demands.lastIndex);throw e}
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
+        }
         return SourceResult(demands,warnings)
     }
 }
 object ShoppingEngine {
     private fun signature(d:Demand)=listOf(d.material.name,d.unit.name,d.compatibility,d.goal.name,
         d.packs.sortedBy{it.size}.joinToString(";"){canonical(it.size)+":"+canonical(it.price)}).joinToString("|")
+    fun prune(source:SourceResult,result:ShoppingResult,state:ShoppingState):ShoppingState = state.copy(
+        edits=state.edits.filterKeys{key->source.demands.any{it.id==key}},rows=state.rows.filterKeys{key->result.rows.any{it.id==key}})
     fun calculate(source:SourceResult,state:ShoppingState):ShoppingResult{
         val warnings=source.warnings.toMutableList()
         val bySku=source.demands.filter{!state.edits[it.id]?.sku.isNullOrBlank()}.groupBy{state.edits.getValue(it.id).sku.trim()}

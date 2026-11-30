@@ -1,0 +1,4 @@
+<resources>
+    <string name="shop_no_calculations">La habitación no tiene cálculos guardados</string>
+    <string name="shop_remaining_cost">Coste de compra restante</string>
+</resources>
