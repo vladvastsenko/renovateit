@@ -61,7 +61,7 @@ private fun fetchProduct(page:OfficialPage):ImportedProduct{
 }
 private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
     val url=requireNotNull(OfficialProductSource.listing(brand,page))
-    val (_,html)=fetchHtml(url){error("Listing redirect unsupported")}
+    val (_,html)=fetchHtml(url){next->OfficialProductSource.listingRedirect(brand,url,next)}
     return OfficialProductSource.links(brand,url,html)
 }
 @Composable internal fun OfficialImportButton(kind:CatalogKind,enabled:Boolean,onImport:(ImportedProduct)->Unit){

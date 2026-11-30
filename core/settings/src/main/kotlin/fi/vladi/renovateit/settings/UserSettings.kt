@@ -10,8 +10,8 @@ import fi.vladi.renovateit.math.CatalogCodec
 private val Context.settingsStore by preferencesDataStore("renovateit_settings")
 enum class UnitSystem { METRIC, IMPERIAL }
 data class UserSettings(val language: String = "en", val chosen: Boolean = false, val units: UnitSystem = UnitSystem.METRIC, val guideDismissed:Boolean=false)
-class SettingsRepository(context: Context) {
-    private val store = context.applicationContext.settingsStore
+class SettingsRepository internal constructor(private val store:androidx.datastore.core.DataStore<Preferences>) {
+    constructor(context:Context):this(context.applicationContext.settingsStore)
     companion object {
         val languages = linkedMapOf("en" to "English", "fi" to "Suomi", "ru" to "Русский",
             "et" to "Eesti", "sv" to "Svenska", "nb" to "Norsk", "da" to "Dansk",

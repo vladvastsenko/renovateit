@@ -53,6 +53,14 @@ object OfficialProductSource {
             OfficialBrand.RASCH->"https://rasch.de/Inspirationen/Classic-Chic/"+if(page==1)""else "?p="+page
         }
     }
+    /** Allow only canonical same-listing HTTPS redirects; never follow another host or arbitrary route. */
+    fun listingRedirect(brand:OfficialBrand,start:String,next:String):String{
+        require((1..100).any{listing(brand,it)==start})
+        val a=URI(start);val b=URI(next)
+        require(b.scheme=="https"&&b.host?.lowercase(Locale.ROOT) in brand.hosts&&b.port==-1&&b.userInfo==null)
+        require(a.path.trimEnd('/')==b.path.trimEnd('/')&&a.rawQuery==b.rawQuery&&b.fragment==null)
+        return b.toASCIIString()
+    }
     fun links(brand:OfficialBrand,base:String,html:String):List<OnlineProductLink>{
         require(html.length in 1..4_000_000)
         require((1..100).any{listing(brand,it)==base})

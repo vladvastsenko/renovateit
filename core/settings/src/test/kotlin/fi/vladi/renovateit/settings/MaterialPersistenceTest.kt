@@ -1,0 +1,36 @@
+package fi.vladi.renovateit.settings
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import fi.vladi.renovateit.math.*
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+class MaterialPersistenceTest {
+    @Test fun savesAllMaterialsAcrossReopen()=runBlocking{
+        val dir=kotlin.io.path.createTempDirectory("renovateit-materials").toFile()
+        val file=File(dir,"materials.preferences_pb")
+        var scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+        try{
+            fun repo()=SettingsRepository(PreferenceDataStoreFactory.create(scope=scope){file})
+            val first=repo()
+            val cards=(1..8).map{CatalogMaterial("tile-$it",CatalogKind.TILE,"Tile $it",width="200",length="400",pack="8")}+
+                (1..7).map{CatalogMaterial("paper-$it",CatalogKind.WALLPAPER,"Paper $it",width="530",length="10050")}+
+                (1..4).map{CatalogMaterial("paint-$it",CatalogKind.PAINT,"Paint $it",volume="9",rate="10")}+
+                CatalogMaterial("draft",CatalogKind.TILE,"Imported without package",width="600",length="600",pack="")
+            for(v in cards)first.saveMaterial(v)
+            first.chooseLanguage("ru")
+            assertEquals(cards,first.catalogSnapshot())
+            scope.coroutineContext[Job]!!.cancelAndJoin()
+            scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+            val second=repo()
+            assertEquals(cards,second.catalogSnapshot())
+            val completed=cards.last().copy(pack="4")
+            second.saveMaterial(completed)
+            assertEquals(cards.dropLast(1)+completed,second.catalogSnapshot())
+            second.deleteMaterial("tile-1")
+            assertEquals(cards.size-1,second.catalogSnapshot().size)
+        }finally{scope.coroutineContext[Job]!!.cancelAndJoin();dir.deleteRecursively()}
+    }
+}
