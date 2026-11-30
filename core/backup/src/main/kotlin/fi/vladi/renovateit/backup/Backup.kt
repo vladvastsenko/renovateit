@@ -43,7 +43,7 @@ object BackupArchive {
             "waterproofing"->fi.vladi.renovateit.tiles.WaterproofCodec.decode(c.payload)
             "tiles"->TileSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice)}
             "flooring"->FloorSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice,it.underlayPackM2,it.underlayPrice,it.skirtingPrice)}
-            "wallpaper"->PaperSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.rollPrice,it.glueGramsM2,it.gluePackKg,it.gluePrice)}
+            "wallpaper"->PaperSavedCodec.decodeAll(c.payload).forEach{v->v.spec.let{decimal(it.reserve,it.rollPrice,it.glueGramsM2,it.gluePackKg,it.gluePrice)}}
             "painting"->PaintSavedCodec.decode(c.payload).coatings.forEach{v->decimal(v.rate,v.reserve);v.cans.forEach{decimal(it.price)}}
             else->error("Unsupported calculation")
         }

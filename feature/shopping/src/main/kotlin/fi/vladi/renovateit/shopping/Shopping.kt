@@ -123,16 +123,19 @@ object DemandEngine {
                             register(listOf(-2))
                         }
                         "wallpaper"->{
-                            val v=PaperSavedCodec.decode(c.payload)
+                            val groups=PaperSavedCodec.decodeAll(c.payload)
+                            for(v in groups){
                             if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
                             // A saved room's remnants have no project-wide inventory identity.
                             // Recompute without them rather than consuming the same remainder twice.
                             val s=v.spec.copy(existing=emptyList())
                             if(v.spec.existing.isNotEmpty())warnings.add(Warning(c.id,Issue.LOCAL_REMNANTS))
                             val r=WallpaperEngine.calculate(p,s,v.walls)
-                            add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}")
-                            if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue")
+                            val suffix=if(groups.size==1)""else "-"+v.walls.min()
+                            add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}",suffix=Material.PAPER.name+suffix)
+                            if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue",suffix=Material.GLUE.name+suffix)
                             register(v.walls)
+                            }
                         }
                         "painting"->{
                             val v=PaintSavedCodec.decode(c.payload)

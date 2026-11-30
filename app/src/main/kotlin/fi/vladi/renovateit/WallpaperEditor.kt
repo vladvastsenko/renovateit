@@ -201,7 +201,11 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     fun save(){
         val id=roomId?:return;val p=room?:return;val result=r?:return
         busy=true;scope.launch{
-            try{repository.saveRoomCalculation(id,"wallpaper",PaperSavedCodec.encode(SavedPaper(result.spec,result.walls.map{it.index},PaperSavedCodec.fingerprint(p))));notice=4}
+            try{
+                val previous=repository.loadRoomCalculation(id,"wallpaper")?.let(PaperSavedCodec::decodeAll).orEmpty()
+                val next=SavedPaper(result.spec,result.walls.map{it.index},PaperSavedCodec.fingerprint(p))
+                repository.saveRoomCalculation(id,"wallpaper",PaperSavedCodec.encodeAll(PaperSavedCodec.assign(previous,next)));notice=4
+            }
             catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
     }
@@ -210,7 +214,10 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         busy=true;scope.launch{
             try{val raw=repository.loadRoomCalculation(id,"wallpaper")
                 if(raw==null){notice=2;return@launch}
-                val saved=PaperSavedCodec.decode(raw);apply(saved.spec);selected=ArrayList(saved.walls.filter{it in p.vertices.indices})
+                val groups=PaperSavedCodec.decodeAll(raw)
+                val saved=groups.firstOrNull{initialSurface>=0&&initialSurface in it.walls}
+                    ?:groups.firstOrNull{it.walls.any{wall->wall in selected}}?:groups.first()
+                apply(saved.spec);selected=ArrayList(saved.walls.filter{it in p.vertices.indices})
                 variants=emptyList();params=true;notice=if(saved.hash==PaperSavedCodec.fingerprint(p))1 else 3
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }

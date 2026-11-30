@@ -74,8 +74,7 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                         add(FLOOR,name,r.pieces.map{p->floorShape(p.shape,if(p.short||p.narrow)narrowColor else if(p.row%2==0)0xffc7a781.toInt() else 0xffddc5a5.toInt())})
                     }
                 }
-                "wallpaper"->{
-                    val s=PaperSavedCodec.decode(entry.payload)
+                "wallpaper"->for(s in PaperSavedCodec.decodeAll(entry.payload)){
                     if(s.hash==hash){
                         val r=WallpaperEngine.calculate(plan,s.spec,s.walls)
                         val rolls=r.rolls.flatMap{it.cuts}.associateBy{it.piece}

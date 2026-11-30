@@ -16,6 +16,27 @@ object PaperSavedCodec {
             s.topTrim,s.bottomTrim,s.firstPhase,s.rollPhase,s.horizontalShift,s.reserve.toPlainString(),s.rollPrice.toPlainString(),
             s.glueGramsM2.toPlainString(),s.gluePackKg.toPlainString(),s.gluePrice.toPlainString(),s.existing.joinToString(";"){"${it.length},${it.phase}"}).joinToString("|")
     }
+    /** Keep independent product groups, each owning a disjoint set of wall indices.
+     * Single-group records retain the original format for backward compatibility. */
+    fun encodeAll(groups:List<SavedPaper>):String{
+        require(groups.size in 1..128)
+        val walls=groups.flatMap{it.walls}
+        require(walls.distinct().size==walls.size)
+        return (if(groups.size==1)encode(groups.single())else "3\n"+groups.joinToString("\n",transform=::encode)).also{require(it.length<=64000)}
+    }
+    fun decodeAll(raw:String):List<SavedPaper>{
+        require(raw.length<=64000)
+        if(!raw.startsWith("3\n"))return listOf(decode(raw))
+        return raw.lineSequence().drop(1).map(::decode).toList().also{encodeAll(it)}
+    }
+    /** A new assignment replaces only the selected walls, not other products. */
+    fun assign(previous:List<SavedPaper>,next:SavedPaper):List<SavedPaper>{
+        val retained=previous.mapNotNull{old->
+            val walls=old.walls.filterNot{it in next.walls}
+            if(walls.isEmpty())null else old.copy(walls=walls)
+        }
+        return (retained+next).sortedBy{it.walls.min()}.also{encodeAll(it)}
+    }
     fun decode(raw:String):SavedPaper {
         require(raw.length<=8192)
         val a=raw.split('|');require((a.size==19 && a[0]=="1")||(a.size==20 && a[0]=="2"))

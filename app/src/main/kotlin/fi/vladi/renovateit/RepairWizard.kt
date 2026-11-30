@@ -185,7 +185,7 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
             "flooring"->FloorSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(-1,when(s.spec.material){
                 FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl
             }))}
-            "wallpaper"->PaperSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.walls.map{SurfaceFinish(it,R.string.wallpaper)}}
+            "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper)}}
             "painting"->PaintSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{c->
                 c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.displayName,c.rgb)}
             }}

@@ -56,6 +56,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var openings by rememberSaveable(units){mutableStateOf("")}
     var exclude by rememberSaveable{mutableStateOf(false)}
     var records by rememberSaveable(roomId){mutableStateOf<List<String>>(arrayListOf())}
+    var initialLoaded by rememberSaveable(roomId){mutableStateOf(false)}
     var editIndex by rememberSaveable{mutableIntStateOf(-2)}
     var result by remember{mutableStateOf<PaintResult?>(null)}
     var resultPlan by remember{mutableStateOf<RoomPlan?>(null)}
@@ -142,7 +143,18 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,"PDF")}
     val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")){export(it,"PNG")}
     val jpg=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")){export(it,"JPG")}
-    LaunchedEffect(roomId){if(roomId!=null)try{room=repository.loadPlan(roomId);loaded=true}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
+    LaunchedEffect(roomId){if(roomId!=null)try{
+        room=repository.loadPlan(roomId)
+        if(!initialLoaded){
+            repository.loadRoomCalculation(roomId,"painting")?.let{raw->
+                val saved=PaintSavedCodec.decode(raw)
+                records=ArrayList(saved.coatings.map(PaintSavedCodec::encodeCoating));exclude=saved.excludeCeilingObstacles
+                notice=if(room?.let{PaintSavedCodec.fingerprint(it)}==saved.hash)1 else 3
+            }
+            initialLoaded=true
+        }
+        loaded=true
+    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
     fun plan():RoomPlan{
         if(roomId!=null)return requireNotNull(room)
         val x=pl(w,units);val y=pl(d,units);val z=pl(h,units);require(x>0&&y>0&&z>0)

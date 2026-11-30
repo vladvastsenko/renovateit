@@ -79,7 +79,8 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 }
                 "wallpaper"->{
                     val title=name+" · "+label(R.string.wallpaper)
-                    val s=decode(title){PaperSavedCodec.decode(entry.payload)}?:continue
+                    val groups=decode(title){PaperSavedCodec.decodeAll(entry.payload)}?:continue
+                    for(s in groups){
                     if(s.hash!=hash){warning(title,true);continue}
                     val r=decode(title){WallpaperEngine.calculate(plan,s.spec,s.walls)}?:continue
                     val rows=listOf(label(R.string.paper_roll_width)+" × "+label(R.string.paper_roll_length)+": "+dim(r.spec.width)+" × "+dim(r.spec.rollLength)+" "+unit,
@@ -89,6 +90,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                     val wallLabel=wall(0).substringBeforeLast('1').trim()
                     val legend=label(R.string.paper_legend)+" · "+label(R.string.paper_phase_marks)
                     for(v in r.walls)page{drawPaperPage(it,r,v,title,wallLabel,rows,legend,w,h)}
+                    }
                 }
                 "painting"->{
                     val title=name+" · "+label(R.string.paint)
