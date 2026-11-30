@@ -34,6 +34,7 @@ import fi.vladi.renovateit.tiles.*
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
 import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.math.CatalogKind
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -282,6 +283,11 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     }
                 }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
+                CatalogPicker(setOf(CatalogKind.TILE),!busy){v->
+                    tileW=catalogDimension(v.width,units);tileH=catalogDimension(v.length,units)
+                    pack=v.pack;price=v.price
+                    if(wetPlan!=null)wetReview=true
+                }
                 Field(tileW,{if(tileW!=it && wetPlan!=null)wetReview=true;tileW=it},R.string.tile_width,!busy);Field(tileH,{if(tileH!=it && wetPlan!=null)wetReview=true;tileH=it},R.string.tile_height,!busy)
                 Field(joint,{if(joint!=it && wetPlan!=null)wetReview=true;joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 if(wallMode){

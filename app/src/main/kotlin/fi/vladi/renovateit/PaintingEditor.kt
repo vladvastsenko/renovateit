@@ -30,6 +30,7 @@ import fi.vladi.renovateit.painting.*
 import fi.vladi.renovateit.painting.Surface as PaintSurface
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.math.CatalogKind
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -270,6 +271,12 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
+            CatalogPicker(setOf(if(kind==ProductKind.PAINT.name)CatalogKind.PAINT else CatalogKind.PRIMER)){v->
+                name=v.displayName.take(120);rgb=v.color.removePrefix("#").ifBlank{"FFFFFF"}
+                shadeBrand="";shadeCode="";shadeName=""
+                rate=v.rate;rateUnit=RateUnit.M2_PER_L.name
+                packageVolumes=arrayListOf(v.volume);packagePrices=arrayListOf(v.price)
+            }
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
             OutlinedButton(onClick={paletteOpen=true}){Text(stringResource(R.string.palette_title))}
             if(shadeBrand.isNotEmpty())Text("$shadeBrand · $shadeCode · $shadeName")

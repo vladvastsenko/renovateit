@@ -16,6 +16,11 @@ class BackupTest{
     private val data=BackupData(BackupSettings("ru",true,"METRIC"),listOf(BackupProject("p","Квартира",1,2,true,listOf(BackupRoom("r","Кухня",PlanCodec.encode(plan),listOf(tile),listOf(BackupHistory(tile,3)))),"1")))
     private fun file(block:(File)->Unit){val f=File.createTempFile("backup",".zip");try{block(f)}finally{f.delete()}}
     private fun rejected(action:()->Unit){try{action();fail("Accepted invalid archive")}catch(_:Exception){}}
+    @Test fun catalogRoundTrip()=file{f->
+        val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
+        val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))
+        BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))
+    }
     @Test fun roundTrip()=file{f->BackupArchive.write(data,f.outputStream());assertEquals(data,BackupArchive.read(f))}
     @Test fun emptyProjects()=file{f->val d=data.copy(projects=emptyList());BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))}
     @Test fun truncation()=file{f->BackupArchive.write(data,f.outputStream());val b=f.readBytes();f.writeBytes(b.copyOf(b.size-30));rejected{BackupArchive.read(f)}}

@@ -33,6 +33,7 @@ import fi.vladi.renovateit.flooring.*
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
 import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.math.CatalogKind
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -226,6 +227,10 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     FilterChip(selected=pattern==FloorPattern.HERRINGBONE.name,onClick={pattern=FloorPattern.HERRINGBONE.name},label={Text(stringResource(R.string.tile_herringbone))},enabled=!busy&&connection==Connection.GLUE.name)
                 }
                 Text(stringResource(R.string.floor_compatibility),style=MaterialTheme.typography.bodySmall)
+                CatalogPicker(setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL),!busy){v->
+                    material=v.kind.name
+                    values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}
+                }
                 val labels=listOf(R.string.tile_surface_w,R.string.tile_surface_h,R.string.floor_board_length,R.string.tile_width,R.string.floor_gap,R.string.tile_kerf,R.string.floor_min_end,R.string.floor_min_width,R.string.floor_min_stagger,R.string.floor_offset,R.string.tile_angle,R.string.tile_shift_x,R.string.tile_shift_y,R.string.floor_per_pack,R.string.tile_reserve,R.string.tile_price,R.string.floor_underlay_pack,R.string.floor_underlay_price,R.string.floor_skirting_length,R.string.floor_skirting_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue

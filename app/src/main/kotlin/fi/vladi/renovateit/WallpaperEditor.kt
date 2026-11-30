@@ -33,6 +33,7 @@ import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.wallpaper.*
 import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.math.CatalogKind
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -234,6 +235,11 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 }
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=reverse,onCheckedChange={reverse=it},enabled=!busy&&match==Match.FREE.name);Text(stringResource(R.string.paper_reverse))}
                 Text(stringResource(R.string.paper_assumptions),style=MaterialTheme.typography.bodySmall)
+                CatalogPicker(setOf(CatalogKind.WALLPAPER),!busy){v->
+                    match=when{v.repeat.toBigDecimal().signum()==0->Match.FREE.name;v.offset.toBigDecimal().signum()>0->Match.OFFSET.name;else->Match.STRAIGHT.name}
+                    reverse=false;existing=""
+                    values=ArrayList(values).also{it[2]=catalogDimension(v.width,units);it[3]=catalogDimension(v.length,units);it[4]=catalogDimension(v.repeat,units);it[5]=catalogDimension(v.offset,units);it[8]="0";it[9]="0";it[12]=v.price}
+                }
                 val labels=listOf(R.string.tile_surface_w,R.string.tile_surface_h,R.string.paper_roll_width,R.string.paper_roll_length,R.string.paper_repeat,R.string.paper_drop,R.string.paper_top_trim,R.string.paper_bottom_trim,R.string.paper_first_phase,R.string.paper_roll_phase,R.string.tile_shift_x,R.string.tile_reserve,R.string.paper_roll_price,R.string.paper_glue_rate,R.string.paper_glue_pack,R.string.paper_glue_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
