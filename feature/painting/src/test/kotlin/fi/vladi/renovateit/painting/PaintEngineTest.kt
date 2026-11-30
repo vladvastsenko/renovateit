@@ -1,0 +1,77 @@
+package fi.vladi.renovateit.painting
+import fi.vladi.renovateit.geometry.*
+import java.math.BigDecimal
+import org.junit.Assert.*
+import org.junit.Test
+class PaintEngineTest {
+    private fun d(s:String)=BigDecimal(s)
+    private val cans=listOf(Can(1000,d("10")),Can(3000,d("22")),Can(5000,d("30")))
+    private val plan=RoomPlan.rectangle(4_000_000,3_000_000,2_500_000)
+    private val c=Coating("White",0xffffff,ProductKind.PAINT,listOf(0),2,d("10"),RateUnit.M2_PER_L,d("10"),cans,Goal.COST)
+    @Test fun coverageAndReserve(){
+        val r=PaintEngine.calculate(plan,listOf(c)).materials.single()
+        assertEquals(10.0,r.areaM2.toDouble(),1e-10)
+        assertEquals(d("2.000000"),r.baseL);assertEquals(d("2.200000"),r.requiredL)
+        assertEquals(3000L,r.purchase.purchasedMl);assertEquals(d("22"),r.purchase.cost)
+    }
+    @Test fun reciprocalRate(){
+        val a=PaintEngine.calculate(plan,listOf(c)).materials.single()
+        val b=PaintEngine.calculate(plan,listOf(c.copy(unit=RateUnit.L_PER_M2,rate=d("0.1")))).materials.single()
+        assertEquals(a.requiredL,b.requiredL)
+    }
+    @Test fun doorWindowUnion(){
+        val p=plan.copy(openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR),
+            Opening(0,500_000,1_000_000,0,2_000_000,OpeningKind.WINDOW)))
+        assertEquals(7.0,PaintEngine.surfaces(p).first().areaM2.toDouble(),1e-9)
+    }
+    @Test fun ceilingObstaclePolicy(){
+        val p=plan.copy(obstacles=listOf(Obstacle(1_000_000,1_000_000,1_000_000,1_000_000)))
+        assertEquals(12.0,PaintEngine.surfaces(p).last().areaM2.toDouble(),1e-9)
+        assertEquals(11.0,PaintEngine.surfaces(p,true).last().areaM2.toDouble(),1e-9)
+    }
+    @Test fun differentProductsAndColors(){
+        val r=PaintEngine.calculate(plan,listOf(c,c.copy(name="Blue",rgb=0x0000ff,surfaces=listOf(1)),c.copy(name="Primer",kind=ProductKind.PRIMER,surfaces=listOf(0,1,-1),coats=1)))
+        assertEquals(3,r.materials.size)
+        assertEquals(29.5,r.materials.last().areaM2.toDouble(),1e-9)
+    }
+    @Test(expected=IllegalArgumentException::class) fun duplicatePaint(){PaintEngine.calculate(plan,listOf(c,c.copy(name="Other")))}
+    @Test fun costVsRemainder(){
+        val choices=listOf(Can(1000,d("10")),Can(5000,d("15")))
+        val cost=CanOptimizer.optimize(d("2.0"),choices,Goal.COST)
+        val waste=CanOptimizer.optimize(d("2.0"),choices,Goal.REMAINDER)
+        assertEquals(5000L,cost.purchasedMl);assertEquals(d("15"),cost.cost)
+        assertEquals(2000L,waste.purchasedMl);assertEquals(d("20"),waste.cost)
+    }
+    @Test fun exactCombination(){
+        val r=CanOptimizer.optimize(d("7.01"),cans,Goal.COST)
+        assertEquals(8000L,r.purchasedMl);assertEquals(d("52"),r.cost)
+        assertEquals(listOf(3000L,5000L),r.counts.map{it.can.ml})
+    }
+    @Test fun zeroAndSubMl(){
+        assertEquals(0L,CanOptimizer.optimize(d("0"),cans,Goal.COST).purchasedMl)
+        assertEquals(1000L,CanOptimizer.optimize(d("0.000001"),cans,Goal.COST).purchasedMl)
+    }
+    @Test fun fractionalPricesAndZeroPrice(){
+        val a=listOf(Can(750,d("4.99")),Can(2000,d("0")))
+        val r=CanOptimizer.optimize(d("2.1"),a,Goal.COST)
+        assertEquals(4000L,r.purchasedMl);assertEquals(0,r.cost.signum())
+    }
+    @Test fun exhaustiveSmallCases(){
+        val random=java.util.Random(8)
+        repeat(40){
+            val a=listOf(Can(1000,d((1+random.nextInt(9)).toString())),Can(2000,d((1+random.nextInt(9)).toString())),Can(3000,d((1+random.nextInt(9)).toString())))
+            val need=1+random.nextInt(7)
+            val candidates=mutableListOf<Pair<Int,BigDecimal>>()
+            for(i in 0..9)for(j in 0..9)for(k in 0..9){
+                val v=i+2*j+3*k
+                if(v>=need)candidates.add(v to (a[0].price*BigDecimal(i)+a[1].price*BigDecimal(j)+a[2].price*BigDecimal(k)))
+            }
+            for(goal in Goal.entries){
+                val expected=candidates.minWith(if(goal==Goal.COST)compareBy<Pair<Int,BigDecimal>>{it.second}.thenBy{it.first}else compareBy<Pair<Int,BigDecimal>>{it.first}.thenBy{it.second})
+                val r=CanOptimizer.optimize(BigDecimal(need),a,goal)
+                assertEquals(expected.first*1000L,r.purchasedMl);assertEquals(expected.second,r.cost)
+            }
+        }
+    }
+    @Test(expected=IllegalArgumentException::class) fun limit(){CanOptimizer.optimize(d("100000"),listOf(Can(1,d("1"))),Goal.COST)}
+}
