@@ -237,6 +237,8 @@ private enum class Screen(val title: Int) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var copying by rememberSaveable { mutableStateOf<String?>(null) }
+    var asTemplate by rememberSaveable { mutableStateOf(false) }
     fun perform(action: suspend () -> Unit) {
         scope.launch { try { action() } catch (e: CancellationException) { throw e } catch (_: Exception) { onError() } }
     }
