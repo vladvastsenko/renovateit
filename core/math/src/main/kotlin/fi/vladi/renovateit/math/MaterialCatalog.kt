@@ -45,7 +45,7 @@ data class CatalogMaterial(
     val displayName get()=listOf(brand,name).filter{it.isNotBlank()}.joinToString(" · ")
 }
 object CatalogCodec {
-    const val MAX=200
+    const val MAX=5000
     const val MAX_LENGTH=3_500_000
     private fun e(s:String)=Base64.getUrlEncoder().withoutPadding().encodeToString(s.toByteArray(Charsets.UTF_8))
     private fun d(s:String)=String(Base64.getUrlDecoder().decode(s),Charsets.UTF_8)

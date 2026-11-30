@@ -116,6 +116,7 @@ private enum class Screen(val title: Int) {
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
     var shoppingOrigin by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     val page = Screen.valueOf(screen)
+    val catalogBack=remember{arrayOfNulls<()->Boolean>(1)}
     var guideSkipped by rememberSaveable{mutableStateOf(false)}
     var guideReturn by rememberSaveable{mutableStateOf(Screen.ADVANCED.name)}
     val scope = rememberCoroutineScope()
@@ -145,6 +146,7 @@ private enum class Screen(val title: Int) {
     fun open(target: Screen) { screen = target.name }
     fun back() {
         if(pdfBusy)return
+        if(page==Screen.MATERIALS&&catalogBack[0]?.invoke()==true)return
         if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR) && editorBusy) return
         when (page) {
             Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS -> open(Screen.ADVANCED)
@@ -205,7 +207,7 @@ private enum class Screen(val title: Int) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
                 Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
-                Screen.MATERIALS -> MaterialCatalogScreen(preferences)
+                Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { if(it==Screen.MANUAL)guideReturn=Screen.ADVANCED.name;open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,photoStart,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName

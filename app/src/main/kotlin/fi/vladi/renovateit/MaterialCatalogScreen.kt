@@ -89,42 +89,74 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     }
 }
-@Composable internal fun MaterialCatalogScreen(repo:SettingsRepository){
+@Composable internal fun MaterialCatalogScreen(repo:SettingsRepository,onBackHandler:((()->Boolean)?)->Unit){
     val values by repo.materials.collectAsState(initial=emptyList())
     val scope=rememberCoroutineScope()
+    var category by rememberSaveable{mutableStateOf<String?>(null)}
     var query by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf<String?>(null)}
     var newCode by rememberSaveable{mutableStateOf("")}
     var failure by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
+    val k=category?.let(CatalogKind::valueOf)
+    fun back():Boolean{
+        if(busy)return true
+        if(removeId!=null){removeId=null;return true}
+        if(editId!=null){editId=null;failure=false;return true}
+        if(category!=null){category=null;query="";failure=false;return true}
+        return false
+    }
+    SideEffect{onBackHandler(::back)}
+    DisposableEffect(Unit){onDispose{onBackHandler(null)}}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
-        r.contents?.let{code->failure=false;val existing=values.firstOrNull{it.barcode==code};newCode=if(existing==null)code else "";editId=existing?.id?:""}
-    }
-    Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-        Text(stringResource(R.string.catalog_note),style=MaterialTheme.typography.bodySmall)
-        Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-        OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-        OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
-        if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            val filtered=values.filter{(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
-            if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
-            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
+        r.contents?.let{code->
+            failure=false
+            val existing=values.firstOrNull{it.barcode==code}
+            if(existing!=null)category=existing.kind.name
+            newCode=if(existing==null)code else "";editId=existing?.id?:""
         }
     }
-    editId?.let{id->
+    val id=editId
+    if(id!=null&&k!=null){
         val initial=values.firstOrNull{it.id==id}
-        if(id.isEmpty()||initial!=null)CatalogEdit(initial,newCode,CatalogKind.entries.toSet(),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} }){v->
-            busy=true;failure=false
-            scope.launch{try{repo.saveMaterial(v);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+        if(id.isEmpty()||initial!=null)key(id,k){
+            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} },fullPage=true){v->
+                busy=true;failure=false
+                scope.launch{try{repo.saveMaterial(v);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+            }
+        }
+    }else if(k==null){
+        LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            items(CatalogKind.entries){kind->
+                OutlinedCard(onClick={category=kind.name;query="";failure=false},modifier=Modifier.fillMaxWidth()){
+                    Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+                        Text(stringResource(kindLabel(kind)),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+                        Text(values.count{it.kind==kind}.toString(),style=MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.width(10.dp));Text("›")
+                    }
+                }
+            }
+        }
+    }else{
+        Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
+            Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+            OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
+            if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                val filtered=values.filter{it.kind==k&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
+                if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
+                items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
+            }
         }
     }
-    removeId?.let{id->AlertDialog(onDismissRequest={removeId=null},title={Text(stringResource(R.string.delete))},
-        text={Text(values.firstOrNull{it.id==id}?.displayName.orEmpty())},
+    removeId?.let{rid->AlertDialog(onDismissRequest={removeId=null},title={Text(stringResource(R.string.delete))},
+        text={Text(values.firstOrNull{it.id==rid}?.displayName.orEmpty())},
         confirmButton={TextButton(onClick={removeId=null;busy=true;scope.launch{
-            try{repo.deleteMaterial(id);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}
+            try{repo.deleteMaterial(rid);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}
         }}){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={removeId=null}){Text(stringResource(R.string.cancel))}})}
 }
 
@@ -177,7 +209,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,save:(CatalogMaterial)->Unit){
+@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf((initial?.kind?:suggestedKind?.let(CatalogKind::valueOf)?.takeIf{it in allowed}?:allowed.first()).name)}
     var name by rememberSaveable{mutableStateOf(initial?.name.orEmpty())}
@@ -205,9 +237,10 @@ private fun thumbnail(bitmap:Bitmap):String{
     }
     val k=CatalogKind.valueOf(kind)
     fun decimal(v:String)=DecimalInput.parse(v).stripTrailingZeros().toPlainString()
-    AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text={
-        Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
+    val fields:@Composable ()->Unit={
+        Column(Modifier.then(if(fullPage)Modifier.fillMaxWidth() else Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp)).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
+            if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             ManufacturerPicker(setOf(k),!busy){brand=it}
@@ -243,7 +276,8 @@ private fun thumbnail(bitmap:Bitmap):String{
             if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             if(remove!=null)TextButton(enabled=!busy,onClick=remove){Text(stringResource(R.string.delete))}
         }
-    },confirmButton={TextButton(enabled=!busy,onClick={
+    }
+    fun submit(){
         try{
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
             val v=CatalogMaterial(id,k,name.trim(),brand.trim(),code.trim(),color.trim(),
@@ -253,5 +287,14 @@ private fun thumbnail(bitmap:Bitmap):String{
                 if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo)
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
-    }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
+    }
+    if(fullPage){
+        Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Box(Modifier.weight(1f)){fields()}
+            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            Button(enabled=!busy,onClick=::submit,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))}
+        }
+    }else AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text=fields,
+        confirmButton={TextButton(enabled=!busy,onClick=::submit){Text(stringResource(R.string.save))}},
+        dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
 }
