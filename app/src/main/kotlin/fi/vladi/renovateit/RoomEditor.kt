@@ -112,6 +112,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             Text(stringResource(R.string.floor_area) + ": " + nf.format(metrics.netFloorM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.wall_area) + ": " + nf.format(metrics.netWallM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.perimeter) + ": " + nf.format(metrics.perimeterM*(if(imperial) 3.280839895 else 1.0)) + if(imperial) " ft" else " m")
+            OpeningManager(current,units,!busy,0){persist(it)}
             PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth()) { index, point ->
                 val updated = current.vertices.toMutableList()
                 updated[index] = point
@@ -263,20 +264,24 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,initialEdge:Int=0,onAdd:(RoomPlan)->Unit) {
-    var edge by rememberSaveable { mutableIntStateOf(initialEdge.coerceIn(plan.vertices.indices)) }
-    var a by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 100_000,units)) }
-    var b by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 900_000,units)) }
-    var c by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 300_000 else if(kind==1) 0 else 900_000,units)) }
-    var d by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 300_000 else if(kind==1) 2100_000 else 1000_000,units)) }
+@Composable internal fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,initialEdge:Int=0,editIndex:Int?=null,onAdd:(RoomPlan)->Unit) {
+    val old=editIndex?.let{plan.openings.getOrNull(it)}
+    var edge by rememberSaveable { mutableIntStateOf((old?.edge?:initialEdge).coerceIn(plan.vertices.indices)) }
+    var a by rememberSaveable { mutableStateOf(writeLength(old?.offset?:if(kind==3) 500_000 else 100_000,units)) }
+    var b by rememberSaveable { mutableStateOf(writeLength(old?.width?:if(kind==3) 500_000 else 900_000,units)) }
+    var c by rememberSaveable { mutableStateOf(writeLength(old?.sill?:if(kind==3) 300_000 else if(kind==1) 0 else 900_000,units)) }
+    var d by rememberSaveable { mutableStateOf(writeLength(old?.height?:if(kind==3) 300_000 else if(kind==1) 2100_000 else 1000_000,units)) }
     var invalid by remember { mutableStateOf(false) }
-    val title=when(kind){1->R.string.room_add_door;2->R.string.room_add_window;else->R.string.room_add_obstacle}
+    val title=if(editIndex!=null)R.string.room_edit_opening else when(kind){1->R.string.room_add_door;2->R.string.room_add_window;else->R.string.room_add_obstacle}
     AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(title))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
             if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
-            if(kind!=3) FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                for(i in plan.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i},label={Text(stringResource(R.string.tile_wall,i+1))})
+            if(kind!=3){
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    for(i in plan.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i},label={Text(stringResource(R.string.tile_wall,i+1))})
+                }
+                Text(stringResource(R.string.tile_wall,edge+1)+" · "+writeLength(RoomGeometry.edgeLength(plan,edge).toLong(),units)+" × "+writeLength(plan.wallHeight,units),style=MaterialTheme.typography.bodySmall)
             }
             OutlinedTextField(a,{a=it},label={Text(if(kind==3) "X" else stringResource(R.string.room_offset))},singleLine=true)
             OutlinedTextField(b,{b=it},label={Text(if(kind==3) "Y" else stringResource(R.string.tile_surface_w))},singleLine=true)
@@ -287,8 +292,58 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         try {
             fun n(v:String)=readLength(v,units)
             val next=if(kind==3) plan.copy(obstacles=plan.obstacles+Obstacle(n(a),n(b),n(c),n(d))) else
-                plan.copy(openings=plan.openings+Opening(edge,n(a),n(b),if(kind==1) 0 else n(c),n(d),if(kind==1) OpeningKind.DOOR else OpeningKind.WINDOW))
+                OpeningEdits.put(plan,editIndex,Opening(edge,n(a),n(b),if(kind==1) 0 else n(c),n(d),if(kind==1) OpeningKind.DOOR else OpeningKind.WINDOW))
             RoomGeometry.metrics(next);onAdd(next)
         } catch(_:Exception){invalid=true}
     }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.cancel))}})
+}
+
+/** A single entry point for doors/windows in both room screens. */
+@Composable internal fun OpeningManager(plan:RoomPlan,units:UnitSystem,enabled:Boolean,initialEdge:Int,onChange:(RoomPlan)->Unit){
+    var open by rememberSaveable{mutableStateOf(false)}
+    var kind by rememberSaveable{mutableIntStateOf(0)}
+    var editIndex by rememberSaveable{mutableIntStateOf(-1)}
+    var deleteIndex by rememberSaveable{mutableIntStateOf(-1)}
+    val unit=if(units==UnitSystem.METRIC)"mm" else "in"
+    fun closeEdit(){kind=0;editIndex=-1}
+    OutlinedButton(enabled=enabled,onClick={open=true},modifier=Modifier.fillMaxWidth()){
+        Text(stringResource(R.string.openings)+" · "+plan.openings.size)
+    }
+    if(open&&kind==0&&deleteIndex<0)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.openings))},text={
+        Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                Button(enabled=enabled&&plan.openings.size<128,onClick={editIndex=-1;kind=1},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_door))}
+                Button(enabled=enabled&&plan.openings.size<128,onClick={editIndex=-1;kind=2},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_window))}
+            }
+            if(plan.openings.isEmpty())Text(stringResource(R.string.room_no_openings))
+            for((i,o) in plan.openings.withIndex()){
+                OutlinedCard(Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(8.dp)){
+                        Text(stringResource(if(o.kind==OpeningKind.DOOR)R.string.room_door else R.string.room_window)+" "+(i+1)+" · "+stringResource(R.string.tile_wall,o.edge+1),style=MaterialTheme.typography.titleMedium)
+                        Text(writeLength(o.width,units)+" × "+writeLength(o.height,units)+" "+unit)
+                        Text(stringResource(R.string.room_offset)+": "+writeLength(o.offset,units)+" "+unit)
+                        if(o.kind==OpeningKind.WINDOW)Text(stringResource(R.string.room_sill)+": "+writeLength(o.sill,units)+" "+unit)
+                        Row{
+                            TextButton(enabled=enabled,onClick={editIndex=i;kind=if(o.kind==OpeningKind.DOOR)1 else 2}){Text(stringResource(R.string.room_edit_opening))}
+                            TextButton(enabled=enabled,onClick={deleteIndex=i}){Text(stringResource(R.string.delete))}
+                        }
+                    }
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.back))}})
+    if(open&&kind!=0)key(kind,editIndex){
+        AddRoomElement(plan,units,kind,{closeEdit()},initialEdge=initialEdge,editIndex=editIndex.takeIf{it>=0}){next->
+            closeEdit();onChange(next)
+        }
+    }
+    if(open&&deleteIndex>=0){
+        val o=plan.openings.getOrNull(deleteIndex)
+        if(o!=null)AlertDialog(onDismissRequest={deleteIndex=-1},title={Text(stringResource(R.string.delete))},text={
+            Text(stringResource(if(o.kind==OpeningKind.DOOR)R.string.room_door else R.string.room_window)+" "+(deleteIndex+1)+" · "+stringResource(R.string.tile_wall,o.edge+1))
+        },confirmButton={TextButton(enabled=enabled,onClick={
+            val next=OpeningEdits.remove(plan,deleteIndex);deleteIndex=-1;onChange(next)
+        }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={deleteIndex=-1}){Text(stringResource(R.string.cancel))}})
+        else LaunchedEffect(deleteIndex){deleteIndex=-1}
+    }
 }

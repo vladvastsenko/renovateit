@@ -15,6 +15,22 @@ class RoomGeometryTest {
     @Test fun overlapObstaclesNotDoubleSubtracted() {
         assertEquals(9.0,RoomGeometry.metrics(rect.copy(obstacles=listOf(Obstacle(0,0,2*m,m),Obstacle(m,0,2*m,m)))).netFloorM2,1e-9)
     }
+    @Test fun openingAddEditDeletePreservesOtherWallsAndCodec(){
+        val door=Opening(0,m,900_000,0,2*m,OpeningKind.DOOR)
+        val window=Opening(2,500_000,1200_000,900_000,m,OpeningKind.WINDOW)
+        val added=OpeningEdits.put(OpeningEdits.put(rect,null,door),null,window)
+        assertEquals(32.0,RoomGeometry.metrics(added).netWallM2,1e-9)
+        val changed=OpeningEdits.put(added,1,window.copy(edge=1,width=m))
+        assertEquals(listOf(door,window.copy(edge=1,width=m)),changed.openings)
+        assertEquals(32.2,RoomGeometry.metrics(changed).netWallM2,1e-9)
+        assertEquals(changed,PlanCodec.decode(PlanCodec.encode(changed)))
+        val removed=OpeningEdits.remove(changed,0)
+        assertEquals(listOf(window.copy(edge=1,width=m)),removed.openings)
+        assertEquals(34.0,RoomGeometry.metrics(removed).netWallM2,1e-9)
+        assertEquals(rect.vertices,removed.vertices)
+        assertTrue(runCatching{OpeningEdits.put(changed,1,window.copy(offset=4*m))}.isFailure)
+        assertEquals(2,changed.openings.size)
+    }
     @Test fun overlappingOpenings() {
         val a=Opening(0,0,2*m,0,m,OpeningKind.DOOR)
         val b=a.copy(offset=m)

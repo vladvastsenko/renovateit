@@ -165,7 +165,12 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             }
             if(selected==-3)Text(stringResource(R.string.room_selected_walls,chosenWalls.size),style=MaterialTheme.typography.bodyMedium)
             if(selected==-3&&chosenWalls.isNotEmpty())TextButton(enabled=!removing,onClick={walls=arrayListOf()}){Text(stringResource(R.string.room_clear_walls))}
-            Text(stringResource(R.string.openings)+" · "+p.openings.size,style=MaterialTheme.typography.titleMedium)
+            OpeningManager(p,units,!removing,chosenWalls.firstOrNull()?:0){next->
+                removing=true;failed=false;onBusy(true)
+                scope.launch{try{
+                    repo.savePlan(roomId,next);plan=next;geometryChanged=true
+                }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
+            }
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton(enabled=!removing,onClick={openingKind=1},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_door))}
                 OutlinedButton(enabled=!removing,onClick={openingKind=2},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_window))}

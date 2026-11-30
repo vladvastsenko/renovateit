@@ -1,0 +1,6 @@
+<resources>
+    <string name="room_door">Dør</string>
+    <string name="room_window">Vindu</string>
+    <string name="room_edit_opening">Rediger åpning</string>
+    <string name="room_no_openings">Ingen dør- eller vindusåpninger er lagt til.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="room_door">Uks</string>
+    <string name="room_window">Aken</string>
+    <string name="room_edit_opening">Muuda ava</string>
+    <string name="room_no_openings">Ukse- ega aknaavasid pole lisatud.</string>
+</resources>

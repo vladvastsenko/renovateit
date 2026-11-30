@@ -1,0 +1,6 @@
+<resources>
+    <string name="room_door">Porte</string>
+    <string name="room_window">Fenêtre</string>
+    <string name="room_edit_opening">Modifier l’ouverture</string>
+    <string name="room_no_openings">Aucune ouverture de porte ou de fenêtre ajoutée.</string>
+</resources>

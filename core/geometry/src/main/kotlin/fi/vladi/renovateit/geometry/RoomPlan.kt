@@ -40,6 +40,18 @@ data class RoomPlan(val vertices: List<Point>, val wallHeight: Long, val obstacl
         }
     }
 }
+/** Opening edits use the same validated plan as every layout and archive. */
+object OpeningEdits {
+    fun put(plan:RoomPlan,index:Int?,opening:Opening):RoomPlan{
+        val list=plan.openings.toMutableList()
+        if(index==null)list.add(opening)else {require(index in list.indices);list[index]=opening}
+        return plan.copy(openings=list.toList()).also{RoomGeometry.metrics(it)}
+    }
+    fun remove(plan:RoomPlan,index:Int):RoomPlan{
+        require(index in plan.openings.indices)
+        return plan.copy(openings=plan.openings.filterIndexed{i,_->i!=index}).also{RoomGeometry.metrics(it)}
+    }
+}
 data class RoomMetrics(val grossFloorM2: BigDecimal, val netFloorM2: Double, val perimeterM: Double,
     val grossWallM2: Double, val netWallM2: Double)
 object RoomGeometry {
