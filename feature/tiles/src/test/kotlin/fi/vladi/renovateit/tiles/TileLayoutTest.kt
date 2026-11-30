@@ -71,7 +71,7 @@ class TileLayoutTest {
     @Test fun assignedPiecesNeverOverlapAndRespectStock() {
         val rng=java.util.Random(47)
         for(i in 0 until 30) {
-            val r=TileEngine.layout(rect(1_000_000+rng.nextInt(2_000_000),1_000_000+rng.nextInt(2_000_000)),
+            val r=TileEngine.layout(rect(1_000_000L+rng.nextInt(2_000_000),1_000_000L+rng.nextInt(2_000_000)),
                 s.copy(joint=3000),Placement(TilePattern.entries[i%3],shiftX=rng.nextInt(603_000).toLong(),shiftY=rng.nextInt(603_000).toLong()))
             assertEquals(r.pieces.size,r.cuts.map{it.pieceId}.distinct().size)
             for(group in r.cuts.groupBy{it.stockId}.values) {
