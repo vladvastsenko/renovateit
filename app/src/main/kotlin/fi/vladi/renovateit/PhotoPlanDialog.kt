@@ -47,7 +47,7 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
     val iw=b.width*scale;val ih=b.height*scale
     return PhotoFit((w-iw)/2,(h-ih)/2,iw,ih)
 }
-@Composable internal fun PhotoPlanDialog(units:UnitSystem,replacing:Boolean,close:()->Unit,accept:(RoomPlan)->Unit){
+@Composable internal fun PhotoPlanDialog(units:UnitSystem,replacing:Boolean,close:()->Unit,autoCapture:Boolean=false,onAutoCapture:()->Unit={},accept:(RoomPlan)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     var bitmap by remember{mutableStateOf<Bitmap?>(null)}
@@ -105,6 +105,7 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
             camera.launch(FileProvider.getUriForFile(context,context.packageName+".photo",target))
         }catch(_:Exception){file?.delete();pendingFile=null;failed=true}
     }
+    LaunchedEffect(autoCapture){if(autoCapture){onAutoCapture();capture()}}
     fun physical(s:String)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(if(units==UnitSystem.METRIC)1000L else 25400L)).setScale(0,RoundingMode.HALF_UP).longValueExact()
     val b=bitmap
     val measure=if(units==UnitSystem.METRIC)"mm" else "in"

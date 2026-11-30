@@ -11,6 +11,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import fi.vladi.renovateit.painting.PaintSavedCodec
+import fi.vladi.renovateit.painting.ProductKind
+import fi.vladi.renovateit.flooring.FloorSavedCodec
+import fi.vladi.renovateit.flooring.FloorMaterial
+import fi.vladi.renovateit.wallpaper.PaperSavedCodec
+import fi.vladi.renovateit.tiles.TileSavedCodec
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -47,6 +54,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
     var raw by rememberSaveable{mutableStateOf("")}
     var photoOpen by rememberSaveable{mutableStateOf(photoStart)}
+    var autoCamera by rememberSaveable{mutableStateOf(photoStart)}
     var w by rememberSaveable{mutableStateOf(writeDim(4_000_000,units))}
     var d by rememberSaveable{mutableStateOf(writeDim(3_000_000,units))}
     var h by rememberSaveable{mutableStateOf(writeDim(2_500_000,units))}
@@ -67,7 +75,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         raw=PlanCodec.encode(next)
         w=writeDim(next.vertices.maxOf{it.x}-next.vertices.minOf{it.x},units)
         d=writeDim(next.vertices.maxOf{it.y}-next.vertices.minOf{it.y},units)
-        h=writeDim(next.wallHeight,units);photoOpen=false;failed=false
+        h=writeDim(next.wallHeight,units);photoOpen=false;autoCamera=false;failed=false
     }
     DisposableEffect(Unit){onDispose{onBusy(false)}}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -99,7 +107,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false;onBusy(false)}}
         },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_finishes))}
     }
-    if(photoOpen)PhotoPlanDialog(units,p!=null,{photoOpen=false},::applyPhoto)
+    if(photoOpen)PhotoPlanDialog(units,p!=null,{photoOpen=false;autoCamera=false},autoCapture=autoCamera,onAutoCapture={autoCamera=false},accept=::applyPhoto)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -115,6 +123,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
     val p=plan
+    val finishes=remember(p,recorded){if(p==null)emptyList()else surfaceFinishes(p,recorded)}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(name,style=MaterialTheme.typography.titleLarge)
         if(!loaded)CircularProgressIndicator()
@@ -122,11 +131,15 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
         if(p!=null){
             Text(stringResource(R.string.repair_choose_surface))
-            PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp)){selected=it}
+            PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){selected=it}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={selected=-1},label={Text(stringResource(R.string.tile_floor))})
                 for(i in p.vertices.indices)FilterChip(selected=selected==i,onClick={selected=i},label={Text(stringResource(R.string.tile_wall,i+1))})
                 FilterChip(selected=selected==-2,onClick={selected=-2},label={Text(stringResource(R.string.paint_ceiling))})
+            }
+            for(f in finishes.filter{it.surface==selected}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                f.rgb?.let{rgb->Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or rgb))}}
+                Text(stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium)
             }
             Text(stringResource(R.string.repair_choose_finish),style=MaterialTheme.typography.titleMedium)
             if(selected==-1){
@@ -146,7 +159,24 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         OutlinedButton(onClick=editPlan,enabled=loaded,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
     }
 }
-@Composable private fun PlanPick(plan:RoomPlan,selected:Int,modifier:Modifier,onSelect:(Int)->Unit){
+private data class SurfaceFinish(val surface:Int,val label:Int,val name:String="",val rgb:Int?=null)
+private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.database.CalculationHistoryEntity>):List<SurfaceFinish>{
+    val hash=PaintSavedCodec.fingerprint(plan)
+    return records.flatMap{r->runCatching{
+        when(r.kind){
+            "tiles"->TileSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(r.surface,R.string.tiles,s.grout?.colour.orEmpty()))}
+            "flooring"->FloorSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(-1,when(s.spec.material){
+                FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl
+            }))}
+            "wallpaper"->PaperSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.walls.map{SurfaceFinish(it,R.string.wallpaper)}}
+            "painting"->PaintSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{c->
+                c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.displayName,c.rgb)}
+            }}
+            else->emptyList()
+        }
+    }.getOrDefault(emptyList())}
+}
+@Composable private fun PlanPick(plan:RoomPlan,selected:Int,modifier:Modifier,paintColours:Map<Int,Color> = emptyMap(),onSelect:(Int)->Unit){
     val primary=MaterialTheme.colorScheme.primary;val neutral=MaterialTheme.colorScheme.outline
     val fill=MaterialTheme.colorScheme.surfaceVariant;val accent=MaterialTheme.colorScheme.primaryContainer
     val minX=plan.vertices.minOf{it.x};val minY=plan.vertices.minOf{it.y}
@@ -175,10 +205,11 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     }}){
         val pts=points(size.width,size.height,40.dp.toPx())
         val boundary=Path().apply{pts.forEachIndexed{i,p->if(i==0)moveTo(p.x,p.y)else lineTo(p.x,p.y)};close()}
-        drawPath(boundary,if(selected==-1||selected==-2)accent else fill)
+        drawPath(boundary,if(selected==-2)paintColours[-2]?:accent else if(selected==-1)accent else fill)
         drawPath(boundary,neutral,style=Stroke(2.dp.toPx()))
         pts.forEachIndexed{i,a->val b=pts[(i+1)%pts.size]
-            drawLine(if(i==selected)primary else neutral,a,b,if(i==selected)7.dp.toPx() else 3.dp.toPx())
+            drawLine(if(i==selected)primary else neutral,a,b,if(i==selected)9.dp.toPx() else 5.dp.toPx())
+            paintColours[i]?.let{drawLine(it,a,b,if(i==selected)5.dp.toPx() else 3.dp.toPx())}
             drawCircle(if(i==selected)primary else neutral,3.dp.toPx(),a)
         }
     }
