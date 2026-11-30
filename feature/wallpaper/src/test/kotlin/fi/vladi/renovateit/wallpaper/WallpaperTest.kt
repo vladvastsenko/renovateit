@@ -1,0 +1,73 @@
+package fi.vladi.renovateit.wallpaper
+import fi.vladi.renovateit.geometry.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.math.BigDecimal
+class WallpaperTest {
+    private val m=1_000_000L
+    private val s=PaperSpec(500_000,10*m,0,0,Match.FREE,false,50_000,50_000,0,0,0,
+        BigDecimal.ZERO,BigDecimal("20"),BigDecimal("200"),BigDecimal("1"),BigDecimal("5"))
+    private val p=RoomPlan.rectangle(2*m,m,2_500_000)
+    @Test fun freeMatch() {
+        val r=WallpaperEngine.calculate(p,s,listOf(0))
+        assertEquals(4,r.pieces.size);assertEquals(2,r.rolls.size);assertEquals(5.0,r.netM2,1e-9)
+        assertTrue(r.pieces.all{it.cutLength==2_600_000L});assertEquals(1L,r.gluePacks)
+    }
+    @Test fun straightMatchActualPhase() {
+        val r=WallpaperEngine.calculate(p,s.copy(match=Match.STRAIGHT,repeat=640_000,firstPhase=100_000),listOf(0))
+        assertTrue(r.pieces.all{it.phase==50_000L})
+        assertTrue(r.rolls.flatMap{it.cuts}.all{it.start%640_000==50_000L})
+    }
+    @Test fun halfDropPhases() {
+        val r=WallpaperEngine.calculate(p,s.copy(match=Match.OFFSET,repeat=640_000,offset=320_000),listOf(0))
+        assertEquals(listOf(590_000L,270_000L,590_000L,270_000L),r.pieces.map{it.phase})
+    }
+    @Test fun windowSplitsOnlyFullyBlockedBand() {
+        val plan=p.copy(openings=listOf(Opening(0,500_000,500_000,800_000,1*m,OpeningKind.WINDOW)))
+        val r=WallpaperEngine.calculate(plan,s,listOf(0))
+        val parts=r.pieces.filter{it.strip==2}
+        assertEquals(2,parts.size);assertEquals(listOf(0L,1_700_000L),parts.map{it.top})
+        assertEquals(4.5,r.netM2,1e-9)
+        assertEquals(listOf(800_000L,900_000L),parts.map{it.cutLength})
+    }
+    @Test fun partialOpeningKeepsFullStrip() {
+        val plan=p.copy(openings=listOf(Opening(0,100_000,300_000,0,2*m,OpeningKind.DOOR)))
+        val r=WallpaperEngine.calculate(plan,s,listOf(0))
+        assertEquals(4,r.pieces.size);assertEquals(2_600_000L,r.pieces.first().cutLength)
+    }
+    @Test fun lowerWindowPiecePhaseIncludesHeight() {
+        val plan=p.copy(openings=listOf(Opening(0,500_000,500_000,800_000,1*m,OpeningKind.WINDOW)))
+        val r=WallpaperEngine.calculate(plan,s.copy(match=Match.STRAIGHT,repeat=640_000),listOf(0))
+        assertEquals(Math.floorMod(1_700_000L-50_000,640_000L),r.pieces.filter{it.strip==2}.last().phase)
+    }
+    @Test fun reverseFreeAlternates() {
+        val r=WallpaperEngine.calculate(p,s.copy(reverse=true),listOf(0))
+        assertEquals(listOf(false,true,false,true),r.pieces.map{it.reversed})
+    }
+    @Test(expected=IllegalArgumentException::class) fun rejectReversePattern(){s.copy(match=Match.STRAIGHT,repeat=640_000,reverse=true)}
+    @Test(expected=IllegalArgumentException::class) fun impossiblePhase(){WallpaperEngine.calculate(p,s.copy(rollLength=2_600_000,repeat=640_000,match=Match.STRAIGHT),listOf(0))}
+    @Test fun rollConservationAndPhase() {
+        val spec=s.copy(match=Match.OFFSET,repeat=640_000,offset=320_000,rollPhase=123_000)
+        val plan=p.copy(openings=listOf(Opening(0,500_000,500_000,800_000,m,OpeningKind.WINDOW)))
+        val r=WallpaperEngine.calculate(plan,spec)
+        assertEquals(r.pieces.size,r.rolls.flatMap{it.cuts}.map{it.piece}.distinct().size)
+        for(roll in r.rolls) {
+            var end=0L
+            for(c in roll.cuts) {
+                assertEquals(end+c.skipped,c.start);assertEquals(Math.floorMod(spec.rollPhase+c.start,spec.repeat),c.phase)
+                assertEquals(r.pieces[c.piece-1].cutLength,c.end-c.start);end=c.end
+            }
+            assertEquals(spec.rollLength,end+roll.remaining)
+        }
+    }
+    @Test fun reserveAndCost() {
+        val r=WallpaperEngine.calculate(p,s.copy(reserve=BigDecimal("10")),listOf(0))
+        assertEquals(3L,r.purchasedRolls);assertEquals(2L,r.gluePacks);assertEquals(BigDecimal("70"),r.total)
+    }
+    @Test fun comparePreservesArea() {
+        val r=WallpaperEngine.compare(p,s,listOf(0))
+        assertTrue(r.size>=4);assertTrue(r.all{absDiff(it.netM2,5.0)<1e-9})
+        assertTrue(r.zipWithNext().all{it.first.purchasedRolls<=it.second.purchasedRolls})
+    }
+    private fun absDiff(a:Double,b:Double)=kotlin.math.abs(a-b)
+}
