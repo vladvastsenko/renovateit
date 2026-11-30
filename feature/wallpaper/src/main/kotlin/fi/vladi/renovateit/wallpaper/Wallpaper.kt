@@ -9,11 +9,12 @@ import java.math.BigDecimal
 import kotlin.math.*
 
 enum class Match { FREE, STRAIGHT, OFFSET }
+data class ExistingRoll(val length:Long,val phase:Long)
 data class PaperSpec(val width:Long,val rollLength:Long,val repeat:Long,val offset:Long,
     val match:Match,val reverse:Boolean,val topTrim:Long,val bottomTrim:Long,
     val firstPhase:Long,val rollPhase:Long,val horizontalShift:Long,
     val reserve:BigDecimal,val rollPrice:BigDecimal,val glueGramsM2:BigDecimal,
-    val gluePackKg:BigDecimal,val gluePrice:BigDecimal) {
+    val gluePackKg:BigDecimal,val gluePrice:BigDecimal,val existing:List<ExistingRoll> = emptyList()) {
     init {
         require(width in 1..MAX_COORD && rollLength in 1..MAX_COORD)
         require(repeat in 0..rollLength && offset>=0 && firstPhase>=0 && rollPhase>=0)
@@ -28,6 +29,7 @@ data class PaperSpec(val width:Long,val rollLength:Long,val repeat:Long,val offs
         require(reserve.signum()>=0 && reserve<=BigDecimal("1000") && rollPrice.signum()>=0)
         require(glueGramsM2.signum()>=0 && gluePackKg.signum()>=0 && gluePrice.signum()>=0)
         require(glueGramsM2.signum()==0 || gluePackKg.signum()>0)
+        require(existing.size<=128 && existing.all{it.length in 1..rollLength && it.phase in 0 until period})
     }
     val period get()=if(match==Match.FREE) 1L else repeat
 }
@@ -37,36 +39,40 @@ data class PaperWall(val index:Int,val width:Long,val height:Long,val shapes:Lis
 data class PaperPiece(val id:Int,val wall:Int,val strip:Int,val top:Long,val bottom:Long,
     val cutLength:Long,val phase:Long,val reversed:Boolean,val shapes:List<PaperShape>,val areaM2:Double)
 data class RollCut(val piece:Int,val roll:Int,val start:Long,val end:Long,val skipped:Long,val phase:Long)
-data class PaperRoll(val id:Int,val cuts:List<RollCut>,val remaining:Long)
+data class PaperRoll(val id:Int,val cuts:List<RollCut>,val remaining:Long,val capacity:Long,val startPhase:Long,val existing:Boolean)
 data class PaperResult(val spec:PaperSpec,val walls:List<PaperWall>,val pieces:List<PaperPiece>,
     val rolls:List<PaperRoll>,val purchasedRolls:Long,val netM2:Double,val glueKg:BigDecimal,
     val gluePacks:Long,val total:BigDecimal) {
     val cutLength get()=pieces.sumOf{it.cutLength}
     val phaseWaste get()=rolls.sumOf{r->r.cuts.sumOf{it.skipped}}
     val remaining get()=rolls.sumOf{it.remaining}
+    val newRolls get()=rolls.count{!it.existing}
+    val existingUsed get()=rolls.count{it.existing}
 }
 object RollPlanner {
-    private data class Stock(val id:Int,var end:Long=0,val cuts:MutableList<RollCut> = mutableListOf())
+    private data class Stock(val id:Int,val capacity:Long,val phase:Long,val existing:Boolean,var end:Long=0,val cuts:MutableList<RollCut> = mutableListOf())
     private fun allocate(pieces:List<PaperPiece>,s:PaperSpec):List<PaperRoll> {
-        val stocks=mutableListOf<Stock>()
-        fun skip(p:PaperPiece,end:Long)=Math.floorMod(p.phase-Math.floorMod(s.rollPhase+end,s.period),s.period)
+        val stocks=s.existing.mapIndexed{i,r->Stock(i+1,r.length,r.phase,true)}.toMutableList()
+        fun skip(p:PaperPiece,r:Stock)=Math.floorMod(p.phase-Math.floorMod(r.phase+r.end,s.period),s.period)
         for(p in pieces) {
             if(Thread.currentThread().isInterrupted) throw InterruptedException()
             require(p.cutLength in 1..s.rollLength && p.phase in 0 until s.period)
-            val chosen=stocks.filter{it.end+skip(p,it.end)+p.cutLength<=s.rollLength}
-                .minWithOrNull(compareBy<Stock>{s.rollLength-it.end-skip(p,it.end)-p.cutLength}.thenBy{skip(p,it.end)}.thenBy{it.id})
-                ?:Stock(stocks.size+1).also{stocks.add(it)}
-            val waste=skip(p,chosen.end)
+            val chosen=stocks.filter{it.end+skip(p,it)+p.cutLength<=it.capacity}
+                .minWithOrNull(compareBy<Stock>{!it.existing}.thenBy{it.capacity-it.end-skip(p,it)-p.cutLength}.thenBy{skip(p,it)}.thenBy{it.id})
+                ?:Stock(stocks.size+1,s.rollLength,Math.floorMod(s.rollPhase,s.period),false).also{stocks.add(it)}
+            val waste=skip(p,chosen)
             val start=chosen.end+waste;val end=start+p.cutLength
-            require(end<=s.rollLength){"Piece cannot fit a roll at required phase"}
+            require(end<=chosen.capacity){"Piece cannot fit a roll at required phase"}
             chosen.cuts.add(RollCut(p.id,chosen.id,start,end,waste,p.phase));chosen.end=end
         }
-        return stocks.map{PaperRoll(it.id,it.cuts.toList(),s.rollLength-it.end)}
+        return stocks.filter{it.cuts.isNotEmpty()}.map{PaperRoll(it.id,it.cuts.toList(),it.capacity-it.end,it.capacity,it.phase,it.existing)}
     }
     fun plan(pieces:List<PaperPiece>,s:PaperSpec):List<PaperRoll> {
         val orders=listOf(pieces,pieces.sortedWith(compareByDescending<PaperPiece>{it.cutLength}.thenBy{it.id}),
             pieces.sortedWith(compareBy<PaperPiece>{it.phase}.thenByDescending{it.cutLength}.thenBy{it.id}))
-        return orders.map{allocate(it,s)}.minWith(compareBy<List<PaperRoll>>{it.size}.thenBy{r->r.sumOf{it.cuts.sumOf{c->c.skipped}}})
+        val candidates=orders.mapNotNull{order->try{allocate(order,s)}catch(_:IllegalArgumentException){null}}
+        require(candidates.isNotEmpty()){"No feasible roll allocation"}
+        return candidates.minWith(compareBy<List<PaperRoll>>{r->r.count{!it.existing}}.thenBy{r->r.sumOf{it.cuts.sumOf{c->c.skipped}}}.thenBy{it.size})
     }
 }
 object WallpaperEngine {
@@ -130,7 +136,7 @@ object WallpaperEngine {
         }
         require(abs(net-pieces.sumOf{it.areaM2})<=maxOf(1e-7,net*1e-10)){"Wall area mismatch"}
         val rolls=RollPlanner.plan(pieces,s)
-        val count=Procurement.packs(BigDecimal.valueOf(rolls.size.toLong()),BigDecimal.ONE,s.reserve)
+        val count=Procurement.packs(BigDecimal.valueOf(rolls.count{!it.existing}.toLong()),BigDecimal.ONE,s.reserve)
         val glue=BigDecimal.valueOf(net).multiply(s.glueGramsM2).movePointLeft(3)
         val gluePacks=if(s.gluePackKg.signum()>0)Procurement.packs(glue,s.gluePackKg,s.reserve)else 0L
         return PaperResult(s,walls,pieces,rolls,count,net,glue,gluePacks,
@@ -139,6 +145,8 @@ object WallpaperEngine {
     fun compare(plan:RoomPlan,s:PaperSpec,walls:List<Int>):List<PaperResult> {
         val candidates=listOf(s,s.copy(horizontalShift=0),s.copy(horizontalShift=s.width/2),
             s.copy(horizontalShift=s.width/4),s.copy(horizontalShift=s.width*3/4)).distinct()
-        return candidates.map{calculate(plan,it,walls)}.sortedWith(compareBy<PaperResult>{it.purchasedRolls}.thenBy{it.rolls.size}.thenBy{it.phaseWaste}.thenBy{it.cutLength})
+        val results=candidates.mapNotNull{candidate->try{calculate(plan,candidate,walls)}catch(_:IllegalArgumentException){null}}
+        require(results.isNotEmpty()){"No feasible wallpaper layout"}
+        return results.sortedWith(compareBy<PaperResult>{it.purchasedRolls}.thenBy{it.newRolls}.thenBy{it.phaseWaste}.thenBy{it.cutLength})
     }
 }

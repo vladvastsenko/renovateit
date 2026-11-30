@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Eksisterende ruller</string>
+    <string name="paper_new">Nye ruller</string>
+    <string name="paper_existing_input">Rester: lengde fase (én per linje)</string>
+</resources>

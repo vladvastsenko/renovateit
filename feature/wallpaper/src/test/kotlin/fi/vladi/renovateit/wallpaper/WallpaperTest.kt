@@ -83,4 +83,22 @@ class WallpaperTest {
         assertEquals(2_250_000L,r.single().cuts[1].start)
         assertEquals(250_000L,r.single().remaining)
     }
+    @Test fun existingRollPhaseAndPurchase() {
+        val spec=s.copy(match=Match.STRAIGHT,repeat=640_000,existing=listOf(ExistingRoll(2_600_000,590_000),ExistingRoll(2_600_000,0)))
+        val r=WallpaperEngine.calculate(RoomPlan.rectangle(500_000,m,2_500_000),spec,listOf(0))
+        assertEquals(1,r.existingUsed);assertEquals(0L,r.purchasedRolls)
+        assertEquals(0L,r.rolls.single().cuts.single().start)
+        assertEquals(1,r.rolls.single().id)
+        assertEquals(1L,r.gluePacks);assertEquals(BigDecimal("5"),r.total)
+    }
+    @Test fun incompatibleExistingRollNotUsed() {
+        val spec=s.copy(match=Match.STRAIGHT,repeat=640_000,existing=listOf(ExistingRoll(2_600_000,0)))
+        val r=WallpaperEngine.calculate(RoomPlan.rectangle(500_000,m,2_500_000),spec,listOf(0))
+        assertEquals(0,r.existingUsed);assertEquals(1L,r.purchasedRolls)
+        assertEquals(2,r.rolls.single().id)
+    }
+    @Test fun existingStockCodec() {
+        val v=SavedPaper(s.copy(existing=listOf(ExistingRoll(m,0))),listOf(0),PaperSavedCodec.fingerprint(p))
+        assertEquals(v,PaperSavedCodec.decode(PaperSavedCodec.encode(v)))
+    }
 }

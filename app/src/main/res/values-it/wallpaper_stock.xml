@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Rotoli esistenti</string>
+    <string name="paper_new">Rotoli nuovi</string>
+    <string name="paper_existing_input">Resti: lunghezza fase (uno per riga)</string>
+</resources>

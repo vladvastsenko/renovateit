@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Befintliga rullar</string>
+    <string name="paper_new">Nya rullar</string>
+    <string name="paper_existing_input">Rester: längd fas (en per rad)</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Posiadane rolki</string>
+    <string name="paper_new">Nowe rolki</string>
+    <string name="paper_existing_input">Resztki: długość faza (jedna na wiersz)</string>
+</resources>

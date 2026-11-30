@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Olemasolevad rullid</string>
+    <string name="paper_new">Uued rullid</string>
+    <string name="paper_existing_input">Jäägid: pikkus faas (üks real)</string>
+</resources>

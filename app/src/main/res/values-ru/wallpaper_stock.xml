@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Имеющиеся остатки</string>
+    <string name="paper_new">Новые рулоны</string>
+    <string name="paper_existing_input">Имеющиеся остатки: длина фаза (по одному в строке)</string>
+</resources>

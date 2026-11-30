@@ -54,6 +54,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     var match by rememberSaveable{mutableStateOf(Match.FREE.name)}
     var reverse by rememberSaveable{mutableStateOf(false)}
     var selected by rememberSaveable(roomId){mutableStateOf(arrayListOf<Int>())}
+    var existing by rememberSaveable(units){mutableStateOf("")}
     var openings by rememberSaveable(units){mutableStateOf("")}
     var values by rememberSaveable(units){mutableStateOf(arrayListOf(
         dim(4000_000,units),dim(2500_000,units),dim(530_000,units),dim(10050_000,units),
@@ -71,6 +72,8 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     val wallLabel=stringResource(R.string.tile_wall,1).substringBeforeLast('1').trim()
     val phaseLabel=stringResource(R.string.paper_phase)
     val remainingLabel=stringResource(R.string.paper_remaining)
+    val existingLabel=stringResource(R.string.paper_existing)
+    val newLabel=stringResource(R.string.paper_new)
     val skipLabel=stringResource(R.string.paper_skip)
     val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
     val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
@@ -86,6 +89,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         stringResource(R.string.wall_area)+": "+nf.format(q.netM2/areaFactor)+" "+areaLabel,
         stringResource(R.string.paper_pieces)+": "+q.pieces.size,
         stringResource(R.string.paper_rolls_used)+": "+q.rolls.size+" · "+stringResource(R.string.paper_rolls_buy)+": "+q.purchasedRolls,
+        existingLabel+": "+q.existingUsed+" · "+newLabel+": "+q.newRolls,
         skipLabel+": "+dim(q.phaseWaste,units)+" "+unitLabel,
         remainingLabel+": "+dim(q.remaining,units)+" "+unitLabel,
         stringResource(R.string.paper_glue)+": "+nf.format(q.glueKg)+" kg · "+q.gluePacks+" "+stringResource(R.string.tile_packs),
@@ -111,9 +115,9 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                             }
                             val perPage=((h-76)/16).coerceAtLeast(1)
                             val lines=result.rolls.flatMap{roll->
-                                listOf(rollLabel+" #"+roll.id+" · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel)+
+                                listOf(rollLabel+" #"+roll.id+" ("+(if(roll.existing)existingLabel else newLabel)+") · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel)+
                                     roll.cuts.map{c->val p=result.pieces[c.piece-1]
-                                        "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
+                                        "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
                                     }
                             }
                             for(group in lines.chunked(perPage)){
@@ -145,9 +149,13 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     fun spec():PaperSpec{
         fun n(i:Int)=len(values[i],units)
         val mode=Match.valueOf(match)
+        val remnants=existing.lineSequence().filter{it.isNotBlank()}.map{line->
+            val parts=line.trim().split(Regex("\\s+"));require(parts.size==2)
+            ExistingRoll(len(parts[0],units),if(mode==Match.FREE)0 else len(parts[1],units))
+        }.toList()
         return PaperSpec(n(2),n(3),if(mode==Match.FREE)0 else n(4),if(mode==Match.OFFSET)n(5)else 0,mode,reverse,
             n(6),n(7),if(mode==Match.FREE)0 else n(8),if(mode==Match.FREE)0 else n(9),n(10),
-            d(values[11]),d(values[12]),d(values[13]),d(values[14]),d(values[15]))
+            d(values[11]),d(values[12]),d(values[13]),d(values[14]),d(values[15]),remnants)
     }
     fun apply(s:PaperSpec){
         val a=ArrayList(values);fun set(i:Int,v:Long){a[i]=dim(v,units)}
@@ -155,6 +163,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         set(8,s.firstPhase);set(9,s.rollPhase);set(10,s.horizontalShift);a[11]=s.reserve.toPlainString();a[12]=s.rollPrice.toPlainString()
         a[13]=s.glueGramsM2.toPlainString();a[14]=s.gluePackKg.toPlainString();a[15]=s.gluePrice.toPlainString();values=a
         match=s.match.name;reverse=s.reverse
+        existing=s.existing.joinToString("\n"){dim(it.length,units)+" "+dim(it.phase,units)}
     }
     fun quickPlan():RoomPlan{
         val w=len(values[0],units);val h=len(values[1],units);require(w>0&&h>0)
@@ -220,6 +229,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     if(i==5&&match!=Match.OFFSET.name)continue
                     OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }
+                OutlinedTextField(existing,{existing=it},label={Text(stringResource(R.string.paper_existing_input))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings))},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -248,9 +258,9 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     if(cutDialog&&r!=null)AlertDialog(onDismissRequest={cutDialog=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         LazyColumn{
             for(roll in r.rolls){
-                item{Text(rollLabel+" #"+roll.id+" · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel,style=MaterialTheme.typography.titleMedium)}
+                item{Text(rollLabel+" #"+roll.id+" ("+(if(roll.existing)existingLabel else newLabel)+") · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel,style=MaterialTheme.typography.titleMedium)}
                 items(roll.cuts.size){i->val c=roll.cuts[i];val p=r.pieces[c.piece-1]
-                    Text("#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" "+unitLabel+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑"))
+                    Text("#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" "+unitLabel+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑"))
                 }
             }
         }

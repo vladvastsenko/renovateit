@@ -1,0 +1,5 @@
+<resources>
+    <string name="paper_existing">Esošie ruļļi</string>
+    <string name="paper_new">Jauni ruļļi</string>
+    <string name="paper_existing_input">Atlikumi: garums fāze (viens rindā)</string>
+</resources>
