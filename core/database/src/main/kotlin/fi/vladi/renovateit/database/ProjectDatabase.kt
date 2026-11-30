@@ -2,6 +2,10 @@ package fi.vladi.renovateit.database
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import fi.vladi.renovateit.geometry.PlanCodec
+import fi.vladi.renovateit.geometry.RoomPlan
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -17,6 +21,10 @@ data class ProjectEntity(
     indices = [Index("projectId")])
 data class RoomEntity(@PrimaryKey val id: String, val projectId: String, val name: String)
 
+@Entity(tableName = "room_plans", foreignKeys = [ForeignKey(entity = RoomEntity::class,
+    parentColumns = ["id"], childColumns = ["roomId"], onDelete = ForeignKey.CASCADE)])
+data class RoomPlanEntity(@PrimaryKey val roomId: String, val payload: String)
+
 @Dao interface ProjectDao {
     @Query("SELECT * FROM projects ORDER BY updatedAt DESC, id") fun observe(): Flow<List<ProjectEntity>>
     @Insert suspend fun insert(project: ProjectEntity)
@@ -25,15 +33,22 @@ data class RoomEntity(@PrimaryKey val id: String, val projectId: String, val nam
     @Query("DELETE FROM projects WHERE id = :id") suspend fun delete(id: String): Int
     @Query("SELECT * FROM rooms WHERE projectId = :projectId ORDER BY name, id")
     fun observeRooms(projectId: String): Flow<List<RoomEntity>>
+    @Query("SELECT payload FROM room_plans WHERE roomId = :roomId") suspend fun plan(roomId: String): String?
+    @Upsert suspend fun savePlan(plan: RoomPlanEntity)
     @Insert suspend fun insertRoom(room: RoomEntity)
     @Query("DELETE FROM rooms WHERE id = :id") suspend fun deleteRoom(id: String): Int
 }
-@Database(entities = [ProjectEntity::class, RoomEntity::class], version = 1, exportSchema = true)
+@Database(entities = [ProjectEntity::class, RoomEntity::class, RoomPlanEntity::class], version = 2, exportSchema = true)
 abstract class ProjectDatabase : RoomDatabase() {
     abstract fun projects(): ProjectDao
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS room_plans (roomId TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL, FOREIGN KEY(roomId) REFERENCES rooms(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            }
+        }
         fun open(context: Context): ProjectDatabase =
-            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").build()
+            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").addMigrations(MIGRATION_1_2).build()
     }
 }
 class ProjectRepository(private val dao: ProjectDao) {
@@ -50,6 +65,10 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun delete(id: String) { check(dao.delete(id) == 1) }
     suspend fun addRoom(projectId: String, name: String) {
         dao.insertRoom(RoomEntity(UUID.randomUUID().toString(), projectId, clean(name)))
+    }
+    suspend fun loadPlan(roomId: String): RoomPlan? = dao.plan(roomId)?.let(PlanCodec::decode)
+    suspend fun savePlan(roomId: String, plan: RoomPlan) {
+        dao.savePlan(RoomPlanEntity(roomId, PlanCodec.encode(plan)))
     }
     suspend fun deleteRoom(id: String) { check(dao.deleteRoom(id) == 1) }
 }

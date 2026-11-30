@@ -1,5 +1,6 @@
 package fi.vladi.renovateit.database
 import androidx.room.Room
+import fi.vladi.renovateit.geometry.RoomPlan
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -17,9 +18,14 @@ class ProjectDatabaseTest {
             assertEquals("Apartment", repo.projects.first().single().name)
             repo.addRoom(id, "Kitchen")
             assertEquals(1, repo.rooms(id).first().size)
+            val roomId = repo.rooms(id).first().single().id
+            val plan = RoomPlan.rectangle(4_000_000, 3_000_000, 2_500_000)
+            repo.savePlan(roomId, plan)
+            assertEquals(plan, repo.loadPlan(roomId))
             repo.delete(id)
             assertTrue(repo.projects.first().isEmpty())
             assertTrue(repo.rooms(id).first().isEmpty())
+            assertNull(repo.loadPlan(roomId))
         } finally { db.close() }
     }
 }
