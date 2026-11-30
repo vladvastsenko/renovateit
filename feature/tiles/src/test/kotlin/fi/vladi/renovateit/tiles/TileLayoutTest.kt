@@ -126,9 +126,9 @@ class TileLayoutTest {
         val legacy=SavedTile(s,Placement(),hash)
         assertEquals(legacy,TileSavedCodec.decode(TileSavedCodec.encode(legacy)))
         assertTrue(TileSavedCodec.encode(legacy).startsWith("1|"))
-        assertEquals(66,GroutCatalogue.families.sumOf{it.colours.size})
+        assertEquals(84,GroutCatalogue.families.sumOf{it.colours.size})
         for(f in GroutCatalogue.families)for(colour in f.colours){
-            val choice=GroutCatalogue.choice(f.brand,colour)
+            val choice=GroutCatalogue.choice(f.key,colour)
             val saved=legacy.copy(grout=choice)
             assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
             assertEquals(2,GroutCatalogue.labels(choice).size)
@@ -142,5 +142,13 @@ class TileLayoutTest {
         assertEquals("weber special silicone",GroutCatalogue.siliconeFor(white))
         assertEquals("weber neutral silicone",GroutCatalogue.siliconeFor(GroutCatalogue.choice("Weber","18 Dark grey")))
         assertEquals(GroutCatalogue.families.map{it.brand}.toSet(),TileMaterials.references.map{it.brand}.toSet())
+    }
+    @Test fun weberFloorAndWallRemainDistinct(){
+        val wall=GroutCatalogue.choice("Weber","18 Dark grey")
+        val floor=GroutCatalogue.choice("Weber rapid grout","18 Dark grey")
+        assertNotEquals(wall,floor)
+        assertEquals("weber rapid grout",GroutCatalogue.family(floor).grout)
+        assertEquals("weber classic grout",GroutCatalogue.family(wall).grout)
+        assertEquals(floor,GroutCatalogue.decode(GroutCatalogue.encode(floor)))
     }
 }

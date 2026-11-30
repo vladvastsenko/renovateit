@@ -93,4 +93,14 @@ class BackupTest{
         val restored=BackupRemap.copy(BackupArchive.read(f).projects.single())
         assertEquals(shade,PaintSavedCodec.decode(restored.rooms.single().calculations.single().payload).coatings.single().shade)
     }
+    @Test fun groutAndSiliconeSurviveBackupAndRemap()=file{f->
+        val choice=GroutCatalogue.choice("Weber rapid grout","35 Khaki")
+        val payload=TileSavedCodec.encode(TileSavedCodec.decode(tile.payload).copy(grout=choice))
+        val p=data.projects.single()
+        val r=p.rooms.single().copy(calculations=listOf(tile.copy(payload=payload)))
+        val full=data.copy(projects=listOf(p.copy(rooms=listOf(r),shopping=null)))
+        BackupArchive.write(full,f.outputStream())
+        val restored=BackupRemap.copy(BackupArchive.read(f).projects.single())
+        assertEquals(choice,TileSavedCodec.decode(restored.rooms.single().calculations.single().payload).grout)
+    }
 }

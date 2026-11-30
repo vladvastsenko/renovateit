@@ -12,19 +12,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.tiles.*
 @Composable internal fun GroutPicker(close:()->Unit,select:(GroutChoice)->Unit){
-    var brand by rememberSaveable{mutableStateOf(GroutCatalogue.families.first().brand)}
+    var brand by rememberSaveable{mutableStateOf(GroutCatalogue.families.first().key)}
     var search by rememberSaveable{mutableStateOf("")}
-    val f=GroutCatalogue.families.first{it.brand==brand}
+    val f=GroutCatalogue.families.first{it.key==brand}
     val browser=LocalUriHandler.current
     var referenceOpen by rememberSaveable{mutableStateOf(false)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.grout_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
             LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                items(GroutCatalogue.families,key={it.brand}){item->
-                    FilterChip(selected=brand==item.brand,onClick={brand=item.brand;search=""},label={Text(item.brand)})
+                items(GroutCatalogue.families.map{it.brand}.distinct(),key={it}){item->
+                    FilterChip(selected=f.brand==item,onClick={brand=GroutCatalogue.families.first{it.brand==item}.key;search=""},label={Text(item)})
                 }
             }
-            Text(f.grout)
+            val collections=GroutCatalogue.families.filter{it.brand==f.brand}
+            if(collections.size>1)LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                items(collections,key={it.key}){item->FilterChip(selected=brand==item.key,onClick={brand=item.key;search=""},label={Text(item.grout)})}
+            }else Text(f.grout)
             TextButton(onClick={referenceOpen=true}){Text(stringResource(R.string.grout_materials))}
             OutlinedTextField(search,{search=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true)
             Text(stringResource(R.string.grout_note),style=MaterialTheme.typography.bodySmall)
@@ -42,8 +45,8 @@ import fi.vladi.renovateit.tiles.*
         }
     },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.back))}})
     if(referenceOpen){
-        val ref=TileMaterials.forBrand(brand)
-        AlertDialog(onDismissRequest={referenceOpen=false},title={Text(brand)},text={
+        val ref=TileMaterials.forBrand(f.brand)
+        AlertDialog(onDismissRequest={referenceOpen=false},title={Text(f.brand)},text={
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text(stringResource(R.string.paint_primer)+": "+ref.primer)
                 Text(stringResource(R.string.grout_waterproofing)+": "+ref.waterproofing)
