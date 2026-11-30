@@ -187,7 +187,7 @@ private enum class Screen(val title: Int) {
                     if(pdfBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
                         RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
-                        if(showProjectPdf)Button(enabled=!pdfBusy&&exportProject==null,onClick={
+                        if(showProjectPdf)Button(enabled=!pdfBusy&&!editorBusy&&exportProject==null,onClick={
                             exportProject=selectedProject
                             pdfLauncher.launch("renovateit-project.pdf")
                         },modifier=Modifier.weight(1f)){Text(stringResource(if(pdfBusy)R.string.project_pdf_creating else R.string.create_project_pdf))}

@@ -287,7 +287,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={if(edge!=-1 && wetPlan!=null)wetReview=true;edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
-                        FilterChip(selected=allWalls&&targetWalls.size==room!!.vertices.size,onClick={groupWalls=arrayListOf();edge=-3;wetRaw="";wetReview=false;savedNotice=0},label={Text(allWallsLabel)},enabled=!busy)
+                        FilterChip(selected=allWalls&&targetWalls.size==room!!.vertices.size,onClick={groupWalls=arrayListOf();edge=-3;wetRaw="";wetReview=false;savedNotice=0},label={Text(stringResource(R.string.room_all_walls))},enabled=!busy)
                         for(i in room!!.vertices.indices) FilterChip(selected=i in targetWalls,onClick={
                             val next=if(i in targetWalls)targetWalls.filter{it!=i}else (targetWalls+i).sorted()
                             if(next.isNotEmpty()){

@@ -74,6 +74,16 @@ class PaintEngineTest {
         }
     }
     @Test(expected=IllegalArgumentException::class) fun limit(){CanOptimizer.optimize(d("100000"),listOf(Can(1,d("1"))),Goal.COST)}
+    @Test fun assignTwoWallsPreservesOtherPaintAndPrimer(){
+        val old=c.copy(surfaces=listOf(0,1,2,3))
+        val primer=c.copy(kind=ProductKind.PRIMER,surfaces=listOf(0,1,2,3))
+        val next=c.copy(name="New paint",rgb=0x0000ff,surfaces=listOf(1,3))
+        val groups=PaintAssignments.assign(listOf(old,primer),next)
+        assertEquals(listOf(old.copy(surfaces=listOf(0,2)),primer,next),groups)
+        val saved=SavedPaint(groups,false,PaintSavedCodec.fingerprint(plan))
+        assertEquals(saved,PaintSavedCodec.decode(PaintSavedCodec.encode(saved)))
+        assertEquals(3,PaintEngine.calculate(plan,groups).materials.size)
+    }
     @Test fun replaceOneWallOfSharedPaintGroup(){
         val old=c.copy(surfaces=listOf(0,1,2))
         val other=c.copy(name="Ceiling",surfaces=listOf(-1))

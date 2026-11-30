@@ -229,7 +229,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                 if(initialWalls.isNotEmpty())Button(onClick={editSingle=false;editGuided=true;editIndex=-1},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                     Text(stringResource(R.string.paint_add)+" · "+initialWalls.joinToString(", "){(it+1).toString()})
                 }
-                OutlinedButton(onClick={editGuided=false;editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
+                if(initialWalls.isEmpty())OutlinedButton(onClick={editGuided=false;editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{

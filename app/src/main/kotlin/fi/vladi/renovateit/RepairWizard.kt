@@ -86,7 +86,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         Text(stringResource(R.string.repair_verify))
         OutlinedButton(enabled=!busy,onClick={photoOpen=true}){Text(stringResource(R.string.photo_plan))}
         if(p!=null){
-            PlanPick(p,-3,Modifier.fillMaxWidth().height(170.dp)){}
+            PlanPick(p,-3,p.vertices.indices.toSet(),Modifier.fillMaxWidth().height(170.dp)){}
             TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
         }
         OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w)+" ("+suffix+")")},singleLine=true,enabled=!busy)
@@ -128,7 +128,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
     LaunchedEffect(roomId){try{
         plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId);roomKind=repo.roomKind(roomId)
-        if(selected==-4){selected=-3;walls=ArrayList(plan?.vertices?.indices?.toList().orEmpty())}
+        if(selected==-4){selected=-3;walls=arrayListOf()}
         walls=ArrayList(walls.filter{it in (plan?.vertices?.indices?:IntRange.EMPTY)})
         if(selected>=0){walls=ArrayList(listOf(selected).filter{it in (plan?.vertices?.indices?:IntRange.EMPTY)});selected=-3}
         loaded=true
@@ -145,10 +145,10 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         Text(name,style=MaterialTheme.typography.titleLarge)
         if(!loaded)CircularProgressIndicator()
         if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-        if(loaded)RoomKindDropdown(roomKind,!typeBusy){kind,_->
+        if(loaded)RoomKindDropdown(roomKind,!typeBusy&&!removing){kind,_->
             typeBusy=true
             scope.launch{try{repo.setRoomKind(roomId,kind);roomKind=kind
-                if(kind==RoomKind.BATHROOM&&selected==-3&&walls.isEmpty())walls=ArrayList(p?.vertices?.indices?.toList().orEmpty())
+                // Changing the room type does not change the selected wall group.
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{typeBusy=false}}
         }
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
@@ -214,7 +214,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         AlertDialog(onDismissRequest={remove=null},title={Text(stringResource(R.string.delete))},text={
             Text(surfaceLabel+" · "+stringResource(f.label)+(if(f.name.isBlank())""else " · "+f.name))
         },confirmButton={TextButton(onClick={
-            remove=null;removing=true;failed=false
+            remove=null;removing=true;failed=false;onBusy(true)
             scope.launch{try{
                 when(f.kind){
                     "tiles","flooring"->repo.archiveCalculation(roomId,f.kind,f.surface)
@@ -231,7 +231,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                     }
                 }
                 recorded=repo.currentCalculations(roomId)
-            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false}}
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
         }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={remove=null}){Text(stringResource(R.string.cancel))}})
     }
 }
