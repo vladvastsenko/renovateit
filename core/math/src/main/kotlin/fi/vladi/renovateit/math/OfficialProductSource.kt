@@ -43,7 +43,7 @@ object OfficialProductSource {
             // Sandberg uses top-level slugs for both products and navigation;
             // require product-card evidence, not just a plausible URL.
             if(brand==OfficialBrand.SANDBERG&&(!slug.contains('-')||
-                (a.select("img").isEmpty()&&a.parents().take(4).none{it.select("img").isNotEmpty()&&it.text().length<700})))continue
+                (a.closest("nav,header,footer")!=null || (a.select("img").isEmpty()&&a.parents().take(4).none{it.tagName() !in setOf("body","html","nav","header","footer")&&it.select("img").isNotEmpty()&&it.text().length<700}))))continue
             if(slug in setOf("design-your-own-wallpaper","alusmateriaali","hoitosetti")||slug.startsWith("sample-"))continue
             val title=clean(a.select("h2,h3,h4").firstOrNull()?.text()?:a.text()).take(120)
             if(title.isBlank()||title.equals("Read More",true)||title.all{!it.isLetter()})continue

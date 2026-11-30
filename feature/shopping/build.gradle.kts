@@ -2,6 +2,7 @@ plugins { id("org.jetbrains.kotlin.jvm") }
 kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core:geometry"))
+    implementation(project(":core:math"))
     implementation(project(":feature:tiles"))
     implementation(project(":feature:flooring"))
     implementation(project(":feature:wallpaper"))
