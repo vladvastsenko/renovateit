@@ -231,6 +231,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 OutlinedButton(enabled=!busy,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
+            Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
             if(variants.size>1) {
                 Text(stringResource(R.string.tile_best))
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -242,6 +243,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
+            }
             TileCanvas(result,units,shiftMode,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
                 val a=result.placement.angle*PI/180
                 val x=(cos(a)*dx+sin(a)*dy).roundToLong()
@@ -249,7 +251,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val p=result.placement
                 runCatching { p.copy(shiftX=(p.shiftX+x).coerceIn(-1_000_000_000L,1_000_000_000L),shiftY=(p.shiftY+y).coerceIn(-1_000_000_000L,1_000_000_000L)) }.onSuccess { calculate(false,it) }
             }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            LayoutActions {
                 if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
                 OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }

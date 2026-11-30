@@ -238,7 +238,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 OutlinedButton(onClick={calculate(true)},enabled=!busy){Text(stringResource(R.string.tile_compare))}
             }
         }else{
-            Column(Modifier.heightIn(max=if(LocalConfiguration.current.screenHeightDp<500)80.dp else 180.dp).verticalScroll(rememberScrollState())){
+            Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i},label={Text("#"+(i+1)+" · "+variants[i].stock)},enabled=!busy)
                 }
@@ -255,7 +255,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     calculate(false,moved)
                 }
             }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+            LayoutActions {
                 OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}){Text(stringResource(if(shiftMode)R.string.pan_mode else R.string.floor_move_layout))}
                 OutlinedButton(enabled=!busy,onClick={applySpec(r.spec);params=true;variants=emptyList()}){Text(stringResource(R.string.edit_plan))}
                 if(roomId!=null)Button(enabled=!busy,onClick={save()}){Text(stringResource(R.string.save))}

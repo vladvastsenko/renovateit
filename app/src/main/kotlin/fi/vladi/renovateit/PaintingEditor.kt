@@ -209,7 +209,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{
-            Column(Modifier.heightIn(max=if(LocalConfiguration.current.screenHeightDp<500)80.dp else 180.dp).verticalScroll(rememberScrollState())){
+            Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in r.surfaces.indices){val s=r.surfaces[i];FilterChip(selected=i==showSurface,onClick={showSurface=i},label={Text(surfaceNames[s.id]?:s.id.toString())})}
                 }
@@ -220,7 +220,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }
             val rgb=r.materials.firstOrNull{it.coating.kind==selectedKind&&surface.id in it.coating.surfaces}?.coating?.rgb?:0xcccccc
             PaintPreview(surface,rgb,Modifier.weight(1f).fillMaxWidth())
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+            LayoutActions {
                 OutlinedButton(onClick={result=null},enabled=!busy){Text(stringResource(R.string.edit_plan))}
                 if(roomId!=null)Button(onClick={save()},enabled=!busy){Text(stringResource(R.string.save))}
                 var showList by rememberSaveable{mutableStateOf(false)}
@@ -259,7 +259,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var rateUnit by rememberSaveable{mutableStateOf(initial?.unit?.name?:RateUnit.M2_PER_L.name)}
     var reserve by rememberSaveable{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
     var packageVolumes by rememberSaveable{mutableStateOf<List<String>>(ArrayList(initial?.cans?.map{BigDecimal.valueOf(it.ml,3).stripTrailingZeros().toPlainString()}?:listOf("1","3","10")))}
-    var packagePrices by rememberSaveable{mutableStateOf(ArrayList(initial?.cans?.map{it.price.toPlainString()}?:listOf("0","0","0")))}
+    var packagePrices by rememberSaveable{mutableStateOf<List<String>>(ArrayList(initial?.cans?.map{it.price.toPlainString()}?:listOf("0","0","0")))}
     var goal by rememberSaveable{mutableStateOf(initial?.goal?.name?:Goal.REMAINDER.name)}
     var invalid by remember{mutableStateOf(false)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={

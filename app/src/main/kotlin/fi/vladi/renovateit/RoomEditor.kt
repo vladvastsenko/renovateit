@@ -125,9 +125,9 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                 }
             }
         } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
-        val actionHeight=if(LocalConfiguration.current.screenHeightDp<500)112.dp else 240.dp
+        val actionHeight=if(compactWindow())112.dp else 240.dp
         Column(Modifier.heightIn(max=actionHeight).verticalScroll(rememberScrollState())) {
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        LayoutActions {
             if(current!=null) {
                 Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
                 Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
