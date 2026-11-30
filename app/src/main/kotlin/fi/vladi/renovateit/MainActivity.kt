@@ -154,9 +154,9 @@ private enum class Screen(val title: Int) {
                 Screen.BACKUP -> BackupScreen(repository,preferences,settings) { editorBusy=it }
                 Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge) }
-                    items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
-                        LanguageRow(tag,name,settings.language==tag) { perform { preferences.chooseLanguage(tag) } }
+                    item {
+                        Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge)
+                        LanguageDropdown(settings.language) { tag -> perform { preferences.chooseLanguage(tag) } }
                     }
                     item { HorizontalDivider(); Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
                     items(UnitSystem.entries) { unit ->
@@ -192,23 +192,39 @@ private enum class Screen(val title: Int) {
     }
 }
 
-@Composable private fun LanguageRow(tag:String,name:String,selected:Boolean,onSelect:()->Unit){
+@Composable private fun LanguageFlag(tag:String){
     val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;else->R.drawable.flag_en}
-    Row(Modifier.fillMaxWidth().clickable(onClick=onSelect).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
-        RadioButton(selected=selected,onClick=null)
-        Spacer(Modifier.width(12.dp))
-        Image(painterResource(flag),contentDescription=null,modifier=Modifier.size(30.dp,20.dp))
-        Spacer(Modifier.width(12.dp));Text(name)
-    }
+    Image(painterResource(flag),contentDescription=null,modifier=Modifier.size(30.dp,20.dp))
 }
-@Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
-    var language by rememberSaveable { mutableStateOf(selected) }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        LazyColumn(Modifier.weight(1f)) {
-            items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
-                LanguageRow(tag,name,tag==language) { language=tag }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun LanguageDropdown(selected:String,onSelect:(String)->Unit){
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded=expanded,onExpandedChange={expanded=it},modifier=Modifier.fillMaxWidth()){
+        OutlinedTextField(
+            value=SettingsRepository.languages[selected]?:SettingsRepository.languages.getValue("en"),
+            onValueChange={},readOnly=true,singleLine=true,
+            leadingIcon={LanguageFlag(selected)},
+            trailingIcon={ExposedDropdownMenuDefaults.TrailingIcon(expanded=expanded)},
+            modifier=Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+        )
+        ExposedDropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.heightIn(max=320.dp)){
+            for((tag,name) in SettingsRepository.languages){
+                DropdownMenuItem(
+                    text={Text(name)},
+                    leadingIcon={LanguageFlag(tag)},
+                    trailingIcon={if(tag==selected)Text("✓")},
+                    onClick={expanded=false;onSelect(tag)}
+                )
             }
         }
+    }
+}
+
+@Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
+    var language by rememberSaveable { mutableStateOf(selected) }
+    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        LanguageDropdown(language){language=it}
         Button(onClick = { onSelect(language) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_label)) }
     }
 }
