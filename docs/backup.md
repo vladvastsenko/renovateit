@@ -6,3 +6,5 @@ Android SAF export stages and verifies a temporary ZIP before writing; import st
 Strict EOCD and central/local header validation precedes ZipFile; only two contiguous STORED entries, no descriptors, ZIP64, comments, trailing bytes, extra files or alternate names. Tests cover valid CRC with wrong SHA, full four-module round trip, and database rollback on conflicting insert (instrumentation).
 
 Project export audit: CSV uses fixed 10 columns for materials, summary and warnings; multi-package rows do not repeat demand/inventory. Project PDF wraps text by measured glyph width, paginates without reducing font size, and includes page numbers. Actual Android rendering still requires device testing.
+
+Numeric resource limits: all decoded decimal inputs are bounded to 64 significant digits and scale -12..24 before recalculation or conversion to plain notation. This rejects malicious large decimal exponents as well as over-precise values. Project/room/record limits remain unchanged.

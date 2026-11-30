@@ -7,6 +7,7 @@ import fi.vladi.renovateit.wallpaper.PaperSavedCodec
 import fi.vladi.renovateit.painting.PaintSavedCodec
 import fi.vladi.renovateit.shopping.ShoppingCodec
 import java.io.*
+import java.math.BigDecimal
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
@@ -28,14 +29,19 @@ object BackupArchive {
     private const val MAX_RECORDS=50000
     private fun validId(s:String)=s.matches(Regex("[A-Za-z0-9_-]{1,120}"))
     private fun name(s:String)=require(s.isNotBlank() && s.length<=120)
+    // Saved decimals normally use plain notation. Bound scale and precision
+    // before remapping or recalculating any untrusted archive data.
+    private fun decimal(vararg values:BigDecimal){
+        for(v in values)require(v.precision()<=64 && v.scale() in -12..24){"Unsupported decimal precision"}
+    }
     private fun validate(c:BackupCalculation){
         require(c.surface in -1..127 && c.payload.length in 1..64000)
         if(c.kind!="tiles")require(c.surface==-1)
         when(c.kind){
-            "tiles"->TileSavedCodec.decode(c.payload)
-            "flooring"->FloorSavedCodec.decode(c.payload)
-            "wallpaper"->PaperSavedCodec.decode(c.payload)
-            "painting"->PaintSavedCodec.decode(c.payload)
+            "tiles"->TileSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice)}
+            "flooring"->FloorSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice,it.underlayPackM2,it.underlayPrice,it.skirtingPrice)}
+            "wallpaper"->PaperSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.rollPrice,it.glueGramsM2,it.gluePackKg,it.gluePrice)}
+            "painting"->PaintSavedCodec.decode(c.payload).coatings.forEach{v->decimal(v.rate,v.reserve);v.cans.forEach{decimal(it.price)}}
             else->error("Unsupported calculation")
         }
     }
@@ -44,8 +50,9 @@ object BackupArchive {
         val roomIds=mutableSetOf<String>();var records=0
         for(p in data.projects){
             require(validId(p.id) && p.createdAt>=0 && p.updatedAt>=0);name(p.name)
-            p.shopping?.let(ShoppingCodec::decode)
+            p.shopping?.let{raw->val state=ShoppingCodec.decode(raw);state.rows.values.forEach{decimal(it.inventory)};state.extras.forEach{decimal(it.price)}}
             for(r in p.rooms){
+                if(Thread.currentThread().isInterrupted)throw InterruptedException()
                 require(validId(r.id) && roomIds.add(r.id) && roomIds.size<=MAX_ROOMS);name(r.name)
                 r.plan?.let(PlanCodec::decode)
                 require(r.calculations.size<=131 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)

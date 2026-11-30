@@ -67,4 +67,18 @@ class BackupTest{
         assertEquals(calculations,copied.rooms.single().calculations);assertEquals(r.history,copied.rooms.single().history)
         assertEquals(full.projects.first().shopping,copied.shopping)
     }
+    @Test fun excessiveDecimalExponentRejected(){
+        val p=data.projects.single()
+        val r=p.rooms.single()
+        val fields=tile.payload.split('|').toMutableList()
+        fields[9]="1E+1000000000"
+        val invalid=tile.copy(payload=fields.joinToString("|"))
+        rejected{BackupArchive.validate(data.copy(projects=listOf(p.copy(rooms=listOf(r.copy(calculations=listOf(invalid)))))))}
+    }
+    @Test fun excessiveShoppingPriceExponentRejected(){
+        val p=data.projects.single()
+        // Encode directly to avoid expanding the malicious decimal during test setup.
+        val raw="1\nE|eA|QnJ1c2g|1|1E+1000000000|false"
+        rejected{BackupArchive.validate(data.copy(projects=listOf(p.copy(shopping=raw))))}
+    }
 }
