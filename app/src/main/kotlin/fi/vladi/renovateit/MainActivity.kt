@@ -206,7 +206,7 @@ private enum class Screen(val title: Int) {
             onValueChange={},readOnly=true,singleLine=true,
             leadingIcon={LanguageFlag(selected)},
             trailingIcon={ExposedDropdownMenuDefaults.TrailingIcon(expanded=expanded)},
-            modifier=Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+            modifier=Modifier.menuAnchor().fillMaxWidth()
         )
         ExposedDropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.heightIn(max=320.dp)){
             for((tag,name) in SettingsRepository.languages){

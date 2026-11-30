@@ -25,6 +25,7 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
+      # Rebuild after language selector compatibility fix.
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
       - name: Verify and prepare APK
