@@ -7,7 +7,7 @@ class WetMaterialsTest{
     private fun plan(brand:String):WetPlan{
         val g=GroutCatalogue.families.first{it.brand==brand}
         val choice=GroutCatalogue.choice(g.key,g.colours.first())
-        val lines=WetCatalogue.products(brand,choice).map{p->WetLine(p.role,p.suggestedRate?:if(p.areaRate)b("1")else if(p.role==WetRole.SILICONE)b("10")else b("0"),p.sizes.firstOrNull()?:if(p.role==WetRole.SILICONE)b("0.3")else b("1"),b("10"))}
+        val lines=WetCatalogue.products(brand,choice).map{p->WetLine(p.role,p.suggestedRate?:if(p.areaRate)b("1")else if(p.role==WetRole.SILICONE)b("10")else b("0"),p.sizes.firstOrNull()?:p.packageHint?:b("1"),b("10"))}
         return WetPlan(brand,choice,lines,b("5"),b("5"))
     }
     @Test fun allFamiliesRoundTripAndPurchase(){
@@ -68,5 +68,17 @@ class WetMaterialsTest{
         try{WetAudit.validatePurchase(invalid,3000);fail("Unspecified drain")}catch(_:IllegalArgumentException){}
         val fixed=invalid.copy(lines=invalid.lines.map{if(it.role==WetRole.DRAIN)it.copy(variant="Kiilto Easy Kaivolaippa metal model A")else it})
         WetAudit.validatePurchase(fixed,3000)
+    }
+    @Test fun tapeWidthAndCartridgeVolumeChecked(){
+        val p=plan("Kiilto")
+        val t=p.copy(lines=p.lines.map{if(it.role==WetRole.TAPE)it.copy(value=b("10"),pack=b("100"),variant="200 mm")else it})
+        assertEquals(t,WetCodec.decode(WetCodec.encode(t)))
+        try{WetAudit.validatePurchase(t,3000);fail("Wrong width/roll combination")}catch(_:IllegalArgumentException){}
+        WetAudit.validatePurchase(t.copy(lines=t.lines.map{if(it.role==WetRole.TAPE)it.copy(pack=b("25"))else it}),3000)
+        val invalid=p.copy(lines=p.lines.map{if(it.role==WetRole.SILICONE)it.copy(pack=b("1"))else it})
+        try{WetAudit.validatePurchase(invalid,3000);fail("Nonexistent cartridge")}catch(_:IllegalArgumentException){}
+        val weber=plan("Weber")
+        val tape=WetCatalogue.products(weber.brand,weber.grout).single{it.role==WetRole.TAPE}
+        assertEquals(listOf(b("30")),WetAudit.purchasePacks(weber,tape))
     }
 }

@@ -73,8 +73,13 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                     OutlinedTextField(width,{width=it},label={Text(stringResource(R.string.wet_width)+" (mm)")},singleLine=true,keyboardOptions=keyboard)
                     OutlinedTextField(depth,{depth=it},label={Text(stringResource(R.string.wet_depth)+" (mm)")},singleLine=true,keyboardOptions=keyboard)
                 }
+                if(brand=="Kiilto" && p.role==WetRole.TAPE){
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        for(option in listOf("100 mm","200 mm"))FilterChip(selected=types[i]==option,onClick={types=ArrayList(types).also{it[i]=option};if(option=="200 mm" && packs[i]=="100")packs=ArrayList(packs).also{it[i]="25"}},label={Text(option)})
+                    }
+                }
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
-                val verifiedPacks=WetAudit.purchasePacks(grout,p)
+                val verifiedPacks=WetAudit.purchasePacks(grout,p,types[i])
                 if(verifiedPacks.isNotEmpty())Text(verifiedPacks.joinToString(" / "){it.toPlainString()}+" "+wetUnit(p.unit),style=MaterialTheme.typography.bodySmall)
                 OutlinedTextField(packs[i],{v->packs=ArrayList(packs).also{it[i]=v}},label={Text(packLabel+" ("+wetUnit(p.unit)+")")},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(prices[i],{v->prices=ArrayList(prices).also{it[i]=v}},label={Text(priceLabel)},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())

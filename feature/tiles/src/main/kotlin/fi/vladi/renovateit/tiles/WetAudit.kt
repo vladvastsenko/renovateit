@@ -41,10 +41,12 @@ object WetAudit {
             else->emptyList()
         }
     }
-    fun purchasePacks(plan:WetPlan,product:WetProduct):List<BigDecimal> = purchasePacks(plan.grout,product)
-    fun purchasePacks(choice:GroutChoice,product:WetProduct):List<BigDecimal> = when {
+    fun purchasePacks(plan:WetPlan,product:WetProduct,variant:String=""):List<BigDecimal> = purchasePacks(plan.grout,product,variant)
+    fun purchasePacks(choice:GroutChoice,product:WetProduct,variant:String=""):List<BigDecimal> = when {
         product.role==WetRole.GROUT->groutPacks(choice)
-        choice.brand=="Kiilto" && product.role==WetRole.TAPE->packs("25","100")
+        choice.brand=="Kiilto" && product.role==WetRole.TAPE->if(variant=="200 mm")packs("25")else packs("25","100")
+        GroutCatalogue.family(choice).brand=="Weber" && product.role==WetRole.TAPE->packs("30")
+        product.role==WetRole.SILICONE->listOf(requireNotNull(product.packageHint))
         GroutCatalogue.family(choice).brand=="Weber" && product.role==WetRole.PRIMER->packs("1","3","10","20")
         else->product.sizes
     }
@@ -53,7 +55,8 @@ object WetAudit {
         val products=WetCatalogue.products(plan.brand,plan.grout).associateBy{it.role}
         for(line in plan.lines.filter{it.value.signum()>0}){
             val p=products.getValue(line.role)
-            val allowed=purchasePacks(plan,p)
+            val allowed=purchasePacks(plan,p,line.variant)
+            if(plan.brand=="Kiilto" && line.role==WetRole.TAPE)require(line.variant in setOf("100 mm","200 mm"))
             require(allowed.isEmpty() || allowed.any{it.compareTo(line.pack)==0})
             // Do not assume Easy fits all drains; require the actual choice and model.
             if(plan.brand=="Kiilto" && line.role==WetRole.DRAIN){
