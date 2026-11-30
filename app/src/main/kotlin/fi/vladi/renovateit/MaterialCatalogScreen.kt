@@ -78,6 +78,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             CatalogPhoto(v.photo)
             Column(Modifier.weight(1f)){
                 Text(v.displayName,style=MaterialTheme.typography.titleMedium)
+                if(!v.readyForCalculation)Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
                 Text(stringResource(kindLabel(v.kind)),style=MaterialTheme.typography.bodySmall)
                 if(v.barcode.isNotBlank())Text(v.barcode,style=MaterialTheme.typography.bodySmall)
                 Text(when(v.kind){
@@ -113,9 +114,10 @@ private fun thumbnail(bitmap:Bitmap):String{
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
         r.contents?.let{code->
             failure=false
-            val existing=values.firstOrNull{it.barcode==code}
-            if(existing!=null)category=existing.kind.name
-            newCode=if(existing==null)code else "";editId=existing?.id?:""
+            val matches=values.filter{it.barcode==code&&it.kind==k}
+            val existing=matches.singleOrNull()
+            if(matches.size>1){query=code;editId=null}
+            else {newCode=if(existing==null)code else "";editId=existing?.id?:""}
         }
     }
     val id=editId
@@ -124,7 +126,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         if(id.isEmpty()||initial!=null)key(id,k){
             CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} },fullPage=true){v->
                 busy=true;failure=false
-                scope.launch{try{repo.saveMaterial(v);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+                scope.launch{try{repo.saveMaterial(v);query="";editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
             }
         }
     }else if(k==null){
@@ -170,6 +172,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     var query by rememberSaveable{mutableStateOf("")}
     var code by rememberSaveable{mutableStateOf<String?>(null)}
     var chosen by rememberSaveable{mutableStateOf("")}
+    var editExisting by remember{mutableStateOf<CatalogMaterial?>(null)}
     var suggestedBrand by rememberSaveable{mutableStateOf("")}
     var suggestedKind by rememberSaveable{mutableStateOf<String?>(null)}
     var busy by remember{mutableStateOf(false)}
@@ -177,10 +180,12 @@ private fun thumbnail(bitmap:Bitmap):String{
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
-            val v=values.firstOrNull{it.barcode==raw}
-            if(v==null){suggestedBrand="";suggestedKind=null;code=raw;open=false}
-            else if(v.kind in allowed){apply(v);chosen=v.displayName;open=false}
-            else error=true
+            val matches=values.filter{it.barcode==raw&&it.kind in allowed}
+            val v=matches.singleOrNull()
+            if(matches.size>1){query=raw;open=true}
+            else if(v==null){editExisting=null;suggestedBrand="";suggestedKind=null;code=raw;open=false}
+            else if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
+            else{editExisting=v;code="";open=false}
         }
     }
     OutlinedButton(enabled=enabled&&!busy,onClick={query="";error=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_choose))}
@@ -189,9 +194,9 @@ private fun thumbnail(bitmap:Bitmap):String{
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-            OutlinedButton(onClick={suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
             ManufacturerPicker(allowed){brand->
-                suggestedBrand=brand
+                editExisting=null;suggestedBrand=brand
                 suggestedKind=allowed.singleOrNull()?.name ?: allowed.first().name
                 code="";open=false
             }
@@ -199,13 +204,22 @@ private fun thumbnail(bitmap:Bitmap):String{
             Column(Modifier.heightIn(max=260.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 val matches=values.filter{it.kind in allowed&&(it.displayName+" "+it.barcode).contains(query,true)}
                 if(matches.isEmpty())Text(stringResource(R.string.catalog_empty))
-                for(v in matches)CatalogRow(v){apply(v);chosen=v.displayName;open=false}
+                for(v in matches)CatalogRow(v){
+                    if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
+                    else{editExisting=v;code="";open=false}
+                }
             }
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
-    code?.let{raw->CatalogEdit(null,raw,allowed,busy,error,{code=null;error=false},null,suggestedBrand,suggestedKind){v->
-        busy=true;error=false
-        scope.launch{try{repo.saveMaterial(v);apply(v);chosen=v.displayName;code=null}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+    code?.let{raw->key(editExisting?.id){
+        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind){v->
+            busy=true;error=false
+            scope.launch{try{
+                repo.saveMaterial(v)
+                if(v.readyForCalculation){apply(v);chosen=v.displayName;code=null;editExisting=null}
+                else{editExisting=v;error=true}
+            }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+        }
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
@@ -237,10 +251,12 @@ private fun thumbnail(bitmap:Bitmap):String{
         if(granted)try{camera.launch(null)}catch(_:Exception){invalid=true}else invalid=true
     }
     val k=CatalogKind.valueOf(kind)
-    fun decimal(v:String)=DecimalInput.parse(v).stripTrailingZeros().toPlainString()
+    fun decimal(v:String)=if(v.isBlank())""else DecimalInput.parse(v).stripTrailingZeros().toPlainString()
+    val defaultName=stringResource(kindLabel(k))
     val fields:@Composable ()->Unit={
         Column(Modifier.then(if(fullPage)Modifier.fillMaxWidth() else Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp)).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.catalog_draft_note),style=MaterialTheme.typography.bodySmall)
             if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
@@ -291,9 +307,9 @@ private fun thumbnail(bitmap:Bitmap):String{
     fun submit(){
         try{
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
-            val v=CatalogMaterial(id,k,name.trim(),brand.trim(),code.trim(),color.trim(),
+            val v=CatalogMaterial(id,k,name.trim().ifBlank{defaultName+" "+if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)volume+" L" else width+" × "+length},brand.trim(),code.trim(),color.trim(),
                 if(liquid)"" else decimal(width),if(liquid)"" else decimal(length),
-                if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price),
+                if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
                 if(liquid)decimal(volume)else"",if(liquid)decimal(rate)else"",
                 if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl)
             invalid=false;save(v)
@@ -303,6 +319,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Box(Modifier.weight(1f)){fields()}
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             Button(enabled=!busy,onClick=::submit,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))}
         }
     }else AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text=fields,

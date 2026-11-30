@@ -11,9 +11,20 @@ class MaterialCatalogTest{
     @Test fun mergeKeepsExisting(){
         val b=a.copy(id="b",price="99")
         val c=a.copy(id="c",barcode="0123456789012")
-        assertEquals(listOf(a,c),CatalogCodec.merge(listOf(a),listOf(b,c)))
+        assertEquals(listOf(a,b,c),CatalogCodec.merge(listOf(a),listOf(b,c)))
+        assertEquals(listOf(a),CatalogCodec.merge(listOf(a),listOf(a.copy(price="99"))))
     }
-    @Test(expected=IllegalArgumentException::class) fun duplicateBarcodeRejected(){CatalogCodec.encode(listOf(a,a.copy(id="b")))}
+    @Test fun independentVariantsAndIncompleteImportedCards(){
+        val variants=(1..20).map{a.copy(id="tile-"+it,name="Tile "+it)}
+        val incomplete=a.copy(id="draft",pack="",price="0",sourceUrl="https://www.rako.cz/old-route")
+        val paint=CatalogMaterial("paint",CatalogKind.PAINT,"Paint")
+        val paper=CatalogMaterial("paper",CatalogKind.WALLPAPER,"Paper",width="530",length="10050",repeat="",offset="")
+        val cards=variants+listOf(incomplete,paint,paper)
+        assertEquals(cards,CatalogCodec.decode(CatalogCodec.encode(cards)))
+        assertTrue(variants.all{it.readyForCalculation})
+        assertFalse(incomplete.readyForCalculation);assertFalse(paint.readyForCalculation);assertFalse(paper.readyForCalculation)
+        assertTrue(incomplete.copy(pack="8").readyForCalculation)
+    }
     @Test(expected=IllegalArgumentException::class) fun negativeDimensionRejected(){a.copy(width="-1")}
     @Test(expected=IllegalArgumentException::class) fun invalidWallpaperOffsetRejected(){CatalogMaterial("x",CatalogKind.WALLPAPER,"Paper",width="530",length="10050",repeat="640",offset="640")}
 }
