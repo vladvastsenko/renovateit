@@ -126,7 +126,7 @@ class TileLayoutTest {
         val legacy=SavedTile(s,Placement(),hash)
         assertEquals(legacy,TileSavedCodec.decode(TileSavedCodec.encode(legacy)))
         assertTrue(TileSavedCodec.encode(legacy).startsWith("1|"))
-        assertEquals(64,GroutCatalogue.families.sumOf{it.colours.size})
+        assertEquals(66,GroutCatalogue.families.sumOf{it.colours.size})
         for(f in GroutCatalogue.families)for(colour in f.colours){
             val choice=GroutCatalogue.choice(f.brand,colour)
             val saved=legacy.copy(grout=choice)
@@ -136,5 +136,11 @@ class TileLayoutTest {
     }
     @Test(expected=IllegalArgumentException::class) fun unconfirmedGroutPairRejected(){
         GroutCatalogue.choice("Kiilto","110 Manhattan 2000")
+    }
+    @Test fun whiteWeberUsesSpecialSiliconeAndReferencesMatchBrand(){
+        val white=GroutCatalogue.choice("Weber","11 White")
+        assertEquals("weber special silicone",GroutCatalogue.siliconeFor(white))
+        assertEquals("weber neutral silicone",GroutCatalogue.siliconeFor(GroutCatalogue.choice("Weber","18 Dark grey")))
+        assertEquals(GroutCatalogue.families.map{it.brand}.toSet(),TileMaterials.references.map{it.brand}.toSet())
     }
 }

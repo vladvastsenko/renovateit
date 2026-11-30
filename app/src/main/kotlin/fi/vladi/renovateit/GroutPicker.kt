@@ -16,6 +16,7 @@ import fi.vladi.renovateit.tiles.*
     var search by rememberSaveable{mutableStateOf("")}
     val f=GroutCatalogue.families.first{it.brand==brand}
     val browser=LocalUriHandler.current
+    var referenceOpen by rememberSaveable{mutableStateOf(false)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.grout_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
             LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -24,6 +25,7 @@ import fi.vladi.renovateit.tiles.*
                 }
             }
             Text(f.grout)
+            TextButton(onClick={referenceOpen=true}){Text(stringResource(R.string.grout_materials))}
             OutlinedTextField(search,{search=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true)
             Text(stringResource(R.string.grout_note),style=MaterialTheme.typography.bodySmall)
             TextButton(onClick={runCatching{browser.openUri(f.chart)}}){Text(stringResource(R.string.palette_catalogue))}
@@ -32,11 +34,23 @@ import fi.vladi.renovateit.tiles.*
                     ElevatedCard(onClick={select(GroutCatalogue.choice(brand,colour))},modifier=Modifier.fillMaxWidth().padding(vertical=2.dp)){
                         Column(Modifier.padding(8.dp)){
                             Text(colour)
-                            Text(stringResource(R.string.grout_match)+": "+f.silicone,style=MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.grout_match)+": "+GroutCatalogue.siliconeFor(GroutCatalogue.choice(brand,colour)),style=MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
             }
         }
     },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.back))}})
+    if(referenceOpen){
+        val ref=TileMaterials.forBrand(brand)
+        AlertDialog(onDismissRequest={referenceOpen=false},title={Text(brand)},text={
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(stringResource(R.string.paint_primer)+": "+ref.primer)
+                Text(stringResource(R.string.grout_waterproofing)+": "+ref.waterproofing)
+                Text(stringResource(R.string.grout_adhesive)+": "+ref.adhesive)
+                Text(stringResource(R.string.grout_reference_note))
+                TextButton(onClick={runCatching{browser.openUri(ref.source)}}){Text(stringResource(R.string.palette_source))}
+            }
+        },confirmButton={TextButton(onClick={referenceOpen=false}){Text(stringResource(R.string.back))}})
+    }
 }
