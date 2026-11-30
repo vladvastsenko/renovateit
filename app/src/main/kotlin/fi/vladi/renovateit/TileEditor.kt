@@ -101,7 +101,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val reviewLabel=stringResource(R.string.tile_review)
     val unitLabel=if(units==UnitSystem.METRIC) "mm" else "in"
     val surfaceLabel=if(roomId==null) stringResource(R.string.tiles) else if(edge<0) stringResource(R.string.tile_floor) else stringResource(R.string.tile_wall,edge+1)
-    val exportRows=result?.let { listOf(surfaceLabel+" · "+unitLabel,
+    val variantRows=variants.map { listOf(surfaceLabel+" · "+unitLabel,
         stringResource(R.string.tile_width)+" × "+stringResource(R.string.tile_height)+": "+formatDimension(it.spec.width,units)+" × "+formatDimension(it.spec.height,units),
         stringResource(R.string.tile_joint)+": "+formatDimension(it.spec.joint,units),
         stringResource(R.string.tile_kerf)+": "+formatDimension(it.spec.kerf,units),
@@ -111,7 +111,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_price)+": "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
-        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels+(if(wetPlan!=null)listOf(wetTotalLabel+": "+nf.format(wetCost))else emptyList()) }?:emptyList()
+        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels+(if(wetPlan!=null)listOf(wetTotalLabel+": "+nf.format(wetCost))else emptyList()) }
+    val exportRows=variantRows.getOrNull(chosen).orEmpty()
     var landscape by rememberSaveable { mutableStateOf(true) }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if(uri!=null && result!=null) scope.launch {
@@ -120,11 +121,14 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 try {
                     val w=if(landscape)842 else 595
                     val h=if(landscape)595 else 842
-                    val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,1).create())
-                    renderTilePage(page.canvas,result,exportTitle,exportRows,units,w,h)
-                    doc.finishPage(page)
-                    val nextPage=renderCutSheets(doc,result,cutTitle,stockLabel,reviewLabel,units,w,h)
-                    if(wetReport.isNotEmpty())renderWetPages(doc,wetTitle,wetReport,w,h,nextPage)
+                    for((i,variant) in variants.withIndex()){
+                        val label=exportTitle+(if(variants.size>1) " · #"+(i+1)+(if(i==chosen)" ✓" else "") else "")
+                        val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                        renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h)
+                        doc.finishPage(page)
+                        renderCutSheets(doc,variant,label+" · "+cutTitle,stockLabel,reviewLabel,units,w,h)
+                    }
+                    if(wetReport.isNotEmpty())renderWetPages(doc,wetTitle+(if(variants.size>1)" · #"+(chosen+1)+" ✓" else ""),wetReport,w,h,doc.pages.size+1)
                     context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
                 } finally { doc.close() }
             } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -359,7 +363,7 @@ private fun bounds(result:LayoutResult):View {
         }
     }
 }
-private fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String,rows:List<String>,units:UnitSystem,w:Int,h:Int) {
+internal fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String,rows:List<String>,units:UnitSystem,w:Int,h:Int) {
     c.drawColor(android.graphics.Color.WHITE)
     val text=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title,24f,30f,text)
@@ -387,11 +391,11 @@ private fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String
 private fun formatDimension(value:Long,units:UnitSystem):String =
     BigDecimal.valueOf(value).divide(BigDecimal.valueOf(unitFactor(units)),if(units==UnitSystem.METRIC) 3 else 4,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
-private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int):Int {
+internal fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int):Int {
     val unit=if(units==UnitSystem.METRIC) "mm" else "in"
     // Print every assigned piece; chunk exceptionally busy stock tiles over pages.
     val groups=r.cuts.filter{!r.pieces[it.pieceId-1].full}.groupBy{it.stockId}.toSortedMap()
-    var pageNo=2
+    var pageNo=doc.pages.size+1
     val slots=if(w>h) 3 else 4
     val blockHeight=(h-72f)/slots
     val rowsPerBlock=((blockHeight-26)/13).toInt().coerceAtLeast(1)

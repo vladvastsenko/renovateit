@@ -87,7 +87,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
     val areaFactor=if(units==UnitSystem.METRIC)1.0 else 0.09290304
     val legend=stringResource(R.string.paper_legend)+" · "+stringResource(R.string.paper_phase_marks)
-    val summary=r?.let{q->listOf(
+    val variantRows=variants.map{q->listOf(
         stringResource(matchLabel(q.spec.match))+(if(q.spec.reverse)" · "+stringResource(R.string.paper_reverse) else ""),
         stringResource(R.string.paper_roll_width)+" × "+stringResource(R.string.paper_roll_length)+": "+dim(q.spec.width,units)+" × "+dim(q.spec.rollLength,units)+" "+unitLabel,
         stringResource(R.string.paper_repeat)+": "+dim(q.spec.repeat,units)+" · "+stringResource(R.string.paper_drop)+": "+dim(q.spec.offset,units),
@@ -102,7 +102,8 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         remainingLabel+": "+dim(q.remaining,units)+" "+unitLabel,
         stringResource(R.string.paper_glue)+": "+nf.format(q.glueKg)+" kg · "+q.gluePacks+" "+stringResource(R.string.tile_packs),
         stringResource(R.string.tile_total)+": "+nf.format(q.total)
-    )}?:emptyList()
+    )}
+    val summary=variantRows.getOrNull(index).orEmpty()
     fun export(uri:android.net.Uri?,format:String){
         val result=r?:return
         val chosenWall=wall?:return
@@ -115,26 +116,28 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     if(format=="PDF"){
                         val doc=PdfDocument()
                         try{
-                            var pageNo=1
-                            for(v in result.walls){
-                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
-                                drawPaperPage(p.canvas,result,v,title,wallLabel,summary,legend,w,h)
+                            for((variantIndex,variant) in variants.withIndex()){
+                            val label=title+(if(variants.size>1)" · #"+(variantIndex+1)+(if(variantIndex==index)" ✓" else "") else "")
+                            for(v in variant.walls){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                                drawPaperPage(p.canvas,variant,v,label,wallLabel,variantRows[variantIndex],legend,w,h)
                                 doc.finishPage(p)
                             }
                             val perPage=((h-76)/16).coerceAtLeast(1)
-                            val lines=result.rolls.flatMap{roll->
+                            val lines=variant.rolls.flatMap{roll->
                                 listOf(rollLabel+" #"+roll.id+" ("+(if(roll.existing)existingLabel else newLabel)+") · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel)+
-                                    roll.cuts.map{c->val p=result.pieces[c.piece-1]
+                                    roll.cuts.map{c->val p=variant.pieces[c.piece-1]
                                         "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" · "+acrossLabel+" "+dim(p.sourceAcross,units)+"+"+dim(p.visibleWidth,units)+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
                                     }
                             }
                             for(group in lines.chunked(perPage)){
-                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
                                 val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
-                                p.canvas.drawText(rollLabel+" · "+unitLabel,24f,28f,paint)
+                                p.canvas.drawText(label+" · "+rollLabel+" · "+unitLabel,24f,28f,paint)
                                 paint.textSize=10f
                                 group.forEachIndexed{i,line->paint.textSize=10f;while(paint.measureText(line)>w-48&&paint.textSize>6)paint.textSize-=.5f;p.canvas.drawText(line,24f,48f+i*16f,paint)}
                                 doc.finishPage(p)
+                            }
                             }
                             doc.writeTo(stream)
                         }finally{doc.close()}
@@ -316,7 +319,7 @@ private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc
         }
     }
 }
-private fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall,title:String,wallLabel:String,rows:List<String>,legend:String,w:Int,h:Int){
+internal fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall,title:String,wallLabel:String,rows:List<String>,legend:String,w:Int,h:Int){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title+" · "+wallLabel+" "+(wall.index+1),24f,30f,paint)

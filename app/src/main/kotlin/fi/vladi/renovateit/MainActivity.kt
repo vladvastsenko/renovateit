@@ -194,7 +194,7 @@ private enum class Screen(val title: Int) {
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
                 }, onError = { error = true })
                 Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;shoppingOrigin=Screen.SHOPPING.name;open(Screen.PROJECT_SHOPPING) }
-                Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it) }
+                Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it,settings.units) }
                 Screen.ROOMS -> {
                     val id = selectedProject
                     if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })

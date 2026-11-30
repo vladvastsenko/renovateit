@@ -87,7 +87,7 @@ private fun issue(i:Issue)=when(i){
             dismissButton={TextButton(onClick={pending=null}){Text(stringResource(R.string.cancel))}})
     }
 }
-@Composable internal fun ProjectShopping(repo:ProjectRepository,projectId:String){
+@Composable internal fun ProjectShopping(repo:ProjectRepository,projectId:String,units:fi.vladi.renovateit.settings.UnitSystem){
     val scope=rememberCoroutineScope();val context=LocalContext.current
     var snapshot by remember(projectId){mutableStateOf<ProjectSnapshot?>(null)}
     var source by remember(projectId){mutableStateOf<SourceResult?>(null)}
@@ -183,6 +183,7 @@ private fun issue(i:Issue)=when(i){
                             paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*17f,paint)}
                             doc.finishPage(page)
                         }
+                        appendProjectLayouts(doc,context,p,units)
                         doc.writeTo(out)
                     }finally{doc.close()}
                 }

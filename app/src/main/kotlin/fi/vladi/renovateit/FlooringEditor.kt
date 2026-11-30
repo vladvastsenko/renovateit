@@ -82,7 +82,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
     val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
     val lengthLabel=if(units==UnitSystem.METRIC)"m" else "ft"
-    val summary=r?.let{q->listOf(
+    val variantRows=variants.map{q->listOf(
         stringResource(materialLabel(q.spec.material)),
         stringResource(R.string.floor_board_length)+" × "+stringResource(R.string.tile_width)+": "+dim(q.spec.length,units)+" × "+dim(q.spec.width,units)+" "+unitLabel,
         stringResource(R.string.floor_gap)+": "+dim(q.spec.gap,units)+" "+unitLabel,
@@ -98,7 +98,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations,
         stringResource(R.string.tile_review)+": "+q.review,
         stringResource(R.string.tile_total)+": "+nf.format(q.total)
-    )}?:emptyList()
+    )}
+    val summary=variantRows.getOrNull(index).orEmpty()
     fun export(uri:android.net.Uri?,format:String) {
         val result=r?:return
         if(uri==null)return
@@ -110,34 +111,36 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     if(format=="PDF") {
                         val doc=PdfDocument()
                         try {
-                            val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,1).create())
-                            drawFloorPage(page.canvas,result,title,summary,w,h)
+                            for((variantIndex,variant) in variants.withIndex()){
+                            val label=title+(if(variants.size>1)" · #"+(variantIndex+1)+(if(variantIndex==index)" ✓" else "") else "")
+                            val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                            drawFloorPage(page.canvas,variant,label,variantRows[variantIndex],w,h)
                             doc.finishPage(page)
                             val perPage=((h-80)/16).coerceAtLeast(1)
-                            for((i,group) in result.cuts.chunked(perPage).withIndex()){
-                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,i+2).create())
+                            for(group in variant.cuts.chunked(perPage)){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
                                 val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
-                                p.canvas.drawText(cutLabel+" · "+unitLabel+" · "+(i+2),24f,28f,paint)
+                                p.canvas.drawText(label+" · "+cutLabel+" · "+unitLabel,24f,28f,paint)
                                 paint.textSize=9f;p.canvas.drawText(cutNote,24f,41f,paint)
                                 paint.textSize=10f
                                 for((j,c) in group.withIndex()){
-                                    val piece=result.pieces[c.pieceId-1]
+                                    val piece=variant.pieces[c.pieceId-1]
                                     val line=rowLabel+" "+piece.row+" · #"+piece.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(piece.width,units)+" @ "+dim(c.from,units)+", "+dim(c.across,units)+" · "+(if(c.startLock)"L" else "-")+"/"+(if(c.endLock)"R" else "-")+(if(!piece.rectangular)" *" else "")
                                     p.canvas.drawText(line,24f,58f+j*16f,paint)
                                 }
                                 doc.finishPage(p)
                             }
-                            var pageNo=2+(result.cuts.size+perPage-1)/perPage
-                            for(group in result.skirtingCuts.chunked(perPage)){
-                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+                            for(group in variant.skirtingCuts.chunked(perPage)){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
                                 val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
-                                p.canvas.drawText(skirtingLabel+" · "+unitLabel,24f,28f,paint)
+                                p.canvas.drawText(label+" · "+skirtingLabel+" · "+unitLabel,24f,28f,paint)
                                 paint.textSize=10f
                                 for((j,c) in group.withIndex()){
                                     val line=wallLabel+" "+(c.wall+1)+" @ "+dim(c.offset,units)+" · "+dim(c.length,units)+" → #"+c.stock+" @ "+dim(c.from,units)
                                     p.canvas.drawText(line,24f,49f+j*16f,paint)
                                 }
                                 doc.finishPage(p)
+                            }
                             }
                             doc.writeTo(out)
                         }finally{doc.close()}
@@ -305,7 +308,7 @@ private fun boardColor(p:BoardPiece)=if(p.short||p.narrow)0xffe6a196.toInt() els
         for(piece in r.pieces){val shape=path(piece.shape);drawPath(shape,Color(boardColor(piece)));drawPath(shape,Color(0xff796755),style=Stroke(.6.dp.toPx()));val box=shape.getBounds();val label="${piece.row}.${piece.id}";if(box.width>paint.measureText(label)+4&&box.height>paint.textSize+4)drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)}
     }
 }
-private fun drawFloorPage(c:android.graphics.Canvas,r:FloorResult,title:String,rows:List<String>,w:Int,h:Int){
+internal fun drawFloorPage(c:android.graphics.Canvas,r:FloorResult,title:String,rows:List<String>,w:Int,h:Int){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title,24f,30f,paint)

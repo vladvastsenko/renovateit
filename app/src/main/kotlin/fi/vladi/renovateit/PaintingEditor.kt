@@ -342,7 +342,7 @@ private fun drawFit(c:android.graphics.Canvas,line:String,x:Float,y:Float,width:
     while(paint.measureText(line)>width&&paint.textSize>7)paint.textSize-=.5f
     c.save();c.clipRect(x,y-14,x+width,y+4);c.drawText(line,x,y,paint);c.restore()
 }
-private fun drawPaintPage(c:android.graphics.Canvas,s:PaintSurface,rgb:Int,title:String,label:String,rows:List<String>,w:Int,h:Int){
+internal fun drawPaintPage(c:android.graphics.Canvas,s:PaintSurface,rgb:Int,title:String,label:String,rows:List<String>,w:Int,h:Int){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title+" · "+label,24f,30f,paint)
