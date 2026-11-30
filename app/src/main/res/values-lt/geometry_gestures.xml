@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Perkelti viršūnes</string>
+    <string name="pan_mode">Slinkti ir keisti mastelį</string>
+    <string name="snap_grid">Pririšti prie tinklelio</string>
+</resources>

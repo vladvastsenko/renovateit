@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Liiguta tippe</string>
+    <string name="pan_mode">Nihuta ja suumi</string>
+    <string name="snap_grid">Ruudustikuga sidumine</string>
+</resources>

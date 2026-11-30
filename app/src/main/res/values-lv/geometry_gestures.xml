@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Pārvietot virsotnes</string>
+    <string name="pan_mode">Pārvietot un tuvināt</string>
+    <string name="snap_grid">Piesaistīt režģim</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Flytt hjørner</string>
+    <string name="pan_mode">Panorer og zoom</string>
+    <string name="snap_grid">Fest til rutenett</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Eckpunkte verschieben</string>
+    <string name="pan_mode">Verschieben und zoomen</string>
+    <string name="snap_grid">Am Raster ausrichten</string>
+</resources>

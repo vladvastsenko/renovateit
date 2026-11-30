@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Siirrä kärkiä</string>
+    <string name="pan_mode">Siirrä ja zoomaa</string>
+    <string name="snap_grid">Ruudukkokohdistus</string>
+</resources>

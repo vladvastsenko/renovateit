@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Mover vértices</string>
+    <string name="pan_mode">Desplazar y ampliar</string>
+    <string name="snap_grid">Ajustar a cuadrícula</string>
+</resources>

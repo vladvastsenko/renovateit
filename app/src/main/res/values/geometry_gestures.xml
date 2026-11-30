@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Move vertices</string>
+    <string name="pan_mode">Pan and zoom</string>
+    <string name="snap_grid">Snap to grid</string>
+</resources>

@@ -2,6 +2,7 @@ package fi.vladi.renovateit
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,6 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import kotlin.math.roundToLong
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,8 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
+    var vertexMode by rememberSaveable(roomId) { mutableStateOf(false) }
+    var snap by rememberSaveable(roomId) { mutableStateOf(true) }
     var busy by remember(roomId) { mutableStateOf(false) }
     var invalid by remember(roomId) { mutableStateOf(false) }
     var history by remember(roomId) { mutableStateOf(listOf<RoomPlan>()) }
@@ -99,7 +105,19 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             Text(stringResource(R.string.floor_area) + ": " + nf.format(metrics.netFloorM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.wall_area) + ": " + nf.format(metrics.netWallM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.perimeter) + ": " + nf.format(metrics.perimeterM*(if(imperial) 3.280839895 else 1.0)) + if(imperial) " ft" else " m")
-            PlanCanvas(current,Modifier.weight(1f).fillMaxWidth())
+            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth()) { index, point ->
+                val updated = current.vertices.toMutableList()
+                updated[index] = point
+                persist(current.copy(vertices=updated.toList()))
+            }
+            if(invalid && !edit) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                TextButton(enabled=!busy,onClick={vertexMode=!vertexMode}) { Text(stringResource(if(vertexMode) R.string.pan_mode else R.string.vertex_mode)) }
+                if(vertexMode) {
+                    Checkbox(checked=snap,onCheckedChange={snap=it})
+                    Text(stringResource(R.string.snap_grid))
+                }
+            }
         } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.rectangle)) }
@@ -129,40 +147,92 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             dismissButton={TextButton(enabled=!busy,onClick={edit=false}) { Text(stringResource(R.string.cancel)) }})
     }
 }
-@Composable private fun PlanCanvas(plan: RoomPlan, modifier: Modifier) {
-    var zoom by remember(plan) { mutableFloatStateOf(1f) }
-    var pan by remember(plan) { mutableStateOf(Offset.Zero) }
+private data class Viewport(val cx: Double,val cy: Double,val scale: Float,val center: Offset,val pan: Offset) {
+    fun point(x: Double,y: Double)=Offset((x-cx).toFloat()*scale+center.x+pan.x,(y-cy).toFloat()*scale+center.y+pan.y)
+    fun world(p: Offset,step: Long): Point {
+        fun snapped(v: Double)=(v/step).roundToLong()*step
+        return Point(snapped((p.x-center.x-pan.x)/scale+cx),snapped((p.y-center.y-pan.y)/scale+cy))
+    }
+}
+private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoom: Float,pan: Offset): Viewport {
+    val minX=plan.vertices.minOf { it.x }; val maxX=plan.vertices.maxOf { it.x }
+    val minY=plan.vertices.minOf { it.y }; val maxY=plan.vertices.maxOf { it.y }
+    val scale=minOf((width-margin).coerceAtLeast(1f)/(maxX-minX).toFloat(),
+        (height-margin).coerceAtLeast(1f)/(maxY-minY).toFloat())*zoom
+    return Viewport((minX+maxX)/2.0,(minY+maxY)/2.0,scale,Offset(width/2,height/2),pan)
+}
+@Composable private fun PlanCanvas(plan: RoomPlan, units: UnitSystem, vertexMode: Boolean, snap: Boolean, enabled: Boolean,
+    modifier: Modifier, onMove: (Int, Point) -> Unit) {
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    var active by remember(plan) { mutableIntStateOf(-1) }
+    var preview by remember(plan) { mutableStateOf<Point?>(null) }
+    val latestMove by rememberUpdatedState(onMove)
     val outlineColor = MaterialTheme.colorScheme.primary
     val fillColor = MaterialTheme.colorScheme.primaryContainer
     val obstacleColor = MaterialTheme.colorScheme.tertiary
     val doorColor = MaterialTheme.colorScheme.error
     val windowColor = MaterialTheme.colorScheme.secondary
-    Canvas(modifier.pointerInput(plan) {
-        detectTransformGestures { centroid, delta, scale, _ ->
-            val old=zoom
-            zoom=(zoom*scale).coerceIn(0.5f,12f)
-            val center=Offset(size.width/2f,size.height/2f)
-            pan = (pan + center - centroid)*(zoom/old) + centroid - center + delta
+    val labelColor=MaterialTheme.colorScheme.onSurface
+    val gestures=if(!enabled) Modifier else if(vertexMode) Modifier.pointerInput(plan,units,snap) {
+        var finger=Offset.Zero
+        var transform: Viewport?=null
+        detectDragGestures(onDragStart={start ->
+            val t=viewport(plan,size.width.toFloat(),size.height.toFloat(),48.dp.toPx(),zoom,pan)
+            transform=t
+            active=plan.vertices.indices.minByOrNull { (t.point(plan.vertices[it].x.toDouble(),plan.vertices[it].y.toDouble())-start).getDistance() } ?: -1
+            if(active>=0) {
+                val v=plan.vertices[active]
+                finger=t.point(v.x.toDouble(),v.y.toDouble())
+                if((finger-start).getDistance()>36.dp.toPx()) active=-1
+            }
+        },onDragCancel={active=-1;preview=null},onDragEnd={
+            val i=active;val target=preview
+            active=-1;preview=null
+            if(i>=0 && target!=null && target!=plan.vertices[i]) latestMove(i,target)
+        }) { change,delta ->
+            if(active>=0) {
+                change.consume();finger+=delta
+                val step=if(!snap) 1L else if(units==UnitSystem.METRIC) 1000L else 1588L
+                preview=runCatching { transform?.world(finger,step) }.getOrNull()
+            }
         }
-    }) {
-        val minX=plan.vertices.minOf { it.x }; val maxX=plan.vertices.maxOf { it.x }
-        val minY=plan.vertices.minOf { it.y }; val maxY=plan.vertices.maxOf { it.y }
-        val cx=(minX+maxX)/2.0; val cy=(minY+maxY)/2.0
-        val scale = minOf((size.width-32.dp.toPx()).coerceAtLeast(1f)/(maxX-minX).toFloat(),
-            (size.height-32.dp.toPx()).coerceAtLeast(1f)/(maxY-minY).toFloat())*zoom
-        fun p(x: Double,y: Double)=Offset((x-cx).toFloat()*scale+center.x+pan.x,(y-cy).toFloat()*scale+center.y+pan.y)
+    } else Modifier.pointerInput(plan) {
+        detectTransformGestures { centroid,delta,scale,_ ->
+            val old=zoom;zoom=(zoom*scale).coerceIn(0.5f,12f)
+            val center=Offset(size.width/2f,size.height/2f)
+            pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta
+        }
+    }
+    Canvas(modifier.then(gestures)) {
+        val t=viewport(plan,size.width,size.height,48.dp.toPx(),zoom,pan)
+        fun p(x: Double,y: Double)=t.point(x,y)
         fun path(points: List<Point>)=Path().apply {
             points.forEachIndexed { i,v -> val a=p(v.x.toDouble(),v.y.toDouble()); if(i==0) moveTo(a.x,a.y) else lineTo(a.x,a.y) }; close()
         }
-        val boundary=path(plan.vertices)
+        val points=plan.vertices.mapIndexed { i,v -> if(i==active) preview ?: v else v }
+        val boundary=path(points)
         drawPath(boundary,fillColor)
         drawPath(boundary,outlineColor,style=Stroke(2.dp.toPx()))
         for(o in plan.obstacles) drawPath(path(o.vertices()),obstacleColor.copy(alpha=.65f))
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
-            fun along(t: Long)=p(a.x+(b.x-a.x)*t.toDouble()/len,a.y+(b.y-a.y)*t.toDouble()/len)
+            fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)
             drawLine(if(o.kind==OpeningKind.DOOR) doorColor else windowColor,along(o.offset),along(o.offset+o.width),5.dp.toPx())
         }
-        for(v in plan.vertices) drawCircle(outlineColor,3.dp.toPx(),p(v.x.toDouble(),v.y.toDouble()))
+        val textPaint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color=labelColor.toArgb();textSize=12.dp.toPx();textAlign=android.graphics.Paint.Align.CENTER
+        }
+        for(i in points.indices) {
+            val v=points[i];val b=points[(i+1)%points.size]
+            val a=p(v.x.toDouble(),v.y.toDouble());val end=p(b.x.toDouble(),b.y.toDouble())
+            drawCircle(outlineColor,if(vertexMode) 6.dp.toPx() else 3.dp.toPx(),a)
+            val len=kotlin.math.hypot((b.x-v.x).toDouble(),(b.y-v.y).toDouble())
+            val label="${i+1}: "+BigDecimal.valueOf(len/factor(units)).setScale(if(units==UnitSystem.METRIC) 0 else 2,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+            if((end-a).getDistance()>textPaint.measureText(label)+10.dp.toPx()) {
+                val mid=(a+end)/2f
+                drawContext.canvas.nativeCanvas.drawText(label,mid.x,mid.y-7.dp.toPx(),textPaint)
+            }
+        }
     }
 }

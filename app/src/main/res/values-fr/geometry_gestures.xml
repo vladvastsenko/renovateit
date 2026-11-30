@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Déplacer les sommets</string>
+    <string name="pan_mode">Déplacer et zoomer</string>
+    <string name="snap_grid">Aligner sur la grille</string>
+</resources>

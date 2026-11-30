@@ -1,0 +1,5 @@
+<resources>
+    <string name="vertex_mode">Двигать вершины</string>
+    <string name="pan_mode">Перемещение и масштаб</string>
+    <string name="snap_grid">Привязка к сетке</string>
+</resources>
