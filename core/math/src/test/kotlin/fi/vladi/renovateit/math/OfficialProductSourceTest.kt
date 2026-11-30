@@ -63,6 +63,13 @@ class OfficialProductSourceTest{
         assertEquals("215",v.width);assertEquals("1200",v.length);assertEquals("9",v.pack);assertEquals("QSPA925",v.article)
         assertTrue(runCatching{OfficialProductSource.normalize(url,CatalogKind.VINYL)}.isFailure)
     }
+    @Test fun internationalKahrsKeepsLegacyFinnishLinks(){
+        val p=OfficialProductSource.normalize("https://www.kahrs.com/global/b2b/product/oak-finnveden",CatalogKind.PARQUET)
+        val v=OfficialProductSource.parse(p,"""<h1>OAK FINNVEDEN</h1><p>Art.nr 151NDSEK03KW240</p><p>Wood flooring</p><p>1 pack = 2.72m²</p><table><tr><th>Width</th><td>187 mm</td></tr><tr><th>Length</th><td>2420 mm</td></tr><tr><th>Construction</th><td>3-layer parquet</td></tr></table>""")
+        assertEquals("187",v.width);assertEquals("2420",v.length);assertEquals("2.72",v.packageArea);assertEquals("",v.pack)
+        assertEquals("151NDSEK03KW240",v.article)
+        assertEquals(OfficialBrand.KAHRS,OfficialProductSource.normalize("https://www.kahrs.com/fi/b2b/tuote/tammi-clay",CatalogKind.PARQUET).brand)
+    }
     @Test fun unknownMatchNeedsManualConfirmation(){
         val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/elmire-soft-blue",CatalogKind.WALLPAPER)
         val v=OfficialProductSource.parse(p,"""<h1>Elmire</h1><dl><dt>Roll Width</dt><dd>0.53 m</dd><dt>Roll Length</dt><dd>10.05 m</dd><dt>Pattern Repeat</dt><dd>53 cm</dd></dl>""")

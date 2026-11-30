@@ -130,6 +130,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
                 Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)
                 if(v.article.isNotBlank())Text(v.article)
                 Text(v.width+" × "+v.length+" mm")
+                if(v.page.brand==OfficialBrand.ATLAS_CONCORDE)Text(stringResource(R.string.catalog_nominal_size),style=MaterialTheme.typography.bodySmall)
                 if(kind==CatalogKind.WALLPAPER){
                     Text(stringResource(R.string.paper_repeat)+": "+v.repeat.ifBlank{"—"}+" mm")
                     Text(stringResource(R.string.paper_drop)+": "+v.offset.ifBlank{"—"}+" mm")

@@ -31,8 +31,8 @@ object OfficialProductSource {
         require(page in 1..100)
         return when(brand){
             OfficialBrand.BORASTAPETER->"https://www.borastapeter.com/en/collections/wallpapers-1"+if(page==1)""else "?page="+page
-            OfficialBrand.SANDBERG->"https://sandbergwallpaper.com/fi/tapetit"+if(page==1)""else "?page="+page
-            OfficialBrand.KAHRS->if(page==1)"https://www.kahrs.com/fi/b2b/lattiat/puulattiat"else null
+            OfficialBrand.SANDBERG->if(page==1)"https://sandbergwallpaper.com/wallpaper-for-walls"else null
+            OfficialBrand.KAHRS->if(page==1)"https://www.kahrs.com/global/b2b/floors/wood-flooring"else null
             OfficialBrand.KARELIA->null
             OfficialBrand.TIMBERWISE->"https://timberwise.fi/tuote-osasto/tuoteryhma/"+if(page==1)""else "page/"+page+"/"
             OfficialBrand.COLE_SON->"https://cole-and-son.com/en-eu/collections/wallpapers"+if(page==1)""else "?page="+page
@@ -74,7 +74,7 @@ object OfficialProductSource {
         val product=when(brand){
             OfficialBrand.BORASTAPETER->path.matches(Regex("/(?:en/)?products/[a-zA-Z0-9-]+/?"))
             OfficialBrand.SANDBERG->path.matches(Regex("/(?:[a-zA-Z]{2}(?:-[a-zA-Z]{2})?/)?[a-zA-Z0-9-]+/?"))
-            OfficialBrand.KAHRS->path.matches(Regex("/fi/(?:b2b/)?tuote/[a-zA-Z0-9-]+/?"))
+            OfficialBrand.KAHRS->path.matches(Regex("/(?:fi/(?:b2b/)?tuote|global/(?:b2b/)?product|en/wood-floors)/[a-zA-Z0-9-]+/?"))
             OfficialBrand.KARELIA->path.matches(Regex("/fi-fi/puulattiat/[a-zA-Z0-9-]+/?",RegexOption.IGNORE_CASE))
             OfficialBrand.TIMBERWISE->path.matches(Regex("/tuote/[a-zA-Z0-9-]+/?"))
             OfficialBrand.COLE_SON->path.matches(Regex("/(?:en-eu/|en-gb/|en-de/|en-fr/)?(?:collections/[a-zA-Z0-9-]+/)?products/[a-zA-Z0-9-]+-roll/?"))
@@ -187,15 +187,15 @@ object OfficialProductSource {
                 id=article(URI(page.url).path.trimEnd('/').substringAfterLast('/').substringBefore('_').uppercase(Locale.ROOT))
             }
             OfficialBrand.KAHRS,OfficialBrand.KARELIA,OfficialBrand.TIMBERWISE->{
-                w=mm(field(d,"Leveys","Width"));l=mm(field(d,"Pituus","Length"))
+                w=mm(exactField(d,"Leveys","Width"));l=mm(exactField(d,"Pituus","Length"))
                 // Never infer boards per package from rounded area or variants.
                 count=integer(field(d,"Lautaa pakkauksessa","Kpl/pkt","Boards per pack","Pieces per pack"))
                 ean=barcode(field(d,"EAN","EAN-koodi","GTIN"))
-                id=article(field(d,"Tuotenro.","Tuotenumero","Article number"))
-                if(id.isBlank())id=Regex("Tuotenro\\.\\s*([A-Za-z0-9-]{4,80})").find(clean(d.body().text()))?.groupValues?.get(1)?.let(::article).orEmpty()
+                id=article(exactField(d,"Tuotenro.","Tuotenumero","Article number","Art.nr"))
+                if(id.isBlank())id=Regex("(?:Tuotenro\\.|Art\\.nr)\\s*([A-Za-z0-9-]{4,80})").find(clean(d.body().text()))?.groupValues?.get(1)?.let(::article).orEmpty()
                 val raw=field(d,"Pakkauskoko","Pakkauksen koko","Package area")
                 val areaRegex=Regex("([0-9]+(?:[.,][0-9]+)?)\\s*m[²2]")
-                area=(raw?.let{areaRegex.find(it)}?:Regex("1\\s+pakkaus\\s*=\\s*([0-9]+(?:[.,][0-9]+)?)\\s*m[²2]",RegexOption.IGNORE_CASE).find(clean(d.body().text())))?.groupValues?.get(1)?.let(::decimal)?.takeIf{it.signum()>0}?.let(::fmt).orEmpty()
+                area=(raw?.let{areaRegex.find(it)}?:Regex("1\\s+(?:pakkaus|pack)\\s*=\\s*([0-9]+(?:[.,][0-9]+)?)\\s*m[²2]",RegexOption.IGNORE_CASE).find(clean(d.body().text())))?.groupValues?.get(1)?.let(::decimal)?.takeIf{it.signum()>0}?.let(::fmt).orEmpty()
                 // Explicit evidence for Timberwise selectable widths/lengths may contain multiple values.
                 // Those cases must be entered manually; do not silently take the first variant.
             }

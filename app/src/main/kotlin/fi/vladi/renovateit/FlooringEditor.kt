@@ -233,11 +233,11 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     FilterChip(selected=pattern==FloorPattern.HERRINGBONE.name,onClick={pattern=FloorPattern.HERRINGBONE.name},label={Text(stringResource(R.string.tile_herringbone))},enabled=!busy&&connection==Connection.GLUE.name)
                 }
                 Text(stringResource(R.string.floor_compatibility),style=MaterialTheme.typography.bodySmall)
-                CatalogPicker(setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL),!busy,false){v->
+                key(material){CatalogPicker(setOf(CatalogKind.valueOf(material)),!busy,false){v->
                     material=v.kind.name
                     values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}
                     productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13].toInt()}"
-                }
+                }}
                 if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13].toInt()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
                     values=ArrayList(values).also{it[3]=a;it[2]=b}

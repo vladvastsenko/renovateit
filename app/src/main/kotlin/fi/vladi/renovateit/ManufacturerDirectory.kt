@@ -26,7 +26,7 @@ internal object ManufacturerDirectory {
     private val wallpaper=listOf(
         Manufacturer("Pihlgren & Ritola","https://www.tapettitehdas.fi/"),
         Manufacturer("Boråstapeter","https://www.borastapeter.com/en/collections"),
-        Manufacturer("Sandberg","https://sandbergwallpaper.com/fi"),
+        Manufacturer("Sandberg","https://sandbergwallpaper.com/wallpaper-for-walls"),
         Manufacturer("Rasch","https://rasch.de/eu/Collections/"),
         Manufacturer("Cole & Son","https://cole-and-son.com/en-eu/collections"),
         Manufacturer("A.S. Création","https://www.as-creation.com/en/wallpaper-highlights"),
@@ -34,7 +34,7 @@ internal object ManufacturerDirectory {
         Manufacturer("Arte","https://www.arte-international.com/en/products")
     )
     private val parquet=listOf(
-        Manufacturer("Kährs","https://www.kahrs.com/fi/b2b"),
+        Manufacturer("Kährs","https://www.kahrs.com/global/b2b/floors/wood-flooring"),
         Manufacturer("Karelia","https://www.kareliafloors.com/fi-fi/"),
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
