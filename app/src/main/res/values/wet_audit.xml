@@ -1,0 +1,5 @@
+<resources>
+<string name="wet_audit_film">Minimum dry film (verify on site)</string>
+<string name="wet_audit_drain">KeraPro: select Kiilto Kaivolaippa or Kiilto Easy Kaivolaippa plus exact drain model in variant. Easy is specified for metal drains; check the current instructions. At drain: at least 1.2 mm.</string>
+<string name="wet_audit_schonox">SF DESIGN: 1–5 mm for absorbent ceramic, up to 10 mm only for suitable large glazed tiles.</string>
+</resources>

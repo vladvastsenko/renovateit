@@ -79,6 +79,7 @@ object DemandEngine {
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
                                 v.wet?.let{wet->
                                     WetEngine.validateSurface(wet,c.surface==-1)
+                                    WetAudit.validatePurchase(wet,s.joint)
                                     val seen=mutableMapOf<WetRole,Int>()
                                     for(n in WetEngine.calculate(wet,WetEngine.areaM2(g.area),s.reserve)){
                                         val index=seen.getOrDefault(n.product.role,0);seen[n.product.role]=index+1

@@ -1,0 +1,5 @@
+<resources>
+<string name="wet_audit_film">Минимальная сухая плёнка (проверить на объекте)</string>
+<string name="wet_audit_drain">KeraPro: укажите Kiilto Kaivolaippa или Kiilto Easy Kaivolaippa и точную модель трапа в варианте. Easy указан для металлических трапов; проверьте инструкцию. У трапа минимум 1,2 мм.</string>
+<string name="wet_audit_schonox">SF DESIGN: 1–5 мм для впитывающей керамики, до 10 мм только для подходящей крупной глазурованной плитки.</string>
+</resources>

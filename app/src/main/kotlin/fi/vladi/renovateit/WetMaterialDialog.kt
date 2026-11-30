@@ -23,7 +23,7 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
     val defaults=initial?.lines
     var roles by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.role.name}?:products.map{it.role.name}))}
     var values by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.value.toPlainString()}?:products.map{p->p.suggestedRate?.toPlainString()?:if(p.areaRate)"" else "0"}))}
-    var packs by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.pack.toPlainString()}?:products.map{p->(p.sizes.firstOrNull()?:p.packageHint)?.toPlainString().orEmpty()}))}
+    var packs by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.pack.toPlainString()}?:products.map{p->(WetAudit.purchasePacks(grout,p).firstOrNull()?:p.packageHint)?.toPlainString().orEmpty()}))}
     var prices by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.price.toPlainString()}?:products.map{""}))}
     var types by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.variant}?:products.map{""}))}
     var groutDepth by rememberSaveable{mutableStateOf("")}
@@ -47,6 +47,8 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
             Text(stringResource(R.string.wet_note))
             TextButton(onClick={runCatching{browser.openUri(family.source)}}){Text(stringResource(R.string.palette_source))}
             Text(stringResource(R.string.wet_details))
+            Text(stringResource(R.string.wet_audit_film)+": "+WetAudit.membraneThicknessMm(brand)+" mm",style=MaterialTheme.typography.bodySmall)
+            if(brand=="Kiilto")Text(stringResource(R.string.wet_audit_drain),style=MaterialTheme.typography.bodySmall)
             if(invalid)Text(stringResource(R.string.wet_invalid),color=MaterialTheme.colorScheme.error)
             for(i in roles.indices){
                 val p=products.single{it.role.name==roles[i]}
@@ -55,9 +57,14 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                 val u=if(p.role==WetRole.SILICONE)"m" else wetUnit(p.unit)
                 OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text((if(p.areaRate)rateLabel else quantityLabel)+" ("+u+(if(p.areaRate)"/m²" else "")+")")},keyboardOptions=keyboard,singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(p.role==WetRole.GROUT && tileDimensions!=null){
+                    val range=WetAudit.jointRange(grout)
+                    Text(stringResource(R.string.tile_joint)+": "+range.minMm+"–"+range.maxMm+" mm",style=MaterialTheme.typography.bodySmall)
+                    if(brand=="SCHÖNOX")Text(stringResource(R.string.wet_audit_schonox),style=MaterialTheme.typography.bodySmall)
                     OutlinedTextField(groutDepth,{groutDepth=it},label={Text(stringResource(R.string.wet_grout_depth)+" (mm)")},singleLine=true,keyboardOptions=keyboard)
                     OutlinedTextField(groutFactor,{groutFactor=it},label={Text(stringResource(R.string.wet_grout_factor)+" (kg/L)")},singleLine=true,keyboardOptions=keyboard)
                     TextButton(onClick={try{
+                        WetAudit.validateJoint(grout,tileDimensions.third)
+                        WetAudit.validateGroutDepth(grout,parse(groutDepth))
                         val rate=WetEngine.groutRate(tileDimensions.first,tileDimensions.second,tileDimensions.third,parse(groutDepth),parse(groutFactor))
                         values=ArrayList(values).also{it[i]=rate.stripTrailingZeros().toPlainString()};invalid=false
                     }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.wet_grout_formula))}
@@ -67,7 +74,8 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                     OutlinedTextField(depth,{depth=it},label={Text(stringResource(R.string.wet_depth)+" (mm)")},singleLine=true,keyboardOptions=keyboard)
                 }
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
-                if(p.sizes.isNotEmpty())Text(p.sizes.joinToString(" / "){it.toPlainString()}+" "+wetUnit(p.unit),style=MaterialTheme.typography.bodySmall)
+                val verifiedPacks=WetAudit.purchasePacks(grout,p)
+                if(verifiedPacks.isNotEmpty())Text(verifiedPacks.joinToString(" / "){it.toPlainString()}+" "+wetUnit(p.unit),style=MaterialTheme.typography.bodySmall)
                 OutlinedTextField(packs[i],{v->packs=ArrayList(packs).also{it[i]=v}},label={Text(packLabel+" ("+wetUnit(p.unit)+")")},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(prices[i],{v->prices=ArrayList(prices).also{it[i]=v}},label={Text(priceLabel)},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())
                 if(p.variantRequired){
@@ -88,6 +96,8 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
             }
             val plan=WetPlan(brand,grout,lines,parse(width),parse(depth))
             WetEngine.validateSurface(plan,floor)
+            requireNotNull(tileDimensions)
+            WetAudit.validatePurchase(plan,tileDimensions.third)
             require(WetCodec.encode(plan).length<=2500)
             save(plan)
         }catch(_:Exception){invalid=true}

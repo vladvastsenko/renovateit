@@ -109,9 +109,9 @@ class ShoppingTest {
         val g=GroutCatalogue.choice("Kiilto","40 Concrete")
         val wet=WetPlan("Kiilto",g,WetCatalogue.products("Kiilto",g).map{v->
             WetLine(v.role,v.suggestedRate?:if(v.areaRate)b("1")else if(v.role==WetRole.TAPE)b("4")else b("0"),
-                v.sizes.firstOrNull()?:b("1"),b("10"))
+                WetAudit.purchasePacks(g,v).firstOrNull()?:b("1"),b("10"))
         },b("5"),b("5"))
-        val spec=TileSpec(500_000,500_000,0,0,0,5,b("0"),b("20"))
+        val spec=TileSpec(500_000,500_000,3000,0,0,5,b("0"),b("20"))
         val raw=TileSavedCodec.encode(SavedTile(spec,Placement(),TileSavedCodec.fingerprint(p),g,wet))
         val r=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(p),listOf(SavedCalculation("r","Bath","tiles",0,raw)))))
         assertTrue(r.warnings.isEmpty())

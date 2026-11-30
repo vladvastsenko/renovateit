@@ -1,0 +1,5 @@
+<resources>
+<string name="wet_audit_film">Minimalna sucha warstwa (sprawdź na budowie)</string>
+<string name="wet_audit_drain">KeraPro: wpisz Kiilto Kaivolaippa lub Kiilto Easy Kaivolaippa i dokładny model odpływu. Easy do odpływów metalowych; sprawdź instrukcję. Przy odpływie min. 1,2 mm.</string>
+<string name="wet_audit_schonox">SF DESIGN: ceramika nasiąkliwa 1–5 mm, odpowiednie duże płytki szkliwione do 10 mm.</string>
+</resources>

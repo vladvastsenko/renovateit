@@ -171,7 +171,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
                 wetRaw=saved.wet?.let(WetCodec::encode).orEmpty()
-                wetReview=saved.wet!=null && saved.planHash!=TileSavedCodec.fingerprint(current)
+                wetReview=saved.wet?.let{saved.planHash!=TileSavedCodec.fingerprint(current) || runCatching{WetAudit.validatePurchase(it,saved.spec.joint)}.isFailure}?:false
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
                 shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name
@@ -206,7 +206,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val p=room
                 val w=if(roomId==null) length(surfaceW,units) else 0L
                 val h=if(roomId==null) length(surfaceH,units) else 0L
-                wetPlan?.let{WetEngine.validateSurface(it,if(roomId==null)null else edge<0)}
+                wetPlan?.let{WetEngine.validateSurface(it,if(roomId==null)null else edge<0);WetAudit.validatePurchase(it,spec.joint)}
                 val computed=runInterruptible(Dispatchers.Default) {
                     val surface=if(roomId==null) TileSurface.rectangle(w.toDouble(),h.toDouble()) else if(edge<0) TileSurface.floor(requireNotNull(p)) else TileSurface.wall(requireNotNull(p),edge)
                     val area=WetEngine.areaM2(surface.area)

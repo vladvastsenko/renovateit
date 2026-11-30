@@ -1,0 +1,5 @@
+<resources>
+<string name="wet_audit_film">Épaisseur sèche minimale (vérifier sur place)</string>
+<string name="wet_audit_drain">KeraPro : saisir Kiilto Kaivolaippa ou Kiilto Easy Kaivolaippa et le modèle exact du siphon. Easy pour siphons métalliques ; vérifier la notice. Au siphon au moins 1,2 mm.</string>
+<string name="wet_audit_schonox">SF DESIGN : céramique absorbante 1–5 mm, grands carreaux émaillés adaptés jusqu’à 10 mm.</string>
+</resources>

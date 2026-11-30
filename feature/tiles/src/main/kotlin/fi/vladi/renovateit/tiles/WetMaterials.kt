@@ -21,11 +21,11 @@ object WetCatalogue {
             area(WetRole.PRIMER,"Kiilto Pro Keraprimer",WetUnit.L,packs=sizes("1","3","10")),
             area(WetRole.MEMBRANE,"Kiilto KeraPro",WetUnit.L,"0.75",sizes("5","15"),true),
             tape("Kiilto Nurkkavahvikenauha"),piece(WetRole.PIPE,"Kiilto Läpivientivahvike",true),
-            piece(WetRole.DRAIN,"Kiilto Easy Kaivolaippa",true),
+            piece(WetRole.DRAIN,"Kiilto Kaivolaippa / Easy Kaivolaippa",true),
             piece(WetRole.INNER,"Kiilto sisänurkkavahvike"),piece(WetRole.OUTER,"Kiilto ulkonurkkavahvike"),
             area(WetRole.ADHESIVE,"Kiilto Pro Lightfix",WetUnit.KG,"1.8",sizes("15"),context="10 mm"))),
         WetFamily("Mapei","Mapegum WPS","https://cdnmedia.mapei.com/docs/librariesprovider41/products-documents/17_mapegum-wps-asennusohje-4-9-2023_20ef40fe5307486d896e21b65ca791c0.pdf?sfvrsn=50403ff1_0",listOf(
-            area(WetRole.PRIMER,"Primer G",WetUnit.KG,"0.1"),
+            area(WetRole.PRIMER,"Primer G",WetUnit.KG),
             area(WetRole.MEMBRANE,"Mapegum WPS",WetUnit.KG,"1.0",sizes("5","10","20"),true),
             tape("Mapeband Easy","10","30"),piece(WetRole.PIPE,"Mapeguard PC",true),
             piece(WetRole.DRAIN,"Mapeband B DC / DCL",true),piece(WetRole.INNER,"Mapeband Easy Internal 90"),piece(WetRole.OUTER,"Mapeband Easy External 270"),
@@ -53,7 +53,7 @@ object WetCatalogue {
     fun family(brand:String)=requireNotNull(families.singleOrNull{it.brand==brand})
     fun products(brand:String,grout:GroutChoice):List<WetProduct>{
         val f=family(brand);val g=GroutCatalogue.family(grout);require(g.brand==brand)
-        val pack=when(brand){"Kiilto"->sizes("3","10");"Weber"->sizes("3","15");else->emptyList()}
+        val pack=when(brand){"Kiilto"->sizes("1","3","10","20");"Weber"->sizes("3","15");else->emptyList()}
         return f.products+area(WetRole.GROUT,GroutCatalogue.labels(grout)[0],WetUnit.KG,packs=pack)+
             WetProduct(WetRole.SILICONE,GroutCatalogue.labels(grout)[1],WetUnit.L,false,packageHint=d(if(brand=="SCHÖNOX")"0.300" else "0.310"))
     }

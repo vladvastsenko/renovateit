@@ -1,0 +1,5 @@
+<resources>
+<string name="wet_audit_film">Kuivakalvon vähimmäispaksuus (tarkista kohteessa)</string>
+<string name="wet_audit_drain">KeraPro: merkitse varianttiin Kiilto Kaivolaippa tai Kiilto Easy Kaivolaippa ja kaivon tarkka malli. Easy on metallikaivoille; tarkista ohje. Kaivolla vähintään 1,2 mm.</string>
+<string name="wet_audit_schonox">SF DESIGN: imukykyiset laatat 1–5 mm, sopivat suuret lasitetut laatat enintään 10 mm.</string>
+</resources>

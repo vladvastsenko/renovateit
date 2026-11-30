@@ -49,4 +49,24 @@ class WetMaterialsTest{
         assertEquals(0,b("0.24").compareTo(WetEngine.groutRate(200000,200000,3000,b("5"),b("1.6"))))
         try{q.copy(lines=lines+lines.last());fail("Duplicate fitting accepted")}catch(_:IllegalArgumentException){}
     }
+    @Test fun auditJointLimitsAndColourPacks(){
+        for(f in GroutCatalogue.families){
+            val g=GroutCatalogue.choice(f.key,f.colours.first());val r=WetAudit.jointRange(g)
+            WetAudit.validateJoint(g,r.minMm*1000L);WetAudit.validateJoint(g,r.maxMm*1000L)
+            try{WetAudit.validateJoint(g,r.maxMm*1000L+1);fail("Overwide joint")}catch(_:IllegalArgumentException){}
+        }
+        assertEquals(listOf(b("3"),b("10")),WetAudit.groutPacks(GroutCatalogue.choice("Kiilto","28 Sand")))
+        assertEquals(listOf(b("1"),b("3"),b("10"),b("20")),WetAudit.groutPacks(GroutCatalogue.choice("Kiilto","40 Concrete")))
+        assertEquals(listOf(b("5"),b("12.5")),WetAudit.groutPacks(GroutCatalogue.choice("ARDEX","basaltti")))
+        assertEquals(listOf(b("5")),WetAudit.groutPacks(GroutCatalogue.choice("ARDEX","jasmin")))
+        try{WetAudit.validateGroutDepth(GroutCatalogue.choice("Kiilto","40 Concrete"),b("2.99"));fail("Shallow grout")}catch(_:IllegalArgumentException){}
+    }
+    @Test fun legacyPurchaseRequiresReviewWithoutLosingData(){
+        val p=plan("Kiilto")
+        val invalid=p.copy(lines=p.lines.map{if(it.role==WetRole.DRAIN)it.copy(value=b("1"),variant="130 mm")else it})
+        assertEquals(invalid,WetCodec.decode(WetCodec.encode(invalid)))
+        try{WetAudit.validatePurchase(invalid,3000);fail("Unspecified drain")}catch(_:IllegalArgumentException){}
+        val fixed=invalid.copy(lines=invalid.lines.map{if(it.role==WetRole.DRAIN)it.copy(variant="Kiilto Easy Kaivolaippa metal model A")else it})
+        WetAudit.validatePurchase(fixed,3000)
+    }
 }
