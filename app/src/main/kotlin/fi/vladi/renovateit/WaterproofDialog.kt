@@ -60,16 +60,20 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
     val area=remember(plan,faces){runCatching{WaterproofEngine.area(plan,faces)}.getOrNull()}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.room_waterproof))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(stringResource(R.string.room_wet_note))
             Text(stringResource(R.string.room_wet_brand),style=MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                for(f in WetCatalogue.families)FilterChip(selected=brand==f.brand,onClick={if(brand!=f.brand)selectBrand(f.brand)},label={Text(f.brand)})
-            }
-            if(brand.isNotEmpty()){
+            if(brand.isEmpty()){
+                for(f in WetCatalogue.families)OutlinedButton(onClick={selectBrand(f.brand)},modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.fillMaxWidth()){Text(f.brand,style=MaterialTheme.typography.titleMedium);Text(f.name,style=MaterialTheme.typography.bodySmall)}
+                }
+            }else{
+                OutlinedButton(onClick={brand="";preview=null;error=false},modifier=Modifier.fillMaxWidth()){Text(brand+" · "+stringResource(R.string.room_wet_brand))}
+                Text(stringResource(R.string.room_wet_note))
                 Text(WetCatalogue.family(brand).name)
                 Text(stringResource(R.string.wet_audit_film)+": "+WetAudit.membraneThicknessMm(brand)+" mm")
                 Text(stringResource(R.string.repair_choose_surface))
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    val all=plan.vertices.indices.all{it in faces}
+                    FilterChip(selected=all,onClick={faces=if(all)faces.filter{it<0}else (faces+plan.vertices.indices).distinct();preview=null},label={Text(stringResource(R.string.room_all_walls))})
                     for(i in listOf(-1)+plan.vertices.indices.toList())FilterChip(selected=i in faces,onClick={faces=if(i in faces)faces-i else faces+i;preview=null},label={Text(if(i<0)stringResource(R.string.tile_floor)else stringResource(R.string.tile_wall,i+1))})
                 }
                 Text((area?.let{nf.format(it)}?:"0")+" m²")

@@ -34,16 +34,16 @@ import kotlin.math.roundToLong
 private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:@Composable ()->Unit){
-    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit,language:@Composable ()->Unit){
+    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
         Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
         Button(onClick={start(true)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
         OutlinedButton(onClick={start(false)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
-        HorizontalDivider()
-        Text(stringResource(R.string.repair_advanced),style=MaterialTheme.typography.titleMedium)
-        Box(Modifier.weight(1f)){advanced()}
+        OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
+        Spacer(Modifier.weight(1f))
+        language()
     }
 }
 @Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
@@ -142,12 +142,14 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 val legacyWet=recorded.any{it.kind=="tiles"&&runCatching{TileSavedCodec.decode(it.payload).wet!=null}.getOrDefault(true)}
                 val wet=remember(savedWet){savedWet?.let{runCatching{fi.vladi.renovateit.tiles.WaterproofCodec.decode(it.payload)}.getOrNull()}}
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                    Checkbox(checked=savedWet!=null,onCheckedChange={checked->
+                    Checkbox(checked=savedWet!=null||waterproofOpen,onCheckedChange={checked->
                         if(checked)waterproofOpen=true
+                        else if(savedWet==null)waterproofOpen=false
                         else if(!wetBusy){wetBusy=true;scope.launch{try{repo.archiveCalculation(roomId,"waterproofing",-1);recorded=repo.currentCalculations(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{wetBusy=false}}}
                     },enabled=!wetBusy&&(!legacyWet||savedWet!=null))
                     Text(stringResource(R.string.room_waterproof))
                 }
+                if(savedWet==null) Button(enabled=!wetBusy&&!legacyWet,onClick={waterproofOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.room_wet_brand))}
                 if(legacyWet)Text(stringResource(R.string.room_wet_conflict),color=MaterialTheme.colorScheme.error)
                 if(savedWet!=null){
                     wet?.let{Text(it.brand+" · "+fi.vladi.renovateit.tiles.WetCatalogue.family(it.brand).name)}
@@ -165,10 +167,11 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){selected=it}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={selected=-1},label={Text(stringResource(R.string.tile_floor))})
+                if(roomKind==RoomKind.BATHROOM)FilterChip(selected=selected==-3,onClick={selected=-3},label={Text(stringResource(R.string.room_all_walls))})
                 for(i in p.vertices.indices)FilterChip(selected=selected==i,onClick={selected=i},label={Text(stringResource(R.string.tile_wall,i+1))})
                 FilterChip(selected=selected==-2,onClick={selected=-2},label={Text(stringResource(R.string.paint_ceiling))})
             }
-            for(f in finishes.filter{it.surface==selected}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            for(f in finishes.filter{it.surface==selected||(selected==-3&&it.surface>=0)}.distinctBy{it.label to it.name}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 f.rgb?.let{rgb->Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or rgb))}}
                 Text(stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium)
             }
@@ -179,7 +182,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                     OutlinedButton(onClick={onFinish("flooring",-1,id)},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
             }else{
                 Button(onClick={onFinish("painting",if(selected==-2)-1 else selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
-                if(selected>=0){
+                if(selected>=0||selected==-3){
                     OutlinedButton(onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
                     OutlinedButton(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 }
@@ -239,7 +242,7 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
         drawPath(boundary,if(selected==-2)paintColours[-2]?:accent else if(selected==-1)accent else fill)
         drawPath(boundary,neutral,style=Stroke(2.dp.toPx()))
         pts.forEachIndexed{i,a->val b=pts[(i+1)%pts.size]
-            drawLine(if(i==selected)primary else neutral,a,b,if(i==selected)9.dp.toPx() else 5.dp.toPx())
+            drawLine(if(i==selected||selected==-3)primary else neutral,a,b,if(i==selected||selected==-3)9.dp.toPx() else 5.dp.toPx())
             paintColours[i]?.let{drawLine(it,a,b,if(i==selected)5.dp.toPx() else 3.dp.toPx())}
             drawCircle(if(i==selected)primary else neutral,3.dp.toPx(),a)
         }

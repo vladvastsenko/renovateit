@@ -69,6 +69,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var edge by rememberSaveable(roomId,initialSurface) { mutableIntStateOf(initialSurface) }
     var variants by remember { mutableStateOf<List<LayoutResult>>(emptyList()) }
     var chosen by remember { mutableIntStateOf(0) }
+    var wallVariants by remember { mutableStateOf<List<List<Pair<Int,LayoutResult>>>>(emptyList()) }
+    var wallView by remember { mutableIntStateOf(0) }
     var showWet by rememberSaveable { mutableStateOf(false) }
     var showCuts by rememberSaveable { mutableStateOf(false) }
     var shiftMode by rememberSaveable { mutableStateOf(false) }
@@ -87,7 +89,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val context=LocalContext.current
     val locale=LocalConfiguration.current.locales[0]
     val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits=3 }}
-    val result=variants.getOrNull(chosen)
+    val allWalls=edge==-3 && roomId!=null
+    val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
+    val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
+    val allWallsLabel=stringResource(R.string.room_all_walls)
     val wetNeeds=remember(result,wetPlan,netArea){if(result!=null && wetPlan!=null)WetEngine.calculate(wetPlan,netArea,result.spec.reserve)else emptyList()}
     val wetCost=wetNeeds.fold(BigDecimal.ZERO){sum,n->sum+n.cost}
     val wetTitle=stringResource(R.string.wet_title)
@@ -100,8 +105,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val stockLabel=stringResource(R.string.tile_stock)
     val reviewLabel=stringResource(R.string.tile_review)
     val unitLabel=if(units==UnitSystem.METRIC) "mm" else "in"
-    val surfaceLabel=if(roomId==null) stringResource(R.string.tiles) else if(edge<0) stringResource(R.string.tile_floor) else stringResource(R.string.tile_wall,edge+1)
-    val variantRows=variants.map { listOf(surfaceLabel+" · "+unitLabel,
+    val surfaceLabel=if(roomId==null) stringResource(R.string.tiles) else if(allWalls) allWallsLabel else if(edge<0) stringResource(R.string.tile_floor) else stringResource(R.string.tile_wall,edge+1)
+    val rowsFor: @Composable (LayoutResult,String)->List<String> = { it, face -> listOf(face+" · "+unitLabel,
         stringResource(R.string.tile_width)+" × "+stringResource(R.string.tile_height)+": "+formatDimension(it.spec.width,units)+" × "+formatDimension(it.spec.height,units),
         stringResource(R.string.tile_joint)+": "+formatDimension(it.spec.joint,units),
         stringResource(R.string.tile_kerf)+": "+formatDimension(it.spec.kerf,units),
@@ -112,7 +117,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
         stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels+(if(wetPlan!=null)listOf(wetTotalLabel+": "+nf.format(wetCost))else emptyList()) }
-    val exportRows=variantRows.getOrNull(chosen).orEmpty()
+    val variantRows=variants.map{rowsFor(it,surfaceLabel)}
+    val wallRows=wallVariants.map{group->group.map{(i,r)->rowsFor(r,stringResource(R.string.tile_wall,i+1))}}
+    val exportRows=if(allWalls)wallRows.getOrNull(chosen)?.getOrNull(wallView).orEmpty() else variantRows.getOrNull(chosen).orEmpty()
+    val wallLabels=room?.vertices?.indices?.map{stringResource(R.string.tile_wall,it+1)}.orEmpty()
     var landscape by rememberSaveable { mutableStateOf(true) }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if(uri!=null && result!=null) scope.launch {
@@ -121,7 +129,15 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 try {
                     val w=if(landscape)842 else 595
                     val h=if(landscape)595 else 842
-                    for((i,variant) in variants.withIndex()){
+                    if(allWalls){
+                        for((i,group) in wallVariants.withIndex())for((j,entry) in group.withIndex()){
+                            val label=exportTitle+" · "+wallLabels[entry.first]+" · #"+(i+1)+(if(i==chosen)" ✓" else "")
+                            val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                            renderTilePage(page.canvas,entry.second,label,wallRows[i][j],units,w,h)
+                            doc.finishPage(page)
+                            renderCutSheets(doc,entry.second,label+" · "+cutTitle,stockLabel,reviewLabel,units,w,h)
+                        }
+                    }else for((i,variant) in variants.withIndex()){
                         val label=exportTitle+(if(variants.size>1) " · #"+(i+1)+(if(i==chosen)" ✓" else "") else "")
                         val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
                         renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h)
@@ -168,13 +184,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0
         scope.launch {
             try {
-                val stored=repository.loadTileCalculation(id,surface)
+                val stored=repository.loadTileCalculation(id,if(allWalls)0 else surface)
                 if(stored==null) { savedNotice=2;return@launch }
                 val saved=TileSavedCodec.decode(stored)
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
-                wetRaw=saved.wet?.let(WetCodec::encode).orEmpty()
+                wetRaw=if(allWalls)"" else saved.wet?.let(WetCodec::encode).orEmpty()
                 wetReview=saved.wet?.let{saved.planHash!=TileSavedCodec.fingerprint(current) || runCatching{WetAudit.validatePurchase(it,saved.spec.joint)}.isFailure}?:false
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
@@ -193,6 +209,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         scope.launch {
             try {
                 if(wetPlan!=null && repository.currentCalculations(id).any{entry->entry.kind=="waterproofing"||(entry.kind=="tiles"&&entry.surface!=surface&&TileSavedCodec.decode(entry.payload).wet?.brand?.let{it!=wetPlan.brand}==true)}){wetConflict=true;return@launch}
+                if(allWalls){
+                    require(wallGroup.isNotEmpty())
+                    // Do not silently overwrite an existing waterproofing system.
+                    if(repository.currentCalculations(id).any{it.kind=="tiles"&&it.surface>=0&&TileSavedCodec.decode(it.payload).wet!=null}){wetConflict=true;return@launch}
+                    val values=wallGroup.associate{(i,r)->i to TileSavedCodec.encode(SavedTile(r.spec,r.placement,TileSavedCodec.fingerprint(current),groutChoice,null))}
+                    repository.saveWallTiles(id,values);savedNotice=4;return@launch
+                }
                 val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -201,7 +224,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy || (wetPlan!=null && wetReview)) return
-        busy=true;error=false;savedNotice=0;variants=emptyList()
+        busy=true;error=false;savedNotice=0;variants=emptyList();wallVariants=emptyList()
         scope.launch {
             try {
                 val spec=TileSpec(length(tileW,units),length(tileH,units),length(joint,units),length(kerf,units),length(narrow,units),
@@ -211,6 +234,18 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val w=if(roomId==null) length(surfaceW,units) else 0L
                 val h=if(roomId==null) length(surfaceH,units) else 0L
                 wetPlan?.let{WetEngine.validateSurface(it,if(roomId==null)null else edge<0);WetAudit.validatePurchase(it,spec.joint)}
+                if(allWalls){
+                    require(wetPlan==null)
+                    val plan=requireNotNull(p)
+                    val computed=runInterruptible(Dispatchers.Default){
+                        val surfaces=plan.vertices.indices.map{it to TileSurface.wall(plan,it)}.filter{it.second.area>0}
+                        require(surfaces.isNotEmpty())
+                        val placements=if(compare)TileEngine.compare(surfaces.first().second,spec,placement).map{it.placement}else listOf(placement)
+                        placements.map{pos->surfaces.map{(i,g)->i to TileEngine.layout(g,spec,pos)}}.sortedWith(compareBy<List<Pair<Int,LayoutResult>>>{it.sumOf{v->v.second.narrow}}.thenBy{it.sumOf{v->v.second.stock}})
+                    }
+                    wallVariants=computed;variants=computed.map{it.first().second};chosen=0;wallView=0;params=false
+                    return@launch
+                }
                 val computed=runInterruptible(Dispatchers.Default) {
                     val surface=if(roomId==null) TileSurface.rectangle(w.toDouble(),h.toDouble()) else if(edge<0) TileSurface.floor(requireNotNull(p)) else TileSurface.wall(requireNotNull(p),edge)
                     val area=WetEngine.areaM2(surface.area)
@@ -239,7 +274,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     Field(surfaceH,{if(surfaceH!=it && wetPlan!=null)wetReview=true;surfaceH=it},R.string.tile_surface_h,!busy)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                        FilterChip(selected=edge<0,onClick={if(edge!=-1 && wetPlan!=null)wetReview=true;edge=-1;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
+                        FilterChip(selected=edge==-1,onClick={if(edge!=-1 && wetPlan!=null)wetReview=true;edge=-1;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
+                        FilterChip(selected=allWalls,onClick={edge=-3;wetRaw="";wetReview=false;savedNotice=0},label={Text(allWallsLabel)},enabled=!busy)
                         for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={if(edge!=i && wetPlan!=null)wetReview=true;edge=i;savedNotice=0},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
@@ -260,8 +296,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 OutlinedButton(enabled=!busy,onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
                 groutLabels.forEach{Text(it)}
                 if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey="";wetRaw=""}){Text(stringResource(R.string.grout_clear))}
-                OutlinedButton(enabled=!busy&&groutChoice!=null,onClick={wetOpen=true}){Text(wetTitle)}
-                if(groutChoice==null)Text(stringResource(R.string.wet_choose_grout),style=MaterialTheme.typography.bodySmall)
+                if(!allWalls)OutlinedButton(enabled=!busy&&groutChoice!=null,onClick={wetOpen=true}){Text(wetTitle)}
+                if(!allWalls&&groutChoice==null)Text(stringResource(R.string.wet_choose_grout),style=MaterialTheme.typography.bodySmall)
                 if(wetPlan!=null && wetReview)Text(stringResource(R.string.wet_recheck),color=MaterialTheme.colorScheme.error)
                 wetPlan?.let{Text(it.brand+" · "+WetCatalogue.family(it.brand).name);TextButton(enabled=!busy,onClick={wetRaw=""}){Text(stringResource(R.string.grout_clear))}}
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
@@ -275,7 +311,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             if(variants.size>1) {
                 Text(stringResource(R.string.tile_best))
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i},label={Text("#"+(i+1)+" · "+variants[i].stock+" / "+variants[i].narrow)}) }
+                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow))}) }
+                }
+            }
+            if(allWalls){
+                Text(allWallsLabel+" · "+stringResource(R.string.tile_stock)+": "+wallGroup.sumOf{it.second.stock}+" · "+stringResource(R.string.tile_packs)+": "+wallGroup.sumOf{it.second.packs}+" · "+stringResource(R.string.tile_total)+": "+nf.format(wallGroup.fold(BigDecimal.ZERO){a,b->a+b.second.price}))
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    items(wallGroup.size){i->FilterChip(selected=wallView==i,onClick={wallView=i},label={Text(wallLabels[wallGroup[i].first])})}
                 }
             }
             Text(stringResource(R.string.tile_area_min)+": "+result.theoreticalMinimum+"  ·  "+stringResource(R.string.tile_installed)+": "+nf.format(result.installedM2*(if(units==UnitSystem.METRIC) 1.0 else 10.7639104167))+" "+if(units==UnitSystem.METRIC) "m²" else "ft²")
@@ -287,7 +329,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             if(result.belowHalf>0) Text(stringResource(R.string.tile_half_warning)+": "+result.belowHalf,color=MaterialTheme.colorScheme.error)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
-            TileCanvas(result,units,shiftMode,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
+            TileCanvas(result,units,shiftMode&&!allWalls,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
                 val a=result.placement.angle*PI/180
                 val x=(cos(a)*dx+sin(a)*dy).roundToLong()
                 val y=(-sin(a)*dx+cos(a)*dy).roundToLong()
@@ -296,7 +338,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
             LayoutActions {
                 if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
-                OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
+                OutlinedButton(enabled=!busy&&!allWalls,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 if(wetPlan!=null)OutlinedButton(onClick={showWet=true}){Text(wetTitle)}
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }

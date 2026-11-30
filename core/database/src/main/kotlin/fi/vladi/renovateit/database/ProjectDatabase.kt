@@ -72,6 +72,10 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Query("DELETE FROM tile_calculations WHERE roomId=:roomId AND surface=:surface") suspend fun deleteTile(roomId:String,surface:Int):Int
     @Query("DELETE FROM room_calculations WHERE roomId=:roomId AND kind=:kind") suspend fun deleteCalculation(roomId:String,kind:String):Int
+    @Transaction suspend fun recordWallTiles(roomId:String,values:Map<Int,String>,now:Long){
+        require(values.isNotEmpty()&&values.keys.all{it in 0..127}&&values.values.all{it.length in 1..64000})
+        for((surface,payload) in values)recordCalculation(roomId,"tiles",surface,payload,now)
+    }
     @Transaction suspend fun archiveCalculation(roomId:String,kind:String,surface:Int,now:Long){
         val old=if(kind=="tiles")tileCalculation(roomId,surface)else roomCalculation(roomId,kind)
         if(old==null)return
@@ -203,6 +207,9 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun loadTileCalculation(roomId:String,surface:Int):String? {
         require(surface in -1..127)
         return dao.tileCalculation(roomId,surface)
+    }
+    suspend fun saveWallTiles(roomId:String,values:Map<Int,String>){
+        dao.recordWallTiles(roomId,values,System.currentTimeMillis())
     }
     suspend fun saveTileCalculation(roomId:String,surface:Int,payload:String) {
         require(surface in -1..127 && payload.length in 1..4096)

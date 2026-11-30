@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
                     Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
-                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.42f)
+                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.32f)
                         val current = settings
                         if (current == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
@@ -91,7 +91,7 @@ private val RenovateBlue = lightColorScheme(
 )
 
 private enum class Screen(val title: Int) {
-    HOME(R.string.app_name), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
+    HOME(R.string.app_name), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
     FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping), BACKUP(R.string.backup_title)
@@ -128,6 +128,7 @@ private enum class Screen(val title: Int) {
     fun back() {
         if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR) && editorBusy) return
         when (page) {
+            Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL -> open(Screen.ADVANCED)
             Screen.ROOM_EDITOR -> open(Screen.valueOf(roomEditReturn))
             Screen.FINISH_ROOM -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
@@ -165,9 +166,10 @@ private enum class Screen(val title: Int) {
             if (!settings.chosen) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
-                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}) {
-                    Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
+                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}) {
+                    LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}}
                 }
+                Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,photoStart,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName
                     open(Screen.FINISH_ROOM)
@@ -187,17 +189,14 @@ private enum class Screen(val title: Int) {
                 Screen.BACKUP -> BackupScreen(repository,preferences,settings) { editorBusy=it }
                 Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge)
-                        LanguageDropdown(settings.language) { tag -> perform { preferences.chooseLanguage(tag) } }
-                    }
-                    item { HorizontalDivider(); Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
+                    item { Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
                     items(UnitSystem.entries) { unit ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = settings.units == unit, onClick = { perform { preferences.setUnits(unit) } })
                             Text(stringResource(if (unit == UnitSystem.METRIC) R.string.metric else R.string.imperial))
                         }
                     }
+                    item { HorizontalDivider(); Text(stringResource(R.string.choose_language)); LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}} }
                 }
                 Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
@@ -256,7 +255,7 @@ private enum class Screen(val title: Int) {
 
 @Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
     var language by rememberSaveable { mutableStateOf(selected) }
-    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp,Alignment.Bottom)) {
         LanguageDropdown(language){language=it}
         Button(onClick = { onSelect(language) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_label)) }
     }
