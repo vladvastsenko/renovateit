@@ -1,0 +1,6 @@
+<resources>
+    <string name="tile_herringbone">Kalasaba</string>
+    <string name="tile_herringbone_rule">Pikk külg + vuuk = 2–20 × (lühike külg + vuuk). Laius on pikk külg.</string>
+    <string name="tile_area_min">Pindalapõhine hinnang</string>
+    <string name="tile_installed">Paigaldatud pindala</string>
+</resources>

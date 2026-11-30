@@ -9,7 +9,7 @@ import org.locationtech.jts.operation.overlayng.OverlayNGRobust
 import java.math.BigDecimal
 import kotlin.math.*
 
-enum class TilePattern { STRAIGHT, HALF, THIRD }
+enum class TilePattern { STRAIGHT, HALF, THIRD, HERRINGBONE }
 data class TileSpec(val width: Long, val height: Long, val joint: Long, val kerf: Long,
     val narrow: Long, val perPack: Int, val reserve: BigDecimal, val packPrice: BigDecimal) {
     init {
@@ -30,12 +30,11 @@ data class TilePiece(val id: Int,val shapes: List<Shape>,val width: Long,val hei
 data class CutAssignment(val pieceId: Int,val stockId: Int,val x: Long,val y: Long,val width: Long,val height: Long)
 data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pieces: List<TilePiece>,
     val cuts: List<CutAssignment>,val stock: Int,val packs: Long,val price: BigDecimal,val installedM2: Double,
-    val purchasedTiles: Long,val reviewPieces: Int) {
+    val purchasedTiles: Long,val reviewPieces: Int,val tileAreaM2: Double) {
     val full get()=pieces.count { it.full }
     val trimmed get()=pieces.size-full
     val narrow get()=pieces.count { it.narrow }
-    val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil(installedM2 / (tileAreaM2)).toInt()
-    internal var tileAreaM2: Double=1.0
+    val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil((installedM2 / tileAreaM2)-1e-9).toInt().coerceAtLeast(0)
 }
 object TileSurface {
     private val factory=GeometryFactory()
@@ -85,38 +84,62 @@ object TileEngine {
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
         val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width) else 0.0)+Math.floorMod(placement.shiftX,px)
         val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height) else 0.0)+Math.floorMod(placement.shiftY,py)
-        val firstY=floor((bounds.minY-sy-spec.height)/py).toLong()
-        val lastY=ceil((bounds.maxY-sy)/py).toLong()
-        val cols=ceil(bounds.width/px).toLong()+5
-        require(lastY>=firstY && lastY-firstY+1<=20000 && cols<=20000 && (lastY-firstY+1)*cols<=20000) { "Layout exceeds cell limit" }
         val pieces=ArrayList<TilePiece>()
-        for(row in firstY..lastY) {
-            if(Thread.currentThread().isInterrupted) throw InterruptedException()
-            val shift=when(placement.pattern) { TilePattern.STRAIGHT->0.0;TilePattern.HALF->Math.floorMod(row,2L)*px/2.0;TilePattern.THIRD->Math.floorMod(row,3L)*px/3.0 }
-            val x0=sx+shift;val y=sy+row*py
-            val start=floor((bounds.minX-x0-spec.width)/px).toLong()
-            val end=ceil((bounds.maxX-x0)/px).toLong()
-            for(col in start..end) {
-                val x=x0+col*px
-                val cell=factory.toGeometry(Envelope(x,x+spec.width,y,y+spec.height))
-                if(!local.envelopeInternal.intersects(cell.envelopeInternal)) continue
-                val clipped=OverlayNGRobust.overlay(local,cell,OverlayNG.INTERSECTION)
-                for(p in polygons(clipped)) {
-                    val e=p.envelopeInternal
-                    val w=roundedUp(e.width,spec.width);val h=roundedUp(e.height,spec.height)
-                    val rect=p.isRectangle
-                    val full=rect && abs(e.width-spec.width)<EPS && abs(e.height-spec.height)<EPS
-                    pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
-                        !full && min(w,h)<spec.narrow,p.area/1e12))
+        fun addCell(x:Double,y:Double,vertical:Boolean=false) {
+            val width=if(vertical) spec.height else spec.width
+            val height=if(vertical) spec.width else spec.height
+            val cell=factory.toGeometry(Envelope(x,x+width,y,y+height))
+            if(!local.envelopeInternal.intersects(cell.envelopeInternal)) return
+            val clipped=OverlayNGRobust.overlay(local,cell,OverlayNG.INTERSECTION)
+            for(p in polygons(clipped)) {
+                val e=p.envelopeInternal
+                val w=roundedUp(if(vertical) e.height else e.width,spec.width)
+                val h=roundedUp(if(vertical) e.width else e.height,spec.height)
+                val rect=p.isRectangle
+                val full=rect && abs(e.width-width)<EPS && abs(e.height-height)<EPS
+                pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
+                    !full && min(w,h)<spec.narrow,p.area/1e12))
+            }
+        }
+        if(placement.pattern==TilePattern.HERRINGBONE) {
+            // In pitch cells, horizontal bars cover residues [0,n), vertical bars
+            // cover [n,2n) of (column+row) mod 2n. They partition the grid.
+            require(px%py==0L && px/py in 2L..20L) { "Herringbone requires (long+joint) = n*(short+joint), n=2..20" }
+            val n=px/py; val period=2*n
+            val ox=bounds.minX+(if(placement.centered) (bounds.width-spec.width)/2 else 0.0)+Math.floorMod(placement.shiftX,period*py)
+            val oy=bounds.minY+(if(placement.centered) (bounds.height-spec.height)/2 else 0.0)+Math.floorMod(placement.shiftY,period*py)
+            val c0=floor((bounds.minX-ox)/py).toLong()-n
+            val c1=ceil((bounds.maxX-ox)/py).toLong()
+            val r0=floor((bounds.minY-oy)/py).toLong()-n
+            val r1=ceil((bounds.maxY-oy)/py).toLong()
+            val columns=c1-c0+1;val rows=r1-r0+1
+            require(columns in 1..100000 && rows in 1..100000 && columns*rows<=100000)
+            for(row in r0..r1) {
+                if(Thread.currentThread().isInterrupted) throw InterruptedException()
+                for(col in c0..c1) when(Math.floorMod(row+col,period)) {
+                    0L -> addCell(ox+col*py,oy+row*py)
+                    n -> addCell(ox+col*py,oy+row*py,true)
                 }
+            }
+        } else {
+            val firstY=floor((bounds.minY-sy-spec.height)/py).toLong()
+            val lastY=ceil((bounds.maxY-sy)/py).toLong()
+            val cols=ceil(bounds.width/px).toLong()+5
+            require(lastY>=firstY && lastY-firstY+1<=20000 && cols<=20000 && (lastY-firstY+1)*cols<=20000) { "Layout exceeds cell limit" }
+            for(row in firstY..lastY) {
+                if(Thread.currentThread().isInterrupted) throw InterruptedException()
+                val shift=when(placement.pattern) { TilePattern.STRAIGHT->0.0;TilePattern.HALF->Math.floorMod(row,2L)*px/2.0;TilePattern.THIRD->Math.floorMod(row,3L)*px/3.0;TilePattern.HERRINGBONE->error("unreachable") }
+                val x0=sx+shift;val y=sy+row*py
+                val start=floor((bounds.minX-x0-spec.width)/px).toLong()
+                val end=ceil((bounds.maxX-x0)/px).toLong()
+                for(col in start..end) addCell(x0+col*px,y)
             }
         }
         val cuts=CutPlanner.plan(pieces,spec)
         val stock=cuts.maxOfOrNull { it.stockId }?:0
         val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
         return LayoutResult(placement,polygons(surface).map(::shape),pieces,cuts,stock,packs,Procurement.cost(packs,spec.packPrice),
-            pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle })
-            .also { it.tileAreaM2=spec.width.toDouble()*spec.height/1e12 }
+            pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle },spec.width.toDouble()*spec.height/1e12)
     }
     // Finite candidate search, not proof of optimality.
     fun compare(surface: Geometry,spec: TileSpec,base: Placement): List<LayoutResult> {

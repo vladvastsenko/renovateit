@@ -1,0 +1,6 @@
+<resources>
+    <string name="tile_herringbone">Fiskebein</string>
+    <string name="tile_herringbone_rule">Lang side + fuge = 2–20 × (kort side + fuge). Bredden er langsiden.</string>
+    <string name="tile_area_min">Arealbasert estimat</string>
+    <string name="tile_installed">Lagt areal</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="tile_herringbone">Kalanruoto</string>
+    <string name="tile_herringbone_rule">Pitkä sivu + sauma = 2–20 × (lyhyt sivu + sauma). Leveys on pitkä sivu.</string>
+    <string name="tile_area_min">Pinta-ala-arvio</string>
+    <string name="tile_installed">Asennettu pinta-ala</string>
+</resources>

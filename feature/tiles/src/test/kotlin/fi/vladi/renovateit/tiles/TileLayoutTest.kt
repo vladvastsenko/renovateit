@@ -35,7 +35,7 @@ class TileLayoutTest {
         assertEquals(4.0,r.installedM2,1e-7);assertTrue(r.trimmed>0)
     }
     @Test fun rowPatternsCover() {
-        for(p in TilePattern.entries) assertEquals(2.0,TileEngine.layout(rect(2*m,m),s,Placement(p)).installedM2,1e-7)
+        for(p in TilePattern.entries.filter{it!=TilePattern.HERRINGBONE}) assertEquals(2.0,TileEngine.layout(rect(2*m,m),s,Placement(p)).installedM2,1e-7)
     }
     private fun piece(id:Int,w:Long)=TilePiece(id,emptyList(),w,600_000,false,true,false,w*600_000.0/1e12)
     @Test fun kerfPreventsFalseReuse() {
@@ -52,6 +52,21 @@ class TileLayoutTest {
         val r=TileEngine.compare(rect(2*m,2*m),s.copy(reserve=BigDecimal("10")),Placement())
         assertTrue(r.size>=4);assertTrue(r.zipWithNext().all { it.first.narrow<=it.second.narrow })
         assertTrue(r.all{it.purchasedTiles>=it.stock*1.1})
+    }
+    @Test fun herringboneCoversWithoutOverlap() {
+        val spec=s.copy(width=600_000,height=200_000)
+        val r=TileEngine.layout(rect(2*m,2*m),spec,Placement(TilePattern.HERRINGBONE,45.0))
+        assertEquals(4.0,r.installedM2,1e-7)
+        val f=org.locationtech.jts.geom.GeometryFactory()
+        val polygons=r.pieces.flatMap{it.shapes}.map { shape ->
+            fun ring(r:Ring)=f.createLinearRing((r.points+r.points.first()).map{org.locationtech.jts.geom.Coordinate(it.x,it.y)}.toTypedArray())
+            f.createPolygon(ring(shape.shell),shape.holes.map(::ring).toTypedArray())
+        }
+        val union=org.locationtech.jts.operation.union.UnaryUnionOp.union(polygons)
+        assertEquals(polygons.sumOf{it.area},union.area,100.0)
+    }
+    @Test(expected=IllegalArgumentException::class) fun incompatibleHerringbone() {
+        TileEngine.layout(rect(m,m),s,Placement(TilePattern.HERRINGBONE))
     }
     @Test(expected=IllegalArgumentException::class) fun limits() {
         TileEngine.layout(rect(100*m,100*m),s.copy(width=1000,height=1000),Placement())

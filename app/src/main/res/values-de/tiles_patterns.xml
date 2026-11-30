@@ -1,0 +1,6 @@
+<resources>
+    <string name="tile_herringbone">Fischgrät</string>
+    <string name="tile_herringbone_rule">Lange Seite + Fuge = 2–20 × (kurze Seite + Fuge). Breite ist die lange Seite.</string>
+    <string name="tile_area_min">Flächenbasierte Schätzung</string>
+    <string name="tile_installed">Verlegte Fläche</string>
+</resources>

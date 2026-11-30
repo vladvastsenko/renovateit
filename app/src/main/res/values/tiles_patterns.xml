@@ -1,0 +1,6 @@
+<resources>
+    <string name="tile_herringbone">Herringbone</string>
+    <string name="tile_herringbone_rule">Long side + joint must equal 2–20 times (short side + joint). Width is the long side.</string>
+    <string name="tile_area_min">Area-based estimate</string>
+    <string name="tile_installed">Installed area</string>
+</resources>

@@ -143,8 +143,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Field(tileW,{tileW=it},R.string.tile_width,!busy);Field(tileH,{tileH=it},R.string.tile_height,!busy)
                 Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third}))},enabled=!busy)
+                    for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
+                if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall)
                 Field(angle,{angle=it},R.string.tile_angle,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(a in listOf("0","45","90")) AssistChip(onClick={angle=a},label={Text(a+"°")},enabled=!busy)
@@ -164,6 +165,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i},label={Text("#"+(i+1)+" · "+variants[i].stock+" / "+variants[i].narrow)}) }
                 }
             }
+            Text(stringResource(R.string.tile_area_min)+": "+result.theoreticalMinimum+"  ·  "+stringResource(R.string.tile_installed)+": "+nf.format(result.installedM2*(if(units==UnitSystem.METRIC) 1.0 else 10.7639104167))+" "+if(units==UnitSystem.METRIC) "m²" else "ft²")
             Text(stringResource(R.string.tile_full)+": "+result.full+"  ·  "+stringResource(R.string.tile_cut)+": "+result.trimmed)
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
