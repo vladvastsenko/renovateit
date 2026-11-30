@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Nassraummaterialien</string>
+<string name="wet_note">Nur Schätzung. Untergrund, Grundierung, Ablauf und Komponenten anhand aktueller Anleitungen prüfen.</string>
+<string name="wet_details">Verbrauch, Gebinde und Preise bestätigen. Band mit Überlappungen und jedes Teil einmal erfassen. Detailverbrauch zur Abdichtung addieren; Reserve wie Fliesen. Silikon für rechteckige Fuge berechnet. Null bedeutet unbenutzt.</string>
+<string name="wet_rate">Verbrauch</string>
+<string name="wet_quantity">Gemessene Menge</string>
+<string name="wet_width">Silikonfugenbreite</string>
+<string name="wet_depth">Silikonfugentiefe</string>
+<string name="wet_variant">Genaues Modell / Größe</string>
+<string name="wet_invalid">Verbrauch, Gebinde, Preise, Teile und Wand-/Bodenfuge prüfen.</string>
+<string name="wet_choose_grout">Zuerst Fugenfarbe wählen.</string>
+<string name="wet_total">Kosten Nassraummaterialien</string>
+</resources>

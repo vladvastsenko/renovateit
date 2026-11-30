@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Wet-room materials</string>
+<string name="wet_note">Estimate only. Confirm approved substrate, primer, drain and all components using current instructions. Rates are totals, not per coat.</string>
+<string name="wet_details">Confirm rates, actual package sizes and prices. Enter measured tape with overlaps and each fitting once. Include extra membrane for details in its rate; bulk reserve uses the tile reserve. Silicone uses a rectangular seam estimate. Zero quantity means unused.</string>
+<string name="wet_rate">Consumption</string>
+<string name="wet_quantity">Measured quantity</string>
+<string name="wet_width">Silicone joint width</string>
+<string name="wet_depth">Silicone joint depth</string>
+<string name="wet_variant">Exact model / size</string>
+<string name="wet_invalid">Check rates, package sizes, prices, fitting variants and wall/floor grout selection.</string>
+<string name="wet_choose_grout">Select a matching grout colour first.</string>
+<string name="wet_total">Wet-room materials cost</string>
+</resources>

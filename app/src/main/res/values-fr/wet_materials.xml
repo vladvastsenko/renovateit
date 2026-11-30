@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Matériaux de salle humide</string>
+<string name="wet_note">Estimation uniquement. Vérifier support, primaire, siphon et composants selon les instructions actuelles.</string>
+<string name="wet_details">Confirmer consommation, emballages et prix. Saisir bande avec recouvrements et chaque pièce une fois. Ajouter le besoin des détails à l’étanchéité ; réserve du carrelage. Silicone estimé pour joint rectangulaire. Zéro signifie inutilisé.</string>
+<string name="wet_rate">Consommation</string>
+<string name="wet_quantity">Quantité mesurée</string>
+<string name="wet_width">Largeur du joint silicone</string>
+<string name="wet_depth">Profondeur du joint silicone</string>
+<string name="wet_variant">Modèle / taille exacts</string>
+<string name="wet_invalid">Vérifier consommation, emballages, prix, pièces et joint mur/sol.</string>
+<string name="wet_choose_grout">Choisir la teinte du joint d’abord.</string>
+<string name="wet_total">Coût matériaux de salle humide</string>
+</resources>

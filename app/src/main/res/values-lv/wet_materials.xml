@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Mitrās telpas materiāli</string>
+<string name="wet_note">Tikai tāme. Pārbaudiet pamatni, grunti, trapu un detaļas pēc aktuālām instrukcijām.</string>
+<string name="wet_details">Apstipriniet patēriņu, iepakojumus un cenas. Ievadiet lenti ar pārlaidēm un katru detaļu vienreiz. Pievienojiet detaļu patēriņu izolācijai; rezerve kā flīzēm. Silikons taisnstūra šuvei. Nulle nozīmē neizmanto.</string>
+<string name="wet_rate">Patēriņš</string>
+<string name="wet_quantity">Izmērītais daudzums</string>
+<string name="wet_width">Silikona šuves platums</string>
+<string name="wet_depth">Silikona šuves dziļums</string>
+<string name="wet_variant">Precīzs modelis / izmērs</string>
+<string name="wet_invalid">Pārbaudiet patēriņu, iepakojumus, cenas, detaļas un sienas/grīdas javu.</string>
+<string name="wet_choose_grout">Vispirms izvēlieties šuves toni.</string>
+<string name="wet_total">Mitrās telpas materiālu izmaksas</string>
+</resources>

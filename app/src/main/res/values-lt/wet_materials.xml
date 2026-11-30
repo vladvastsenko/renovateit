@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Drėgnų patalpų medžiagos</string>
+<string name="wet_note">Tik sąmata. Patikrinkite pagrindą, gruntą, trapą ir dalis pagal galiojančias instrukcijas.</string>
+<string name="wet_details">Patvirtinkite sąnaudas, pakuotes ir kainas. Įveskite juostą su užlaidomis ir kiekvieną detalę kartą. Pridėkite detalių sąnaudas izoliacijai; atsarga kaip plytelių. Silikonas stačiakampei siūlei. Nulis reiškia nenaudojama.</string>
+<string name="wet_rate">Sąnaudos</string>
+<string name="wet_quantity">Išmatuotas kiekis</string>
+<string name="wet_width">Silikono siūlės plotis</string>
+<string name="wet_depth">Silikono siūlės gylis</string>
+<string name="wet_variant">Tikslus modelis / dydis</string>
+<string name="wet_invalid">Patikrinkite sąnaudas, pakuotes, kainas, dalis ir sienų/grindų glaistą.</string>
+<string name="wet_choose_grout">Pirmiausia pasirinkite glaisto spalvą.</string>
+<string name="wet_total">Drėgnų patalpų medžiagų kaina</string>
+</resources>

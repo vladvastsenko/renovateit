@@ -27,9 +27,9 @@ import java.text.DateFormat
 private fun mat(m:Material)=when(m){
     Material.TILE->R.string.tiles;Material.BOARD->R.string.flooring;Material.UNDERLAY->R.string.floor_underlay
     Material.SKIRTING->R.string.floor_skirting;Material.PAPER->R.string.wallpaper;Material.GLUE->R.string.paper_glue
-    Material.PAINT->R.string.paint_finish;Material.PRIMER->R.string.paint_primer;Material.EXTRA->R.string.shop_extra
+    Material.PAINT->R.string.paint_finish;Material.PRIMER->R.string.paint_primer;Material.EXTRA->R.string.shop_extra;Material.WET_COMPONENT->R.string.wet_title
 }
-private fun unit(m:Measure)=when(m){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L"}
+private fun unit(m:Measure)=when(m){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L";Measure.M->"m"}
 private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
 private fun parse(v:String)=DecimalInput.parse(v)
 private fun issue(i:Issue)=when(i){

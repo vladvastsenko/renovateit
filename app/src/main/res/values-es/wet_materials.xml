@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Materiales de zona húmeda</string>
+<string name="wet_note">Solo estimación. Verifica soporte, imprimación, desagüe y componentes según instrucciones actuales.</string>
+<string name="wet_details">Confirma consumo, envases y precios. Introduce cinta con solapes y cada pieza una vez. Añade consumo de detalles a la impermeabilización; reserva del azulejo. Silicona para junta rectangular. Cero significa sin uso.</string>
+<string name="wet_rate">Consumo</string>
+<string name="wet_quantity">Cantidad medida</string>
+<string name="wet_width">Anchura de junta de silicona</string>
+<string name="wet_depth">Profundidad de junta de silicona</string>
+<string name="wet_variant">Modelo / tamaño exacto</string>
+<string name="wet_invalid">Comprueba consumos, envases, precios, piezas y junta pared/suelo.</string>
+<string name="wet_choose_grout">Elige primero el color de junta.</string>
+<string name="wet_total">Coste de materiales de zona húmeda</string>
+</resources>

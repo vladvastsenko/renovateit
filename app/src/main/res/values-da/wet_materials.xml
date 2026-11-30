@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Vådrumsmaterialer</string>
+<string name="wet_note">Kun estimat. Kontrollér underlag, grunder, afløb og dele mod aktuelle anvisninger.</string>
+<string name="wet_details">Bekræft forbrug, pakker og priser. Angiv bånd med overlap og hver del én gang. Tilføj detaljeforbrug til membranen; reserve fra flisereserve. Silikone beregnes for rektangulær fuge. Nul betyder ubrugt.</string>
+<string name="wet_rate">Forbrug</string>
+<string name="wet_quantity">Målt mængde</string>
+<string name="wet_width">Silikonefugens bredde</string>
+<string name="wet_depth">Silikonefugens dybde</string>
+<string name="wet_variant">Præcis model / størrelse</string>
+<string name="wet_invalid">Kontrollér forbrug, pakker, priser, dele og væg/gulvfuge.</string>
+<string name="wet_choose_grout">Vælg først fugefarve.</string>
+<string name="wet_total">Pris på vådrumsmaterialer</string>
+</resources>

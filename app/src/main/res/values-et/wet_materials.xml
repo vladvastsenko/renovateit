@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Märgruumi materjalid</string>
+<string name="wet_note">Ainult hinnang. Kontrolli alust, krunti, trappi ja osi kehtivatest juhistest.</string>
+<string name="wet_details">Kinnita kulu, pakendid ja hinnad. Sisesta lindi pikkus koos ülekatetega ja iga detail üks kord. Lisa detailide kulu hüdroisolatsioonile; varu plaatide varust. Silikooni hinnang ristkülikukujulisele vuugile. Null tähendab kasutamata.</string>
+<string name="wet_rate">Kulu</string>
+<string name="wet_quantity">Mõõdetud kogus</string>
+<string name="wet_width">Silikoonvuugi laius</string>
+<string name="wet_depth">Silikoonvuugi sügavus</string>
+<string name="wet_variant">Täpne mudel / suurus</string>
+<string name="wet_invalid">Kontrolli kulusid, pakendeid, hindu, detaile ja seina/põranda vuugisegu.</string>
+<string name="wet_choose_grout">Vali kõigepealt vuugi toon.</string>
+<string name="wet_total">Märgruumi materjalikulu</string>
+</resources>

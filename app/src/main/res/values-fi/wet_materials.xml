@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Märkätilämateriaalit</string>
+<string name="wet_note">Vain arvio. Varmista alusta, pohjuste, kaivo ja kaikki osat ajantasaisista ohjeista.</string>
+<string name="wet_details">Vahvista menekit, pakkauskoot ja hinnat. Syötä nauhan pituus limityksineen ja jokainen kappale kerran. Lisää detaljien menekki vedeneristeen menekkiin; materiaalivara laattavarasta. Silikonin arvio suorakaidesaumalle. Nolla tarkoittaa, ettei käytetä.</string>
+<string name="wet_rate">Menekki</string>
+<string name="wet_quantity">Mitattu määrä</string>
+<string name="wet_width">Silikonisauman leveys</string>
+<string name="wet_depth">Silikonisauman syvyys</string>
+<string name="wet_variant">Tarkka malli / koko</string>
+<string name="wet_invalid">Tarkista menekit, pakkauskoot, hinnat, kappaleet ja seinä-/lattiasauma.</string>
+<string name="wet_choose_grout">Valitse ensin saumaussävy.</string>
+<string name="wet_total">Märkätilämateriaalien hinta</string>
+</resources>

@@ -9,8 +9,8 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.security.MessageDigest
 
-enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA }
-enum class Measure { PIECE, M2, KG, L }
+enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA, WET_COMPONENT }
+enum class Measure { PIECE, M2, KG, L, M }
 enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP }
 data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
     val id get()="$roomId/$kind/$surface"
@@ -76,6 +76,13 @@ object DemandEngine {
                             if(g.area>0){
                                 val r=TileEngine.layout(g,s,v.placement)
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
+                                v.wet?.let{wet->
+                                    WetEngine.validateSurface(wet,c.surface==-1)
+                                    for(n in WetEngine.calculate(wet,WetEngine.areaM2(g.area),s.reserve)){
+                                        val unit=when(n.product.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE}
+                                        add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,wet.brand+"/"+n.product.name+"/"+n.variant,n.name,"wet-"+n.product.role.name)
+                                    }
+                                }
                                 register(listOf(if(c.surface==-1)-2 else c.surface))
                             }
                         }
@@ -171,7 +178,7 @@ object ShoppingCsv {
     fun report(result:ShoppingResult,names:Map<String,String>,header:List<String>,totalLabel:String,remainingLabel:String,warningLabel:String,warnings:List<String>):List<List<String>>{
         require(header.size==10)
         fun n(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
-        fun unit(v:Measure)=when(v){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L"}
+        fun unit(v:Measure)=when(v){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L";Measure.M->"m"}
         val rows=result.rows.flatMap{r->
             val orders:List<Order?> = if(r.orders.isEmpty())listOf(null)else r.orders
             orders.mapIndexed{i,o->listOf(names.getValue(r.id),r.sku,

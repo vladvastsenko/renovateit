@@ -7,3 +7,5 @@ Sources:
 - SCHÖNOX HA https://www.schonox.com/fi/tuotteet/?p=1561&pc=524 and https://www.schonox.com/media/schonox-vedeneriste-092022-web.pdf (WetStop); check current pipe fitting availability.
 - Weber 8-70 work instruction p9: https://www.fi.weber/files/fi/2025-03/8-70-weberSafe-Vedeneristysjarjestelma-Tyoohje-FI.pdf (0.8 L/m² + detailing, 3kg/m² rex fix 9x6x6 trowel).
 Tile saved v3 includes bounded WetCodec payload, v1/v2 remain readable. No schema change.
+
+UI: select grout and matching silicone, then configure the reference family in the tile editor. Rates and package price confirmation required; empty unused quantities are not bought. A surface-specific plan is saved with the tile calculation and recomputed from actual usable surface geometry. Weber rapid/classic selection is restricted to floor/wall respectively for room surfaces; wall drains must be zero. PDF contains additional paginated material list; image export retains layout and material cost summary. Shopping adds individual product demands in kg, litres, metres or pieces, using exact variant/product signature and existing explicit SKU confirmation.

@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Materiali per locali umidi</string>
+<string name="wet_note">Solo stima. Verificare supporto, primer, scarico e componenti nelle istruzioni attuali.</string>
+<string name="wet_details">Confermare consumi, confezioni e prezzi. Inserire nastro con sovrapposizioni e ciascun pezzo una volta. Aggiungere consumo dettagli alla membrana; riserva piastrelle. Silicone stimato per giunto rettangolare. Zero significa non usato.</string>
+<string name="wet_rate">Consumo</string>
+<string name="wet_quantity">Quantità misurata</string>
+<string name="wet_width">Larghezza giunto silicone</string>
+<string name="wet_depth">Profondità giunto silicone</string>
+<string name="wet_variant">Modello / misura esatti</string>
+<string name="wet_invalid">Verificare consumi, confezioni, prezzi, pezzi e stucco parete/pavimento.</string>
+<string name="wet_choose_grout">Scegliere prima il colore dello stucco.</string>
+<string name="wet_total">Costo materiali per locali umidi</string>
+</resources>

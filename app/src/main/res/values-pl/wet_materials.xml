@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Materiały do pomieszczeń mokrych</string>
+<string name="wet_note">Tylko kosztorys. Sprawdź podłoże, grunt, odpływ i elementy w aktualnych instrukcjach.</string>
+<string name="wet_details">Potwierdź zużycie, opakowania i ceny. Wpisz taśmę z zakładami i każdy element raz. Dodaj zużycie na detale do izolacji; zapas jak dla płytek. Silikon dla prostokątnego przekroju. Zero oznacza brak użycia.</string>
+<string name="wet_rate">Zużycie</string>
+<string name="wet_quantity">Zmierzona ilość</string>
+<string name="wet_width">Szerokość spoiny silikonowej</string>
+<string name="wet_depth">Głębokość spoiny silikonowej</string>
+<string name="wet_variant">Dokładny model / rozmiar</string>
+<string name="wet_invalid">Sprawdź zużycie, opakowania, ceny, elementy i fugę ściana/podłoga.</string>
+<string name="wet_choose_grout">Najpierw wybierz kolor fugi.</string>
+<string name="wet_total">Koszt materiałów do pomieszczeń mokrych</string>
+</resources>

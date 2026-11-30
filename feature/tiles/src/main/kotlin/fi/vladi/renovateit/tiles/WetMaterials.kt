@@ -90,6 +90,14 @@ data class WetNeed(val product:WetProduct,val variant:String,val required:BigDec
     val name get()=product.name+if(variant.isBlank())"" else " · "+variant
 }
 object WetEngine {
+    fun areaM2(squareMicrometres:Double):BigDecimal {
+        require(squareMicrometres.isFinite() && squareMicrometres>=0)
+        return BigDecimal.valueOf(squareMicrometres).movePointLeft(12).setScale(9,RoundingMode.HALF_UP)
+    }
+    fun validateSurface(plan:WetPlan,floor:Boolean?) {
+        if(plan.brand=="Weber" && floor!=null)require(if(floor)plan.grout.brand=="Weber rapid grout" else plan.grout.brand=="Weber")
+        if(floor==false)require(plan.lines.single{it.role==WetRole.DRAIN}.value.signum()==0)
+    }
     fun calculate(plan:WetPlan,areaM2:BigDecimal,reserve:BigDecimal):List<WetNeed>{
         bounded(areaM2,"1000000000");bounded(reserve,"1000")
         val factor=BigDecimal.ONE+reserve.movePointLeft(2)

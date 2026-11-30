@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Våtromsmaterialer</string>
+<string name="wet_note">Kun estimat. Kontroller underlag, grunning, sluk og deler mot gjeldende anvisning.</string>
+<string name="wet_details">Bekreft forbruk, pakker og priser. Oppgi bånd med overlapp og hver del én gang. Legg detaljforbruk til membranen; reserve fra flisreserve. Silikon beregnes for rektangulær fuge. Null betyr ubrukt.</string>
+<string name="wet_rate">Forbruk</string>
+<string name="wet_quantity">Målt mengde</string>
+<string name="wet_width">Silikonfugens bredde</string>
+<string name="wet_depth">Silikonfugens dybde</string>
+<string name="wet_variant">Eksakt modell / størrelse</string>
+<string name="wet_invalid">Kontroller forbruk, pakker, priser, deler og vegg/gulvfugemasse.</string>
+<string name="wet_choose_grout">Velg fugefarge først.</string>
+<string name="wet_total">Kostnad våtromsmaterialer</string>
+</resources>

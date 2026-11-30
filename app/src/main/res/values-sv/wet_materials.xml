@@ -1,0 +1,13 @@
+<resources>
+<string name="wet_title">Våtrumsmaterial</string>
+<string name="wet_note">Endast kalkyl. Kontrollera underlag, primer, brunn och delar mot aktuella anvisningar.</string>
+<string name="wet_details">Bekräfta åtgång, förpackningar och priser. Ange band med överlapp och varje del en gång. Lägg detaljåtgång till tätskiktet; reserv från plattreserv. Silikon beräknas för rektangulär fog. Noll innebär oanvänd.</string>
+<string name="wet_rate">Åtgång</string>
+<string name="wet_quantity">Uppmätt mängd</string>
+<string name="wet_width">Silikonfogbredd</string>
+<string name="wet_depth">Silikonfogdjup</string>
+<string name="wet_variant">Exakt modell / storlek</string>
+<string name="wet_invalid">Kontrollera åtgång, förpackning, pris, delar och vägg/golvfog.</string>
+<string name="wet_choose_grout">Välj fogkulör först.</string>
+<string name="wet_total">Kostnad för våtrumsmaterial</string>
+</resources>

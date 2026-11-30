@@ -69,10 +69,15 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var edge by rememberSaveable(roomId) { mutableIntStateOf(-1) }
     var variants by remember { mutableStateOf<List<LayoutResult>>(emptyList()) }
     var chosen by remember { mutableIntStateOf(0) }
+    var showWet by rememberSaveable { mutableStateOf(false) }
     var showCuts by rememberSaveable { mutableStateOf(false) }
     var shiftMode by rememberSaveable { mutableStateOf(false) }
     var groutKey by rememberSaveable { mutableStateOf("") }
     var groutOpen by rememberSaveable { mutableStateOf(false) }
+    var wetRaw by rememberSaveable { mutableStateOf("") }
+    var wetOpen by rememberSaveable { mutableStateOf(false) }
+    val wetPlan=remember(wetRaw){wetRaw.takeIf{it.isNotEmpty()}?.let(WetCodec::decode)}
+    var netArea by remember { mutableStateOf(BigDecimal.ZERO) }
     val groutChoice=remember(groutKey){groutKey.takeIf{it.isNotEmpty()}?.let{runCatching{GroutCatalogue.decode(it)}.getOrNull()}}
     val groutLabels=groutChoice?.let(GroutCatalogue::labels).orEmpty()
     var params by rememberSaveable { mutableStateOf(true) }
@@ -81,6 +86,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val locale=LocalConfiguration.current.locales[0]
     val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits=3 }}
     val result=variants.getOrNull(chosen)
+    val wetNeeds=remember(result,wetPlan,netArea){if(result!=null && wetPlan!=null)WetEngine.calculate(wetPlan,netArea,result.spec.reserve)else emptyList()}
+    val wetCost=wetNeeds.fold(BigDecimal.ZERO){sum,n->sum+n.cost}
+    val wetTitle=stringResource(R.string.wet_title)
+    val wetNote=stringResource(R.string.wet_note)
+    val wetTotalLabel=stringResource(R.string.wet_total)
+    val wetRows=wetNeeds.filter{it.count>0}.flatMap{n->listOf(n.name,nf.format(n.required)+" "+wetUnit(n.product.unit)+" · "+n.count+" × "+nf.format(n.pack)+" "+wetUnit(n.product.unit)+" · "+nf.format(n.cost))}
+    val wetReport=if(wetPlan!=null && result!=null)listOf(WetCatalogue.family(wetPlan.brand).name,wetNote)+wetRows+listOf(wetTotalLabel+": "+nf.format(wetCost),stringResource(R.string.tile_total)+": "+nf.format(wetCost+result.price))else emptyList()
     val exportTitle=stringResource(R.string.tiles)
     val cutTitle=stringResource(R.string.tile_cut_list)
     val stockLabel=stringResource(R.string.tile_stock)
@@ -97,7 +109,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_price)+": "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
-        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+groutLabels }?:emptyList()
+        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+groutLabels+(if(wetPlan!=null)listOf(wetTotalLabel+": "+nf.format(wetCost))else emptyList()) }?:emptyList()
     var landscape by rememberSaveable { mutableStateOf(true) }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if(uri!=null && result!=null) scope.launch {
@@ -109,7 +121,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,1).create())
                     renderTilePage(page.canvas,result,exportTitle,exportRows,units,w,h)
                     doc.finishPage(page)
-                    renderCutSheets(doc,result,cutTitle,stockLabel,reviewLabel,units,w,h)
+                    val nextPage=renderCutSheets(doc,result,cutTitle,stockLabel,reviewLabel,units,w,h)
+                    if(wetReport.isNotEmpty())renderWetPages(doc,wetTitle,wetReport,w,h,nextPage)
                     context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
                 } finally { doc.close() }
             } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -155,6 +168,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
+                wetRaw=saved.wet?.let(WetCodec::encode).orEmpty()
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
                 shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name
@@ -171,7 +185,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0
         scope.launch {
             try {
-                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice))
+                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally{busy=false}
@@ -188,10 +202,14 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val p=room
                 val w=if(roomId==null) length(surfaceW,units) else 0L
                 val h=if(roomId==null) length(surfaceH,units) else 0L
-                variants=runInterruptible(Dispatchers.Default) {
+                wetPlan?.let{WetEngine.validateSurface(it,if(roomId==null)null else edge<0)}
+                val computed=runInterruptible(Dispatchers.Default) {
                     val surface=if(roomId==null) TileSurface.rectangle(w.toDouble(),h.toDouble()) else if(edge<0) TileSurface.floor(requireNotNull(p)) else TileSurface.wall(requireNotNull(p),edge)
-                    if(compare) TileEngine.compare(surface,spec,placement) else listOf(TileEngine.layout(surface,spec,placement))
+                    val area=WetEngine.areaM2(surface.area)
+                    wetPlan?.let{WetEngine.calculate(it,area,spec.reserve)}
+                    (if(compare) TileEngine.compare(surface,spec,placement) else listOf(TileEngine.layout(surface,spec,placement))) to area
                 }
+                variants=computed.first;netArea=computed.second
                 chosen=0;params=false
                 overridePlacement?.let { shiftX=BigDecimal.valueOf(it.shiftX).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); shiftY=BigDecimal.valueOf(it.shiftY).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); angle=it.angle.toString(); centered=it.centered; pattern=it.pattern.name }
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -231,7 +249,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(centered,{centered=it},enabled=!busy);Text(stringResource(R.string.tile_centered))}
                 OutlinedButton(enabled=!busy,onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
                 groutLabels.forEach{Text(it)}
-                if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey=""}){Text(stringResource(R.string.grout_clear))}
+                if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey="";wetRaw=""}){Text(stringResource(R.string.grout_clear))}
+                OutlinedButton(enabled=!busy&&groutChoice!=null,onClick={wetOpen=true}){Text(wetTitle)}
+                if(groutChoice==null)Text(stringResource(R.string.wet_choose_grout),style=MaterialTheme.typography.bodySmall)
+                wetPlan?.let{Text(it.brand+" · "+WetCatalogue.family(it.brand).name);TextButton(enabled=!busy,onClick={wetRaw=""}){Text(stringResource(R.string.grout_clear))}}
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -251,6 +272,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
             groutLabels.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            if(wetPlan!=null){Text(wetTotalLabel+": "+nf.format(wetCost));Text(stringResource(R.string.tile_total)+": "+nf.format(result.price+wetCost))}
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
             TileCanvas(result,units,shiftMode,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
@@ -264,6 +286,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
                 OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
+                if(wetPlan!=null)OutlinedButton(onClick={showWet=true}){Text(wetTitle)}
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }
                 OutlinedButton(onClick={pdf.launch("renovateit-tiles.pdf")}) { Text("PDF") }
@@ -272,7 +295,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
         }
     }
-    if(groutOpen)GroutPicker({groutOpen=false}){groutKey=GroutCatalogue.encode(it);groutOpen=false}
+    if(groutOpen)GroutPicker({groutOpen=false}){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false}
+    if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,{wetOpen=false}){wetRaw=WetCodec.encode(it);wetOpen=false}
+    if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={TextButton(onClick={showWet=false}){Text(stringResource(R.string.back))}})
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {
             items(result.cuts.size) { i -> val cut=result.cuts[i];val p=result.pieces[cut.pieceId-1]
@@ -354,7 +379,7 @@ private fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String
 private fun formatDimension(value:Long,units:UnitSystem):String =
     BigDecimal.valueOf(value).divide(BigDecimal.valueOf(unitFactor(units)),if(units==UnitSystem.METRIC) 3 else 4,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
-private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int) {
+private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int):Int {
     val unit=if(units==UnitSystem.METRIC) "mm" else "in"
     // Print every assigned piece; chunk exceptionally busy stock tiles over pages.
     val groups=r.cuts.filter{!r.pieces[it.pieceId-1].full}.groupBy{it.stockId}.toSortedMap()
@@ -396,6 +421,25 @@ private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLab
                 c.drawText(label,200f,top+28+j*13f,paint);c.restore()
             }
         }
+        doc.finishPage(page)
+    }
+    return pageNo
+}
+
+private fun renderWetPages(doc:PdfDocument,title:String,rows:List<String>,w:Int,h:Int,start:Int){
+    val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=11f}
+    val wrapped=rows.flatMap{line->
+        val parts=mutableListOf<String>();var rest=line
+        while(rest.isNotEmpty()){
+            val n=p.breakText(rest,true,w-48f,null).coerceIn(1,rest.length)
+            parts.add(rest.take(n));rest=rest.drop(n)
+        }
+        parts.ifEmpty{listOf("")}
+    }
+    for((i,group)in wrapped.chunked(((h-85)/16).coerceAtLeast(1)).withIndex()){
+        val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,start+i).create())
+        p.textSize=16f;page.canvas.drawText("RenovateIt — "+title,24f,29f,p)
+        p.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*16f,p)}
         doc.finishPage(page)
     }
 }
