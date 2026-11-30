@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importera från tillverkaren</string>
+    <string name="catalog_online_note">Öppna tillverkarens katalog, välj en produkt och klistra in produktlänken. En offentlig sida läses; valda data sparas lokalt.</string>
+    <string name="catalog_product_link">Produktlänk</string>
+    <string name="catalog_load_product">Ladda produkt</string>
+    <string name="catalog_import_failed">Produktsidan kunde inte läsas. Kontrollera länken eller ange uppgifterna manuellt.</string>
+    <string name="catalog_confirm_import">Kontrollera mått och mönsterpassning. Fyll i saknade uppgifter och faktiskt pris före sparning.</string>
+    <string name="catalog_use_data">Använd uppgifterna</string>
+</resources>

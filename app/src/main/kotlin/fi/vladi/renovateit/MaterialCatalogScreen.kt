@@ -225,6 +225,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     var repeat by rememberSaveable{mutableStateOf(initial?.repeat?:"0")}
     var offset by rememberSaveable{mutableStateOf(initial?.offset?:"0")}
     var photo by rememberSaveable{mutableStateOf(initial?.photo.orEmpty())}
+    var sourceUrl by rememberSaveable{mutableStateOf(initial?.sourceUrl.orEmpty())}
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
@@ -240,7 +241,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     val fields:@Composable ()->Unit={
         Column(Modifier.then(if(fullPage)Modifier.fillMaxWidth() else Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp)).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
-            if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
+            if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             ManufacturerPicker(setOf(k),!busy){brand=it}
@@ -249,7 +250,17 @@ private fun thumbnail(bitmap:Bitmap):String{
                 if(v.pack.isNotBlank())pack=v.pack
                 repeat=v.repeat;offset=v.offset
                 if(v.barcode.isNotBlank()&&code.isBlank())code=v.barcode
-                color="";price=""
+                color="";price="";sourceUrl=""
+            }
+            OfficialImportButton(k,!busy){v->
+                name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
+                brand=v.page.brand.display;width=v.width;length=v.length
+                repeat=v.repeat;offset=v.offset;pack=v.pack
+                code=v.barcode;price="";color="";sourceUrl=v.page.url
+            }
+            if(sourceUrl.isNotBlank()){
+                Text(sourceUrl,style=MaterialTheme.typography.bodySmall)
+                TextButton(onClick={sourceUrl=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_product_link))}
             }
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
@@ -284,7 +295,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 if(liquid)"" else decimal(width),if(liquid)"" else decimal(length),
                 if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price),
                 if(liquid)decimal(volume)else"",if(liquid)decimal(rate)else"",
-                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo)
+                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl)
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }

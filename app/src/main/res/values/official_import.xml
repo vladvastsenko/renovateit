@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Import from manufacturer</string>
+    <string name="catalog_online_note">Open the manufacturer’s catalog, choose a product and paste its page link here. One public page is read; the selected data are saved locally.</string>
+    <string name="catalog_product_link">Official product page URL</string>
+    <string name="catalog_load_product">Load product</string>
+    <string name="catalog_import_failed">Could not read the product page. Check the link or enter the details manually.</string>
+    <string name="catalog_confirm_import">Verify the dimensions and pattern match. Fill any missing values and the actual price before saving.</string>
+    <string name="catalog_use_data">Use these details</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importar del fabricante</string>
+    <string name="catalog_online_note">Abra el catálogo, elija un producto y pegue su enlace. Se lee una página pública; los datos elegidos se guardan localmente.</string>
+    <string name="catalog_product_link">Enlace del producto</string>
+    <string name="catalog_load_product">Cargar producto</string>
+    <string name="catalog_import_failed">No se pudo leer la página. Revise el enlace o introduzca los datos manualmente.</string>
+    <string name="catalog_confirm_import">Compruebe medidas y raccord. Complete los datos que faltan y el precio real antes de guardar.</string>
+    <string name="catalog_use_data">Usar los datos</string>
+</resources>

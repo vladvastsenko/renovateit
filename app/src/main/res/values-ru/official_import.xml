@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Загрузить с сайта производителя</string>
+    <string name="catalog_online_note">Откройте каталог производителя, выберите товар и вставьте ссылку на его страницу. Загружается одна открытая страница; выбранные данные сохраняются локально.</string>
+    <string name="catalog_product_link">Ссылка на страницу товара</string>
+    <string name="catalog_load_product">Загрузить товар</string>
+    <string name="catalog_import_failed">Не удалось прочитать страницу товара. Проверьте ссылку или внесите данные вручную.</string>
+    <string name="catalog_confirm_import">Проверьте размеры и стыковку рисунка. Заполните недостающие данные и фактическую цену перед сохранением.</string>
+    <string name="catalog_use_data">Использовать данные</string>
+</resources>

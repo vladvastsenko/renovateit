@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importa dal produttore</string>
+    <string name="catalog_online_note">Apri il catalogo, scegli un prodotto e incolla il collegamento. Si legge una pagina pubblica; i dati scelti restano locali.</string>
+    <string name="catalog_product_link">Collegamento al prodotto</string>
+    <string name="catalog_load_product">Carica prodotto</string>
+    <string name="catalog_import_failed">Impossibile leggere la pagina. Controlla il collegamento o inserisci i dati manualmente.</string>
+    <string name="catalog_confirm_import">Verifica misure e raccordo. Completa i dati mancanti e il prezzo effettivo prima di salvare.</string>
+    <string name="catalog_use_data">Usa i dati</string>
+</resources>

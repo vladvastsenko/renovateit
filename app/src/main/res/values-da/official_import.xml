@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importér fra producenten</string>
+    <string name="catalog_online_note">Åbn producentens katalog, vælg et produkt og indsæt produktlinket. Én offentlig side læses; valgte data gemmes lokalt.</string>
+    <string name="catalog_product_link">Produktlink</string>
+    <string name="catalog_load_product">Indlæs produkt</string>
+    <string name="catalog_import_failed">Produktsiden kunne ikke læses. Kontrollér linket eller indtast data manuelt.</string>
+    <string name="catalog_confirm_import">Kontrollér mål og mønstertilpasning. Udfyld manglende data og faktisk pris før lagring.</string>
+    <string name="catalog_use_data">Brug oplysningerne</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Tuo valmistajan sivulta</string>
+    <string name="catalog_online_note">Avaa valmistajan luettelo, valitse tuote ja liitä tuotesivun linkki. Luetaan yksi julkinen sivu; valitut tiedot tallennetaan paikallisesti.</string>
+    <string name="catalog_product_link">Tuotesivun osoite</string>
+    <string name="catalog_load_product">Lataa tuote</string>
+    <string name="catalog_import_failed">Tuotesivua ei voitu lukea. Tarkista linkki tai syötä tiedot käsin.</string>
+    <string name="catalog_confirm_import">Tarkista mitat ja kuviokohdistus. Täydennä puuttuvat tiedot ja todellinen hinta ennen tallentamista.</string>
+    <string name="catalog_use_data">Käytä tietoja</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Impordi tootja lehelt</string>
+    <string name="catalog_online_note">Ava tootja kataloog, vali toode ja kleebi tootelehe link. Loetakse üks avalik leht; valitud andmed salvestatakse kohalikult.</string>
+    <string name="catalog_product_link">Tootelehe link</string>
+    <string name="catalog_load_product">Laadi toode</string>
+    <string name="catalog_import_failed">Tootelehte ei õnnestunud lugeda. Kontrolli linki või sisesta andmed käsitsi.</string>
+    <string name="catalog_confirm_import">Kontrolli mõõte ja mustri sobitamist. Täida puuduvad andmed ja tegelik hind enne salvestamist.</string>
+    <string name="catalog_use_data">Kasuta andmeid</string>
+</resources>

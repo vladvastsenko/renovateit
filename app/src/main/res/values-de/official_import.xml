@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Vom Hersteller importieren</string>
+    <string name="catalog_online_note">Öffnen Sie den Herstellerkatalog, wählen Sie ein Produkt und fügen Sie den Produktlink ein. Eine öffentliche Seite wird gelesen; ausgewählte Daten bleiben lokal.</string>
+    <string name="catalog_product_link">Produktlink</string>
+    <string name="catalog_load_product">Produkt laden</string>
+    <string name="catalog_import_failed">Die Produktseite konnte nicht gelesen werden. Prüfen Sie den Link oder geben Sie Daten manuell ein.</string>
+    <string name="catalog_confirm_import">Prüfen Sie Maße und Musteransatz. Ergänzen Sie fehlende Angaben und den tatsächlichen Preis vor dem Speichern.</string>
+    <string name="catalog_use_data">Daten übernehmen</string>
+</resources>

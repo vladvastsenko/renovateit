@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importuj od producenta</string>
+    <string name="catalog_online_note">Otwórz katalog, wybierz produkt i wklej link. Odczytywana jest jedna publiczna strona; wybrane dane są zapisywane lokalnie.</string>
+    <string name="catalog_product_link">Link do produktu</string>
+    <string name="catalog_load_product">Wczytaj produkt</string>
+    <string name="catalog_import_failed">Nie można odczytać strony. Sprawdź link lub wpisz dane ręcznie.</string>
+    <string name="catalog_confirm_import">Sprawdź wymiary i dopasowanie wzoru. Uzupełnij brakujące dane i rzeczywistą cenę przed zapisaniem.</string>
+    <string name="catalog_use_data">Użyj danych</string>
+</resources>

@@ -1,3 +1,3 @@
 plugins { id("org.jetbrains.kotlin.jvm") }
 kotlin { jvmToolchain(17) }
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies { implementation("org.jsoup:jsoup:1.21.2"); testImplementation("junit:junit:4.13.2") }

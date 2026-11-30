@@ -1,0 +1,109 @@
+package fi.vladi.renovateit
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fi.vladi.renovateit.math.*
+import kotlinx.coroutines.*
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import java.io.ByteArrayOutputStream
+
+/** One user-initiated read of an official page. No bulk crawl, cookies,
+ * authentication, JavaScript execution, automatic retries or off-site redirects. */
+private fun fetchProduct(page:OfficialPage):ImportedProduct {
+    var current=page
+    repeat(3){
+        if(Thread.currentThread().isInterrupted)throw InterruptedException()
+        val conn=URL(current.url).openConnection() as HttpsURLConnection
+        conn.instanceFollowRedirects=false
+        conn.connectTimeout=10000;conn.readTimeout=10000
+        conn.setRequestProperty("User-Agent","RenovateIt/1.0 (user-requested product import)")
+        conn.setRequestProperty("Accept","text/html")
+        conn.setRequestProperty("Accept-Language","en,fi;q=0.9")
+        try{
+            val code=conn.responseCode
+            if(code in listOf(301,302,303,307,308)){
+                val next=java.net.URI(current.url).resolve(requireNotNull(conn.getHeaderField("Location"))).toString()
+                val target=OfficialProductSource.normalize(next,page.brand.kind)
+                require(target.brand==page.brand)
+                current=target
+            }else{
+                require(code==200&&conn.contentType.orEmpty().startsWith("text/html",true))
+                require(conn.contentLengthLong<=4_000_000L)
+                val out=ByteArrayOutputStream()
+                conn.inputStream.use{input->
+                    val buf=ByteArray(8192)
+                    while(true){
+                        if(Thread.currentThread().isInterrupted)throw InterruptedException()
+                        val n=input.read(buf);if(n<0)break
+                        require(n<=4_000_000-out.size());out.write(buf,0,n)
+                    }
+                }
+                return OfficialProductSource.parse(current,out.toString("UTF-8"))
+            }
+        }finally{conn.disconnect()}
+    }
+    error("Too many redirects")
+}
+@Composable internal fun OfficialImportButton(kind:CatalogKind,enabled:Boolean,onImport:(ImportedProduct)->Unit){
+    if(OfficialBrand.entries.none{it.kind==kind})return
+    val context=LocalContext.current
+    var open by rememberSaveable{mutableStateOf(false)}
+    var link by rememberSaveable{mutableStateOf("")}
+    var busy by remember{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    var product by remember{mutableStateOf<ImportedProduct?>(null)}
+    val scope=rememberCoroutineScope()
+    var job by remember{mutableStateOf<Job?>(null)}
+    fun close(){job?.cancel();busy=false;open=false}
+    OutlinedButton(enabled=enabled,onClick={open=true;product=null;failed=false},modifier=Modifier.fillMaxWidth()){
+        Text(stringResource(R.string.catalog_online_import))
+    }
+    if(open)AlertDialog(onDismissRequest=::close,title={Text(stringResource(R.string.catalog_online_import))},text={
+        Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(stringResource(R.string.catalog_online_note),style=MaterialTheme.typography.bodySmall)
+            for(b in ManufacturerDirectory.forKinds(setOf(kind)).filter{m->OfficialBrand.entries.any{it.display==m.name&&it.kind==kind}}){
+                TextButton(enabled=!busy,onClick={
+                    try{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(b.url)))}catch(_:Exception){failed=true}
+                }){Text(b.name+" · "+stringResource(R.string.catalog_official))}
+            }
+            OutlinedTextField(link,{link=it;product=null;failed=false},enabled=!busy,singleLine=true,label={Text(stringResource(R.string.catalog_product_link))})
+            Button(enabled=!busy&&link.isNotBlank(),onClick={
+                busy=true;failed=false;product=null
+                job=scope.launch{
+                    try{
+                        val page=OfficialProductSource.normalize(link,kind)
+                        product=runInterruptible(Dispatchers.IO){fetchProduct(page)}
+                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
+                }
+            },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
+            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(failed)Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
+            product?.let{v->
+                Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)
+                if(v.article.isNotBlank())Text(v.article)
+                Text(v.width+" × "+v.length+" mm")
+                if(kind==CatalogKind.WALLPAPER){
+                    Text(stringResource(R.string.paper_repeat)+": "+v.repeat.ifBlank{"—"}+" mm")
+                    Text(stringResource(R.string.paper_drop)+": "+v.offset.ifBlank{"—"}+" mm")
+                }else{
+                    Text(stringResource(R.string.tile_per_pack)+": "+v.pack.ifBlank{"—"})
+                    if(v.packageArea.isNotBlank())Text(v.packageArea+" m²")
+                }
+                Text(v.page.url,style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
+            }
+        }
+    },confirmButton={TextButton(enabled=product!=null&&!busy,onClick={product?.let(onImport);close()}){Text(stringResource(R.string.catalog_use_data))}},
+        dismissButton={TextButton(onClick=::close){Text(stringResource(R.string.cancel))}})
+}

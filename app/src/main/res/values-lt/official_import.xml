@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importuoti iš gamintojo</string>
+    <string name="catalog_online_note">Atverkite katalogą, pasirinkite gaminį ir įklijuokite nuorodą. Skaitomas vienas viešas puslapis; pasirinkti duomenys saugomi vietoje.</string>
+    <string name="catalog_product_link">Gaminio nuoroda</string>
+    <string name="catalog_load_product">Įkelti gaminį</string>
+    <string name="catalog_import_failed">Nepavyko perskaityti puslapio. Patikrinkite nuorodą arba įrašykite duomenis rankiniu būdu.</string>
+    <string name="catalog_confirm_import">Patikrinkite matmenis ir rašto derinimą. Papildykite trūkstamus duomenis ir tikrą kainą prieš išsaugodami.</string>
+    <string name="catalog_use_data">Naudoti duomenis</string>
+</resources>

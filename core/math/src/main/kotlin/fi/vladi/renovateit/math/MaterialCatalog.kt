@@ -11,7 +11,7 @@ data class CatalogMaterial(
     val id:String, val kind:CatalogKind, val name:String, val brand:String="",val barcode:String="",
     val color:String="",val width:String="",val length:String="",val pack:String="",
     val price:String="0",val volume:String="",val rate:String="",val repeat:String="0",
-    val offset:String="0",val photo:String=""
+    val offset:String="0",val photo:String="",val sourceUrl:String=""
 ){
     init {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,80}")))
@@ -36,6 +36,7 @@ data class CatalogMaterial(
                 require(color.isEmpty()||color.matches(Regex("#?[0-9a-fA-F]{6}")))
             }
         }
+        if(sourceUrl.isNotEmpty())require(OfficialProductSource.normalize(sourceUrl,kind).url==sourceUrl)
         require(photo.length<=48000)
         if(photo.isNotEmpty()){
             val raw=Base64.getDecoder().decode(photo)
@@ -53,14 +54,14 @@ object CatalogCodec {
         require(values.size<=MAX&&values.map{it.id}.distinct().size==values.size)
         val codes=values.map{it.barcode}.filter{it.isNotBlank()}
         require(codes.distinct().size==codes.size)
-        return values.joinToString("\n"){v->listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
+        return values.joinToString("\n"){v->listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo,v.sourceUrl).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
     }
     fun decode(raw:String):List<CatalogMaterial>{
         require(raw.length<=MAX_LENGTH)
         if(raw.isEmpty())return emptyList()
         return raw.lines().also{require(it.size<=MAX)}.map{line->
-            val a=line.split('|').also{require(it.size==15)}.map(::d)
-            CatalogMaterial(a[0],CatalogKind.valueOf(a[1]),a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14])
+            val a=line.split('|').also{require(it.size in 15..16)}.map(::d)
+            CatalogMaterial(a[0],CatalogKind.valueOf(a[1]),a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a.getOrElse(15){""})
         }.also{encode(it)}
     }
     /** Local records win; never overwrite a local product during a restore. */

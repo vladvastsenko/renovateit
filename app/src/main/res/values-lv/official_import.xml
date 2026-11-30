@@ -1,0 +1,9 @@
+<resources>
+    <string name="catalog_online_import">Importēt no ražotāja</string>
+    <string name="catalog_online_note">Atveriet katalogu, izvēlieties produktu un ielīmējiet saiti. Tiek lasīta viena publiska lapa; izvēlētie dati glabājas lokāli.</string>
+    <string name="catalog_product_link">Produkta saite</string>
+    <string name="catalog_load_product">Ielādēt produktu</string>
+    <string name="catalog_import_failed">Neizdevās nolasīt lapu. Pārbaudiet saiti vai ievadiet datus manuāli.</string>
+    <string name="catalog_confirm_import">Pārbaudiet izmērus un raksta saskaņošanu. Pirms saglabāšanas ievadiet trūkstošos datus un faktisko cenu.</string>
+    <string name="catalog_use_data">Izmantot datus</string>
+</resources>
