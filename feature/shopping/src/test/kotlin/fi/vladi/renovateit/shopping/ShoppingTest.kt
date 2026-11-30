@@ -83,4 +83,13 @@ class ShoppingTest {
         val r=ShoppingEngine.calculate(source,ShoppingState(rows=mapOf(row.id to RowEdit(acquired=true))))
         assertEquals(b("40"),r.total);assertEquals(b("20"),r.remainingCost)
     }
+    @Test fun csvMultiplePackageSizesDoNotRepeatDemand(){
+        val d=Demand("a","r","Room",Material.PAINT,"White",Measure.L,b("4"),
+            listOf(Pack(b("1"),b("10")),Pack(b("3"),b("15"))),"white",Goal.REMAINDER)
+        val r=ShoppingEngine.calculate(SourceResult(listOf(d),emptyList()),ShoppingState())
+        val row=r.rows.single();assertEquals(2,row.orders.size)
+        val lines=ShoppingCsv.report(r,mapOf(row.id to "White"),List(10){"H"},"Total","Remaining","Warning",listOf("Review"))
+        assertTrue(lines.all{it.size==10});assertEquals("4 L",lines[1][2]);assertEquals("",lines[2][2]);assertEquals("",lines[2][3])
+        assertEquals("25",lines[3][7]);assertEquals("25",lines[4][7]);assertEquals("Review",lines[5][1])
+    }
 }

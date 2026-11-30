@@ -165,6 +165,23 @@ object ShoppingEngine {
     }
 }
 object ShoppingCsv {
+    // One row per package type; demand/stock appear only once per material.
+    // Summary and warning records are padded to the same ten-column schema.
+    fun report(result:ShoppingResult,names:Map<String,String>,header:List<String>,totalLabel:String,remainingLabel:String,warningLabel:String,warnings:List<String>):List<List<String>>{
+        require(header.size==10)
+        fun n(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
+        fun unit(v:Measure)=when(v){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L"}
+        val rows=result.rows.flatMap{r->
+            val orders:List<Order?> = if(r.orders.isEmpty())listOf(null)else r.orders
+            orders.mapIndexed{i,o->listOf(names.getValue(r.id),r.sku,
+                if(i==0)n(r.need)+" "+unit(r.unit)else "",if(i==0)n(r.inventory)else "",
+                o?.count?.toString()?:"0",o?.pack?.size?.let(::n)?:"",o?.pack?.price?.let(::n)?:"",
+                o?.let{n(it.pack.price*BigDecimal.valueOf(it.count))}?:"0",if(r.acquired)"1"else "0",r.rooms.joinToString(", "))}
+        }
+        fun summary(label:String,value:BigDecimal)=List(10){i->when(i){0->label;7->n(value);else->""}}
+        return listOf(header)+rows+listOf(summary(totalLabel,result.total),summary(remainingLabel,result.remainingCost))+
+            warnings.map{w->List(10){i->when(i){0->warningLabel;1->w;else->""}}}
+    }
     // All values quoted; neutralize spreadsheet formula prefixes in user-controlled text.
     fun cell(value:String):String{
         val dangerous=value.trimStart().firstOrNull() in listOf('=','+','-','@','\t','\r','\n')

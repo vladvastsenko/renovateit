@@ -142,12 +142,6 @@ private fun issue(i:Issue)=when(i){
     val names=r?.rows?.associate{it.id to (it.name.ifBlank{stringResource(mat(it.material))})}?:emptyMap()
     val warnings=r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList()
     val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price),totalLabel,acquiredLabel,stringResource(R.string.rooms))
-    val csvRows=r?.rows?.flatMap{row->
-        (row.orders.map{it as Order?}.ifEmpty{listOf(null)}).map{o->
-            listOf(names.getValue(row.id),row.sku,num(row.need)+" "+unit(row.unit),num(row.inventory),o?.count?.toString()?:"0",o?.pack?.size?.let(::num)?:"",
-                o?.pack?.price?.let(::num)?:"",o?.let{num(it.pack.price*BigDecimal.valueOf(it.count))}?:"0",if(row.acquired)"1" else "0",row.rooms.joinToString(", "))
-        }
-    }?:emptyList()
     val lines=r?.rows?.flatMap{row->listOf(names.getValue(row.id)+"  "+row.sku+" · "+row.rooms.joinToString(", "),
         needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
         buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}?:emptyList()
@@ -155,17 +149,37 @@ private fun issue(i:Issue)=when(i){
         if(uri==null||r==null||p==null)return
         scope.launch{try{withContext(Dispatchers.IO){
             context.contentResolver.openOutputStream(uri)?.use{out->
-                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(listOf(header)+csvRows+listOf(listOf(totalLabel,num(r.total)),listOf(remainingLabel,num(r.remainingCost)))+warnings.map{listOf(warningLabel,it)})).toByteArray(Charsets.UTF_8))}
+                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(ShoppingCsv.report(r,names,header,totalLabel,remainingLabel,warningLabel,warnings))).toByteArray(Charsets.UTF_8))}
                 else{
                     val doc=PdfDocument()
                     try{
                         val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total),remainingLabel+": "+num(r.remainingCost))
-                        for((i,group)in all.flatMap{it.chunked(100)}.chunked(43).withIndex()){
+                        val measure=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f}
+                        fun wrap(value:String):List<String>{
+                            val result=mutableListOf<String>()
+                            for(line in value.lines()){
+                                var rest=line
+                                if(rest.isEmpty())result.add("")
+                                while(rest.isNotEmpty()){
+                                    var n=measure.breakText(rest,true,547f,null).coerceIn(1,rest.length)
+                                    if(n<rest.length){
+                                        val space=rest.lastIndexOf(' ',n-1)
+                                        if(space>0)n=space+1
+                                        if(n<rest.length && Character.isHighSurrogate(rest[n-1]))n=(n-1).coerceAtLeast(1)
+                                    }
+                                    result.add(rest.take(n).trimEnd());rest=rest.drop(n).trimStart()
+                                }
+                            }
+                            return result
+                        }
+                        val heading=wrap(p.project.name)
+                        val content=heading+listOf("")+all.flatMap(::wrap)
+                        for((i,group)in content.chunked(44).withIndex()){
                             val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
                             val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
                             page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
-                            paint.textSize=11f;page.canvas.drawText(p.project.name,24f,47f,paint)
-                            group.forEachIndexed{j,line->paint.textSize=11f;while(paint.measureText(line)>547&&paint.textSize>6)paint.textSize-=.5f;page.canvas.drawText(line,24f,67f+j*17f,paint)}
+                            paint.textSize=10f;page.canvas.drawText((i+1).toString(),550f,47f,paint)
+                            paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*17f,paint)}
                             doc.finishPage(page)
                         }
                         doc.writeTo(out)
