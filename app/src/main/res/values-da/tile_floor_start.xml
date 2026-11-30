@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Hel flise fra gulvet</string>
-    <string name="tile_from_floor_note">Lige lægning: fuld højde nederst, symmetriske sidesnit. Topskæring er undtaget 50 &#37;-reglen.</string>
+    <string name="tile_from_floor_note">Alle læggemønstre er tilgængelige. Lægningen starter ved gulvet; sidesnit kontrolleres. Forskydning og sildeben kan kræve snit.</string>
 </resources>

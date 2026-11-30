@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Vesela flīze no grīdas</string>
-    <string name="tile_from_floor_note">Taisns klājums: apakšējā rinda pilnā augstumā, simetriski sānu griezumi. Augšējam griezumam 50&#37; noteikumu nepiemēro.</string>
+    <string name="tile_from_floor_note">Pieejami visi ieklāšanas raksti. Režģis sākas no grīdas; pārbauda sānu piegriezumus. Nobīdei un skujiņai var būt vajadzīgi griezumi.</string>
 </resources>

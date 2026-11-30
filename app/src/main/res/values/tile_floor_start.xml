@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Full tile from floor</string>
-    <string name="tile_from_floor_note">Straight layout: full-height bottom row, symmetric side cuts. Top cut is excluded from the 50&#37; rule.</string>
+    <string name="tile_from_floor_note">All patterns remain available. The grid starts at the floor; side cuts are checked. Staggered and herringbone patterns may require cuts to preserve the pattern.</string>
 </resources>

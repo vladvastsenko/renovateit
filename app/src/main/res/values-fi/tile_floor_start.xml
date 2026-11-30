@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Täysi laatta lattiasta</string>
-    <string name="tile_from_floor_note">Suora ladonta: alarivi täyskorkea, sivuleikkaukset symmetriset. Yläleikkaus ei kuulu 50 &#37;:n sääntöön.</string>
+    <string name="tile_from_floor_note">Kaikki ladonnat ovat käytettävissä. Ladonta alkaa lattiasta; sivuleikkaukset tarkistetaan. Limitys ja kalanruoto voivat vaatia leikkauksia kuvion säilyttämiseksi.</string>
 </resources>

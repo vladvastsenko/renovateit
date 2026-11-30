@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Täisplaat põrandast</string>
-    <string name="tile_from_floor_note">Sirge paigutus: alumine rida täiskõrguses, külglõiked sümmeetrilised. Ülemisele lõikele 50&#37; reegel ei kehti.</string>
+    <string name="tile_from_floor_note">Kõik ladumismustrid on saadaval. Ladumine algab põrandalt; külglõiked kontrollitakse. Nihkega ja kalasabamuster võivad vajada lõikeid.</string>
 </resources>

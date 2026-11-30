@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Visa plytelė nuo grindų</string>
-    <string name="tile_from_floor_note">Tiesus klojimas: apatinė eilė visu aukščiu, simetriški šoniniai pjūviai. Viršutiniam pjūviui 50 &#37; taisyklė netaikoma.</string>
+    <string name="tile_from_floor_note">Galimi visi klojimo raštai. Tinklelis prasideda nuo grindų; tikrinami šoniniai pjūviai. Poslinkiui ir eglutei gali reikėti pjūvių.</string>
 </resources>

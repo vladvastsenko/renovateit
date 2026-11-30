@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Piastrella intera dal pavimento</string>
-    <string name="tile_from_floor_note">Posa diritta: fila inferiore a tutta altezza, tagli laterali simmetrici. Il taglio superiore è escluso dalla regola del 50 &#37;.</string>
+    <string name="tile_from_floor_note">Tutti gli schemi sono disponibili. La griglia parte dal pavimento; si verificano i tagli laterali. Sfalsamento e spina di pesce possono richiedere tagli.</string>
 </resources>

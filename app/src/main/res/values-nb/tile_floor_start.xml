@@ -1,4 +1,4 @@
 <resources>
     <string name="tile_from_floor">Hel flis fra gulvet</string>
-    <string name="tile_from_floor_note">Rett legging: full høyde nederst, symmetriske sidekutt. Toppkutt er unntatt 50 &#37;-regelen.</string>
+    <string name="tile_from_floor_note">Alle leggemønstre er tilgjengelige. Leggingen starter ved gulvet; sidekutt kontrolleres. Forskyvning og fiskebein kan kreve kutt.</string>
 </resources>
