@@ -26,7 +26,7 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Compile and unit test
-        run: gradle --no-daemon :core:math:test :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
+        run: gradle --no-daemon :core:math:test :core:geometry:test :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
       - name: Lint
         run: gradle --no-daemon :app:lintDebug
       - name: Upload verification reports and Room schema
@@ -36,6 +36,7 @@ jobs:
           name: verification-reports
           path: |
             core/math/build/reports/tests/
+            core/geometry/build/reports/tests/
             app/build/reports/
             core/database/schemas/
           if-no-files-found: warn
