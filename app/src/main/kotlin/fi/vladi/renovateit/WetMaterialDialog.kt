@@ -23,7 +23,7 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
     val defaults=initial?.lines
     var roles by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.role.name}?:products.map{it.role.name}))}
     var values by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.value.toPlainString()}?:products.map{p->p.suggestedRate?.toPlainString()?:if(p.areaRate)"" else "0"}))}
-    var packs by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.pack.toPlainString()}?:products.map{p->p.sizes.firstOrNull()?.toPlainString().orEmpty()}))}
+    var packs by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.pack.toPlainString()}?:products.map{p->(p.sizes.firstOrNull()?:p.packageHint)?.toPlainString().orEmpty()}))}
     var prices by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.price.toPlainString()}?:products.map{""}))}
     var types by rememberSaveable(grout.brand,grout.colour){mutableStateOf<List<String>>(ArrayList(defaults?.map{it.variant}?:products.map{""}))}
     var groutDepth by rememberSaveable{mutableStateOf("")}
@@ -51,6 +51,7 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
             for(i in roles.indices){
                 val p=products.single{it.role.name==roles[i]}
                 Text(p.name,style=MaterialTheme.typography.titleSmall)
+                p.rateContext?.let{Text(stringResource(R.string.wet_trowel)+": "+it,style=MaterialTheme.typography.bodySmall)}
                 val u=if(p.role==WetRole.SILICONE)"m" else wetUnit(p.unit)
                 OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text((if(p.areaRate)rateLabel else quantityLabel)+" ("+u+(if(p.areaRate)"/m²" else "")+")")},keyboardOptions=keyboard,singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(p.role==WetRole.GROUT && tileDimensions!=null){

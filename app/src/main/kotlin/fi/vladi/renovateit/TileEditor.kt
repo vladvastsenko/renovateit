@@ -76,6 +76,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var groutOpen by rememberSaveable { mutableStateOf(false) }
     var wetRaw by rememberSaveable { mutableStateOf("") }
     var wetOpen by rememberSaveable { mutableStateOf(false) }
+    var wetReview by rememberSaveable { mutableStateOf(false) }
     var wetConflict by remember { mutableStateOf(false) }
     val wetPlan=remember(wetRaw){wetRaw.takeIf{it.isNotEmpty()}?.let(WetCodec::decode)}
     var netArea by remember { mutableStateOf(BigDecimal.ZERO) }
@@ -170,6 +171,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
                 wetRaw=saved.wet?.let(WetCodec::encode).orEmpty()
+                wetReview=saved.wet!=null && saved.planHash!=TileSavedCodec.fingerprint(current)
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
                 shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name
@@ -194,7 +196,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
-        if(busy) return
+        if(busy || (wetPlan!=null && wetReview)) return
         busy=true;error=false;savedNotice=0;variants=emptyList()
         scope.launch {
             try {
@@ -229,17 +231,17 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
                 if(roomId==null) {
-                    Field(surfaceW,{surfaceW=it},R.string.tile_surface_w,!busy)
-                    Field(surfaceH,{surfaceH=it},R.string.tile_surface_h,!busy)
+                    Field(surfaceW,{if(surfaceW!=it && wetPlan!=null)wetReview=true;surfaceW=it},R.string.tile_surface_w,!busy)
+                    Field(surfaceH,{if(surfaceH!=it && wetPlan!=null)wetReview=true;surfaceH=it},R.string.tile_surface_h,!busy)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                        FilterChip(selected=edge<0,onClick={edge=-1;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
-                        for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i;savedNotice=0},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
+                        FilterChip(selected=edge<0,onClick={if(edge!=-1 && wetPlan!=null)wetReview=true;edge=-1;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
+                        for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={if(edge!=i && wetPlan!=null)wetReview=true;edge=i;savedNotice=0},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
-                Field(tileW,{tileW=it},R.string.tile_width,!busy);Field(tileH,{tileH=it},R.string.tile_height,!busy)
-                Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
+                Field(tileW,{if(tileW!=it && wetPlan!=null)wetReview=true;tileW=it},R.string.tile_width,!busy);Field(tileH,{if(tileH!=it && wetPlan!=null)wetReview=true;tileH=it},R.string.tile_height,!busy)
+                Field(joint,{if(joint!=it && wetPlan!=null)wetReview=true;joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
@@ -255,12 +257,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey="";wetRaw=""}){Text(stringResource(R.string.grout_clear))}
                 OutlinedButton(enabled=!busy&&groutChoice!=null,onClick={wetOpen=true}){Text(wetTitle)}
                 if(groutChoice==null)Text(stringResource(R.string.wet_choose_grout),style=MaterialTheme.typography.bodySmall)
+                if(wetPlan!=null && wetReview)Text(stringResource(R.string.wet_recheck),color=MaterialTheme.colorScheme.error)
                 wetPlan?.let{Text(it.brand+" · "+WetCatalogue.family(it.brand).name);TextButton(enabled=!busy,onClick={wetRaw=""}){Text(stringResource(R.string.grout_clear))}}
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Button(enabled=!busy,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
-                OutlinedButton(enabled=!busy,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
+                Button(enabled=!busy && (wetPlan==null || !wetReview),onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
+                OutlinedButton(enabled=!busy && (wetPlan==null || !wetReview),onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
@@ -299,7 +302,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     }
     if(groutOpen)GroutPicker({groutOpen=false}){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false}
-    if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,runCatching{Triple(length(tileW,units),length(tileH,units),length(joint,units))}.getOrNull(),{wetOpen=false}){wetRaw=WetCodec.encode(it);wetOpen=false}
+    if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,runCatching{Triple(length(tileW,units),length(tileH,units),length(joint,units))}.getOrNull(),{wetOpen=false}){wetRaw=WetCodec.encode(it);wetReview=false;wetOpen=false}
     if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={TextButton(onClick={showWet=false}){Text(stringResource(R.string.back))}})
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {

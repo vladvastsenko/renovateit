@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">Vérifiez les consommations, longueurs de joints et quantités de manchettes après modification des dimensions ou de la surface.</string>
+    <string name="wet_trowel">Peigne de référence</string>
+</resources>

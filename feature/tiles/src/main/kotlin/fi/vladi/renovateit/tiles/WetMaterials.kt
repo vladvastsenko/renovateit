@@ -7,12 +7,12 @@ enum class WetRole { PRIMER, MEMBRANE, MEMBRANE_B, TAPE, PIPE, DRAIN, INNER, OUT
 enum class WetUnit { KG, L, M, PIECE }
 data class WetProduct(val role:WetRole,val name:String,val unit:WetUnit,val areaRate:Boolean,
     val suggestedRate:BigDecimal?=null,val sizes:List<BigDecimal> = emptyList(),val minimumRate:BigDecimal?=null,
-    val variantRequired:Boolean=false)
+    val variantRequired:Boolean=false,val packageHint:BigDecimal?=null, val rateContext:String?=null)
 data class WetFamily(val brand:String,val name:String,val source:String,val products:List<WetProduct>)
 private fun d(s:String)=BigDecimal(s)
 private fun sizes(vararg s:String)=s.map(::d)
-private fun area(role:WetRole,name:String,unit:WetUnit,rate:String?=null,packs:List<BigDecimal> = emptyList(),minimum:Boolean=false)=
-    WetProduct(role,name,unit,true,rate?.let(::d),packs,if(minimum)rate?.let(::d)else null)
+private fun area(role:WetRole,name:String,unit:WetUnit,rate:String?=null,packs:List<BigDecimal> = emptyList(),minimum:Boolean=false,context:String?=null)=
+    WetProduct(role,name,unit,true,rate?.let(::d),packs,if(minimum)rate?.let(::d)else null,rateContext=context)
 private fun piece(role:WetRole,name:String,variant:Boolean=false)=WetProduct(role,name,WetUnit.PIECE,false,sizes=listOf(BigDecimal.ONE),variantRequired=variant)
 private fun tape(name:String,vararg packs:String)=WetProduct(WetRole.TAPE,name,WetUnit.M,false,sizes=sizes(*packs))
 object WetCatalogue {
@@ -23,7 +23,7 @@ object WetCatalogue {
             tape("Kiilto Nurkkavahvikenauha"),piece(WetRole.PIPE,"Kiilto Läpivientivahvike",true),
             piece(WetRole.DRAIN,"Kiilto Easy Kaivolaippa",true),
             piece(WetRole.INNER,"Kiilto sisänurkkavahvike"),piece(WetRole.OUTER,"Kiilto ulkonurkkavahvike"),
-            area(WetRole.ADHESIVE,"Kiilto Pro Lightfix",WetUnit.KG,"1.8",sizes("15")))),
+            area(WetRole.ADHESIVE,"Kiilto Pro Lightfix",WetUnit.KG,"1.8",sizes("15"),context="10 mm"))),
         WetFamily("Mapei","Mapegum WPS","https://cdnmedia.mapei.com/docs/librariesprovider41/products-documents/17_mapegum-wps-asennusohje-4-9-2023_20ef40fe5307486d896e21b65ca791c0.pdf?sfvrsn=50403ff1_0",listOf(
             area(WetRole.PRIMER,"Primer G",WetUnit.KG,"0.1"),
             area(WetRole.MEMBRANE,"Mapegum WPS",WetUnit.KG,"1.0",sizes("5","10","20"),true),
@@ -36,26 +36,26 @@ object WetCatalogue {
             area(WetRole.MEMBRANE_B,"ARDEX 9",WetUnit.KG,"0.75",sizes("5","20"),true),
             tape("ARDEX SK 12","10","50"),piece(WetRole.PIPE,"ARDEX SRM",true),
             piece(WetRole.DRAIN,"ARDEX STA",true),piece(WetRole.INNER,"ARDEX SK 90"),piece(WetRole.OUTER,"ARDEX SK 270"),
-            area(WetRole.ADHESIVE,"ARDEX X 77",WetUnit.KG,"2.2",sizes("5","20")))),
+            area(WetRole.ADHESIVE,"ARDEX X 77",WetUnit.KG,"2.2",sizes("5","20"),context="8 mm"))),
         WetFamily("SCHÖNOX","HA","https://www.schonox.com/media/schonox-vedeneriste-092022-web.pdf",listOf(
             area(WetRole.PRIMER,"SCHÖNOX KH",WetUnit.KG,packs=sizes("5","10")),
             area(WetRole.MEMBRANE,"SCHÖNOX HA",WetUnit.KG,"1.1",sizes("7","16","22"),true),
             tape("WetStop KL","15","30"),piece(WetRole.PIPE,"WetStop putkiläpivienti",true),
             piece(WetRole.DRAIN,"WetStop MG",true),piece(WetRole.INNER,"WetStop PC"),piece(WetRole.OUTER,"WetStop PC-E"),
-            area(WetRole.ADHESIVE,"SCHÖNOX Q9 W",WetUnit.KG,"2.5",sizes("15")))),
+            area(WetRole.ADHESIVE,"SCHÖNOX Q9 W",WetUnit.KG,"2.5",sizes("15"),context="8 mm"))),
         WetFamily("Weber","weberSafe WP+","https://www.fi.weber/files/fi/2025-03/8-70-weberSafe-Vedeneristysjarjestelma-Tyoohje-FI.pdf",listOf(
             area(WetRole.PRIMER,"weber MD 16",WetUnit.L),
             area(WetRole.MEMBRANE,"weber WP+",WetUnit.L,"0.8",sizes("5","15"),true),
             tape("webertec sealstrip 120"),piece(WetRole.PIPE,"webertec PC",true),
             piece(WetRole.DRAIN,"webertec DC",true),piece(WetRole.INNER,"webertec IC"),piece(WetRole.OUTER,"webertec OC"),
-            area(WetRole.ADHESIVE,"weber rex fix",WetUnit.KG,"3",sizes("20"))))
+            area(WetRole.ADHESIVE,"weber rex fix",WetUnit.KG,"3",sizes("20"),context="9 × 6 × 6 mm")))
     )
     fun family(brand:String)=requireNotNull(families.singleOrNull{it.brand==brand})
     fun products(brand:String,grout:GroutChoice):List<WetProduct>{
         val f=family(brand);val g=GroutCatalogue.family(grout);require(g.brand==brand)
         val pack=when(brand){"Kiilto"->sizes("3","10");"Weber"->sizes("3","15");else->emptyList()}
         return f.products+area(WetRole.GROUT,GroutCatalogue.labels(grout)[0],WetUnit.KG,packs=pack)+
-            WetProduct(WetRole.SILICONE,GroutCatalogue.labels(grout)[1],WetUnit.L,false)
+            WetProduct(WetRole.SILICONE,GroutCatalogue.labels(grout)[1],WetUnit.L,false,packageHint=d(if(brand=="SCHÖNOX")"0.300" else "0.310"))
     }
 }
 private fun bounded(v:BigDecimal,max:String="1000000"){

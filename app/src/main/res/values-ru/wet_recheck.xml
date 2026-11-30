@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">После изменения размеров или поверхности проверьте нормы расхода, длины швов и количество манжет.</string>
+    <string name="wet_trowel">Шпатель для указанной нормы</string>
+</resources>

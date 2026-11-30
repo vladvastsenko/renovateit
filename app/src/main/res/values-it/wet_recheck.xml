@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">Verificare consumi, lunghezze dei giunti e quantità di manicotti dopo modifiche di dimensioni o superficie.</string>
+    <string name="wet_trowel">Spatola dentata di riferimento</string>
+</resources>
