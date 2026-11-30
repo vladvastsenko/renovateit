@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Flyt flisemønster</string>
+    <string name="room_add_door">Tilføj dør</string>
+    <string name="room_add_window">Tilføj vindue</string>
+    <string name="room_add_obstacle">Tilføj forhindring</string>
+    <string name="room_offset">Afstand fra vægstart</string>
+    <string name="room_sill">Brystningshøjde</string>
+</resources>

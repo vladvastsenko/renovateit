@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Liiguta plaadistikku</string>
+    <string name="room_add_door">Lisa uks</string>
+    <string name="room_add_window">Lisa aken</string>
+    <string name="room_add_obstacle">Lisa takistus</string>
+    <string name="room_offset">Kaugus seina algusest</string>
+    <string name="room_sill">Akna alumine kõrgus</string>
+</resources>

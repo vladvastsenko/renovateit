@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Siirrä laattaristikkoa</string>
+    <string name="room_add_door">Lisää ovi</string>
+    <string name="room_add_window">Lisää ikkuna</string>
+    <string name="room_add_obstacle">Lisää este</string>
+    <string name="room_offset">Etäisyys seinän alusta</string>
+    <string name="room_sill">Ikkunan alareuna</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Przesuń układ płytek</string>
+    <string name="room_add_door">Dodaj drzwi</string>
+    <string name="room_add_window">Dodaj okno</string>
+    <string name="room_add_obstacle">Dodaj przeszkodę</string>
+    <string name="room_offset">Odległość od początku ściany</string>
+    <string name="room_sill">Wysokość parapetu</string>
+</resources>

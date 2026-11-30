@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Sposta schema piastrelle</string>
+    <string name="room_add_door">Aggiungi porta</string>
+    <string name="room_add_window">Aggiungi finestra</string>
+    <string name="room_add_obstacle">Aggiungi ostacolo</string>
+    <string name="room_offset">Distanza da inizio parete</string>
+    <string name="room_sill">Altezza davanzale</string>
+</resources>

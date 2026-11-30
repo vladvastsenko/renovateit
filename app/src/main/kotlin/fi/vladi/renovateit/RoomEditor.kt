@@ -47,6 +47,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     var history by remember(roomId) { mutableStateOf(listOf<RoomPlan>()) }
     var future by remember(roomId) { mutableStateOf(listOf<RoomPlan>()) }
     val scope = rememberCoroutineScope()
+    var addKind by rememberSaveable(roomId) { mutableStateOf(0) }
     var edit by rememberSaveable(roomId) { mutableStateOf(false) }
     var vertices by rememberSaveable(roomId) { mutableStateOf("") }
     var height by rememberSaveable(roomId) { mutableStateOf("") }
@@ -120,7 +121,12 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             }
         } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            if(current!=null) Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
+            if(current!=null) {
+                Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
+                OutlinedButton(enabled=!busy,onClick={addKind=1}) { Text(stringResource(R.string.room_add_door)) }
+                OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
+                OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }
+            }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.rectangle)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.lShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.l_shape)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.uShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.u_shape)) }
@@ -128,6 +134,10 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             TextButton(enabled=!busy && history.isNotEmpty(),onClick={persist(history.last(),-1)}) { Text(stringResource(R.string.undo)) }
             TextButton(enabled=!busy && future.isNotEmpty(),onClick={persist(future.last(),1)}) { Text(stringResource(R.string.redo)) }
         }
+    }
+    val currentPlan=plan
+    if(addKind!=0 && currentPlan!=null) {
+        AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
     }
     if(edit) {
         AlertDialog(onDismissRequest={if(!busy) edit=false},title={Text(stringResource(R.string.edit_plan))},
@@ -236,4 +246,35 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,onAdd:(RoomPlan)->Unit) {
+    var edge by rememberSaveable { mutableIntStateOf(0) }
+    var a by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 100_000,units)) }
+    var b by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 900_000,units)) }
+    var c by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 300_000 else if(kind==1) 0 else 900_000,units)) }
+    var d by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 300_000 else if(kind==1) 2100_000 else 1000_000,units)) }
+    var invalid by remember { mutableStateOf(false) }
+    val title=when(kind){1->R.string.room_add_door;2->R.string.room_add_window;else->R.string.room_add_obstacle}
+    AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(title))},text={
+        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
+            if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
+            if(kind!=3) FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                for(i in plan.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i},label={Text(stringResource(R.string.tile_wall,i+1))})
+            }
+            OutlinedTextField(a,{a=it},label={Text(if(kind==3) "X" else stringResource(R.string.room_offset))},singleLine=true)
+            OutlinedTextField(b,{b=it},label={Text(if(kind==3) "Y" else stringResource(R.string.tile_surface_w))},singleLine=true)
+            if(kind!=1) OutlinedTextField(c,{c=it},label={Text(stringResource(if(kind==3) R.string.tile_surface_w else R.string.room_sill))},singleLine=true)
+            OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.tile_surface_h))},singleLine=true)
+        }
+    },confirmButton={TextButton(onClick={
+        try {
+            fun n(v:String)=readLength(v,units)
+            val next=if(kind==3) plan.copy(obstacles=plan.obstacles+Obstacle(n(a),n(b),n(c),n(d))) else
+                plan.copy(openings=plan.openings+Opening(edge,n(a),n(b),if(kind==1) 0 else n(c),n(d),if(kind==1) OpeningKind.DOOR else OpeningKind.WINDOW))
+            RoomGeometry.metrics(next);onAdd(next)
+        } catch(_:Exception){invalid=true}
+    }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=onDismiss){Text(stringResource(R.string.cancel))}})
 }

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Перемещать раскладку</string>
+    <string name="room_add_door">Добавить дверь</string>
+    <string name="room_add_window">Добавить окно</string>
+    <string name="room_add_obstacle">Добавить препятствие</string>
+    <string name="room_offset">Отступ от начала стены</string>
+    <string name="room_sill">Высота подоконника</string>
+</resources>

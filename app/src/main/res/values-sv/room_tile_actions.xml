@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Flytta plattmönster</string>
+    <string name="room_add_door">Lägg till dörr</string>
+    <string name="room_add_window">Lägg till fönster</string>
+    <string name="room_add_obstacle">Lägg till hinder</string>
+    <string name="room_offset">Avstånd från väggstart</string>
+    <string name="room_sill">Bröstningshöjd</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Fliesenraster verschieben</string>
+    <string name="room_add_door">Tür hinzufügen</string>
+    <string name="room_add_window">Fenster hinzufügen</string>
+    <string name="room_add_obstacle">Hindernis hinzufügen</string>
+    <string name="room_offset">Abstand vom Wandanfang</string>
+    <string name="room_sill">Brüstungshöhe</string>
+</resources>

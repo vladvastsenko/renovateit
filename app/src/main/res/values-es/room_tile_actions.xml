@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Mover distribución</string>
+    <string name="room_add_door">Añadir puerta</string>
+    <string name="room_add_window">Añadir ventana</string>
+    <string name="room_add_obstacle">Añadir obstáculo</string>
+    <string name="room_offset">Distancia desde inicio de pared</string>
+    <string name="room_sill">Altura del alféizar</string>
+</resources>

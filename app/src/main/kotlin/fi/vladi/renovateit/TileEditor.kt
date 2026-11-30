@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import kotlin.math.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -64,6 +66,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var variants by remember { mutableStateOf<List<LayoutResult>>(emptyList()) }
     var chosen by remember { mutableIntStateOf(0) }
     var showCuts by rememberSaveable { mutableStateOf(false) }
+    var shiftMode by rememberSaveable { mutableStateOf(false) }
     var params by rememberSaveable { mutableStateOf(true) }
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
@@ -103,14 +106,14 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     LaunchedEffect(roomId) {
         if(roomId!=null) try { room=repository.loadPlan(roomId);loaded=true } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
     }
-    fun calculate(compare:Boolean) {
+    fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy) return
         busy=true;error=false;variants=emptyList()
         scope.launch {
             try {
                 val spec=TileSpec(length(tileW,units),length(tileH,units),length(joint,units),length(kerf,units),length(narrow,units),
                     pack.toInt(),decimal(reserve),decimal(price))
-                val placement=Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
+                val placement=overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 val p=room
                 val w=if(roomId==null) length(surfaceW,units) else 0L
                 val h=if(roomId==null) length(surfaceH,units) else 0L
@@ -119,6 +122,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     if(compare) TileEngine.compare(surface,spec,placement) else listOf(TileEngine.layout(surface,spec,placement))
                 }
                 chosen=0;params=false
+                overridePlacement?.let { shiftX=BigDecimal.valueOf(it.shiftX).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); shiftY=BigDecimal.valueOf(it.shiftY).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); angle=it.angle.toString(); centered=it.centered; pattern=it.pattern.name }
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally {busy=false}
         }
@@ -170,8 +174,15 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
-            TileCanvas(result,units,Modifier.weight(1f).fillMaxWidth())
+            TileCanvas(result,units,shiftMode,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
+                val a=result.placement.angle*PI/180
+                val x=(cos(a)*dx+sin(a)*dy).roundToLong()
+                val y=(-sin(a)*dx+cos(a)*dy).roundToLong()
+                val p=result.placement
+                runCatching { p.copy(shiftX=(p.shiftX+x).coerceIn(-1_000_000_000L,1_000_000_000L),shiftY=(p.shiftY+y).coerceIn(-1_000_000_000L,1_000_000_000L)) }.onSuccess { calculate(false,it) }
+            }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                OutlinedButton(onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={pdf.launch("renovateit-tiles.pdf")}) { Text("PDF") }
@@ -199,17 +210,25 @@ private fun bounds(result:LayoutResult):View {
     val p=result.outline.flatMap { it.shell.points }
     return View(p.minOf{it.x},p.minOf{it.y},p.maxOf{it.x},p.maxOf{it.y})
 }
-@Composable private fun TileCanvas(result:LayoutResult,units:UnitSystem,modifier:Modifier) {
+@Composable private fun TileCanvas(result:LayoutResult,units:UnitSystem,shiftMode:Boolean,modifier:Modifier,onShift:(Double,Double)->Unit) {
     var zoom by remember(result){mutableFloatStateOf(1f)}
     var pan by remember(result){mutableStateOf(Offset.Zero)}
     val b=remember(result){bounds(result)}
-    Canvas(modifier.pointerInput(result) {
+    val latestShift by rememberUpdatedState(onShift)
+    val gesture=if(shiftMode) Modifier.pointerInput(result) {
+        var moved=Offset.Zero
+        detectDragGestures(onDragStart={moved=Offset.Zero},onDragEnd={
+            val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/b.w,(size.height-16.dp.toPx()).coerceAtLeast(1f)/b.h)*zoom
+            if(moved.getDistance()>0) latestShift(moved.x/scale,moved.y/scale)
+        }) { change,delta -> change.consume();moved+=delta }
+    } else Modifier.pointerInput(result) {
         detectTransformGestures { centroid,delta,z,_ ->
             val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f)
             val center=Offset(size.width/2f,size.height/2f)
             pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta
         }
-    }) {
+    }
+    Canvas(modifier.then(gesture)) {
         val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/b.w,(size.height-16.dp.toPx()).coerceAtLeast(1f)/b.h)*zoom
         fun p(v:XY)=Offset(((v.x-b.minX-b.w/2)*scale).toFloat()+center.x+pan.x,((v.y-b.minY-b.h/2)*scale).toFloat()+center.y+pan.y)
         fun path(s:Shape)=Path().apply { fillType=PathFillType.EvenOdd;for(r in listOf(s.shell)+s.holes) {r.points.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()} }

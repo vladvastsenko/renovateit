@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Move tile grid</string>
+    <string name="room_add_door">Add door</string>
+    <string name="room_add_window">Add window</string>
+    <string name="room_add_obstacle">Add obstacle</string>
+    <string name="room_offset">Offset from wall start</string>
+    <string name="room_sill">Sill height</string>
+</resources>

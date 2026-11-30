@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Pārvietot flīžu režģi</string>
+    <string name="room_add_door">Pievienot durvis</string>
+    <string name="room_add_window">Pievienot logu</string>
+    <string name="room_add_obstacle">Pievienot šķērsli</string>
+    <string name="room_offset">Attālums no sienas sākuma</string>
+    <string name="room_sill">Palodzes augstums</string>
+</resources>

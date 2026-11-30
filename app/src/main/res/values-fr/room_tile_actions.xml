@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Déplacer le calepinage</string>
+    <string name="room_add_door">Ajouter une porte</string>
+    <string name="room_add_window">Ajouter une fenêtre</string>
+    <string name="room_add_obstacle">Ajouter un obstacle</string>
+    <string name="room_offset">Distance depuis le début du mur</string>
+    <string name="room_sill">Hauteur d’allège</string>
+</resources>

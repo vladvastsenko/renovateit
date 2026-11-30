@@ -1,0 +1,8 @@
+<resources>
+    <string name="tile_move_grid">Perkelti plytelių tinklelį</string>
+    <string name="room_add_door">Pridėti duris</string>
+    <string name="room_add_window">Pridėti langą</string>
+    <string name="room_add_obstacle">Pridėti kliūtį</string>
+    <string name="room_offset">Atstumas nuo sienos pradžios</string>
+    <string name="room_sill">Palangės aukštis</string>
+</resources>
