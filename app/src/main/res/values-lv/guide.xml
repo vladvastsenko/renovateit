@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Izveidojiet projektu, pievienojiet telpas un saglabājiet aprēķinus katrā telpā. Ātrie aprēķini projektā netiek saglabāti. Kopējiet kā veidni un atjaunojiet parametrus no vēstures.</string>
+<string name="guide_geometry">Izvēlieties taisnstūri, L vai U formu vai ievadiet virsotnes. Pievienojiet šķēršļus un atveres ar precīziem izmēriem. Saglabājiet; iepriekšējie aprēķini jāpārrēķina.</string>
+<string name="guide_tiles">Ievadiet flīžu izmērus, šuvi, griezuma platumu, rakstu, pagriezienu, rezervi un cenu. Salīdziniet izkārtojumus un pārbaudiet šaurus vai sarežģītus griezumus. Eksportējiet rasējumu vai griezumu sarakstu.</string>
+<string name="guide_floor">Izvēlieties parketu, laminātu vai vinilu. Ievadiet izmērus, izplešanās spraugu, minimālos attālumus un cenas. Pārbaudiet savienojumus un griezumus. Skujiņa tikai saderīgam līmējamam produktam.</string>
+<string name="guide_paper">Izvēlieties sienas, ruļļu izmērus, raksta atkārtojumu, nobīdi, rezerves un saskaņošanu. Ievadiet pilna platuma atlikumus un sākuma fāzi. Pārbaudiet virzienu un griezumus. Stūri netiek automātiski saskaņoti.</string>
+<string name="guide_paint">Piešķiriet krāsu un grunti sienām vai griestiem. Ievadiet kārtas, patēriņu un rezervi. Norādiet iepakojumus un reālās cenas; salīdziniet izmaksas un atlikumu. Krāsas ir orientējošas.</string>
+<string name="guide_shopping">Saglabājiet aprēķinus. Vienādu kodu apstipriniet tikai vienādai precei, partijai un krāsai. Pārbaudiet brīdinājumus, krājumus ievadiet vienreiz un atzīmējiet pirkumus. Eksportējiet PDF vai CSV.</string>
+<string name="guide_backup">Eksportējiet vietējo ZIP un glabājiet droši; tas nav šifrēts. Atveriet ZIP, pārbaudiet un izvēlieties projektus un vajadzības gadījumā iestatījumus. Imports veido kopijas. Eksportētie PDF un attēli nav iekļauti.</string>
+</resources>

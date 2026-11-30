@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Create a project, add rooms and save calculations in each room. Quick calculations are not saved to a project. Copy a project as a template; restore previous parameters from history.</string>
+<string name="guide_geometry">Choose a rectangular, L-shaped or U-shaped plan, or enter vertices. Add obstacles and openings with exact dimensions. Save changes; previous calculations then need recalculation.</string>
+<string name="guide_tiles">Enter tile dimensions, grout, cutting width, pattern, rotation, reserve and package price. Compare layouts and inspect narrow or complex cuts before installation. Export the drawing or cut list.</string>
+<string name="guide_floor">Choose parquet, laminate or vinyl. Enter board dimensions, expansion gap, minimum joint distances and prices. Check factory locks and cut list. Herringbone is supported for compatible glue-down boards only.</string>
+<string name="guide_paper">Choose walls, roll dimensions, repeat and offset, trims and match type. Enter existing full-width remnants and their start phases. Check strip directions and roll cut list. Pattern continuity at corners is not automatic.</string>
+<string name="guide_paint">Assign paint and primer to selected walls or ceiling. Set layers, coverage and reserve. Enter package sizes and real prices; compare minimum cost and minimum leftover. Colours are illustrative.</string>
+<string name="guide_shopping">Save calculations first. Confirm the same product code only for identical product, batch and colour. Check warnings, enter usable stock once and mark purchases. Export PDF or CSV.</string>
+<string name="guide_backup">Export a local ZIP and keep it safely; it is not encrypted. Open a ZIP, review and select projects, optionally restore settings. Import creates new copies without overwriting existing projects. Exported PDF/images are not included.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Utwórz projekt, dodaj pomieszczenia i zapisuj obliczenia w każdym z nich. Szybkie obliczenia nie są zapisywane w projekcie. Kopiuj jako szablon i przywracaj parametry z historii.</string>
+<string name="guide_geometry">Wybierz prostokąt, kształt L lub U albo wpisz wierzchołki. Dodaj przeszkody i otwory o dokładnych wymiarach. Zapisz; przelicz wcześniejsze obliczenia.</string>
+<string name="guide_tiles">Podaj wymiary płytek, fugę, szerokość cięcia, wzór, obrót, zapas i cenę. Porównaj układy i sprawdź wąskie lub trudne cięcia. Eksportuj rysunek lub listę cięć.</string>
+<string name="guide_floor">Wybierz parkiet, laminat lub winyl. Podaj wymiary, dylatację, minimalne odstępy i ceny. Sprawdź zamki i listę cięć. Jodełka tylko dla zgodnego produktu klejonego.</string>
+<string name="guide_paper">Wybierz ściany, wymiary rolki, raport, przesunięcie, zapasy i pasowanie. Podaj resztki pełnej szerokości i fazę. Sprawdź kierunek i cięcia. Narożniki nie są dopasowywane automatycznie.</string>
+<string name="guide_paint">Przypisz farbę i grunt ścianom lub sufitowi. Podaj warstwy, zużycie i zapas. Wpisz opakowania i rzeczywiste ceny; porównaj koszt i resztę. Kolory poglądowe.</string>
+<string name="guide_shopping">Zapisz obliczenia. Potwierdź kod tylko dla identycznego produktu, partii i koloru. Sprawdź ostrzeżenia, wpisz zapasy raz i oznacz zakupy. Eksportuj PDF lub CSV.</string>
+<string name="guide_backup">Eksportuj lokalny ZIP i przechowuj bezpiecznie; nie jest szyfrowany. Otwórz ZIP, sprawdź i wybierz projekty oraz opcjonalnie ustawienia. Import tworzy kopie. Wyeksportowane PDF i obrazy nie są zawarte.</string>
+</resources>

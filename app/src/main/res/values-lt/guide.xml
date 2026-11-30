@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Sukurkite projektą, pridėkite patalpas ir išsaugokite jų skaičiavimus. Greitieji skaičiavimai projekte nesaugomi. Kopijuokite kaip šabloną ir atkurkite parametrus iš istorijos.</string>
+<string name="guide_geometry">Pasirinkite stačiakampį, L ar U formą arba įveskite viršūnes. Pridėkite kliūtis ir angas tiksliais matmenimis. Išsaugokite; ankstesnius skaičiavimus perskaičiuokite.</string>
+<string name="guide_tiles">Įveskite plytelių matmenis, siūlę, pjūvio plotį, raštą, posūkį, atsargą ir kainą. Palyginkite išdėstymus ir patikrinkite sudėtingus pjūvius. Eksportuokite brėžinį arba pjūvių sąrašą.</string>
+<string name="guide_floor">Pasirinkite parketą, laminatą ar vinilą. Įveskite matmenis, plėtimosi tarpą, mažiausius atstumus ir kainas. Patikrinkite jungtis ir pjūvius. Eglutė tik tinkamam klijuojamam produktui.</string>
+<string name="guide_paper">Pasirinkite sienas, ritinio matmenis, rašto pasikartojimą, poslinkį, užlaidas ir derinimą. Įveskite viso pločio likučius ir fazę. Patikrinkite kryptį ir pjūvius. Kampai automatiškai nederinami.</string>
+<string name="guide_paint">Priskirkite dažus ir gruntą sienoms ar luboms. Įveskite sluoksnius, sąnaudas ir atsargą. Nurodykite pakuotes ir tikras kainas; palyginkite kainą ir likutį. Spalvos orientacinės.</string>
+<string name="guide_shopping">Išsaugokite skaičiavimus. Tą patį kodą patvirtinkite tik tai pačiai prekei, partijai ir spalvai. Patikrinkite įspėjimus, atsargas įveskite kartą ir pažymėkite pirkinius. Eksportuokite PDF ar CSV.</string>
+<string name="guide_backup">Eksportuokite vietinį ZIP ir saugokite saugiai; jis nešifruotas. Atverkite ZIP, patikrinkite ir pasirinkite projektus, prireikus nustatymus. Importas sukuria kopijas. Eksportuoti PDF ir vaizdai neįtraukti.</string>
+</resources>

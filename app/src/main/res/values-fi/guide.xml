@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Luo projekti, lisää huoneet ja tallenna laskelmat huoneisiin. Pikalaskelmia ei tallenneta projektiin. Kopioi projekti malliksi ja palauta aiemmat parametrit historiasta.</string>
+<string name="guide_geometry">Valitse suorakulmainen, L- tai U-muotoinen pohja tai syötä kärkipisteet. Lisää esteet ja aukot tarkoin mitoin. Tallenna muutokset ja laske aiemmat laskelmat uudelleen.</string>
+<string name="guide_tiles">Syötä laatan mitat, sauma, sahausleveys, ladonta, kierto, vara ja pakkaushinta. Vertaa ladontoja ja tarkista kapeat ja vaikeat palat ennen asennusta. Vie piirros tai leikkausluettelo.</string>
+<string name="guide_floor">Valitse parketti, laminaatti tai vinyyli. Syötä laudan mitat, liikuntavara, saumojen vähimmäisetäisyydet ja hinnat. Tarkista pontit ja leikkausluettelo. Kalanruoto vain sopivalle liimattavalle tuotteelle.</string>
+<string name="guide_paper">Valitse seinät, rullan mitat, kuviokerta, siirtymä, leikkuuvarat ja kohdistus. Syötä täysleveät jäännökset ja alkuvaiheet. Tarkista vuotien suunta ja leikkaus. Kulmien kohdistus ei ole automaattinen.</string>
+<string name="guide_paint">Valitse maali ja pohjamaali seinille tai kattoon. Syötä kerrokset, menekki ja vara. Anna pakkauskoot ja todelliset hinnat; vertaa hintaa ja jäännöstä. Värit ovat suuntaa antavia.</string>
+<string name="guide_shopping">Tallenna laskelmat ensin. Vahvista sama tuotetunnus vain samalle tuotteelle, erälle ja värille. Tarkista varoitukset, syötä varasto kerran ja merkitse ostot. Vie PDF tai CSV.</string>
+<string name="guide_backup">Vie paikallinen ZIP ja säilytä turvallisesti; sitä ei ole salattu. Avaa ZIP, tarkista ja valitse projektit sekä halutessasi asetukset. Tuonti luo uusia kopioita. Vietyjä PDF-tiedostoja ja kuvia ei sisälly.</string>
+</resources>

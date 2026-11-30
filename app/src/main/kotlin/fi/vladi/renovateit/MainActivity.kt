@@ -7,6 +7,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -72,6 +78,7 @@ private enum class Screen(val title: Int) {
     var editorBusy by remember { mutableStateOf(false) }
     var selectedName by rememberSaveable { mutableStateOf("") }
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
+    var shoppingOrigin by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     val page = Screen.valueOf(screen)
     val scope = rememberCoroutineScope()
     var error by rememberSaveable { mutableStateOf(false) }
@@ -89,7 +96,7 @@ private enum class Screen(val title: Int) {
         when (page) {
             Screen.ROOM_EDITOR -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
-            Screen.PROJECT_SHOPPING -> open(Screen.ROOMS)
+            Screen.PROJECT_SHOPPING -> open(Screen.valueOf(shoppingOrigin))
             Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.FLOORING -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.WALLPAPER -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
@@ -109,7 +116,7 @@ private enum class Screen(val title: Int) {
                 })
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).imePadding(),contentAlignment=Alignment.TopCenter) {
             if (!settings.chosen) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
@@ -124,10 +131,7 @@ private enum class Screen(val title: Int) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge) }
                     items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = settings.language == tag, onClick = { perform { preferences.chooseLanguage(tag) } })
-                            Text(name)
-                        }
+                        LanguageRow(tag,name,settings.language==tag) { perform { preferences.chooseLanguage(tag) } }
                     }
                     item { HorizontalDivider(); Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
                     items(UnitSystem.entries) { unit ->
@@ -140,11 +144,11 @@ private enum class Screen(val title: Int) {
                 Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
                 }, onError = { error = true })
-                Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;open(Screen.PROJECT_SHOPPING) }
+                Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;shoppingOrigin=Screen.SHOPPING.name;open(Screen.PROJECT_SHOPPING) }
                 Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it) }
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.ROOM_EDITOR) }, onError = { error = true }, onShopping = { open(Screen.PROJECT_SHOPPING) })
+                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.ROOM_EDITOR) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.ROOM_EDITOR -> {
@@ -156,29 +160,35 @@ private enum class Screen(val title: Int) {
                 Screen.FLOORING -> FlooringEditor(repository,tileRoom,settings.units)
                 Screen.WALLPAPER -> WallpaperEditor(repository,tileRoom,settings.units)
                 Screen.PAINT -> PaintingEditor(repository,tileRoom,settings.units)
-                Screen.MANUAL -> Text(stringResource(R.string.manual_body), Modifier.padding(24.dp))
+                Screen.MANUAL -> UserGuide()
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }
         }
     }
 }
 
+@Composable private fun LanguageRow(tag:String,name:String,selected:Boolean,onSelect:()->Unit){
+    val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;else->R.drawable.flag_en}
+    Row(Modifier.fillMaxWidth().clickable(onClick=onSelect).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
+        RadioButton(selected=selected,onClick=null)
+        Spacer(Modifier.width(12.dp))
+        Image(painterResource(flag),contentDescription=null,modifier=Modifier.size(30.dp,20.dp))
+        Spacer(Modifier.width(12.dp));Text(name)
+    }
+}
 @Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
     var language by rememberSaveable { mutableStateOf(selected) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         LazyColumn(Modifier.weight(1f)) {
             items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = tag == language, onClick = { language = tag })
-                    Text(name)
-                }
+                LanguageRow(tag,name,tag==language) { language=tag }
             }
         }
         Button(onClick = { onSelect(language) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_label)) }
     }
 }
 @Composable private fun Menu(entries: List<Screen>, onSelect: (Screen) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyVerticalGrid(columns=GridCells.Adaptive(220.dp),modifier=Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         items(entries, key = { it.name }) { item ->
             ElevatedCard(onClick = { onSelect(item) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(item.title), Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge)

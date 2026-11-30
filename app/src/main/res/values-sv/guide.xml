@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Skapa projekt, lägg till rum och spara beräkningar per rum. Snabbberäkningar sparas inte i projektet. Kopiera som mall och återställ parametrar från historiken.</string>
+<string name="guide_geometry">Välj rektangel, L- eller U-form eller ange hörnpunkter. Lägg till hinder och öppningar med exakta mått. Spara; tidigare beräkningar behöver göras om.</string>
+<string name="guide_tiles">Ange plattmått, fog, sågspår, mönster, rotation, reserv och paketpris. Jämför och kontrollera smala och svåra snitt. Exportera ritning eller kaplista.</string>
+<string name="guide_floor">Välj parkett, laminat eller vinyl. Ange mått, expansionsfog, minsta fogavstånd och priser. Kontrollera lås och kaplista. Fiskben endast för kompatibelt limmat material.</string>
+<string name="guide_paper">Välj väggar, rullmått, rapport, förskjutning, skärmån och passning. Ange fullbreda rester och startfas. Kontrollera riktning och kaplista. Hörnpassning är inte automatisk.</string>
+<string name="guide_paint">Tilldela färg och grundfärg till väggar eller tak. Ange strykningar, åtgång och reserv. Ange förpackningar och verkliga priser; jämför lägsta kostnad och rest. Kulörer är illustrativa.</string>
+<string name="guide_shopping">Spara beräkningar först. Bekräfta samma kod endast för samma produkt, parti och kulör. Kontrollera varningar, ange lager en gång och markera inköp. Exportera PDF eller CSV.</string>
+<string name="guide_backup">Exportera lokal ZIP och förvara säkert; den är inte krypterad. Öppna ZIP, granska och välj projekt och eventuellt inställningar. Import skapar kopior. Exporterade PDF-filer och bilder ingår inte.</string>
+</resources>

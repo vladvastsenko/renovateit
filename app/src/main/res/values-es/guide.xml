@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Crea un proyecto, añade habitaciones y guarda cálculos por habitación. Los cálculos rápidos no se guardan en el proyecto. Copia como plantilla y recupera parámetros del historial.</string>
+<string name="guide_geometry">Elige rectángulo, forma L o U, o introduce vértices. Añade obstáculos y huecos con medidas exactas. Guarda; recalcula los cálculos anteriores.</string>
+<string name="guide_tiles">Introduce dimensiones, juntas, ancho de corte, patrón, giro, reserva y precio. Compara diseños y revisa cortes estrechos o complejos. Exporta plano o lista de corte.</string>
+<string name="guide_floor">Elige parqué, laminado o vinilo. Introduce medidas, junta de dilatación, distancias mínimas y precios. Revisa encajes y cortes. Espiga solo para producto encolado compatible.</string>
+<string name="guide_paper">Elige paredes, medidas del rollo, rapport, desfase, márgenes y case. Introduce restos de ancho completo y fase inicial. Revisa sentido y cortes. No hay ajuste automático en esquinas.</string>
+<string name="guide_paint">Asigna pintura e imprimación a paredes o techo. Introduce capas, consumo y reserva. Indica envases y precios reales; compara coste y sobrante. Colores orientativos.</string>
+<string name="guide_shopping">Guarda los cálculos. Confirma el mismo código solo para producto, lote y color idénticos. Revisa avisos, introduce existencias una vez y marca compras. Exporta PDF o CSV.</string>
+<string name="guide_backup">Exporta ZIP local y guárdalo de forma segura; no está cifrado. Abre ZIP, revisa y selecciona proyectos y ajustes opcionales. Importa copias. No incluye PDF ni imágenes exportados.</string>
+</resources>

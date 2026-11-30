@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Opret projekt, tilføj rum og gem beregninger pr. rum. Hurtigberegninger gemmes ikke i projektet. Kopiér som skabelon og gendan parametre fra historikken.</string>
+<string name="guide_geometry">Vælg rektangel, L- eller U-form eller indtast hjørner. Tilføj forhindringer og åbninger med præcise mål. Gem; tidligere beregninger skal gentages.</string>
+<string name="guide_tiles">Indtast flisemål, fuge, savbredde, mønster, rotation, reserve og pakkepris. Sammenlign og kontrollér smalle og svære snit. Eksportér tegning eller skæreliste.</string>
+<string name="guide_floor">Vælg parket, laminat eller vinyl. Indtast brætmål, ekspansionsfuge, mindste fugeafstand og priser. Kontrollér låse og skæreliste. Sildeben kun til kompatibelt limet materiale.</string>
+<string name="guide_paper">Vælg vægge, rullemål, rapport, forskydning, margin og tilpasning. Indtast rester i fuld bredde og startfase. Kontrollér retning og skæreliste. Hjørnetilpasning er ikke automatisk.</string>
+<string name="guide_paint">Tildel maling og grunder til vægge eller loft. Indtast lag, forbrug og reserve. Angiv pakker og reelle priser; sammenlign pris og rest. Farver er illustrative.</string>
+<string name="guide_shopping">Gem beregninger først. Bekræft samme kode kun for samme produkt, parti og farve. Kontrollér advarsler, angiv lager én gang og markér køb. Eksportér PDF eller CSV.</string>
+<string name="guide_backup">Eksportér lokal ZIP og opbevar sikkert; den er ikke krypteret. Åbn ZIP, kontrollér og vælg projekter og eventuelt indstillinger. Import opretter kopier. Eksporterede PDF-filer og billeder medfølger ikke.</string>
+</resources>

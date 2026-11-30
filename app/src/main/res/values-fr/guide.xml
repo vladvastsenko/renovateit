@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Créer un projet, ajouter des pièces et enregistrer les calculs par pièce. Les calculs rapides ne sont pas enregistrés au projet. Copier comme modèle et restaurer les paramètres depuis l’historique.</string>
+<string name="guide_geometry">Choisir un rectangle, une forme L ou U, ou saisir les sommets. Ajouter obstacles et ouvertures avec mesures exactes. Enregistrer ; recalculer les anciens calculs.</string>
+<string name="guide_tiles">Saisir dimensions, joints, trait de coupe, motif, rotation, réserve et prix. Comparer les dispositions et vérifier les coupes étroites ou complexes. Exporter le plan ou la liste de coupe.</string>
+<string name="guide_floor">Choisir parquet, stratifié ou vinyle. Saisir dimensions, jeu de dilatation, distances minimales et prix. Vérifier clips et coupes. Chevrons uniquement pour produit collé compatible.</string>
+<string name="guide_paper">Choisir murs, dimensions des rouleaux, rapport, décalage, marges et raccord. Saisir les restes pleine largeur et leur phase initiale. Vérifier sens et coupes. Raccord aux angles non automatique.</string>
+<string name="guide_paint">Attribuer peinture et primaire aux murs ou plafond. Saisir couches, rendement et réserve. Indiquer volumes et prix réels ; comparer coût et reste. Couleurs indicatives.</string>
+<string name="guide_shopping">Enregistrer les calculs. Confirmer le même code uniquement pour produit, lot et couleur identiques. Vérifier les alertes, saisir le stock une fois et cocher les achats. Exporter PDF ou CSV.</string>
+<string name="guide_backup">Exporter le ZIP local et le conserver en lieu sûr ; non chiffré. Ouvrir le ZIP, vérifier et sélectionner les projets et éventuellement les paramètres. Import par copies. PDF et images exportés non inclus.</string>
+</resources>

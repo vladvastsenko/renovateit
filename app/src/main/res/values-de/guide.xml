@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Projekt erstellen, Räume hinzufügen und Berechnungen je Raum speichern. Schnellberechnungen werden nicht im Projekt gespeichert. Projekt als Vorlage kopieren und Parameter aus dem Verlauf wiederherstellen.</string>
+<string name="guide_geometry">Rechteck, L- oder U-Form wählen oder Eckpunkte eingeben. Hindernisse und Öffnungen exakt erfassen. Speichern; frühere Berechnungen müssen erneuert werden.</string>
+<string name="guide_tiles">Fliesenmaße, Fuge, Schnittbreite, Muster, Drehung, Reserve und Paketpreis eingeben. Varianten vergleichen und schmale oder schwierige Schnitte prüfen. Zeichnung oder Schnittliste exportieren.</string>
+<string name="guide_floor">Parkett, Laminat oder Vinyl wählen. Maße, Dehnungsfuge, Mindestfugenabstand und Preise eingeben. Verriegelung und Schnittliste prüfen. Fischgrät nur für kompatible Klebeprodukte.</string>
+<string name="guide_paper">Wände, Rollenmaße, Rapport, Versatz, Zugaben und Ansatz wählen. Vollbreite Reste mit Anfangsphase eingeben. Richtung und Schnittliste prüfen. Ecken werden nicht automatisch angepasst.</string>
+<string name="guide_paint">Farbe und Grundierung Wänden oder Decke zuweisen. Anstriche, Verbrauch und Reserve eingeben. Gebinde und echte Preise angeben; Kosten und Rest vergleichen. Farben sind illustrativ.</string>
+<string name="guide_shopping">Berechnungen zuerst speichern. Gleiche Artikelnummer nur für identisches Produkt, Charge und Farbe bestätigen. Warnungen prüfen, Bestand einmal eingeben und Käufe markieren. PDF oder CSV exportieren.</string>
+<string name="guide_backup">Lokale ZIP exportieren und sicher aufbewahren; nicht verschlüsselt. ZIP öffnen, Projekte prüfen und auswählen, optional Einstellungen. Import erzeugt Kopien. Exportierte PDF und Bilder sind nicht enthalten.</string>
+</resources>

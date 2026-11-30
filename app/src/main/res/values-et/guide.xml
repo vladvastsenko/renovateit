@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Loo projekt, lisa ruumid ja salvesta arvutused ruumidesse. Kiirarvutusi projekti ei salvestata. Kopeeri projekt malliks ja taasta ajaloost parameetrid.</string>
+<string name="guide_geometry">Vali ristkülik, L- või U-kuju või sisesta tipud. Lisa takistused ja avad täpsete mõõtudega. Salvesta; varasemad arvutused tuleb uuesti teha.</string>
+<string name="guide_tiles">Sisesta plaadi mõõdud, vuuk, lõikelaius, muster, pööre, varu ja pakendi hind. Võrdle paigutusi ja kontrolli kitsaid lõikeid. Ekspordi joonis või lõikeloend.</string>
+<string name="guide_floor">Vali parkett, laminaat või vinüül. Sisesta laua mõõdud, paisumisvahe, vuukide vähim vahe ja hinnad. Kontrolli lukke ja lõikeloendit. Kalasaba ainult sobivale liimitavale tootele.</string>
+<string name="guide_paper">Vali seinad, rulli mõõdud, kordus, nihe, varud ja sobitus. Sisesta täislaiuses jäägid ja algfaasid. Kontrolli paanide suunda ja lõikeid. Nurkade sobitus pole automaatne.</string>
+<string name="guide_paint">Määra seintele või laele värv ja krunt. Sisesta kihid, kulu ja varu. Lisa pakendimahud ja tegelikud hinnad; võrdle vähimat hinda ja jääki. Värvid on näitlikud.</string>
+<string name="guide_shopping">Salvesta arvutused. Kinnita sama tootekood ainult samale tootele, partiile ja värvile. Kontrolli hoiatusi, sisesta varu üks kord ja märgi ostud. Ekspordi PDF või CSV.</string>
+<string name="guide_backup">Ekspordi kohalik ZIP ja hoia turvaliselt; see pole krüpteeritud. Ava ZIP, kontrolli ja vali projektid, soovi korral seaded. Import loob koopiad. Eksporditud PDF-id ja pildid ei kuulu arhiivi.</string>
+</resources>

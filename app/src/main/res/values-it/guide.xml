@@ -1,0 +1,10 @@
+<resources>
+<string name="guide_projects">Crea un progetto, aggiungi stanze e salva i calcoli per stanza. I calcoli rapidi non vengono salvati nel progetto. Copia come modello e recupera i parametri dalla cronologia.</string>
+<string name="guide_geometry">Scegli rettangolo, forma L o U oppure inserisci vertici. Aggiungi ostacoli e aperture con misure esatte. Salva; ricalcola i calcoli precedenti.</string>
+<string name="guide_tiles">Inserisci misure, fughe, larghezza taglio, schema, rotazione, riserva e prezzo. Confronta gli schemi e verifica tagli stretti o complessi. Esporta disegno o lista tagli.</string>
+<string name="guide_floor">Scegli parquet, laminato o vinile. Inserisci misure, giunto di dilatazione, distanze minime e prezzi. Verifica incastri e tagli. Spina solo per prodotto incollato compatibile.</string>
+<string name="guide_paper">Scegli pareti, misure rotolo, rapporto, sfalsamento, margini e raccordo. Inserisci residui a tutta larghezza e fase iniziale. Verifica direzione e tagli. Angoli non raccordati automaticamente.</string>
+<string name="guide_paint">Assegna pittura e primer a pareti o soffitto. Inserisci mani, resa e riserva. Indica confezioni e prezzi reali; confronta costo e residuo. Colori indicativi.</string>
+<string name="guide_shopping">Salva i calcoli. Conferma lo stesso codice solo per prodotto, lotto e colore identici. Verifica avvisi, inserisci scorte una volta e marca acquisti. Esporta PDF o CSV.</string>
+<string name="guide_backup">Esporta ZIP locale e conserva in sicurezza; non cifrato. Apri ZIP, verifica e seleziona progetti ed eventualmente impostazioni. Importa copie. PDF e immagini esportati esclusi.</string>
+</resources>
