@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Plantilla</string>
+    <string name="shop_copy">Duplicar</string>
+    <string name="shop_history">Historial de cálculos</string>
+    <string name="shop_history_note">Parámetros anteriores; los cambios geométricos requieren recalcular.</string>
+    <string name="shop_empty">Sin elementos</string>
+    <string name="shop_need">Necesidad con reserva</string>
+    <string name="shop_inventory">Existencias</string>
+    <string name="shop_buy">A comprar</string>
+    <string name="shop_sku">Código de producto confirmado</string>
+    <string name="shop_acquired">Comprado</string>
+    <string name="shop_incomplete">Revisa los avisos; la lista puede estar incompleta.</string>
+    <string name="shop_package_size">Tamaño del envase</string>
+    <string name="shop_refresh">Recalcular</string>
+    <string name="shop_sources">Fuentes de materiales</string>
+    <string name="shop_merge_note">Mismo código solo para el mismo producto, lote y color. Los no confirmados quedan separados.</string>
+    <string name="shop_extra">Añadir elemento</string>
+    <string name="shop_stale">Cálculo obsoleto excluido</string>
+    <string name="shop_invalid">Cálculo inválido o desconocido excluido</string>
+    <string name="shop_remnants">Restos locales de papel excluidos; introduce rollos completos confirmados en existencias.</string>
+    <string name="shop_conflict">Códigos incompatibles separados</string>
+    <string name="shop_inventory_note">Introduce piezas enteras o volumen/superficie utilizable solo para esta fila. No cuentes existencias dos veces.</string>
+</resources>

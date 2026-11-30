@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Šablonas</string>
+    <string name="shop_copy">Dubliuoti</string>
+    <string name="shop_history">Skaičiavimų istorija</string>
+    <string name="shop_history_note">Ankstesni parametrai; pakeitus geometriją perskaičiuoti.</string>
+    <string name="shop_empty">Įrašų nėra</string>
+    <string name="shop_need">Poreikis su atsarga</string>
+    <string name="shop_inventory">Turima</string>
+    <string name="shop_buy">Pirkti</string>
+    <string name="shop_sku">Patvirtintas prekės kodas</string>
+    <string name="shop_acquired">Nupirkta</string>
+    <string name="shop_incomplete">Patikrinkite įspėjimus; sąrašas gali būti nepilnas.</string>
+    <string name="shop_package_size">Pakuotės dydis</string>
+    <string name="shop_refresh">Perskaičiuoti</string>
+    <string name="shop_sources">Medžiagų šaltiniai</string>
+    <string name="shop_merge_note">Tas pats kodas tik tai pačiai prekei, partijai ir spalvai. Nepatvirtinti įrašai atskirai.</string>
+    <string name="shop_extra">Pridėti įrašą</string>
+    <string name="shop_stale">Pasenęs skaičiavimas neįtrauktas</string>
+    <string name="shop_invalid">Netinkamas ar nežinomas skaičiavimas neįtrauktas</string>
+    <string name="shop_remnants">Vietiniai tapetų likučiai neįtraukti; įveskite patvirtintus pilnus ritinius projekto atsargose.</string>
+    <string name="shop_conflict">Nesuderinami kodai atskirai</string>
+    <string name="shop_inventory_note">Įveskite sveikus vienetus arba naudingą tūrį/plotą tik šiai eilutei. Neskaičiuokite atsargų dukart.</string>
+</resources>

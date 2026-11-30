@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Template</string>
+    <string name="shop_copy">Duplicate</string>
+    <string name="shop_history">Calculation history</string>
+    <string name="shop_history_note">Previous parameters; geometry changes require recalculation.</string>
+    <string name="shop_empty">No items</string>
+    <string name="shop_need">Required with reserve</string>
+    <string name="shop_inventory">Existing stock</string>
+    <string name="shop_buy">To buy</string>
+    <string name="shop_sku">Confirmed product code</string>
+    <string name="shop_acquired">Acquired</string>
+    <string name="shop_incomplete">Review warnings before buying; summary may be incomplete.</string>
+    <string name="shop_package_size">Package size</string>
+    <string name="shop_refresh">Recalculate</string>
+    <string name="shop_sources">Material sources</string>
+    <string name="shop_merge_note">Enter identical product codes only for the same product, batch and colour. Unconfirmed items remain separate.</string>
+    <string name="shop_extra">Add item</string>
+    <string name="shop_stale">Outdated calculation excluded</string>
+    <string name="shop_invalid">Invalid or unsupported calculation excluded</string>
+    <string name="shop_remnants">Local wallpaper remnants excluded; enter confirmed whole rolls in project stock.</string>
+    <string name="shop_conflict">Incompatible product codes remain separate</string>
+    <string name="shop_inventory_note">Enter available whole pieces or usable volume/area for this row only. Do not count the same stock twice.</string>
+</resources>

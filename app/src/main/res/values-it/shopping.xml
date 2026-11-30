@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Modello</string>
+    <string name="shop_copy">Duplica</string>
+    <string name="shop_history">Cronologia calcoli</string>
+    <string name="shop_history_note">Parametri precedenti; la modifica geometrica richiede ricalcolo.</string>
+    <string name="shop_empty">Nessun elemento</string>
+    <string name="shop_need">Fabbisogno con riserva</string>
+    <string name="shop_inventory">Disponibilità</string>
+    <string name="shop_buy">Da comprare</string>
+    <string name="shop_sku">Codice prodotto confermato</string>
+    <string name="shop_acquired">Acquistato</string>
+    <string name="shop_incomplete">Verificare gli avvisi; elenco potenzialmente incompleto.</string>
+    <string name="shop_package_size">Dimensione confezione</string>
+    <string name="shop_refresh">Ricalcola</string>
+    <string name="shop_sources">Origini materiali</string>
+    <string name="shop_merge_note">Stesso codice solo per stesso prodotto, lotto e colore. Elementi non confermati separati.</string>
+    <string name="shop_extra">Aggiungi elemento</string>
+    <string name="shop_stale">Calcolo obsoleto escluso</string>
+    <string name="shop_invalid">Calcolo non valido o sconosciuto escluso</string>
+    <string name="shop_remnants">Resti locali di carta esclusi; inserire rotoli interi confermati nelle scorte.</string>
+    <string name="shop_conflict">Codici incompatibili separati</string>
+    <string name="shop_inventory_note">Inserire pezzi interi o volume/superficie utile solo per questa riga. Non contare due volte.</string>
+</resources>

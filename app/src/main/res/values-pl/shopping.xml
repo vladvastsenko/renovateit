@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Szablon</string>
+    <string name="shop_copy">Duplikuj</string>
+    <string name="shop_history">Historia obliczeń</string>
+    <string name="shop_history_note">Poprzednie parametry; zmiana geometrii wymaga przeliczenia.</string>
+    <string name="shop_empty">Brak pozycji</string>
+    <string name="shop_need">Potrzeba z zapasem</string>
+    <string name="shop_inventory">Na stanie</string>
+    <string name="shop_buy">Do zakupu</string>
+    <string name="shop_sku">Potwierdzony kod produktu</string>
+    <string name="shop_acquired">Kupione</string>
+    <string name="shop_incomplete">Sprawdź ostrzeżenia; lista może być niepełna.</string>
+    <string name="shop_package_size">Rozmiar opakowania</string>
+    <string name="shop_refresh">Przelicz</string>
+    <string name="shop_sources">Źródła materiałów</string>
+    <string name="shop_merge_note">Ten sam kod tylko dla tego samego produktu, partii i koloru. Niepotwierdzone pozycje osobno.</string>
+    <string name="shop_extra">Dodaj pozycję</string>
+    <string name="shop_stale">Nieaktualne obliczenie wykluczone</string>
+    <string name="shop_invalid">Błędne lub nieznane obliczenie wykluczone</string>
+    <string name="shop_remnants">Lokalne resztki tapet pominięte; wpisz potwierdzone pełne rolki w zapasach projektu.</string>
+    <string name="shop_conflict">Niezgodne kody osobno</string>
+    <string name="shop_inventory_note">Wpisz całe sztuki lub użyteczną objętość/powierzchnię tylko dla tego wiersza. Nie licz zapasów podwójnie.</string>
+</resources>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Vorlage</string>
+    <string name="shop_copy">Duplizieren</string>
+    <string name="shop_history">Berechnungsverlauf</string>
+    <string name="shop_history_note">Frühere Parameter; Geometrieänderung erfordert Neuberechnung.</string>
+    <string name="shop_empty">Keine Einträge</string>
+    <string name="shop_need">Bedarf mit Reserve</string>
+    <string name="shop_inventory">Lagerbestand</string>
+    <string name="shop_buy">Zu kaufen</string>
+    <string name="shop_sku">Bestätigte Artikelnummer</string>
+    <string name="shop_acquired">Gekauft</string>
+    <string name="shop_incomplete">Warnungen vor Einkauf prüfen; Liste kann unvollständig sein.</string>
+    <string name="shop_package_size">Gebindegröße</string>
+    <string name="shop_refresh">Neu berechnen</string>
+    <string name="shop_sources">Materialquellen</string>
+    <string name="shop_merge_note">Gleiche Nummer nur für dasselbe Produkt, Charge und Farbe. Unbestätigte Positionen bleiben getrennt.</string>
+    <string name="shop_extra">Position hinzufügen</string>
+    <string name="shop_stale">Veraltete Berechnung ausgeschlossen</string>
+    <string name="shop_invalid">Ungültige oder unbekannte Berechnung ausgeschlossen</string>
+    <string name="shop_remnants">Lokale Tapetenreste ausgeschlossen; bestätigte ganze Rollen im Projektbestand angeben.</string>
+    <string name="shop_conflict">Unvereinbare Artikelnummern bleiben getrennt</string>
+    <string name="shop_inventory_note">Ganze Stücke oder nutzbares Volumen/Fläche nur für diese Zeile angeben. Bestand nicht doppelt zählen.</string>
+</resources>

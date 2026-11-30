@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Modèle</string>
+    <string name="shop_copy">Dupliquer</string>
+    <string name="shop_history">Historique des calculs</string>
+    <string name="shop_history_note">Paramètres précédents ; une géométrie modifiée exige un nouveau calcul.</string>
+    <string name="shop_empty">Aucun élément</string>
+    <string name="shop_need">Besoin avec réserve</string>
+    <string name="shop_inventory">Stock disponible</string>
+    <string name="shop_buy">À acheter</string>
+    <string name="shop_sku">Code produit confirmé</string>
+    <string name="shop_acquired">Acheté</string>
+    <string name="shop_incomplete">Vérifier les avertissements ; la liste peut être incomplète.</string>
+    <string name="shop_package_size">Taille du paquet</string>
+    <string name="shop_refresh">Recalculer</string>
+    <string name="shop_sources">Sources des matériaux</string>
+    <string name="shop_merge_note">Même code uniquement pour le même produit, lot et couleur. Les éléments non confirmés restent séparés.</string>
+    <string name="shop_extra">Ajouter un élément</string>
+    <string name="shop_stale">Calcul périmé exclu</string>
+    <string name="shop_invalid">Calcul invalide ou inconnu exclu</string>
+    <string name="shop_remnants">Restes locaux de papier peint exclus ; saisir les rouleaux entiers confirmés en stock projet.</string>
+    <string name="shop_conflict">Codes incompatibles séparés</string>
+    <string name="shop_inventory_note">Saisir les pièces entières ou le volume/surface utilisable pour cette ligne uniquement. Ne pas compter deux fois.</string>
+</resources>

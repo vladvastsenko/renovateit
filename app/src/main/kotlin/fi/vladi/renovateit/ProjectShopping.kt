@@ -1,0 +1,233 @@
+package fi.vladi.renovateit
+
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fi.vladi.renovateit.database.*
+import fi.vladi.renovateit.shopping.*
+import kotlinx.coroutines.*
+import java.math.BigDecimal
+import java.util.UUID
+import java.text.DateFormat
+
+private fun mat(m:Material)=when(m){
+    Material.TILE->R.string.tiles;Material.BOARD->R.string.flooring;Material.UNDERLAY->R.string.floor_underlay
+    Material.SKIRTING->R.string.floor_skirting;Material.PAPER->R.string.wallpaper;Material.GLUE->R.string.paper_glue
+    Material.PAINT->R.string.paint_finish;Material.PRIMER->R.string.paint_primer;Material.EXTRA->R.string.shop_extra
+}
+private fun unit(m:Measure)=when(m){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L"}
+private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
+private fun parse(v:String)=BigDecimal(v.trim().replace(',','.'))
+private fun issue(i:Issue)=when(i){
+    Issue.STALE->R.string.shop_stale;Issue.INVALID->R.string.shop_invalid;Issue.LOCAL_REMNANTS->R.string.shop_remnants
+    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid
+}
+@Composable internal fun ShoppingProjects(repo:ProjectRepository,open:(String,String)->Unit){
+    val projects by repo.projects.collectAsStateWithLifecycle(initialValue=emptyList())
+    LazyColumn(Modifier.fillMaxSize().padding(12.dp)){
+        items(projects.filter{!it.template},key={it.id}){p->TextButton(onClick={open(p.id,p.name)}){Text(p.name)}}
+        if(projects.none{!it.template})item{Text(stringResource(R.string.no_projects))}
+    }
+}
+@Composable internal fun HistoryButton(repo:ProjectRepository,roomId:String,onError:()->Unit){
+    val scope=rememberCoroutineScope()
+    var entries by remember{mutableStateOf<List<CalculationHistoryEntity>?>(null)}
+    fun load(){scope.launch{try{entries=repo.history(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){onError()}}}
+    TextButton(onClick={load()}){Text(stringResource(R.string.shop_history))}
+    entries?.let{values->
+        AlertDialog(onDismissRequest={entries=null},title={Text(stringResource(R.string.shop_history))},text={
+            Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
+                Text(stringResource(R.string.shop_history_note))
+                if(values.isEmpty())Text(stringResource(R.string.shop_empty))
+                for(v in values){
+                    val label=when(v.kind){"tiles"->R.string.tiles;"flooring"->R.string.flooring;"wallpaper"->R.string.wallpaper;"painting"->R.string.paint;else->R.string.calculators}
+                    Text(stringResource(label)+" · "+DateFormat.getDateTimeInstance().format(java.util.Date(v.savedAt)))
+                    TextButton(onClick={scope.launch{try{repo.restoreHistory(v.id);entries=repo.history(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){onError()}}}){Text(stringResource(R.string.tile_restore_saved))}
+                    HorizontalDivider()
+                }
+            }
+        },confirmButton={TextButton(onClick={entries=null}){Text(stringResource(R.string.back))}})
+    }
+}
+@Composable internal fun ProjectShopping(repo:ProjectRepository,projectId:String){
+    val scope=rememberCoroutineScope();val context=LocalContext.current
+    var snapshot by remember(projectId){mutableStateOf<ProjectSnapshot?>(null)}
+    var source by remember(projectId){mutableStateOf<SourceResult?>(null)}
+    var state by remember(projectId){mutableStateOf(ShoppingState())}
+    var result by remember(projectId){mutableStateOf<ShoppingResult?>(null)}
+    var busy by remember{mutableStateOf(false)}
+    var error by remember{mutableStateOf(false)}
+    var editSource by remember{mutableStateOf<Demand?>(null)}
+    var editRow by remember{mutableStateOf<ShoppingRow?>(null)}
+    var extraDialog by remember{mutableStateOf(false)}
+    var editExtra by remember{mutableStateOf<Extra?>(null)}
+    var showSources by remember{mutableStateOf(false)}
+    fun refresh(){
+        if(busy)return
+        busy=true;error=false
+        scope.launch{try{
+            val p=repo.snapshot(projectId)
+            val s=p.shopping?.let(ShoppingCodec::decode)?:ShoppingState()
+            val collected=runInterruptible(Dispatchers.Default){DemandEngine.collect(p.rooms.map{r->
+                SourceRoom(r.room.id,r.room.name,r.plan,r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+
+                    r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})
+            })}
+            val next=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(collected,s)}
+            snapshot=p;source=collected;state=s;result=next
+        }catch(e:CancellationException){throw e}catch(_:Exception){error=true;result=null}finally{busy=false}}
+    }
+    fun update(next:ShoppingState){
+        if(busy)return
+        val src=source?:return
+        busy=true;error=false
+        scope.launch{try{
+            val calculated=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(src,next)}
+            repo.saveShopping(projectId,ShoppingCodec.encode(next))
+            state=next;result=calculated
+        }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+    }
+    LaunchedEffect(projectId){refresh()}
+    val title=stringResource(R.string.shopping)
+    val needLabel=stringResource(R.string.shop_need)
+    val stockLabel=stringResource(R.string.shop_inventory)
+    val buyLabel=stringResource(R.string.shop_buy)
+    val skuLabel=stringResource(R.string.shop_sku)
+    val acquiredLabel=stringResource(R.string.shop_acquired)
+    val totalLabel=stringResource(R.string.tile_total)
+    val nameLabel=stringResource(R.string.name)
+    val warningLabel=stringResource(R.string.shop_incomplete)
+    val r=result
+    val p=snapshot
+    val names=r?.rows?.associate{it.id to (it.name.ifBlank{stringResource(mat(it.material))})}?:emptyMap()
+    val warnings=r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList()
+    val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price),totalLabel,acquiredLabel,stringResource(R.string.rooms))
+    val csvRows=r?.rows?.flatMap{row->
+        (row.orders.map{it as Order?}.ifEmpty{listOf(null)}).map{o->
+            listOf(names.getValue(row.id),row.sku,num(row.need)+" "+unit(row.unit),num(row.inventory),o?.count?.toString()?:"0",o?.pack?.size?.let(::num)?:"",
+                o?.pack?.price?.let(::num)?:"",o?.let{num(it.pack.price*BigDecimal.valueOf(it.count))}?:"0",if(row.acquired)"1" else "0",row.rooms.joinToString(", "))
+        }
+    }?:emptyList()
+    val lines=r?.rows?.flatMap{row->listOf(names.getValue(row.id)+"  "+row.sku+" · "+row.rooms.joinToString(", "),
+        needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
+        buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}?:emptyList()
+    fun export(uri:android.net.Uri?,pdf:Boolean){
+        if(uri==null||r==null||p==null)return
+        scope.launch{try{withContext(Dispatchers.IO){
+            context.contentResolver.openOutputStream(uri)?.use{out->
+                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(listOf(header)+csvRows+warnings.map{listOf(warningLabel,it)})).toByteArray(Charsets.UTF_8))}
+                else{
+                    val doc=PdfDocument()
+                    try{
+                        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total))
+                        for((i,group)in all.flatMap{it.chunked(100)}.chunked(43).withIndex()){
+                            val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
+                            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
+                            page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
+                            paint.textSize=11f;page.canvas.drawText(p.project.name,24f,47f,paint)
+                            group.forEachIndexed{j,line->paint.textSize=11f;while(paint.measureText(line)>547&&paint.textSize>6)paint.textSize-=.5f;page.canvas.drawText(line,24f,67f+j*17f,paint)}
+                            doc.finishPage(page)
+                        }
+                        doc.writeTo(out)
+                    }finally{doc.close()}
+                }
+            }?:kotlin.error("No stream")
+        }}catch(e:CancellationException){throw e}catch(_:Exception){error=true}}
+    }
+    val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,true)}
+    val csv=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){export(it,false)}
+    Column(Modifier.fillMaxSize().padding(12.dp)){
+        Text(p?.project?.name?:title,style=MaterialTheme.typography.titleLarge)
+        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+            OutlinedButton(onClick={refresh()},enabled=!busy){Text(stringResource(R.string.shop_refresh))}
+            OutlinedButton(onClick={showSources=!showSources},enabled=!busy&&source!=null){Text(stringResource(R.string.shop_sources))}
+        }
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            if(r!=null){
+                item{Text(totalLabel+": "+num(r.total),style=MaterialTheme.typography.titleLarge)}
+                if(warnings.isNotEmpty())item{Text(warningLabel,color=MaterialTheme.colorScheme.error);warnings.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}}
+                if(showSources){
+                    item{Text(stringResource(R.string.shop_merge_note))}
+                    items(source?.demands?:emptyList(),key={it.id}){d->
+                        OutlinedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(8.dp)){
+                            Text(d.room+" · "+stringResource(mat(d.material))+" · "+d.name)
+                            Text(num(d.need)+" "+unit(d.unit)+" · "+(state.edits[d.id]?.sku?:""))
+                            TextButton(onClick={editSource=d},enabled=!busy){Text(stringResource(R.string.edit_plan))}
+                        }}
+                    }
+                }else{
+                    if(r.rows.isEmpty())item{Text(stringResource(R.string.shop_empty))}
+                    items(r.rows,key={it.id}){row->
+                        OutlinedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(8.dp)){
+                            Row{Checkbox(row.acquired,onCheckedChange={checked->
+                                if(row.material==Material.EXTRA)update(state.copy(extras=state.extras.map{if("extra:"+it.id==row.id)it.copy(acquired=checked)else it}))
+                                else update(state.copy(rows=state.rows+(row.id to RowEdit(row.inventory,checked))))
+                            },enabled=!busy);Column(Modifier.weight(1f)){Text(names.getValue(row.id),style=MaterialTheme.typography.titleMedium);Text(row.sku+" · "+row.rooms.joinToString(", "))}}
+                            Text(needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory))
+                            Text(buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost))
+                            Row{
+                                TextButton(enabled=!busy,onClick={
+                                    if(row.material==Material.EXTRA){editExtra=state.extras.first{ "extra:"+it.id==row.id };extraDialog=true}else editRow=row
+                                }){Text(stringResource(R.string.edit_plan))}
+                                if(row.material==Material.EXTRA)TextButton(enabled=!busy,onClick={update(state.copy(extras=state.extras.filter{"extra:"+it.id!=row.id}))}){Text(stringResource(R.string.delete))}
+                            }
+                        }}
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+            Button(enabled=!busy&&r!=null,onClick={editExtra=null;extraDialog=true}){Text(stringResource(R.string.shop_extra))}
+            OutlinedButton(enabled=!busy&&r!=null,onClick={pdf.launch("renovateit-project.pdf")}){Text("PDF")}
+            OutlinedButton(enabled=!busy&&r!=null,onClick={csv.launch("renovateit-shopping.csv")}){Text("CSV")}
+        }
+    }
+    editSource?.let{d->
+        var name by remember(d.id){mutableStateOf(state.edits[d.id]?.name?:d.name)}
+        var sku by remember(d.id){mutableStateOf(state.edits[d.id]?.sku?:"")}
+        AlertDialog(onDismissRequest={editSource=null},title={Text(stringResource(R.string.edit_plan))},text={Column{
+            Text(stringResource(R.string.shop_merge_note))
+            OutlinedTextField(name,{name=it},label={Text(nameLabel)})
+            OutlinedTextField(sku,{sku=it},label={Text(skuLabel)})
+        }},confirmButton={TextButton(enabled=name.length<=120&&sku.length<=120,onClick={editSource=null;update(state.copy(edits=state.edits+(d.id to ItemEdit(name.trim(),sku.trim()))))}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={editSource=null}){Text(stringResource(R.string.cancel))}})
+    }
+    editRow?.let{row->
+        var inventory by remember(row.id){mutableStateOf(num(row.inventory))}
+        var invalid by remember{mutableStateOf(false)}
+        AlertDialog(onDismissRequest={editRow=null},title={Text(stockLabel)},text={Column{
+            Text(stringResource(R.string.shop_inventory_note))
+            OutlinedTextField(inventory,{inventory=it},label={Text(stockLabel+" ("+unit(row.unit)+")")},isError=invalid)
+        }},confirmButton={TextButton(onClick={
+            try{val v=parse(inventory);require(row.unit!=Measure.PIECE||v.stripTrailingZeros().scale()<=0);val edit=RowEdit(v,false);editRow=null;update(state.copy(rows=state.rows+(row.id to edit)))}catch(_:Exception){invalid=true}
+        }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={editRow=null}){Text(stringResource(R.string.cancel))}})
+    }
+    if(extraDialog){
+        var name by remember{mutableStateOf(editExtra?.name?:"")}
+        var count by remember{mutableStateOf(editExtra?.count?.toString()?:"1")}
+        var price by remember{mutableStateOf(editExtra?.price?.let(::num)?:"0")}
+        var invalid by remember{mutableStateOf(false)}
+        AlertDialog(onDismissRequest={extraDialog=false},title={Text(stringResource(R.string.shop_extra))},text={Column{
+            if(invalid)Text(stringResource(R.string.invalid_plan))
+            OutlinedTextField(name,{name=it},label={Text(nameLabel)})
+            OutlinedTextField(count,{count=it},label={Text(buyLabel)})
+            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))})
+        }},confirmButton={TextButton(onClick={try{
+            val v=Extra(editExtra?.id?:UUID.randomUUID().toString(),name.trim(),count.toLong(),parse(price))
+            extraDialog=false;update(state.copy(extras=state.extras.filter{it.id!=v.id}+v))
+        }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={extraDialog=false}){Text(stringResource(R.string.cancel))}})
+    }
+}

@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Malli</string>
+    <string name="shop_copy">Kopioi</string>
+    <string name="shop_history">Laskentahistoria</string>
+    <string name="shop_history_note">Aiemmat parametrit; geometrian muutos vaatii uudelleenlaskennan.</string>
+    <string name="shop_empty">Ei kohteita</string>
+    <string name="shop_need">Tarve varoineen</string>
+    <string name="shop_inventory">Varastossa</string>
+    <string name="shop_buy">Ostettava</string>
+    <string name="shop_sku">Vahvistettu tuotetunnus</string>
+    <string name="shop_acquired">Ostettu</string>
+    <string name="shop_incomplete">Tarkista varoitukset ennen ostoa; luettelo voi olla puutteellinen.</string>
+    <string name="shop_package_size">Pakkauskoko</string>
+    <string name="shop_refresh">Laske uudelleen</string>
+    <string name="shop_sources">Materiaalilähteet</string>
+    <string name="shop_merge_note">Sama tunnus vain samalle tuotteelle, erälle ja värille. Vahvistamattomat erillään.</string>
+    <string name="shop_extra">Lisää nimike</string>
+    <string name="shop_stale">Vanhentunut laskelma jätetty pois</string>
+    <string name="shop_invalid">Virheellinen tai tuntematon laskelma jätetty pois</string>
+    <string name="shop_remnants">Paikalliset tapettijäännökset pois; lisää vahvistetut täydet rullat projektin varastoon.</string>
+    <string name="shop_conflict">Yhteensopimattomat tunnukset erillään</string>
+    <string name="shop_inventory_note">Syötä kokonaiset kappaleet tai käytettävä tilavuus/ala vain tälle riville. Älä laske varastoa kahdesti.</string>
+</resources>

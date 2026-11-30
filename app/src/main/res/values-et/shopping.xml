@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Mall</string>
+    <string name="shop_copy">Dubleeri</string>
+    <string name="shop_history">Arvutuste ajalugu</string>
+    <string name="shop_history_note">Varasemad parameetrid; geomeetria muutus nõuab uut arvutust.</string>
+    <string name="shop_empty">Kirjed puuduvad</string>
+    <string name="shop_need">Vajadus varuga</string>
+    <string name="shop_inventory">Olemas</string>
+    <string name="shop_buy">Osta</string>
+    <string name="shop_sku">Kinnitatud tootekood</string>
+    <string name="shop_acquired">Ostetud</string>
+    <string name="shop_incomplete">Kontrolli hoiatusi; loend võib olla puudulik.</string>
+    <string name="shop_package_size">Pakendi suurus</string>
+    <string name="shop_refresh">Arvuta uuesti</string>
+    <string name="shop_sources">Materjalide allikad</string>
+    <string name="shop_merge_note">Sama kood ainult samale tootele, partiile ja värvile. Kinnitamata kirjed eraldi.</string>
+    <string name="shop_extra">Lisa kirje</string>
+    <string name="shop_stale">Vananenud arvutus välistatud</string>
+    <string name="shop_invalid">Vigane või tundmatu arvutus välistatud</string>
+    <string name="shop_remnants">Kohalikud tapeedijäägid välistatud; lisa kinnitatud täisrullid projekti varusse.</string>
+    <string name="shop_conflict">Sobimatud koodid eraldi</string>
+    <string name="shop_inventory_note">Sisesta terved tükid või kasutatav maht/pind ainult sellele reale. Ära arvesta varu kaks korda.</string>
+</resources>

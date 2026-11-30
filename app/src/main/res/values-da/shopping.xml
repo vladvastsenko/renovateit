@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Skabelon</string>
+    <string name="shop_copy">Dupliker</string>
+    <string name="shop_history">Beregningshistorik</string>
+    <string name="shop_history_note">Tidligere parametre; ændret geometri kræver ny beregning.</string>
+    <string name="shop_empty">Ingen poster</string>
+    <string name="shop_need">Behov med reserve</string>
+    <string name="shop_inventory">På lager</string>
+    <string name="shop_buy">At købe</string>
+    <string name="shop_sku">Bekræftet produktkode</string>
+    <string name="shop_acquired">Købt</string>
+    <string name="shop_incomplete">Kontroller advarsler før køb; listen kan være ufuldstændig.</string>
+    <string name="shop_package_size">Pakkestørrelse</string>
+    <string name="shop_refresh">Beregn igen</string>
+    <string name="shop_sources">Materialekilder</string>
+    <string name="shop_merge_note">Samme kode kun for samme produkt, parti og farve. Ubekræftede poster holdes adskilt.</string>
+    <string name="shop_extra">Tilføj post</string>
+    <string name="shop_stale">Forældet beregning udeladt</string>
+    <string name="shop_invalid">Ugyldig eller ukendt beregning udeladt</string>
+    <string name="shop_remnants">Lokale tapetrester udeladt; tilføj bekræftede hele ruller i projektlager.</string>
+    <string name="shop_conflict">Uforenelige koder holdes adskilt</string>
+    <string name="shop_inventory_note">Angiv hele dele eller brugbar volumen/areal kun for rækken. Tæl ikke lageret dobbelt.</string>
+</resources>

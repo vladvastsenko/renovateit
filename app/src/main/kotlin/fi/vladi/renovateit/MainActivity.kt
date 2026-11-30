@@ -59,7 +59,7 @@ private enum class Screen(val title: Int) {
     HOME(R.string.app_name), QUICK(R.string.quick), PROJECTS(R.string.projects),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
-    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor)
+    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,6 +89,7 @@ private enum class Screen(val title: Int) {
         when (page) {
             Screen.ROOM_EDITOR -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
+            Screen.PROJECT_SHOPPING -> open(Screen.ROOMS)
             Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.FLOORING -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.WALLPAPER -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
@@ -138,9 +139,11 @@ private enum class Screen(val title: Int) {
                 Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
                 }, onError = { error = true })
+                Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;open(Screen.PROJECT_SHOPPING) }
+                Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it) }
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.ROOM_EDITOR) }, onError = { error = true })
+                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.ROOM_EDITOR) }, onError = { error = true }, onShopping = { open(Screen.PROJECT_SHOPPING) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.ROOM_EDITOR -> {
@@ -188,6 +191,8 @@ private enum class Screen(val title: Int) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var copying by rememberSaveable { mutableStateOf<String?>(null) }
+    var asTemplate by rememberSaveable { mutableStateOf(false) }
     fun perform(action: suspend () -> Unit) {
         scope.launch { try { action() } catch (e: CancellationException) { throw e } catch (_: Exception) { onError() } }
     }
@@ -200,14 +205,20 @@ private enum class Screen(val title: Int) {
                     TextButton(onClick = { onOpen(project.id, project.name) }) {
                         Text(project.name, style = MaterialTheme.typography.titleLarge)
                     }
+                    if(project.template) Text(stringResource(R.string.shop_template))
                     Row {
                         TextButton(onClick = { name = project.name; editing = project.id }) { Text(stringResource(R.string.rename)) }
                         TextButton(onClick = { deleting = project.id }) { Text(stringResource(R.string.delete)) }
+                    }
+                    Row {
+                        TextButton(onClick={name=project.name;copying=project.id;asTemplate=false}){Text(stringResource(R.string.shop_copy))}
+                        if(!project.template)TextButton(onClick={name=project.name;copying=project.id;asTemplate=true}){Text(stringResource(R.string.shop_template))}
                     }
                 }
             }
         }
     }
+    copying?.let { id -> NameDialog(name,{name=it},{copying=null},{val n=name;copying=null;perform{repository.duplicateProject(id,n,asTemplate)}}) }
     editing?.let { id ->
         NameDialog(name, { name = it }, { editing = null }, {
             val value = name.trim()
@@ -219,7 +230,7 @@ private enum class Screen(val title: Int) {
         DeleteDialog({ deleting = null }, { deleting = null; perform { repository.delete(id) } })
     }
 }
-@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onOpen: (String, String) -> Unit, onError: () -> Unit) {
+@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onOpen: (String, String) -> Unit, onError: () -> Unit, onShopping:()->Unit) {
     val flow = remember(id) { repository.rooms(id) }
     val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
@@ -231,17 +242,24 @@ private enum class Screen(val title: Int) {
     }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(projectName, style = MaterialTheme.typography.titleLarge) }
+        item { Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))} }
         item { Button(onClick = { name = ""; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
         if (rooms.isEmpty()) item { Text(stringResource(R.string.no_rooms)) }
         items(rooms, key = { it.id }) { room ->
             ElevatedCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { onOpen(room.id, room.name) }, modifier = Modifier.weight(1f)) { Text(room.name) }
-                    TextButton(onClick = { deleting = room.id }) { Text(stringResource(R.string.delete)) }
+                Column(Modifier.padding(12.dp)) {
+                    TextButton(onClick = { onOpen(room.id, room.name) }) { Text(room.name) }
+                    Row {
+                        TextButton(onClick={name=room.name;copying=room.id;asTemplate=false}){Text(stringResource(R.string.shop_copy))}
+                        TextButton(onClick={name=room.name;copying=room.id;asTemplate=true}){Text(stringResource(R.string.rename))}
+                        TextButton(onClick={deleting=room.id}){Text(stringResource(R.string.delete))}
+                    }
+                    HistoryButton(repository,room.id,onError)
                 }
             }
         }
     }
+    copying?.let { rid -> NameDialog(name,{name=it},{copying=null},{val n=name;copying=null;perform{if(asTemplate)repository.renameRoom(rid,n)else repository.duplicateRoom(rid,id,n)}}) }
     if (adding) NameDialog(name, { name = it }, { adding = false }, {
         val value = name.trim(); adding = false; perform { repository.addRoom(id, value) }
     })

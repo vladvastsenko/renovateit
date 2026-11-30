@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Mall</string>
+    <string name="shop_copy">Duplicera</string>
+    <string name="shop_history">Beräkningshistorik</string>
+    <string name="shop_history_note">Tidigare parametrar; ändrad geometri kräver ny beräkning.</string>
+    <string name="shop_empty">Inga poster</string>
+    <string name="shop_need">Behov med reserv</string>
+    <string name="shop_inventory">I lager</string>
+    <string name="shop_buy">Att köpa</string>
+    <string name="shop_sku">Bekräftad produktkod</string>
+    <string name="shop_acquired">Inköpt</string>
+    <string name="shop_incomplete">Kontrollera varningar före köp; listan kan vara ofullständig.</string>
+    <string name="shop_package_size">Förpackningsstorlek</string>
+    <string name="shop_refresh">Beräkna igen</string>
+    <string name="shop_sources">Materialkällor</string>
+    <string name="shop_merge_note">Samma kod endast för samma produkt, parti och färg. Obekräftade poster hålls isär.</string>
+    <string name="shop_extra">Lägg till post</string>
+    <string name="shop_stale">Föråldrad beräkning utesluten</string>
+    <string name="shop_invalid">Ogiltig eller okänd beräkning utesluten</string>
+    <string name="shop_remnants">Lokala tapetrester uteslutna; ange bekräftade hela rullar i projektlagret.</string>
+    <string name="shop_conflict">Inkompatibla koder hålls isär</string>
+    <string name="shop_inventory_note">Ange hela delar eller användbar volym/yta endast för raden. Räkna inte lagret två gånger.</string>
+</resources>

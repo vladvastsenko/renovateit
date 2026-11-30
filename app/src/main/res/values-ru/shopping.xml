@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Шаблон</string>
+    <string name="shop_copy">Дублировать</string>
+    <string name="shop_history">История расчётов</string>
+    <string name="shop_history_note">Предыдущие параметры; после изменения геометрии требуется пересчёт.</string>
+    <string name="shop_empty">Нет записей</string>
+    <string name="shop_need">Требуется с запасом</string>
+    <string name="shop_inventory">Имеется</string>
+    <string name="shop_buy">К покупке</string>
+    <string name="shop_sku">Подтверждённый артикул</string>
+    <string name="shop_acquired">Куплено</string>
+    <string name="shop_incomplete">Проверьте предупреждения перед покупкой; список может быть неполным.</string>
+    <string name="shop_package_size">Размер упаковки</string>
+    <string name="shop_refresh">Пересчитать</string>
+    <string name="shop_sources">Источники материалов</string>
+    <string name="shop_merge_note">Одинаковый артикул вводите только для одного товара, партии и цвета. Неподтверждённые позиции не объединяются.</string>
+    <string name="shop_extra">Добавить позицию</string>
+    <string name="shop_stale">Устаревший расчёт исключён</string>
+    <string name="shop_invalid">Ошибочный или неподдерживаемый расчёт исключён</string>
+    <string name="shop_remnants">Локальные остатки обоев исключены; укажите подтверждённые целые рулоны в запасе проекта.</string>
+    <string name="shop_conflict">Несовместимые артикулы оставлены отдельно</string>
+    <string name="shop_inventory_note">Введите целые детали или пригодный объём/площадь только для этой позиции. Не учитывайте один остаток дважды.</string>
+</resources>

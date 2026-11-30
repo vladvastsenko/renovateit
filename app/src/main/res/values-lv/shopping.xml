@@ -1,0 +1,23 @@
+<resources>
+    <string name="shop_template">Veidne</string>
+    <string name="shop_copy">Dublēt</string>
+    <string name="shop_history">Aprēķinu vēsture</string>
+    <string name="shop_history_note">Iepriekšējie parametri; ģeometrijas maiņai vajadzīgs pārrēķins.</string>
+    <string name="shop_empty">Nav ierakstu</string>
+    <string name="shop_need">Nepieciešams ar rezervi</string>
+    <string name="shop_inventory">Krājumā</string>
+    <string name="shop_buy">Jāpērk</string>
+    <string name="shop_sku">Apstiprināts preces kods</string>
+    <string name="shop_acquired">Nopirkts</string>
+    <string name="shop_incomplete">Pārbaudiet brīdinājumus; saraksts var būt nepilnīgs.</string>
+    <string name="shop_package_size">Iepakojuma izmērs</string>
+    <string name="shop_refresh">Pārrēķināt</string>
+    <string name="shop_sources">Materiālu avoti</string>
+    <string name="shop_merge_note">Vienāds kods tikai tai pašai precei, partijai un krāsai. Neapstiprinātie atsevišķi.</string>
+    <string name="shop_extra">Pievienot ierakstu</string>
+    <string name="shop_stale">Novecojis aprēķins izslēgts</string>
+    <string name="shop_invalid">Nederīgs vai nezināms aprēķins izslēgts</string>
+    <string name="shop_remnants">Vietējie tapešu atlikumi izslēgti; ievadiet apstiprinātus pilnus ruļļus projekta krājumā.</string>
+    <string name="shop_conflict">Nesaderīgi kodi atsevišķi</string>
+    <string name="shop_inventory_note">Ievadiet veselus gabalus vai lietojamu tilpumu/laukumu tikai šai rindai. Neskaitiet krājumus divreiz.</string>
+</resources>
