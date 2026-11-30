@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Nueva reforma</string>
+    <string name="repair_hello">¡Hola!</string>
+    <string name="repair_question">¿Qué vamos a reformar hoy?</string>
+    <string name="repair_manual">Introducir manualmente</string>
+    <string name="repair_advanced">Herramientas avanzadas</string>
+    <string name="repair_dimensions">Confirmar dimensiones</string>
+    <string name="repair_verify">Comprueba las dimensiones. El ancho y el fondo ajustan todo el contorno; las paredes se pueden editar en el editor de planos.</string>
+    <string name="repair_finishes">Elegir acabados</string>
+    <string name="repair_choose_surface">Toca una pared o el suelo en el plano, o elige una superficie abajo.</string>
+    <string name="repair_choose_finish">¿Qué acabado prefieres?</string>
+    <string name="repair_saved">Cálculos guardados</string>
+</resources>

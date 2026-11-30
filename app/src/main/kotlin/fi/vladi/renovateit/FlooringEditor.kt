@@ -46,7 +46,7 @@ private fun areaInput(s:String,u:UnitSystem)=dec(s).multiply(areaFactor(u))
 private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl}
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun FlooringEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem) {
+@Composable internal fun FlooringEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialMaterial:String = "LAMINATE") {
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -58,7 +58,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     var landscape by rememberSaveable{mutableStateOf(true)}
     var variants by remember{mutableStateOf<List<FloorResult>>(emptyList())}
     var index by remember{mutableIntStateOf(0)}
-    var material by rememberSaveable{mutableStateOf(FloorMaterial.LAMINATE.name)}
+    var material by rememberSaveable{mutableStateOf(FloorMaterial.valueOf(initialMaterial).name)}
     var connection by rememberSaveable{mutableStateOf(Connection.CLICK.name)}
     var pattern by rememberSaveable{mutableStateOf(FloorPattern.ROWS.name)}
     // Canonical field order, all text survives rotation.

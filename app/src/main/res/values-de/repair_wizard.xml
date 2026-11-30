@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Neue Renovierung</string>
+    <string name="repair_hello">Hallo!</string>
+    <string name="repair_question">Was renovieren wir heute?</string>
+    <string name="repair_manual">Manuell eingeben</string>
+    <string name="repair_advanced">Weitere Werkzeuge</string>
+    <string name="repair_dimensions">Maße bestätigen</string>
+    <string name="repair_verify">Prüfen Sie die Maße. Breite und Tiefe skalieren den gesamten Umriss; einzelne Wände können im Planeditor bearbeitet werden.</string>
+    <string name="repair_finishes">Beläge auswählen</string>
+    <string name="repair_choose_surface">Tippen Sie im Plan auf eine Wand oder den Boden oder wählen Sie unten eine Fläche.</string>
+    <string name="repair_choose_finish">Welchen Belag möchten Sie?</string>
+    <string name="repair_saved">Gespeicherte Berechnungen</string>
+</resources>

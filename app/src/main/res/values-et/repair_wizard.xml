@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Uus remont</string>
+    <string name="repair_hello">Tere!</string>
+    <string name="repair_question">Mida täna remondime?</string>
+    <string name="repair_manual">Sisesta käsitsi</string>
+    <string name="repair_advanced">Lisatööriistad</string>
+    <string name="repair_dimensions">Täpsusta mõõdud</string>
+    <string name="repair_verify">Kontrolli mõõte enne jätkamist. Laius ja sügavus skaleerivad kogu kontuuri; üksikuid seinu saab muuta plaaniredaktoris.</string>
+    <string name="repair_finishes">Vali katted</string>
+    <string name="repair_choose_surface">Puuduta plaanil seina või põrandat või vali pind alt.</string>
+    <string name="repair_choose_finish">Millise katte valime?</string>
+    <string name="repair_saved">Salvestatud arvutused</string>
+</resources>

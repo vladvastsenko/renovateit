@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">New renovation</string>
+    <string name="repair_hello">Hello!</string>
+    <string name="repair_question">What are we renovating today?</string>
+    <string name="repair_manual">Enter manually</string>
+    <string name="repair_advanced">Advanced tools</string>
+    <string name="repair_dimensions">Confirm dimensions</string>
+    <string name="repair_verify">Verify the measured dimensions before continuing. For a photo plan, width and depth adjust the full outline; individual walls can be edited in the plan editor.</string>
+    <string name="repair_finishes">Choose finishes</string>
+    <string name="repair_choose_surface">Tap a wall or the floor on the plan, or choose a surface below.</string>
+    <string name="repair_choose_finish">What finish would you like?</string>
+    <string name="repair_saved">Saved calculations</string>
+</resources>

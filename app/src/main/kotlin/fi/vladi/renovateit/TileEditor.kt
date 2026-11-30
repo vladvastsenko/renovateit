@@ -45,7 +45,7 @@ private fun length(s:String,u:UnitSystem)=decimal(s).multiply(BigDecimal.valueOf
 private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide(BigDecimal.valueOf(unitFactor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem) {
+@Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem,initialSurface:Int = -1) {
     var room by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(roomId==null) }
     var savedNotice by remember { mutableIntStateOf(0) }
@@ -66,7 +66,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var angle by rememberSaveable { mutableStateOf("0") }
     var centered by rememberSaveable { mutableStateOf(false) }
     var pattern by rememberSaveable { mutableStateOf(TilePattern.STRAIGHT.name) }
-    var edge by rememberSaveable(roomId) { mutableIntStateOf(-1) }
+    var edge by rememberSaveable(roomId,initialSurface) { mutableIntStateOf(initialSurface) }
     var variants by remember { mutableStateOf<List<LayoutResult>>(emptyList()) }
     var chosen by remember { mutableIntStateOf(0) }
     var showWet by rememberSaveable { mutableStateOf(false) }

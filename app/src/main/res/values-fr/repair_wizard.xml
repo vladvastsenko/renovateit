@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Nouvelle rénovation</string>
+    <string name="repair_hello">Bonjour !</string>
+    <string name="repair_question">Que rénovons-nous aujourd’hui ?</string>
+    <string name="repair_manual">Saisir manuellement</string>
+    <string name="repair_advanced">Outils avancés</string>
+    <string name="repair_dimensions">Confirmer les dimensions</string>
+    <string name="repair_verify">Vérifiez les dimensions. La largeur et la profondeur ajustent tout le contour ; les murs peuvent être modifiés dans l’éditeur de plan.</string>
+    <string name="repair_finishes">Choisir les revêtements</string>
+    <string name="repair_choose_surface">Touchez un mur ou le sol sur le plan, ou choisissez une surface ci-dessous.</string>
+    <string name="repair_choose_finish">Quel revêtement souhaitez-vous ?</string>
+    <string name="repair_saved">Calculs enregistrés</string>
+</resources>

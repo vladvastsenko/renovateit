@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Naujas remontas</string>
+    <string name="repair_hello">Sveiki!</string>
+    <string name="repair_question">Ką remontuosime šiandien?</string>
+    <string name="repair_manual">Įvesti rankiniu būdu</string>
+    <string name="repair_advanced">Papildomi įrankiai</string>
+    <string name="repair_dimensions">Patvirtinkite matmenis</string>
+    <string name="repair_verify">Patikrinkite matmenis. Plotis ir gylis keičia visą kontūrą; atskiras sienas galima redaguoti plano redaktoriuje.</string>
+    <string name="repair_finishes">Pasirinkite dangas</string>
+    <string name="repair_choose_surface">Palieskite sieną ar grindis plane arba pasirinkite paviršių žemiau.</string>
+    <string name="repair_choose_finish">Kokios dangos norite?</string>
+    <string name="repair_saved">Išsaugoti skaičiavimai</string>
+</resources>

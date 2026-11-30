@@ -1,0 +1,185 @@
+package fi.vladi.renovateit
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fi.vladi.renovateit.database.ProjectRepository
+import fi.vladi.renovateit.geometry.*
+import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.settings.UnitSystem
+import kotlinx.coroutines.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.roundToLong
+
+private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
+private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
+private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:@Composable ()->Unit){
+    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
+        Button(onClick={start(true)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
+        OutlinedButton(onClick={start(false)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
+        OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
+        HorizontalDivider()
+        Text(stringResource(R.string.repair_advanced),style=MaterialTheme.typography.titleMedium)
+        Box(Modifier.weight(1f)){advanced()}
+    }
+}
+@Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
+    val scope=rememberCoroutineScope()
+    val defaultProject=stringResource(R.string.repair_title)
+    val defaultRoom=stringResource(R.string.room_editor)
+    var projectName by rememberSaveable{mutableStateOf(defaultProject)}
+    var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
+    var raw by rememberSaveable{mutableStateOf("")}
+    var photoOpen by rememberSaveable{mutableStateOf(photoStart)}
+    var w by rememberSaveable{mutableStateOf(writeDim(4_000_000,units))}
+    var d by rememberSaveable{mutableStateOf(writeDim(3_000_000,units))}
+    var h by rememberSaveable{mutableStateOf(writeDim(2_500_000,units))}
+    var busy by remember{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    val p=remember(raw){raw.takeIf{it.isNotEmpty()}?.let{runCatching{PlanCodec.decode(it)}.getOrNull()}}
+    val suffix=if(units==UnitSystem.METRIC)"mm" else "in"
+    fun model():RoomPlan{
+        val width=readDim(w,units);val depth=readDim(d,units);val height=readDim(h,units)
+        require(width in 1..MAX_COORD&&depth in 1..MAX_COORD)
+        val old=p?:return RoomPlan.rectangle(width,depth,height)
+        val minX=old.vertices.minOf{it.x};val minY=old.vertices.minOf{it.y}
+        val oldW=old.vertices.maxOf{it.x}-minX;val oldD=old.vertices.maxOf{it.y}-minY
+        require(oldW>0&&oldD>0)
+        return RoomPlan(old.vertices.map{Point(((it.x-minX)*width.toDouble()/oldW).roundToLong(),((it.y-minY)*depth.toDouble()/oldD).roundToLong())},height)
+    }
+    fun applyPhoto(next:RoomPlan){
+        raw=PlanCodec.encode(next)
+        w=writeDim(next.vertices.maxOf{it.x}-next.vertices.minOf{it.x},units)
+        d=writeDim(next.vertices.maxOf{it.y}-next.vertices.minOf{it.y},units)
+        h=writeDim(next.wallHeight,units);photoOpen=false;failed=false
+    }
+    DisposableEffect(Unit){onDispose{onBusy(false)}}
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Text(stringResource(R.string.repair_dimensions),style=MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.repair_verify))
+        OutlinedButton(enabled=!busy,onClick={photoOpen=true}){Text(stringResource(R.string.photo_plan))}
+        if(p!=null){
+            PlanPick(p,-3,Modifier.fillMaxWidth().height(170.dp)){}
+            TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
+        }
+        OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w)+" ("+suffix+")")},singleLine=true,enabled=!busy)
+        OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.photo_known_depth)+" ("+suffix+")")},singleLine=true,enabled=!busy)
+        OutlinedTextField(h,{h=it},label={Text(stringResource(R.string.wall_height)+" ("+suffix+")")},singleLine=true,enabled=!busy)
+        val preview=remember(w,d,h,raw,units){runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()}
+        if(preview!=null){
+            val metrics=remember(preview){RoomGeometry.metrics(preview)}
+            val area=if(units==UnitSystem.METRIC)metrics.netFloorM2 else metrics.netFloorM2*10.7639104167
+            Text(stringResource(R.string.floor_area)+": "+java.text.DecimalFormat("0.##").format(area)+if(units==UnitSystem.METRIC)" m²" else " ft²")
+            if(p!=null)for(i in preview.vertices.indices)Text(stringResource(R.string.tile_wall,i+1)+": "+writeDim(RoomGeometry.edgeLength(preview,i).roundToLong(),units)+" "+suffix,style=MaterialTheme.typography.bodySmall)
+        }
+        OutlinedTextField(projectName,{projectName=it},label={Text(stringResource(R.string.projects))},singleLine=true,enabled=!busy)
+        OutlinedTextField(roomName,{roomName=it},label={Text(stringResource(R.string.rooms))},singleLine=true,enabled=!busy)
+        if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+        Button(enabled=!busy&&preview!=null&&projectName.isNotBlank()&&roomName.isNotBlank()&&projectName.trim().length<=120&&roomName.trim().length<=120,onClick={
+            val next=preview?:return@Button
+            busy=true;onBusy(true);failed=false
+            scope.launch{try{val (pid,rid)=repo.createWithPlan(projectName,roomName,next);done(pid,rid,projectName.trim(),roomName.trim())}
+                catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false;onBusy(false)}}
+        },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_finishes))}
+    }
+    if(photoOpen)PhotoPlanDialog(units,p!=null,{photoOpen=false},::applyPhoto)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable internal fun FinishRoom(repo:ProjectRepository,roomId:String,name:String,units:UnitSystem,editPlan:()->Unit,onFinish:(String,Int,String)->Unit,onShopping:()->Unit){
+    var plan by remember(roomId){mutableStateOf<RoomPlan?>(null)}
+    var loaded by remember(roomId){mutableStateOf(false)}
+    var failed by remember(roomId){mutableStateOf(false)}
+    var selected by rememberSaveable(roomId){mutableIntStateOf(-1)}
+    var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
+    LaunchedEffect(roomId){try{
+        plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId)
+        if(selected>=0 && selected !in (plan?.vertices?.indices?:IntRange.EMPTY))selected=-1
+        loaded=true
+    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
+    val p=plan
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Text(name,style=MaterialTheme.typography.titleLarge)
+        if(!loaded)CircularProgressIndicator()
+        if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        if(loaded&&p==null)Text(stringResource(R.string.no_plan))
+        if(p!=null){
+            Text(stringResource(R.string.repair_choose_surface))
+            PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp)){selected=it}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                FilterChip(selected=selected==-1,onClick={selected=-1},label={Text(stringResource(R.string.tile_floor))})
+                for(i in p.vertices.indices)FilterChip(selected=selected==i,onClick={selected=i},label={Text(stringResource(R.string.tile_wall,i+1))})
+                FilterChip(selected=selected==-2,onClick={selected=-2},label={Text(stringResource(R.string.paint_ceiling))})
+            }
+            Text(stringResource(R.string.repair_choose_finish),style=MaterialTheme.typography.titleMedium)
+            if(selected==-1){
+                Button(onClick={onFinish("tiles",-1,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                for((id,label) in listOf("PARQUET" to R.string.floor_parquet,"LAMINATE" to R.string.floor_laminate,"VINYL" to R.string.floor_vinyl))
+                    OutlinedButton(onClick={onFinish("flooring",-1,id)},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
+            }else{
+                Button(onClick={onFinish("painting",if(selected==-2)-1 else selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                if(selected>=0){
+                    OutlinedButton(onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                    OutlinedButton(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                }
+            }
+            Text(stringResource(R.string.repair_saved)+": "+recorded.size)
+            Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
+        }
+        OutlinedButton(onClick=editPlan,enabled=loaded,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
+    }
+}
+@Composable private fun PlanPick(plan:RoomPlan,selected:Int,modifier:Modifier,onSelect:(Int)->Unit){
+    val primary=MaterialTheme.colorScheme.primary;val neutral=MaterialTheme.colorScheme.outline
+    val fill=MaterialTheme.colorScheme.surfaceVariant;val accent=MaterialTheme.colorScheme.primaryContainer
+    val minX=plan.vertices.minOf{it.x};val minY=plan.vertices.minOf{it.y}
+    val spanX=(plan.vertices.maxOf{it.x}-minX).coerceAtLeast(1);val spanY=(plan.vertices.maxOf{it.y}-minY).coerceAtLeast(1)
+    fun points(w:Float,h:Float,margin:Float):List<Offset>{
+        val s=minOf((w-margin).coerceAtLeast(1f)/spanX,(h-margin).coerceAtLeast(1f)/spanY)
+        return plan.vertices.map{Offset((w-spanX*s)/2+(it.x-minX)*s,(h-spanY*s)/2+(it.y-minY)*s)}
+    }
+    val latest by rememberUpdatedState(onSelect)
+    Canvas(modifier.pointerInput(plan){detectTapGestures{tap->
+        val pts=points(size.width.toFloat(),size.height.toFloat(),40.dp.toPx())
+        fun distance(i:Int):Float{
+            val a=pts[i];val b=pts[(i+1)%pts.size];val v=b-a;val q=tap-a
+            val t=((q.x*v.x+q.y*v.y)/(v.x*v.x+v.y*v.y).coerceAtLeast(.0001f)).coerceIn(0f,1f)
+            return (tap-(a+v*t)).getDistance()
+        }
+        val edge=pts.indices.minByOrNull(::distance)
+        if(edge!=null&&distance(edge)<20.dp.toPx())latest(edge)
+        else{
+            var inside=false
+            for(i in pts.indices){val a=pts[i];val b=pts[(i+1)%pts.size]
+                if((a.y>tap.y)!=(b.y>tap.y)&&tap.x<(b.x-a.x)*(tap.y-a.y)/(b.y-a.y)+a.x)inside=!inside
+            }
+            if(inside)latest(-1)
+        }
+    }}){
+        val pts=points(size.width,size.height,40.dp.toPx())
+        val boundary=Path().apply{pts.forEachIndexed{i,p->if(i==0)moveTo(p.x,p.y)else lineTo(p.x,p.y)};close()}
+        drawPath(boundary,if(selected==-1||selected==-2)accent else fill)
+        drawPath(boundary,neutral,style=Stroke(2.dp.toPx()))
+        pts.forEachIndexed{i,a->val b=pts[(i+1)%pts.size]
+            drawLine(if(i==selected)primary else neutral,a,b,if(i==selected)7.dp.toPx() else 3.dp.toPx())
+            drawCircle(if(i==selected)primary else neutral,3.dp.toPx(),a)
+        }
+    }
+}

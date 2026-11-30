@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Jauns remonts</string>
+    <string name="repair_hello">Sveiki!</string>
+    <string name="repair_question">Ko šodien remontēsim?</string>
+    <string name="repair_manual">Ievadīt manuāli</string>
+    <string name="repair_advanced">Papildu rīki</string>
+    <string name="repair_dimensions">Apstipriniet izmērus</string>
+    <string name="repair_verify">Pārbaudiet izmērus. Platums un dziļums mērogo visu kontūru; atsevišķas sienas var mainīt plāna redaktorā.</string>
+    <string name="repair_finishes">Izvēlieties apdari</string>
+    <string name="repair_choose_surface">Pieskarieties sienai vai grīdai plānā vai izvēlieties virsmu zemāk.</string>
+    <string name="repair_choose_finish">Kādu apdari vēlaties?</string>
+    <string name="repair_saved">Saglabātie aprēķini</string>
+</resources>

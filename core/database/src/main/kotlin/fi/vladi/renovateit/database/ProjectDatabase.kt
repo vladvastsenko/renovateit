@@ -172,6 +172,15 @@ class ProjectRepository(private val dao: ProjectDao) {
         dao.insert(ProjectEntity(id, clean(name), now, now))
         return id
     }
+    /** Create the first room and its validated geometry atomically, without empty draft projects. */
+    suspend fun createWithPlan(projectName:String,roomName:String,plan:RoomPlan):Pair<String,String>{
+        val pid=UUID.randomUUID().toString();val rid=UUID.randomUUID().toString()
+        val now=System.currentTimeMillis()
+        val payload=withContext(Dispatchers.Default){PlanCodec.encode(plan)}
+        dao.importSnapshots(listOf(ProjectSnapshot(ProjectEntity(pid,clean(projectName),now,now),
+            listOf(RoomSnapshot(RoomEntity(rid,pid,clean(roomName)),payload,emptyList(),emptyList())),null)))
+        return pid to rid
+    }
     suspend fun rename(id: String, name: String) { check(dao.rename(id, clean(name), System.currentTimeMillis()) == 1) }
     suspend fun delete(id: String) { check(dao.delete(id) == 1) }
     suspend fun addRoom(projectId: String, name: String) {

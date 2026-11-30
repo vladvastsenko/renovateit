@@ -43,7 +43,7 @@ private fun hex(rgb:Int)=String.format(java.util.Locale.ROOT,"%06X",rgb)
 private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun PaintingEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem){
+@Composable internal fun PaintingEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int?=null){
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -241,7 +241,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     if(editIndex>=-1){
         val initial=groupList.getOrNull(editIndex)
         key(editIndex){
-            CoatingDialog(initial,available,surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2}){c->
+            CoatingDialog(initial,available,surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2},initialSurface){c->
                 records=ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
                 editIndex=-2
             }
@@ -249,7 +249,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     }
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,save:(Coating)->Unit){
+@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,initialSurface:Int?,save:(Coating)->Unit){
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
     var shadeBrand by rememberSaveable{mutableStateOf(initial?.shade?.manufacturer.orEmpty())}
@@ -257,7 +257,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var shadeName by rememberSaveable{mutableStateOf(initial?.shade?.name.orEmpty())}
     var paletteOpen by rememberSaveable{mutableStateOf(false)}
     var kind by rememberSaveable{mutableStateOf(initial?.kind?.name?:ProductKind.PAINT.name)}
-    var selected by rememberSaveable{mutableStateOf<List<Int>>(ArrayList(initial?.surfaces?:available.filter{i->other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
+    var selected by rememberSaveable{mutableStateOf<List<Int>>(ArrayList(initial?.surfaces?:available.filter{i->(initialSurface==null||i==initialSurface)&&other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
     var coats by rememberSaveable{mutableStateOf((initial?.coats?:2).toString())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate?.toPlainString()?:"10")}
     var rateUnit by rememberSaveable{mutableStateOf(initial?.unit?.name?:RateUnit.M2_PER_L.name)}

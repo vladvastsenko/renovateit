@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Uusi remontti</string>
+    <string name="repair_hello">Hei!</string>
+    <string name="repair_question">Mitä remontoidaan tänään?</string>
+    <string name="repair_manual">Syötä käsin</string>
+    <string name="repair_advanced">Lisätyökalut</string>
+    <string name="repair_dimensions">Tarkista mitat</string>
+    <string name="repair_verify">Tarkista mitat ennen jatkamista. Leveys ja syvyys skaalaavat koko ääriviivan; yksittäisiä seiniä voi muokata pohjaeditorissa.</string>
+    <string name="repair_finishes">Valitse pinnoitteet</string>
+    <string name="repair_choose_surface">Napauta seinää tai lattiaa pohjassa tai valitse pinta alta.</string>
+    <string name="repair_choose_finish">Millä pinnoitetaan?</string>
+    <string name="repair_saved">Tallennetut laskelmat</string>
+</resources>

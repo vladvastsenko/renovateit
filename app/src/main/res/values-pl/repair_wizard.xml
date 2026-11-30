@@ -1,0 +1,13 @@
+<resources>
+    <string name="repair_title">Nowy remont</string>
+    <string name="repair_hello">Cześć!</string>
+    <string name="repair_question">Co dziś remontujemy?</string>
+    <string name="repair_manual">Wprowadź ręcznie</string>
+    <string name="repair_advanced">Narzędzia zaawansowane</string>
+    <string name="repair_dimensions">Potwierdź wymiary</string>
+    <string name="repair_verify">Sprawdź wymiary. Szerokość i głębokość skalują cały obrys; poszczególne ściany można zmienić w edytorze planu.</string>
+    <string name="repair_finishes">Wybierz wykończenie</string>
+    <string name="repair_choose_surface">Dotknij ściany lub podłogi na planie albo wybierz powierzchnię poniżej.</string>
+    <string name="repair_choose_finish">Jakie wykończenie wybierasz?</string>
+    <string name="repair_saved">Zapisane obliczenia</string>
+</resources>
