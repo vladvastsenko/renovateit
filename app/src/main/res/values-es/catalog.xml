@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Mis materiales</string>
+    <string name="catalog_scan">Escanear código de barras</string>
+    <string name="catalog_add">Añadir material</string>
+    <string name="catalog_search">Buscar nombre o código de barras</string>
+    <string name="catalog_empty">Sin materiales</string>
+    <string name="catalog_choose">Elegir de mis materiales</string>
+    <string name="catalog_brand">Fabricante</string>
+    <string name="catalog_barcode">Código de barras</string>
+    <string name="catalog_photo">Foto del embalaje</string>
+    <string name="catalog_color">Color</string>
+    <string name="catalog_note">Escanee el código de barras y complete los datos. El código por sí solo no contiene medidas ni precio.</string>
+    <string name="catalog_error">Revise los datos o el código de barras duplicado.</string>
+    <string name="catalog_restore">Restaurar materiales (combinar)</string>
+    <string name="guide_welcome">¡Bienvenido a RenovateIt!</string>
+    <string name="guide_reminder">Lea la guía antes de empezar. Explica las habitaciones, materiales, cálculos e informes PDF.</string>
+    <string name="guide_read">Leer la guía</string>
+    <string name="guide_continue">Continuar</string>
+    <string name="guide_hide">No volver a mostrar</string>
+</resources>

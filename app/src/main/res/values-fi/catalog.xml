@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Omat materiaalit</string>
+    <string name="catalog_scan">Skannaa viivakoodi</string>
+    <string name="catalog_add">Lisää materiaali</string>
+    <string name="catalog_search">Hae nimellä tai viivakoodilla</string>
+    <string name="catalog_empty">Ei materiaaleja</string>
+    <string name="catalog_choose">Valitse omista materiaaleista</string>
+    <string name="catalog_brand">Valmistaja</string>
+    <string name="catalog_barcode">Viivakoodi</string>
+    <string name="catalog_photo">Pakkauksen kuva</string>
+    <string name="catalog_color">Väri</string>
+    <string name="catalog_note">Skannaa pakkauksen viivakoodi ja täytä tuotetiedot. Pelkkä viivakoodi ei sisällä mittoja tai hintaa.</string>
+    <string name="catalog_error">Tarkista tuotetiedot tai päällekkäinen viivakoodi.</string>
+    <string name="catalog_restore">Palauta materiaalit (yhdistä)</string>
+    <string name="guide_welcome">Tervetuloa RenovateItiin!</string>
+    <string name="guide_reminder">Lue käyttöohje ennen aloittamista. Ohjeessa selitetään tilat, materiaalit, laskelmat ja PDF-raportit.</string>
+    <string name="guide_read">Lue käyttöohje</string>
+    <string name="guide_continue">Jatka</string>
+    <string name="guide_hide">Älä näytä enää</string>
+</resources>

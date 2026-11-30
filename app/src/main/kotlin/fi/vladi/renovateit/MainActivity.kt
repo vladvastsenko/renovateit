@@ -93,7 +93,7 @@ private val RenovateBlue = lightColorScheme(
 )
 
 private enum class Screen(val title: Int) {
-    HOME(R.string.app_name), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
+    HOME(R.string.app_name), MATERIALS(R.string.catalog_title), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
     FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping), BACKUP(R.string.backup_title)
@@ -116,6 +116,8 @@ private enum class Screen(val title: Int) {
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
     var shoppingOrigin by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     val page = Screen.valueOf(screen)
+    var guideSkipped by rememberSaveable{mutableStateOf(false)}
+    var guideReturn by rememberSaveable{mutableStateOf(Screen.ADVANCED.name)}
     val scope = rememberCoroutineScope()
     var error by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -145,7 +147,8 @@ private enum class Screen(val title: Int) {
         if(pdfBusy)return
         if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR) && editorBusy) return
         when (page) {
-            Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL -> open(Screen.ADVANCED)
+            Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS -> open(Screen.ADVANCED)
+            Screen.MANUAL -> open(Screen.valueOf(guideReturn))
             Screen.ROOM_EDITOR -> open(Screen.valueOf(roomEditReturn))
             Screen.FINISH_ROOM -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
@@ -161,6 +164,17 @@ private enum class Screen(val title: Int) {
     val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
     BackHandler(enabled = showBack) { back() }
+    if(settings.chosen&&page==Screen.HOME&&!settings.guideDismissed&&!guideSkipped){
+        var hide by rememberSaveable{mutableStateOf(false)}
+        fun finishGuide(read:Boolean){
+            guideSkipped=true
+            if(hide)perform{preferences.dismissGuide()}
+            if(read){guideReturn=Screen.HOME.name;open(Screen.MANUAL)}
+        }
+        AlertDialog(onDismissRequest={finishGuide(false)},title={Text(stringResource(R.string.guide_welcome))},text={
+            Column{Text(stringResource(R.string.guide_reminder));Row(verticalAlignment=Alignment.CenterVertically){Checkbox(hide,{hide=it});Text(stringResource(R.string.guide_hide))}}
+        },confirmButton={TextButton(onClick={finishGuide(true)}){Text(stringResource(R.string.guide_read))}},dismissButton={TextButton(onClick={finishGuide(false)}){Text(stringResource(R.string.guide_continue))}})
+    }
     Scaffold(
         containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -190,8 +204,9 @@ private enum class Screen(val title: Int) {
             if (!settings.chosen) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
-                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)})
-                Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
+                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
+                Screen.MATERIALS -> MaterialCatalogScreen(preferences)
+                Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { if(it==Screen.MANUAL)guideReturn=Screen.ADVANCED.name;open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,photoStart,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName
                     open(Screen.FINISH_ROOM)

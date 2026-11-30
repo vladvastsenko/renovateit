@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Мои материалы</string>
+    <string name="catalog_scan">Сканировать штрихкод</string>
+    <string name="catalog_add">Добавить материал</string>
+    <string name="catalog_search">Поиск по названию или штрихкоду</string>
+    <string name="catalog_empty">Нет материалов</string>
+    <string name="catalog_choose">Выбрать из моих материалов</string>
+    <string name="catalog_brand">Производитель</string>
+    <string name="catalog_barcode">Штрихкод</string>
+    <string name="catalog_photo">Фото упаковки</string>
+    <string name="catalog_color">Цвет</string>
+    <string name="catalog_note">Отсканируйте штрихкод упаковки и заполните характеристики. Сам штрихкод не содержит размеров и цены.</string>
+    <string name="catalog_error">Проверьте характеристики или повторяющийся штрихкод.</string>
+    <string name="catalog_restore">Восстановить материалы (объединить)</string>
+    <string name="guide_welcome">Добро пожаловать в RenovateIt!</string>
+    <string name="guide_reminder">Перед началом работы прочтите руководство пользователя. В нём объясняются помещения, материалы, расчёты и PDF.</string>
+    <string name="guide_read">Прочитать инструкцию</string>
+    <string name="guide_continue">Продолжить</string>
+    <string name="guide_hide">Больше не показывать</string>
+</resources>

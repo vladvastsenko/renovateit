@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Meine Materialien</string>
+    <string name="catalog_scan">Barcode scannen</string>
+    <string name="catalog_add">Material hinzufügen</string>
+    <string name="catalog_search">Name oder Barcode suchen</string>
+    <string name="catalog_empty">Keine Materialien</string>
+    <string name="catalog_choose">Aus meinen Materialien wählen</string>
+    <string name="catalog_brand">Hersteller</string>
+    <string name="catalog_barcode">Barcode</string>
+    <string name="catalog_photo">Verpackungsfoto</string>
+    <string name="catalog_color">Farbe</string>
+    <string name="catalog_note">Scannen Sie den Barcode und ergänzen Sie die Produktdaten. Der Barcode allein enthält keine Maße oder Preise.</string>
+    <string name="catalog_error">Prüfen Sie Produktdaten oder doppelte Barcodes.</string>
+    <string name="catalog_restore">Materialien wiederherstellen (zusammenführen)</string>
+    <string name="guide_welcome">Willkommen bei RenovateIt!</string>
+    <string name="guide_reminder">Lesen Sie vor dem Start die Anleitung. Sie erklärt Räume, Materialien, Berechnungen und PDF-Berichte.</string>
+    <string name="guide_read">Anleitung lesen</string>
+    <string name="guide_continue">Weiter</string>
+    <string name="guide_hide">Nicht mehr anzeigen</string>
+</resources>

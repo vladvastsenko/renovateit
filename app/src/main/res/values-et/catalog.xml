@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Minu materjalid</string>
+    <string name="catalog_scan">Skanni vöötkood</string>
+    <string name="catalog_add">Lisa materjal</string>
+    <string name="catalog_search">Otsi nime või vöötkoodi järgi</string>
+    <string name="catalog_empty">Materjale pole</string>
+    <string name="catalog_choose">Vali oma materjalidest</string>
+    <string name="catalog_brand">Tootja</string>
+    <string name="catalog_barcode">Vöötkood</string>
+    <string name="catalog_photo">Pakendi foto</string>
+    <string name="catalog_color">Värv</string>
+    <string name="catalog_note">Skanni pakendi vöötkood ja sisesta toote andmed. Vöötkood üksi ei sisalda mõõte ega hinda.</string>
+    <string name="catalog_error">Kontrolli andmeid või korduvat vöötkoodi.</string>
+    <string name="catalog_restore">Taasta materjalid (ühenda)</string>
+    <string name="guide_welcome">Tere tulemast RenovateIti!</string>
+    <string name="guide_reminder">Enne alustamist loe kasutusjuhendit. Seal selgitatakse ruume, materjale, arvutusi ja PDF-aruandeid.</string>
+    <string name="guide_read">Loe juhendit</string>
+    <string name="guide_continue">Jätka</string>
+    <string name="guide_hide">Ära enam näita</string>
+</resources>

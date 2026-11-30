@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Mani materiāli</string>
+    <string name="catalog_scan">Skenēt svītrkodu</string>
+    <string name="catalog_add">Pievienot materiālu</string>
+    <string name="catalog_search">Meklēt nosaukumu vai svītrkodu</string>
+    <string name="catalog_empty">Nav materiālu</string>
+    <string name="catalog_choose">Izvēlēties no maniem materiāliem</string>
+    <string name="catalog_brand">Ražotājs</string>
+    <string name="catalog_barcode">Svītrkods</string>
+    <string name="catalog_photo">Iepakojuma foto</string>
+    <string name="catalog_color">Krāsa</string>
+    <string name="catalog_note">Skenējiet svītrkodu un ievadiet produkta datus. Svītrkods vien nesatur izmērus vai cenu.</string>
+    <string name="catalog_error">Pārbaudiet datus vai dublētu svītrkodu.</string>
+    <string name="catalog_restore">Atjaunot materiālus (apvienot)</string>
+    <string name="guide_welcome">Laipni lūdzam RenovateIt!</string>
+    <string name="guide_reminder">Pirms darba izlasiet lietotāja rokasgrāmatu. Tajā izskaidrotas telpas, materiāli, aprēķini un PDF pārskati.</string>
+    <string name="guide_read">Lasīt rokasgrāmatu</string>
+    <string name="guide_continue">Turpināt</string>
+    <string name="guide_hide">Vairs nerādīt</string>
+</resources>

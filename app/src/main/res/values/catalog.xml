@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">My materials</string>
+    <string name="catalog_scan">Scan barcode</string>
+    <string name="catalog_add">Add material</string>
+    <string name="catalog_search">Search name or barcode</string>
+    <string name="catalog_empty">No materials</string>
+    <string name="catalog_choose">Choose from my materials</string>
+    <string name="catalog_brand">Manufacturer</string>
+    <string name="catalog_barcode">Barcode</string>
+    <string name="catalog_photo">Package photo</string>
+    <string name="catalog_color">Colour</string>
+    <string name="catalog_note">Scan the package barcode and enter the product details. The barcode alone does not provide dimensions or price.</string>
+    <string name="catalog_error">Check the product details or duplicate barcode.</string>
+    <string name="catalog_restore">Restore materials (merge)</string>
+    <string name="guide_welcome">Welcome to RenovateIt!</string>
+    <string name="guide_reminder">Please read the user guide before starting. It explains rooms, materials, calculations and PDF reports.</string>
+    <string name="guide_read">Read the guide</string>
+    <string name="guide_continue">Continue</string>
+    <string name="guide_hide">Do not show again</string>
+</resources>

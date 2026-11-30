@@ -7,6 +7,7 @@ import fi.vladi.renovateit.wallpaper.PaperSavedCodec
 import fi.vladi.renovateit.painting.PaintSavedCodec
 import fi.vladi.renovateit.shopping.ShoppingCodec
 import java.io.*
+import fi.vladi.renovateit.math.CatalogCodec
 import java.math.BigDecimal
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
@@ -20,9 +21,9 @@ data class BackupCalculation(val kind:String,val surface:Int,val payload:String)
 data class BackupHistory(val calculation:BackupCalculation,val savedAt:Long)
 data class BackupRoom(val id:String,val name:String,val plan:String?,val calculations:List<BackupCalculation>,val history:List<BackupHistory>)
 data class BackupProject(val id:String,val name:String,val createdAt:Long,val updatedAt:Long,val template:Boolean,val rooms:List<BackupRoom>,val shopping:String?)
-data class BackupData(val settings:BackupSettings,val projects:List<BackupProject>)
+data class BackupData(val settings:BackupSettings,val projects:List<BackupProject>,val catalog:String?=null)
 object BackupArchive {
-    const val VERSION=1
+    const val VERSION=2
     const val MAX_BYTES=32*1024*1024
     private const val MAX_PROJECTS=500
     private const val MAX_ROOMS=5000
@@ -48,6 +49,7 @@ object BackupArchive {
         }
     }
     fun validate(data:BackupData){
+        data.catalog?.let(CatalogCodec::decode)
         require(data.projects.size<=MAX_PROJECTS && data.projects.map{it.id}.distinct().size==data.projects.size)
         val roomIds=mutableSetOf<String>();var records=0
         for(p in data.projects){
@@ -96,12 +98,13 @@ object BackupArchive {
                     d.writeInt(r.history.size);r.history.forEach{d.calc(it.calculation);d.writeLong(it.savedAt)}
                 }
             }
+            d.optional(data.catalog)
         }
         return out.toByteArray()
     }
-    private fun decode(bytes:ByteArray):BackupData{
+    private fun decode(bytes:ByteArray,manifestVersion:Int):BackupData{
         DataInputStream(ByteArrayInputStream(bytes)).use{d->
-            require(d.readInt()==VERSION)
+            val version=d.readInt();require(version==manifestVersion && version in 1..VERSION)
             val settings=BackupSettings(d.str(),d.flag(),d.str())
             var rooms=0;var records=0
             val projects=List(d.count(MAX_PROJECTS)){
@@ -114,7 +117,8 @@ object BackupArchive {
                 }
                 BackupProject(id,name,created,updated,template,roomList,shopping)
             }
-            require(d.available()==0);return BackupData(settings,projects).also(::validate)
+            val catalog=if(version>=2)d.optional()else null
+            require(d.available()==0);return BackupData(settings,projects,catalog).also(::validate)
         }
     }
     // A strict two-entry ZIP. No filesystem extraction, symlinks or caller-provided paths.
@@ -188,7 +192,7 @@ object BackupArchive {
                 require(b.size.toLong()==e.size && CRC32().apply{update(b)}.value==e.crc);return b
             }
             val m=readEntry("manifest.txt",256).toString(Charsets.US_ASCII).split('\n')
-            require(m.size==5 && m[0]=="RenovateIt" && m[1]==VERSION.toString() && m[4].isEmpty())
+            require(m.size==5 && m[0]=="RenovateIt" && m[1] in (1..VERSION).map{it.toString()} && m[4].isEmpty())
             val bytes=readEntry("projects.bin",MAX_BYTES)
             require(m[2]==bytes.size.toString() && m[3]==sha(bytes))
             // Independently check local entry names, data, CRC and order.
@@ -201,7 +205,7 @@ object BackupArchive {
                 }
                 require(input.nextEntry==null)
             }
-            return decode(bytes)
+            return decode(bytes,m[1].toInt())
         }
     }
     fun stage(input:InputStream,file:File){

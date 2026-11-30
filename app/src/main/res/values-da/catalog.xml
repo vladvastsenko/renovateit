@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Mine materialer</string>
+    <string name="catalog_scan">Scan stregkode</string>
+    <string name="catalog_add">Tilføj materiale</string>
+    <string name="catalog_search">Søg navn eller stregkode</string>
+    <string name="catalog_empty">Ingen materialer</string>
+    <string name="catalog_choose">Vælg fra mine materialer</string>
+    <string name="catalog_brand">Producent</string>
+    <string name="catalog_barcode">Stregkode</string>
+    <string name="catalog_photo">Foto af emballage</string>
+    <string name="catalog_color">Farve</string>
+    <string name="catalog_note">Scan emballagens stregkode og udfyld produktoplysninger. Stregkoden alene indeholder ikke mål eller pris.</string>
+    <string name="catalog_error">Kontrollér produktoplysninger eller dubleret stregkode.</string>
+    <string name="catalog_restore">Gendan materialer (flet)</string>
+    <string name="guide_welcome">Velkommen til RenovateIt!</string>
+    <string name="guide_reminder">Læs brugervejledningen før start. Den forklarer rum, materialer, beregninger og PDF-rapporter.</string>
+    <string name="guide_read">Læs vejledningen</string>
+    <string name="guide_continue">Fortsæt</string>
+    <string name="guide_hide">Vis ikke igen</string>
+</resources>

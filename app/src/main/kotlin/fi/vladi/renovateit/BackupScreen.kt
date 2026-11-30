@@ -25,6 +25,7 @@ import java.io.File
     var preview by remember{mutableStateOf<BackupData?>(null)}
     var selected by remember{mutableStateOf<Set<String>>(emptySet())}
     var restoreSettings by remember{mutableStateOf(false)}
+    var restoreCatalog by remember{mutableStateOf(true)}
     var confirm by remember{mutableStateOf(false)}
     var status by remember{mutableIntStateOf(0)}
     var imported by remember{mutableIntStateOf(0)}
@@ -35,7 +36,7 @@ import java.io.File
             busy=true;status=0
             scope.launch{
                 try{
-                    val data=BackupBridge.export(repo.backupSnapshots(),settings)
+                    val data=BackupBridge.export(repo.backupSnapshots(),settings).copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(preferences.catalogSnapshot()))
                     runInterruptible(Dispatchers.IO){
                         val temp=File.createTempFile("renovate-export-",".zip",context.cacheDir)
                         try{
@@ -52,7 +53,7 @@ import java.io.File
     }
     val load=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&!busy){
-            busy=true;status=0;preview=null;selected=emptySet();restoreSettings=false
+            busy=true;status=0;preview=null;selected=emptySet();restoreSettings=false;restoreCatalog=true
             scope.launch{
                 try{
                     val data=runInterruptible(Dispatchers.IO){
@@ -71,11 +72,12 @@ import java.io.File
     fun restore(){
         val data=preview?:return
         if(busy)return
-        val ids=selected;val applySettings=restoreSettings
+        val ids=selected;val applySettings=restoreSettings;val applyCatalog=restoreCatalog
         busy=true;status=0;confirm=false;imported=0
         scope.launch{
             try{
                 val values=runInterruptible(Dispatchers.Default){BackupBridge.imports(data,ids)}
+                if(applyCatalog&&data.catalog!=null)preferences.mergeMaterials(fi.vladi.renovateit.math.CatalogCodec.decode(data.catalog))
                 repo.importSnapshots(values)
                 imported=values.size
                 preview=null;selected=emptySet()
@@ -128,7 +130,8 @@ import java.io.File
                     Text((SettingsRepository.languages[p.settings.language]?:p.settings.language)+" · "+stringResource(if(p.settings.units=="METRIC")R.string.metric else R.string.imperial),style=MaterialTheme.typography.bodySmall)
                 }
             }
-            Button(enabled=!busy&&(selected.isNotEmpty()||restoreSettings),onClick={confirm=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.backup_import))}
+            if(p.catalog!=null)Row(verticalAlignment=Alignment.CenterVertically){Checkbox(restoreCatalog,{restoreCatalog=it},enabled=!busy);Text(stringResource(R.string.catalog_restore))}
+            Button(enabled=!busy&&(selected.isNotEmpty()||restoreSettings||(restoreCatalog&&p.catalog!=null)),onClick={confirm=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.backup_import))}
         }
     }
     if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text(stringResource(R.string.backup_import))},

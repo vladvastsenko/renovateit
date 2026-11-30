@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Mano medžiagos</string>
+    <string name="catalog_scan">Nuskaityti brūkšninį kodą</string>
+    <string name="catalog_add">Pridėti medžiagą</string>
+    <string name="catalog_search">Ieškoti pagal pavadinimą ar kodą</string>
+    <string name="catalog_empty">Medžiagų nėra</string>
+    <string name="catalog_choose">Pasirinkti iš mano medžiagų</string>
+    <string name="catalog_brand">Gamintojas</string>
+    <string name="catalog_barcode">Brūkšninis kodas</string>
+    <string name="catalog_photo">Pakuotės nuotrauka</string>
+    <string name="catalog_color">Spalva</string>
+    <string name="catalog_note">Nuskaitykite kodą ir įrašykite produkto duomenis. Vien kodas neturi matmenų ar kainos.</string>
+    <string name="catalog_error">Patikrinkite duomenis arba pasikartojantį kodą.</string>
+    <string name="catalog_restore">Atkurti medžiagas (sujungti)</string>
+    <string name="guide_welcome">Sveiki atvykę į RenovateIt!</string>
+    <string name="guide_reminder">Prieš pradėdami perskaitykite vadovą. Jame paaiškinamos patalpos, medžiagos, skaičiavimai ir PDF ataskaitos.</string>
+    <string name="guide_read">Skaityti vadovą</string>
+    <string name="guide_continue">Tęsti</string>
+    <string name="guide_hide">Daugiau nerodyti</string>
+</resources>

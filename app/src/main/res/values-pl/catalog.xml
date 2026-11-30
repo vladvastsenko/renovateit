@@ -1,0 +1,20 @@
+<resources>
+    <string name="catalog_title">Moje materiały</string>
+    <string name="catalog_scan">Skanuj kod kreskowy</string>
+    <string name="catalog_add">Dodaj materiał</string>
+    <string name="catalog_search">Szukaj nazwy lub kodu</string>
+    <string name="catalog_empty">Brak materiałów</string>
+    <string name="catalog_choose">Wybierz z moich materiałów</string>
+    <string name="catalog_brand">Producent</string>
+    <string name="catalog_barcode">Kod kreskowy</string>
+    <string name="catalog_photo">Zdjęcie opakowania</string>
+    <string name="catalog_color">Kolor</string>
+    <string name="catalog_note">Zeskanuj kod i uzupełnij dane produktu. Sam kod nie zawiera wymiarów ani ceny.</string>
+    <string name="catalog_error">Sprawdź dane lub powtarzający się kod.</string>
+    <string name="catalog_restore">Przywróć materiały (połącz)</string>
+    <string name="guide_welcome">Witamy w RenovateIt!</string>
+    <string name="guide_reminder">Przed rozpoczęciem przeczytaj instrukcję. Wyjaśnia pomieszczenia, materiały, obliczenia i raporty PDF.</string>
+    <string name="guide_read">Przeczytaj instrukcję</string>
+    <string name="guide_continue">Kontynuuj</string>
+    <string name="guide_hide">Nie pokazuj ponownie</string>
+</resources>

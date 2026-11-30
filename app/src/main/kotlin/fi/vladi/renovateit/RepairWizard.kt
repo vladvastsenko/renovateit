@@ -34,14 +34,16 @@ import kotlin.math.roundToLong
 private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit){
-    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
+@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,manual:()->Unit){
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
         Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
         Button(onClick={start(true)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
         OutlinedButton(onClick={start(false)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
+        OutlinedButton(onClick=materials,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_title))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
+        TextButton(onClick=manual,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.guide_read))}
     }
 }
 @Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
