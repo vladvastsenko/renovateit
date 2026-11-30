@@ -116,8 +116,8 @@ class PaintEngineTest {
         assertEquals(v,PaintSavedCodec.decode(encoded))
     }
     @Test fun paletteSearchAndUniqueCodes(){
-        assertEquals(22,PaintPalette.entries.size)
-        assertEquals(22,PaintPalette.entries.map{it.shade.identity}.distinct().size)
+        assertEquals(76,PaintPalette.entries.size)
+        assertEquals(76,PaintPalette.entries.map{it.shade.identity}.distinct().size)
         assertEquals(0xF1F1EC,PaintPalette.search("Tikkurila","f497").single().shade.rgb)
         assertEquals(0xF6F4EC,PaintPalette.search("Teknos","puddersnø").single().shade.rgb)
         assertEquals(0xDCD4C3,PaintPalette.search("Flügger","FL0603").single().shade.rgb)
@@ -134,5 +134,18 @@ class PaintEngineTest {
     }
     @Test(expected=IllegalArgumentException::class) fun mismatchedShadeRejected(){
         c.copy(shade=PaintPalette.entries.first().shade)
+    }
+    @Test fun expandedManufacturerPalettes(){
+        assertEquals(setOf("Tikkurila","Teknos","Flügger","Jotun","Caparol","Dulux","Beckers"),PaintPalette.manufacturers.toSet())
+        assertEquals(0xBB7D69,PaintPalette.search("Jotun","20217").single().shade.rgb)
+        assertEquals(0xF1EAE7,PaintPalette.search("Caparol","3D Cameo 30").single().shade.rgb)
+        assertEquals(0xCA7C74,PaintPalette.search("Dulux","DLX1057-5").single().shade.rgb)
+        assertEquals(0xDDDDDF,PaintPalette.search("Beckers","s1002r50b").single().shade.rgb)
+        assertTrue(PaintPalette.manufacturers.all{PaintPalette.catalogue(it).startsWith("https://")})
+        for(brand in PaintPalette.manufacturers){
+            val shade=PaintPalette.search(brand,"").first().shade
+            val v=c.copy(rgb=shade.rgb,shade=shade)
+            assertEquals(v,PaintSavedCodec.decodeCoating(PaintSavedCodec.encodeCoating(v)))
+        }
     }
 }
