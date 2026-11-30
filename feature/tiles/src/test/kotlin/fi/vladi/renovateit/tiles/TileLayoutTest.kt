@@ -30,6 +30,21 @@ class TileLayoutTest {
         val r=TileEngine.layout(TileSurface.wall(plan,0),s,Placement())
         assertEquals(3.0,r.installedM2,1e-8)
     }
+    @Test fun wallElevationDoorAtBottom() {
+        val plan=RoomPlan.rectangle(2*m,2*m,2*m).copy(openings=listOf(Opening(0,0,m,0,m,OpeningKind.DOOR)))
+        val surface=TileSurface.wall(plan,0)
+        val f=org.locationtech.jts.geom.GeometryFactory()
+        assertTrue(surface.covers(f.createPoint(org.locationtech.jts.geom.Coordinate(500_000.0,500_000.0))))
+        assertFalse(surface.covers(f.createPoint(org.locationtech.jts.geom.Coordinate(500_000.0,1_500_000.0))))
+    }
+    @Test fun staggeredPhaseUsesFullPatternPeriod() {
+        val surface=rect(2*m,2*m)
+        val original=TileEngine.layout(surface,s,Placement(TilePattern.HALF))
+        val oneRow=TileEngine.layout(surface,s,Placement(TilePattern.HALF,shiftY=600_000))
+        val twoRows=TileEngine.layout(surface,s,Placement(TilePattern.HALF,shiftY=1_200_000))
+        assertNotEquals(original.pieces.first().width,oneRow.pieces.first().width)
+        assertEquals(original.pieces,twoRows.pieces)
+    }
     @Test fun diagonalCovers() {
         val r=TileEngine.layout(rect(2*m,2*m),s,Placement(angle=45.0))
         assertEquals(4.0,r.installedM2,1e-7);assertTrue(r.trimmed>0)

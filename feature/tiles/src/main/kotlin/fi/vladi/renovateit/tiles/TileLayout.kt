@@ -47,7 +47,8 @@ object TileSurface {
         RoomGeometry.metrics(plan)
         var g=rectangle(RoomGeometry.edgeLength(plan,edge),plan.wallHeight.toDouble())
         for(o in plan.openings.filter { it.edge==edge }) {
-            val p=factory.toGeometry(Envelope(o.offset.toDouble(),(o.offset+o.width).toDouble(),o.sill.toDouble(),(o.sill+o.height).toDouble()))
+            // Wall elevation has a top-left origin for consistent drawing/export.
+            val p=factory.toGeometry(Envelope(o.offset.toDouble(),(o.offset+o.width).toDouble(),(plan.wallHeight-o.sill-o.height).toDouble(),(plan.wallHeight-o.sill).toDouble()))
             g=OverlayNGRobust.overlay(g,p,OverlayNG.DIFFERENCE)
         }
         return g
@@ -83,7 +84,8 @@ object TileEngine {
         val bounds=local.envelopeInternal
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
         val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width) else 0.0)+Math.floorMod(placement.shiftX,px)
-        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height) else 0.0)+Math.floorMod(placement.shiftY,py)
+        val rowPeriod=when(placement.pattern){TilePattern.HALF->2L;TilePattern.THIRD->3L;else->1L}
+        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod)
         val pieces=ArrayList<TilePiece>()
         fun addCell(x:Double,y:Double,vertical:Boolean=false) {
             val width=if(vertical) spec.height else spec.width
