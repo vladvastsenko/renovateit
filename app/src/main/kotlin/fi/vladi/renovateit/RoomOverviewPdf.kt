@@ -198,13 +198,20 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     }
     if(faces.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,556f,10f,780f,color=0xff147da3.toInt())
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList()){
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
     val scale=minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
     fun project(v:P2)=PointF((rect.centerX()+(v.x-f.origin.x-f.width/2)*scale).toFloat(),(rect.top+40+(rect.height()-60-f.height*scale)/2+(v.y-f.origin.y)*scale).toFloat())
     f.shapes.forEach{d.shape(it,::project)}
+    for(o in openings){
+        val middle=project(P2(o.offset+o.width/2.0,f.height-o.sill-o.height/2.0))
+        val available=(o.width*scale).toFloat()-4f
+        if(available>=25f && o.height*scale>=20){
+            d.text(dim(o.width.toDouble(),units)+" × "+dim(o.height.toDouble(),units),middle.x,middle.y,9f,available,center=true)
+        }
+    }
     if(f.wet){
         // For horizontal irregular shapes use the actual outer boundary rather than a bounding box.
         f.shapes.firstOrNull()?.let{if(f.id<0){for(r in it.rings)d.dashedOutline(r.map(::project))}else d.dashedOutline(corners(f).map(::project))}
@@ -232,7 +239,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
             val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_elevations),context.getString(R.string.pdf_elevation_note),n)
             for((j,id) in group.withIndex()){
                 val x=24f+(j%2)*408f;val y=83f+(j/2)*234f
-                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units)
+                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id})
             }
             if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
         }

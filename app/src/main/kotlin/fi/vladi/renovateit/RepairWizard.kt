@@ -121,7 +121,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var selected by rememberSaveable(roomId){mutableIntStateOf(-4)}
     var walls by rememberSaveable(roomId){mutableStateOf<List<Int>>(arrayListOf())}
     var openingKind by rememberSaveable(roomId){mutableIntStateOf(0)}
-    var geometryChanged by rememberSaveable(roomId){mutableStateOf(false)}
     var roomKind by remember(roomId){mutableStateOf(RoomKind.OTHER)}
     var typeBusy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
@@ -141,6 +140,19 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     fun toggleWall(i:Int){walls=ArrayList(if(selected!=-3)listOf(i)else if(i in walls)walls.filter{it!=i}else (walls+i).sorted());selected=-3}
     fun chooseSpecial(i:Int){selected=i;walls=arrayListOf()}
     val finishes=remember(p,recorded){if(p==null)emptyList()else surfaceFinishes(p,recorded)}
+    val stale=remember(p,recorded){
+        if(p==null)false else {
+            val hash=PaintSavedCodec.fingerprint(p)
+            recorded.any{r->runCatching{when(r.kind){
+                "tiles"->TileSavedCodec.decode(r.payload).planHash!=hash
+                "flooring"->FloorSavedCodec.decode(r.payload).planHash!=hash
+                "wallpaper"->PaperSavedCodec.decodeAll(r.payload).any{it.hash!=hash}
+                "painting"->PaintSavedCodec.decode(r.payload).hash!=hash
+                "waterproofing"->fi.vladi.renovateit.tiles.WaterproofCodec.decode(r.payload).hash!=hash
+                else->false
+            }}.getOrDefault(true)}
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(name,style=MaterialTheme.typography.titleLarge)
         if(!loaded)CircularProgressIndicator()
@@ -168,14 +180,14 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             OpeningManager(p,units,!removing,chosenWalls.firstOrNull()?:0){next->
                 removing=true;failed=false;onBusy(true)
                 scope.launch{try{
-                    repo.savePlan(roomId,next);plan=next;geometryChanged=true
+                    repo.savePlan(roomId,next);plan=next
                 }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
             }
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton(enabled=!removing,onClick={openingKind=1},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_door))}
                 OutlinedButton(enabled=!removing,onClick={openingKind=2},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_window))}
             }
-            if(geometryChanged&&recorded.isNotEmpty())Text(stringResource(R.string.tile_stale),color=MaterialTheme.colorScheme.error)
+            if(stale)Text(stringResource(R.string.tile_stale),color=MaterialTheme.colorScheme.error)
             for(f in finishes.filter{it.surface==selected||it.surface in chosenWalls}.distinctBy{it.surface to it.label}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                 f.rgb?.let{rgb->Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or rgb))}}
                 Text((if(chosenWalls.size>1)stringResource(R.string.tile_wall,f.surface+1)+" · " else "")+stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium,modifier=Modifier.weight(1f))
@@ -210,7 +222,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         AddRoomElement(p,units,openingKind,{openingKind=0},initialEdge=chosenWalls.firstOrNull()?:0){next->
             openingKind=0;removing=true;failed=false;onBusy(true)
             scope.launch{try{
-                repo.savePlan(roomId,next);plan=next;geometryChanged=true
+                repo.savePlan(roomId,next);plan=next
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
         }
     }

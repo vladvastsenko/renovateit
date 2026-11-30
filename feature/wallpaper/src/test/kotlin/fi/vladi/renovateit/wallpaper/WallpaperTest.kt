@@ -19,6 +19,14 @@ class WallpaperTest {
         assertEquals(listOf(1),groups.last().walls)
         assertEquals(1,groups.sumOf{it.spec.existing.size})
     }
+    @Test fun restoreMixedGroupDoesNotSilentlyShrinkSelection(){
+        val hash=PaperSavedCodec.fingerprint(p)
+        val a=SavedPaper(s,listOf(0,2),hash)
+        val b=SavedPaper(s.copy(width=530_000),listOf(1,3),hash)
+        assertNull(PaperSavedCodec.forSurfaces(listOf(a,b),listOf(0,1)))
+        assertEquals(a,PaperSavedCodec.forSurfaces(listOf(a,b),listOf(2,0)))
+        assertNull(PaperSavedCodec.forSurfaces(listOf(a),listOf(0,1)))
+    }
     @Test fun independentWallpaperAssignments(){
         val hash=PaperSavedCodec.fingerprint(p)
         val old=SavedPaper(s,listOf(0,1,2,3),hash)

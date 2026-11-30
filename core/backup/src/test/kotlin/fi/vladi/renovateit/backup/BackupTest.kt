@@ -92,6 +92,38 @@ class BackupTest{
         val reduced=PaintAssignments.removeFinish(paint.coatings,3)
         assertEquals(listOf(-1),reduced.first().surfaces);assertEquals(paint.coatings.last(),reduced.last())
     }
+    @Test fun openingsAndSelectedWallsSurviveZipAndRecalculation()=file{f->
+        val door=Opening(0,200_000,900_000,0,2_000_000,OpeningKind.DOOR)
+        val window=Opening(2,500_000,800_000,900_000,1_000_000,OpeningKind.WINDOW)
+        val updated=OpeningEdits.put(OpeningEdits.put(plan,null,door),null,window)
+        val hash=TileSavedCodec.fingerprint(updated)
+        val tileSpec=TileSavedCodec.decode(tile.payload).spec
+        val walls=listOf(0,2)
+        val tileCalcs=walls.map{i->BackupCalculation("tiles",i,TileSavedCodec.encode(SavedTile(tileSpec,Placement(),hash)))}
+        val paperSpec=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,BigDecimal.ZERO,BigDecimal.TEN,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO)
+        val paper=SavedPaper(paperSpec,listOf(1,3),hash)
+        val calcs=tileCalcs+BackupCalculation("wallpaper",-1,PaperSavedCodec.encodeAll(listOf(paper)))
+        val project=data.projects.single().let{it.copy(rooms=listOf(it.rooms.single().copy(plan=PlanCodec.encode(updated),calculations=calcs)),shopping=null)}
+        val snapshot=data.copy(projects=listOf(project))
+        BackupArchive.write(snapshot,f.outputStream())
+        val restored=BackupArchive.read(f);assertEquals(snapshot,restored)
+        val room=restored.projects.single().rooms.single()
+        val p=PlanCodec.decode(requireNotNull(room.plan))
+        assertEquals(listOf(door,window),p.openings)
+        assertEquals(walls,room.calculations.filter{it.kind=="tiles"}.map{it.surface})
+        assertEquals(listOf(1,3),PaperSavedCodec.decodeAll(room.calculations.last().payload).single().walls)
+        // The same wall geometry is used in the PDF, tile and paint previews.
+        assertEquals(3.2,TileSurface.wall(p,0).area/1e12,1e-8)
+        assertEquals(4.2,TileSurface.wall(p,2).area/1e12,1e-8)
+        assertEquals(3.2,PaintEngine.surfaces(p).first{it.id==0}.areaM2.toDouble(),1e-8)
+        assertEquals(7.4,WallpaperEngine.calculate(p,paperSpec,walls).netM2,1e-8)
+        val source=DemandEngine.collect(listOf(SourceRoom(room.id,room.name,room.plan,room.calculations.map{SavedCalculation(room.id,room.name,it.kind,it.surface,it.payload)})))
+        assertTrue(source.warnings.toString(),source.warnings.isEmpty())
+        val moved=OpeningEdits.remove(p,0)
+        val stale=DemandEngine.collect(listOf(SourceRoom(room.id,room.name,PlanCodec.encode(moved),room.calculations.map{SavedCalculation(room.id,room.name,it.kind,it.surface,it.payload)})))
+        assertTrue(stale.demands.isEmpty())
+        assertTrue(stale.warnings.any{it.issue==Issue.STALE})
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))

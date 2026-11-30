@@ -34,9 +34,10 @@ object PaperSavedCodec {
     /** Restore only the requested surfaces. Existing roll inventory belongs
      * to the saved group, not to each wall; a partial copy starts without it. */
     fun forSurfaces(groups:List<SavedPaper>,selected:List<Int>):SavedPaper?{
-        val group=groups.firstOrNull{g->g.walls.any{it in selected}}?:return null
-        val walls=group.walls.filter{it in selected}
-        return if(walls.size==group.walls.size)group else group.copy(walls=walls,spec=group.spec.copy(existing=emptyList()))
+        val walls=selected.distinct().sorted()
+        // Never silently change the target list or pick one of several different products.
+        val group=groups.singleOrNull{g->walls.isNotEmpty()&&walls.all{it in g.walls}}?:return null
+        return if(walls.toSet()==group.walls.toSet())group else group.copy(walls=walls,spec=group.spec.copy(existing=emptyList()))
     }
     fun removeSurface(groups:List<SavedPaper>,surface:Int):List<SavedPaper>{
         require(surface in 0..127)
