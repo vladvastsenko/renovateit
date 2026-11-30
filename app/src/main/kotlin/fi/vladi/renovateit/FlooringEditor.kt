@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import kotlin.math.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +49,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var notice by remember{mutableIntStateOf(0)}
+    var shiftMode by rememberSaveable{mutableStateOf(false)}
     var params by rememberSaveable{mutableStateOf(true)}
     var cutsOpen by rememberSaveable{mutableStateOf(false)}
     var landscape by rememberSaveable{mutableStateOf(true)}
@@ -163,18 +166,19 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         set(18,s.skirtingLength);a[19]=s.skirtingPrice.toPlainString();values=a
         material=s.material.name;connection=s.connection.name;pattern=s.pattern.name
     }
-    fun calculate(compare:Boolean){
+    fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
         if(busy)return
         busy=true;failed=false;notice=0;variants=emptyList()
         scope.launch{
             try{
-                val s=formSpec()
+                val s=overrideSpec?:formSpec()
                 val p=if(roomId==null) {
                     val w=len(values[0],units);val h=len(values[1],units);require(w>0 && h>0)
                     RoomPlan.rectangle(w,h,2_500_000)
                 } else requireNotNull(room)
                 variants=runInterruptible(Dispatchers.Default){if(compare)FloorEngine.compare(p,s) else listOf(FloorEngine.layout(p,s))}
                 index=0;params=false
+                if(overrideSpec!=null)applySpec(s)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
     }
@@ -238,8 +242,18 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 if(!r.valid||r.review>0)Text(warning,color=MaterialTheme.colorScheme.error)
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             }
-            FloorCanvas(r,Modifier.weight(1f).fillMaxWidth())
+            FloorCanvas(r,shiftMode,Modifier.weight(1f).fillMaxWidth()){dx,dy->
+                if(!busy){
+                    val angle=r.spec.angle*PI/180
+                    val x=(cos(angle)*dx+sin(angle)*dy).roundToLong()
+                    val y=(-sin(angle)*dx+cos(angle)*dy).roundToLong()
+                    val moved=r.spec.copy(phase=(r.spec.phase+x).coerceIn(-1_000_000_000L,1_000_000_000L),
+                        crossPhase=(r.spec.crossPhase+y).coerceIn(-1_000_000_000L,1_000_000_000L))
+                    calculate(false,moved)
+                }
+            }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}){Text(stringResource(if(shiftMode)R.string.pan_mode else R.string.floor_move_layout))}
                 OutlinedButton(enabled=!busy,onClick={applySpec(r.spec);params=true;variants=emptyList()}){Text(stringResource(R.string.edit_plan))}
                 if(roomId!=null)Button(enabled=!busy,onClick={save()}){Text(stringResource(R.string.save))}
                 OutlinedButton(onClick={cutsOpen=true}){Text(cutLabel)}
@@ -269,10 +283,18 @@ private fun bounds(r:FloorResult):FloorBounds{
     return FloorBounds(x,y,all.maxOf{it.x}-x,all.maxOf{it.y}-y)
 }
 private fun boardColor(p:BoardPiece)=if(p.short||p.narrow)0xffe6a196.toInt() else if(!p.rectangular)0xffe6ce9d.toInt() else if(p.row%2==0)0xffc7a781.toInt() else 0xffddc5a5.toInt()
-@Composable private fun FloorCanvas(r:FloorResult,modifier:Modifier){
+@Composable private fun FloorCanvas(r:FloorResult,shiftMode:Boolean,modifier:Modifier,onShift:(Double,Double)->Unit){
     var zoom by remember(r){mutableFloatStateOf(1f)};var pan by remember(r){mutableStateOf(Offset.Zero)}
     val b=remember(r){bounds(r)}
-    Canvas(modifier.pointerInput(r){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}){
+    val latestShift by rememberUpdatedState(onShift)
+    val gesture=if(shiftMode)Modifier.pointerInput(r){
+        var delta=Offset.Zero
+        detectDragGestures(onDragStart={delta=Offset.Zero},onDragEnd={
+            val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/b.w,(size.height-16.dp.toPx()).coerceAtLeast(1f)/b.h)*zoom
+            if(delta.getDistance()>0)latestShift(delta.x/scale,delta.y/scale)
+        }){change,move->change.consume();delta+=move}
+    }else Modifier.pointerInput(r){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}
+    Canvas(modifier.then(gesture)){
         val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/b.w,(size.height-16.dp.toPx()).coerceAtLeast(1f)/b.h)*zoom
         fun p(v:FloorPoint)=Offset(((v.x-b.x-b.w/2)*scale).toFloat()+center.x+pan.x,((v.y-b.y-b.h/2)*scale).toFloat()+center.y+pan.y)
         fun path(s:FloorShape)=Path().apply{fillType=PathFillType.EvenOdd;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()}}
