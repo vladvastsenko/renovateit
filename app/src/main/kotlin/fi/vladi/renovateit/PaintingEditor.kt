@@ -230,7 +230,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                         for(group in rows){group.forEach{Text(it)};HorizontalDivider()}
                         Text(totalText)
                     }
-                },confirmButton={TextButton(onClick={showList=false}){Text(stringResource(R.string.back))}})
+                },confirmButton={RenovateBackButton(onClick={showList=false})})
                 OutlinedButton(onClick={landscape=!landscape}){Text(if(landscape)"A4 ↔" else "A4 ↕")}
                 OutlinedButton(onClick={pdf.launch("renovateit-paint.pdf")}){Text("PDF")}
                 OutlinedButton(onClick={png.launch("renovateit-paint.png")}){Text("PNG")}

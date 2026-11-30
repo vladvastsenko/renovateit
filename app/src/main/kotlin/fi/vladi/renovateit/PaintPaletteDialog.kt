@@ -48,5 +48,5 @@ import fi.vladi.renovateit.painting.*
                 }
             }
         }
-    },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.back))}})
+    },confirmButton={RenovateBackButton(onClick=close)})
 }

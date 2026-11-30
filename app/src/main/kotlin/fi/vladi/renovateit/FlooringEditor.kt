@@ -281,7 +281,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
             }
         }
         }
-    },confirmButton={TextButton(onClick={cutsOpen=false}){Text(stringResource(R.string.back))}})
+    },confirmButton={RenovateBackButton(onClick={cutsOpen=false})})
 }
 private data class FloorBounds(val x:Double,val y:Double,val w:Double,val h:Double)
 private fun bounds(r:FloorResult):FloorBounds{

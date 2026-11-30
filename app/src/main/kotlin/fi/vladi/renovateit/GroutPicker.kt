@@ -43,7 +43,7 @@ import fi.vladi.renovateit.tiles.*
                 }
             }
         }
-    },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.back))}})
+    },confirmButton={RenovateBackButton(onClick=close)})
     if(referenceOpen){
         val ref=TileMaterials.forBrand(f.brand)
         AlertDialog(onDismissRequest={referenceOpen=false},title={Text(f.brand)},text={
@@ -54,6 +54,6 @@ import fi.vladi.renovateit.tiles.*
                 Text(stringResource(R.string.grout_reference_note))
                 TextButton(onClick={runCatching{browser.openUri(ref.source)}}){Text(stringResource(R.string.palette_source))}
             }
-        },confirmButton={TextButton(onClick={referenceOpen=false}){Text(stringResource(R.string.back))}})
+        },confirmButton={RenovateBackButton(onClick={referenceOpen=false})})
     }
 }

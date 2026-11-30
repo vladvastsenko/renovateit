@@ -139,17 +139,25 @@ private enum class Screen(val title: Int) {
             else -> open(Screen.HOME)
         }
     }
-    BackHandler(enabled = settings.chosen && page != Screen.HOME) { back() }
+    val showBack=settings.chosen && page!=Screen.HOME
+    val backBlocked=editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR)
+    BackHandler(enabled = showBack) { back() }
     Scaffold(
         containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if(showBack) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
+                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp),
+                    horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                    RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
+                }
+            }
+        },
         topBar = {
             TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
                 colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
                 navigationIcon = {
-                    if (settings.chosen && page != Screen.HOME) TextButton(onClick = { back() }) {
-                        Text(stringResource(R.string.back))
-                    }
+                    if (showBack) RenovateBackButton(enabled=!backBlocked,onClick=::back)
                 })
         }
     ) { padding ->

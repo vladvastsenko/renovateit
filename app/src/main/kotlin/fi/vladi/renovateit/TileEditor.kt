@@ -309,7 +309,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     }
     if(groutOpen)GroutPicker({groutOpen=false}){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false}
     if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,runCatching{Triple(length(tileW,units),length(tileH,units),length(joint,units))}.getOrNull(),{wetOpen=false}){wetRaw=WetCodec.encode(it);wetReview=false;wetOpen=false}
-    if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={TextButton(onClick={showWet=false}){Text(stringResource(R.string.back))}})
+    if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={RenovateBackButton(onClick={showWet=false})})
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {
             items(result.cuts.size) { i -> val cut=result.cuts[i];val p=result.pieces[cut.pieceId-1]
@@ -317,7 +317,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     if(!p.reusableRectangle) " · "+stringResource(R.string.tile_review) else "")
             }
         }
-    },confirmButton={TextButton(onClick={showCuts=false}){Text(stringResource(R.string.back))}})
+    },confirmButton={RenovateBackButton(onClick={showCuts=false})})
 }
 @Composable private fun Field(value:String,change:(String)->Unit,label:Int,enabled:Boolean) {
     OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,keyboardOptions=if(label in listOf(R.string.tile_shift_x,R.string.tile_shift_y,R.string.tile_angle))KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=enabled,modifier=Modifier.fillMaxWidth())

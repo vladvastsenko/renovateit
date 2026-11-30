@@ -79,7 +79,7 @@ private fun issue(i:Issue)=when(i){
                     HorizontalDivider()
                 }
             }
-        },confirmButton={TextButton(enabled=!busy,onClick={entries=null}){Text(stringResource(R.string.back))}})
+        },confirmButton={RenovateBackButton(enabled=!busy,onClick={entries=null})})
     }
     pending?.let{v->
         AlertDialog(onDismissRequest={pending=null},title={Text(label(v))},text={Text(stringResource(if(v.id.isEmpty())R.string.shop_archive_note else R.string.shop_restore_note))},

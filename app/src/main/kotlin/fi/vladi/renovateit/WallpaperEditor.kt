@@ -279,7 +279,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 }
             }
         }
-    },confirmButton={TextButton(onClick={cutDialog=false}){Text(stringResource(R.string.back))}})
+    },confirmButton={RenovateBackButton(onClick={cutDialog=false})})
 }
 private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc7d7e7.toInt(),0xffe4c9c7.toInt(),0xffd9d4e5.toInt())[(n-1)%5]
 @Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,shiftMode:Boolean,modifier:Modifier,onShift:(Double)->Unit){
