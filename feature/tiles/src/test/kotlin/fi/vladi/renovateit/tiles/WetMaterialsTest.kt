@@ -81,4 +81,24 @@ class WetMaterialsTest{
         val tape=WetCatalogue.products(weber.brand,weber.grout).single{it.role==WetRole.TAPE}
         assertEquals(listOf(b("30")),WetAudit.purchasePacks(weber,tape))
     }
+    @Test fun currentFinnishPacksPreserveLegacyDecode(){
+        val s=plan("SCHÖNOX")
+        val old=s.copy(lines=s.lines.map{if(it.role==WetRole.TAPE)it.copy(value=b("10"),pack=b("15"))else it})
+        assertEquals(old,WetCodec.decode(WetCodec.encode(old)))
+        try{WetAudit.validatePurchase(old,3000);fail("Unlisted current tape roll")}catch(_:IllegalArgumentException){}
+        WetAudit.validatePurchase(old.copy(lines=old.lines.map{if(it.role==WetRole.TAPE)it.copy(pack=b("30"))else it}),3000)
+        val m=plan("Mapei")
+        val products=WetCatalogue.products(m.brand,m.grout)
+        assertEquals(listOf(b("1"),b("5"),b("10"),b("25")),WetAudit.purchasePacks(m,products.single{it.role==WetRole.PRIMER}))
+        assertEquals(listOf(b("20")),WetAudit.purchasePacks(m,products.single{it.role==WetRole.ADHESIVE}))
+        assertEquals(m,WetCodec.decode(WetCodec.encode(m)))
+        try{WetAudit.validatePurchase(m,3000);fail("Unlisted adhesive bag")}catch(_:IllegalArgumentException){}
+        WetAudit.validatePurchase(m.copy(lines=m.lines.map{if(it.role==WetRole.ADHESIVE)it.copy(pack=b("20"))else it}),3000)
+    }
+    @Test fun ardexSiliconeWidthRequiresReview(){
+        val old=plan("ARDEX").copy(siliconeWidth=b("30"))
+        assertEquals(old,WetCodec.decode(WetCodec.encode(old)))
+        try{WetAudit.validatePurchase(old,3000);fail("Silicone joint must be below 30 mm")}catch(_:IllegalArgumentException){}
+        WetAudit.validatePurchase(old.copy(siliconeWidth=b("29.9")),3000)
+    }
 }

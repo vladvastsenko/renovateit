@@ -24,7 +24,7 @@ object WetCatalogue {
             piece(WetRole.DRAIN,"Kiilto Kaivolaippa / Easy Kaivolaippa",true),
             piece(WetRole.INNER,"Kiilto sisänurkkavahvike"),piece(WetRole.OUTER,"Kiilto ulkonurkkavahvike"),
             area(WetRole.ADHESIVE,"Kiilto Pro Lightfix",WetUnit.KG,"1.8",sizes("15"),context="10 mm"))),
-        WetFamily("Mapei","Mapegum WPS","https://cdnmedia.mapei.com/docs/librariesprovider41/products-documents/17_mapegum-wps-asennusohje-4-9-2023_20ef40fe5307486d896e21b65ca791c0.pdf?sfvrsn=50403ff1_0",listOf(
+        WetFamily("Mapei","Mapegum WPS","https://www.laattapiste.fi/tuotteet/sarjat/mapei-mapegum-wps/",listOf(
             area(WetRole.PRIMER,"Primer G",WetUnit.KG),
             area(WetRole.MEMBRANE,"Mapegum WPS",WetUnit.KG,"1.0",sizes("5","10","20"),true),
             tape("Mapeband Easy","10","30"),piece(WetRole.PIPE,"Mapeguard PC",true),
