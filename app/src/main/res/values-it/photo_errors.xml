@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Consenti l’accesso alla fotocamera. Puoi anche scegliere una foto esistente.</string>
+    <string name="photo_camera_failed">Impossibile aprire la fotocamera. Riprova o scegli una foto esistente.</string>
+    <string name="photo_read_failed">Impossibile leggere la foto. Scatta o scegli un’altra foto.</string>
+    <string name="photo_permission_settings">Apri impostazioni dell’app</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Pildistamiseks luba kaamera kasutamine. Võid valida ka olemasoleva foto.</string>
+    <string name="photo_camera_failed">Kaamerat ei saanud avada. Proovi uuesti või vali olemasolev foto.</string>
+    <string name="photo_read_failed">Fotot ei saanud lugeda. Tee uus foto või vali teine.</string>
+    <string name="photo_permission_settings">Ava rakenduse seaded</string>
+</resources>

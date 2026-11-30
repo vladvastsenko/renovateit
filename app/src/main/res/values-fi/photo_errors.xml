@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Salli kameran käyttö kuvaamista varten. Voit myös valita valmiin kuvan.</string>
+    <string name="photo_camera_failed">Kameraa ei voitu avata. Yritä uudelleen tai valitse valmis kuva.</string>
+    <string name="photo_read_failed">Kuvaa ei voitu lukea. Ota uusi kuva tai valitse toinen kuva.</string>
+    <string name="photo_permission_settings">Avaa sovelluksen asetukset</string>
+</resources>

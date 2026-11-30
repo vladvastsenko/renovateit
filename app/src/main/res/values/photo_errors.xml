@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Allow camera access to take a photo. You can also choose an existing image.</string>
+    <string name="photo_camera_failed">Could not open the camera. Try again or choose an existing image.</string>
+    <string name="photo_read_failed">Could not read the photo. Try taking or choosing another image.</string>
+    <string name="photo_permission_settings">Open app settings</string>
+</resources>

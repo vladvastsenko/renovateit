@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Tillad kameraadgang for at tage et billede. Du kan også vælge et eksisterende billede.</string>
+    <string name="photo_camera_failed">Kameraet kunne ikke åbnes. Prøv igen eller vælg et eksisterende billede.</string>
+    <string name="photo_read_failed">Billedet kunne ikke læses. Tag eller vælg et andet billede.</string>
+    <string name="photo_permission_settings">Åbn appindstillinger</string>
+</resources>

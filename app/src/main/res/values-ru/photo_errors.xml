@@ -1,0 +1,6 @@
+<resources>
+    <string name="photo_camera_permission">Разрешите доступ к камере для съёмки. Можно также выбрать готовую фотографию.</string>
+    <string name="photo_camera_failed">Не удалось открыть камеру. Повторите попытку или выберите готовую фотографию.</string>
+    <string name="photo_read_failed">Не удалось прочитать фотографию. Сделайте новый снимок или выберите другое фото.</string>
+    <string name="photo_permission_settings">Открыть настройки приложения</string>
+</resources>
