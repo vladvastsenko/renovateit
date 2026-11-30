@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OfficialProductSourceTest{
+    @Test fun listingFiltersExternalLinksAndDuplicates(){
+        val brand=OfficialBrand.BORASTAPETER
+        val base=requireNotNull(OfficialProductSource.listing(brand))
+        val found=OfficialProductSource.links(brand,base,"""<a href="/en/products/herman-8730">Herman</a><a href="/en/products/herman-8730?utm=x">Duplicate</a><a href="https://evil.test/en/products/other">External</a><a href="/en/collections/foo">Collection</a>""")
+        assertEquals(1,found.size);assertEquals("Herman",found.single().title)
+        assertEquals("https://www.borastapeter.com/en/products/herman-8730",found.single().page.url)
+    }
+    @Test fun sandbergListingRejectsNavigation(){
+        val b=OfficialBrand.SANDBERG
+        val found=OfficialProductSource.links(b,requireNotNull(OfficialProductSource.listing(b)),"""<nav><a href="/fi/lastenhuoneen-tapetti">Children</a></nav><article><img src="p.jpg"><a href="/fi/raphael-light-blue">Raphael, Light Blue</a></article>""")
+        assertEquals(listOf("Raphael, Light Blue"),found.map{it.title})
+    }
     @Test fun borastapeterMetricAndStraightMatch(){
         val page=OfficialProductSource.normalize("https://www.borastapeter.com/en/products/herman-8730?utm_source=x",CatalogKind.WALLPAPER)
         val html="""<h1>Herman</h1><h6>Width (m)</h6><p>0.53</p><h6>Length (m)</h6><p>10.05</p><h6>Pattern repeat (cm)</h6><p>4.82</p><h6>Pattern match</h6><p>Straight match</p>"""

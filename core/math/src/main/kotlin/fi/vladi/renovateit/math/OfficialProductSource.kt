@@ -18,7 +18,41 @@ data class OfficialPage(val brand:OfficialBrand,val url:String)
 data class ImportedProduct(val page:OfficialPage,val name:String,val width:String,val length:String,
     val repeat:String="",val offset:String="",val pack:String="",val packageArea:String="",val article:String="",val barcode:String="")
 
+data class OnlineProductLink(val page:OfficialPage,val title:String)
 object OfficialProductSource {
+    // One listing page at a time; no background crawling.
+    fun listing(brand:OfficialBrand,page:Int=1):String?{
+        require(page in 1..100)
+        return when(brand){
+            OfficialBrand.BORASTAPETER->"https://www.borastapeter.com/en/collections/wallpapers-1"+if(page==1)""else "?page="+page
+            OfficialBrand.SANDBERG->"https://sandbergwallpaper.com/fi/tapetit"+if(page==1)""else "?page="+page
+            OfficialBrand.KAHRS->if(page==1)"https://www.kahrs.com/fi/b2b/lattiat/puulattiat"else null
+            OfficialBrand.KARELIA->null
+            OfficialBrand.TIMBERWISE->"https://timberwise.fi/tuote-osasto/tuoteryhma/"+if(page==1)""else "page/"+page+"/"
+        }
+    }
+    fun links(brand:OfficialBrand,base:String,html:String):List<OnlineProductLink>{
+        require(html.length in 1..4_000_000)
+        require((1..100).any{listing(brand,it)==base})
+        val doc=Jsoup.parse(html,base)
+        val results=linkedMapOf<String,OnlineProductLink>()
+        for(a in doc.select("a[href]")){
+            val page=runCatching{normalize(a.absUrl("href"),brand.kind)}.getOrNull()?:continue
+            if(page.brand!=brand)continue
+            val slug=URI(page.url).path.trimEnd('/').substringAfterLast('/')
+            // Sandberg uses top-level slugs for both products and navigation;
+            // require product-card evidence, not just a plausible URL.
+            if(brand==OfficialBrand.SANDBERG&&(!slug.contains('-')||
+                (a.select("img").isEmpty()&&a.parents().take(4).none{it.select("img").isNotEmpty()&&it.text().length<700})))continue
+            if(slug in setOf("design-your-own-wallpaper","alusmateriaali","hoitosetti")||slug.startsWith("sample-"))continue
+            val title=clean(a.select("h2,h3,h4").firstOrNull()?.text()?:a.text()).take(120)
+            if(title.isBlank()||title.equals("Read More",true)||title.all{!it.isLetter()})continue
+            results.putIfAbsent(page.url,OnlineProductLink(page,title))
+            if(results.size>=150)break
+        }
+        return results.values.toList()
+    }
+
     fun normalize(input:String,kind:CatalogKind):OfficialPage {
         require(input.length in 1..2048)
         val u=URI(input.trim())
@@ -84,8 +118,8 @@ object OfficialProductSource {
                 id=article(page.url.substringAfterLast('/').substringAfterLast('-'))
             }
             OfficialBrand.SANDBERG->{
-                w=mm(field(d,"Roll Width"));l=mm(field(d,"Roll Length"))
-                r=mm(field(d,"Pattern Repeat"),zero=true);id=article(field(d,"SKU"))
+                w=mm(field(d,"Roll Width","Rullan leveys","Rullaleveys"));l=mm(field(d,"Roll Length","Rullan pituus","Rullapituus"))
+                r=mm(field(d,"Pattern Repeat","Kuviokohdistus","Kuvion toisto","Kuviotoisto","Raportti"),zero=true);id=article(field(d,"SKU","Tuotenumero"))
             }
             OfficialBrand.KAHRS,OfficialBrand.KARELIA,OfficialBrand.TIMBERWISE->{
                 w=mm(field(d,"Leveys","Width"));l=mm(field(d,"Pituus","Length"))
@@ -101,11 +135,11 @@ object OfficialProductSource {
             }
         }
         if(page.brand.kind==CatalogKind.WALLPAPER){
-            val match=field(d,"Pattern match")?.lowercase(Locale.ROOT)
+            val match=field(d,"Pattern match","Kohdistus","Kuvion kohdistus","Kuvion sovitus")?.lowercase(Locale.ROOT)
             when(match){
-                "straight match","straight"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o="0" else r=""
-                "half drop","half-drop","half drop match","half-drop match"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else r=""
-                "free match","free","random match","no match"->{r="0";o="0"}
+                "straight match","straight","tasakohdistus"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o="0" else r=""
+                "half drop","half-drop","half drop match","half-drop match","vuorokohdistus"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else r=""
+                "free match","free","random match","no match","vapaa kohdistus","vapaakohdistus"->{r="0";o="0"}
                 else->{r="";o=""}
             }
         }
