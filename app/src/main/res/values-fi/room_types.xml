@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Huonetyyppi</string>
+    <string name="room_kitchen">Keittiö</string>
+    <string name="room_living">Huone</string>
+    <string name="room_corridor">Käytävä</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Kylpyhuone</string>
+    <string name="room_other">Muu</string>
+    <string name="room_waterproof">Vedeneristys</string>
+    <string name="room_wet_brand">Valitse valmistaja</string>
+    <string name="room_wet_note">Käytä yhtä yhteensopivaa järjestelmää. Tarkista alusta, pohjusteen menekki ja osat valmistajan ohjeesta.</string>
+    <string name="room_wet_measure">Syötä nauhan mitattu pituus, nurkkien määrä, putkien halkaisijat ja kaivon malli. Hinnat ovat valinnaisia.</string>
+    <string name="room_wet_conflict">Vedeneristys sisältyy tallennettuun laatoitusjärjestelmään. Poista ensin kyseinen laskelma kaksinkertaisen hankinnan estämiseksi.</string>
+</resources>

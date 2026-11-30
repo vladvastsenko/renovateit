@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Rumtype</string>
+    <string name="room_kitchen">Køkken</string>
+    <string name="room_living">Værelse</string>
+    <string name="room_corridor">Gang</string>
+    <string name="room_toilet">Toilet</string>
+    <string name="room_bathroom">Badeværelse</string>
+    <string name="room_other">Andet</string>
+    <string name="room_waterproof">Vandtætning</string>
+    <string name="room_wet_brand">Vælg producent</string>
+    <string name="room_wet_note">Brug ét kompatibelt system. Kontrollér underlag, primerforbrug og tilbehør efter producentens anvisninger.</string>
+    <string name="room_wet_measure">Indtast målt båndlængde, antal hjørner, rørdiametre og afløbsmodel. Priser er valgfrie.</string>
+    <string name="room_wet_conflict">Vandtætning indgår allerede i et gemt flisesystem. Fjern beregningen først for at undgå dobbeltindkøb.</string>
+</resources>

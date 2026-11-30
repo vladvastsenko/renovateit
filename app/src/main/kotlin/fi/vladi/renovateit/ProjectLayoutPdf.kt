@@ -64,6 +64,17 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
         }
         for(entry in room.calculations){
             when(entry.kind){
+                "waterproofing"->{
+                    val title=name+" · "+label(R.string.room_waterproof)
+                    val s=decode(title){WaterproofCodec.decode(entry.payload)}?:continue
+                    if(s.hash!=hash){warning(title,true);continue}
+                    val needs=decode(title){WaterproofEngine.calculate(plan,s)}?:continue
+                    textPages(title,listOf(s.brand+" · "+WetCatalogue.family(s.brand).name,
+                        s.surfaces.joinToString(", "){surface(it)},label(R.string.floor_area)+" / "+label(R.string.wall_area)+": "+area(WaterproofEngine.area(plan,s.surfaces).toDouble()),
+                        label(R.string.wet_audit_film)+": "+WetAudit.membraneThicknessMm(s.brand)+" mm",label(R.string.tile_reserve)+": "+n(s.reserve)+"%",
+                        label(R.string.room_wet_note))+
+                        needs.filter{it.count>0}.flatMap{listOf(it.name,n(it.required)+" "+wetUnit(it.product.unit)+" · "+it.count+" × "+n(it.pack)+" "+wetUnit(it.product.unit)+" · "+label(R.string.tile_total)+": "+n(it.cost))})
+                }
                 "flooring"->{
                     val title=name+" · "+label(R.string.flooring)
                     val s=decode(title){FloorSavedCodec.decode(entry.payload)}?:continue

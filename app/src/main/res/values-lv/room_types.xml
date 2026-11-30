@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Telpas tips</string>
+    <string name="room_kitchen">Virtuve</string>
+    <string name="room_living">Istaba</string>
+    <string name="room_corridor">Koridors</string>
+    <string name="room_toilet">Tualete</string>
+    <string name="room_bathroom">Vannas istaba</string>
+    <string name="room_other">Cita</string>
+    <string name="room_waterproof">Hidroizolācija</string>
+    <string name="room_wet_brand">Izvēlieties ražotāju</string>
+    <string name="room_wet_note">Izmantojiet vienu saderīgu sistēmu. Pārbaudiet pamatni, grunts patēriņu un piederumus pēc ražotāja norādēm.</string>
+    <string name="room_wet_measure">Ievadiet lentes garumu, stūru skaitu, cauruļu diametrus un trapa modeli. Cenas nav obligātas.</string>
+    <string name="room_wet_conflict">Hidroizolācija jau iekļauta saglabātā flīžu sistēmā. Dzēsiet aprēķinu, lai nepieļautu dubultu iegādi.</string>
+</resources>

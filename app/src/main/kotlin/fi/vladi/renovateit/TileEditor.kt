@@ -192,7 +192,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0;wetConflict=false
         scope.launch {
             try {
-                if(wetPlan!=null && repository.currentCalculations(id).filter{it.kind=="tiles" && it.surface!=surface}.any{entry->TileSavedCodec.decode(entry.payload).wet?.brand?.let{it!=wetPlan.brand}==true}){wetConflict=true;return@launch}
+                if(wetPlan!=null && repository.currentCalculations(id).any{entry->entry.kind=="waterproofing"||(entry.kind=="tiles"&&entry.surface!=surface&&TileSavedCodec.decode(entry.payload).wet?.brand?.let{it!=wetPlan.brand}==true)}){wetConflict=true;return@launch}
                 val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}

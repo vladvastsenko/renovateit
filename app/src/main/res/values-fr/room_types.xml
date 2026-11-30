@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Type de pièce</string>
+    <string name="room_kitchen">Cuisine</string>
+    <string name="room_living">Pièce</string>
+    <string name="room_corridor">Couloir</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Salle de bain</string>
+    <string name="room_other">Autre</string>
+    <string name="room_waterproof">Étanchéité</string>
+    <string name="room_wet_brand">Choisir le fabricant</string>
+    <string name="room_wet_note">Utilisez un seul système compatible. Vérifiez le support, la consommation de primaire et les accessoires selon le fabricant.</string>
+    <string name="room_wet_measure">Saisissez la longueur de bande, le nombre d’angles, les diamètres des tuyaux et le modèle de siphon. Prix facultatifs.</string>
+    <string name="room_wet_conflict">L’étanchéité est déjà incluse dans un système de carrelage enregistré. Supprimez ce calcul pour éviter un double achat.</string>
+</resources>

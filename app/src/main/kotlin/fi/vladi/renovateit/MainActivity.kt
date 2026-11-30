@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.renovateit.database.ProjectRepository
+import fi.vladi.renovateit.geometry.RoomKind
 import fi.vladi.renovateit.settings.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -311,6 +312,7 @@ private enum class Screen(val title: Int) {
     val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var adding by rememberSaveable { mutableStateOf(false) }
+    var newKind by rememberSaveable { mutableStateOf(RoomKind.OTHER.name) }
     var name by rememberSaveable { mutableStateOf("") }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var copying by rememberSaveable { mutableStateOf<String?>(null) }
@@ -321,7 +323,7 @@ private enum class Screen(val title: Int) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(projectName, style = MaterialTheme.typography.titleLarge) }
         item { Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))} }
-        item { Button(onClick = { name = ""; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
+        item { Button(onClick = { name = ""; newKind=RoomKind.OTHER.name; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
         if (rooms.isEmpty()) item { Text(stringResource(R.string.no_rooms)) }
         items(rooms, key = { it.id }) { room ->
             ElevatedCard(Modifier.fillMaxWidth()) {
@@ -338,9 +340,14 @@ private enum class Screen(val title: Int) {
         }
     }
     copying?.let { rid -> NameDialog(name,{name=it},{copying=null},{val n=name;copying=null;perform{if(asTemplate)repository.renameRoom(rid,n)else repository.duplicateRoom(rid,id,n)}}) }
-    if (adding) NameDialog(name, { name = it }, { adding = false }, {
-        val value = name.trim(); adding = false; perform { repository.addRoom(id, value) }
-    })
+    if(adding)AlertDialog(onDismissRequest={adding=false},title={Text(stringResource(R.string.new_room))},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            RoomKindDropdown(RoomKind.valueOf(newKind),true){kind,label->newKind=kind.name;name=if(kind==RoomKind.OTHER)"" else label}
+            OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},singleLine=true)
+        }
+    },confirmButton={TextButton(enabled=name.isNotBlank()&&name.trim().length<=120,onClick={
+        val value=name.trim();val kind=RoomKind.valueOf(newKind);adding=false;perform{repository.addRoom(id,value,kind)}
+    }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={adding=false}){Text(stringResource(R.string.cancel))}})
     deleting?.let { roomId -> DeleteDialog({ deleting = null }, { deleting = null; perform { repository.deleteRoom(roomId) } }) }
 }
 @Composable private fun NameDialog(value: String, onChange: (String) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) {

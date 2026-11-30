@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Tipo di stanza</string>
+    <string name="room_kitchen">Cucina</string>
+    <string name="room_living">Stanza</string>
+    <string name="room_corridor">Corridoio</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Bagno</string>
+    <string name="room_other">Altro</string>
+    <string name="room_waterproof">Impermeabilizzazione</string>
+    <string name="room_wet_brand">Scegli il produttore</string>
+    <string name="room_wet_note">Usa un unico sistema compatibile. Verifica supporto, consumo del primer e accessori secondo le istruzioni del produttore.</string>
+    <string name="room_wet_measure">Inserisci lunghezza del nastro, numero di angoli, diametri dei tubi e modello dello scarico. Prezzi facoltativi.</string>
+    <string name="room_wet_conflict">L’impermeabilizzazione è già inclusa nel sistema di piastrelle salvato. Elimina il calcolo per evitare doppi acquisti.</string>
+</resources>

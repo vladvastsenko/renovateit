@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Raumtyp</string>
+    <string name="room_kitchen">Küche</string>
+    <string name="room_living">Zimmer</string>
+    <string name="room_corridor">Flur</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Bad</string>
+    <string name="room_other">Sonstiges</string>
+    <string name="room_waterproof">Abdichtung</string>
+    <string name="room_wet_brand">Hersteller auswählen</string>
+    <string name="room_wet_note">Verwenden Sie ein kompatibles System. Prüfen Sie Untergrund, Grundierungsverbrauch und Zubehör nach Herstellerangaben.</string>
+    <string name="room_wet_measure">Geben Sie Bandlänge, Eckenzahl, Rohrdurchmesser und Ablaufmodell ein. Preise sind optional.</string>
+    <string name="room_wet_conflict">Die Abdichtung ist bereits im gespeicherten Fliesensystem enthalten. Entfernen Sie diese Berechnung, um Doppelkäufe zu vermeiden.</string>
+</resources>

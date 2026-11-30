@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Тип помещения</string>
+    <string name="room_kitchen">Кухня</string>
+    <string name="room_living">Комната</string>
+    <string name="room_corridor">Коридор</string>
+    <string name="room_toilet">Туалет</string>
+    <string name="room_bathroom">Ванная</string>
+    <string name="room_other">Другое</string>
+    <string name="room_waterproof">Гидроизоляция</string>
+    <string name="room_wet_brand">Выберите производителя</string>
+    <string name="room_wet_note">Используйте одну совместимую систему. Уточните основание, расход грунтовки и комплектующие по инструкции производителя.</string>
+    <string name="room_wet_measure">Введите измеренную длину ленты, количество углов, диаметры труб и модель трапа. Цены необязательны.</string>
+    <string name="room_wet_conflict">Гидроизоляция уже включена в сохранённую систему плитки. Сначала удалите этот расчёт, чтобы избежать двойной закупки.</string>
+</resources>

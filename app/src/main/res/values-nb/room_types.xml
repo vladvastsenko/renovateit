@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Romtype</string>
+    <string name="room_kitchen">Kjøkken</string>
+    <string name="room_living">Rom</string>
+    <string name="room_corridor">Gang</string>
+    <string name="room_toilet">Toalett</string>
+    <string name="room_bathroom">Bad</string>
+    <string name="room_other">Annet</string>
+    <string name="room_waterproof">Membran</string>
+    <string name="room_wet_brand">Velg produsent</string>
+    <string name="room_wet_note">Bruk ett kompatibelt system. Kontroller underlag, primerforbruk og tilbehør etter produsentens anvisninger.</string>
+    <string name="room_wet_measure">Angi målt båndlengde, antall hjørner, rørdiametre og slukmodell. Priser er valgfrie.</string>
+    <string name="room_wet_conflict">Membran inngår allerede i et lagret flissystem. Fjern beregningen først for å unngå dobbeltkjøp.</string>
+</resources>

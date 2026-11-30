@@ -49,7 +49,8 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
 @Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
     val scope=rememberCoroutineScope()
     val defaultProject=stringResource(R.string.repair_title)
-    val defaultRoom=stringResource(R.string.room_editor)
+    val defaultRoom=stringResource(R.string.room_other)
+    var roomKind by rememberSaveable{mutableStateOf(RoomKind.OTHER.name)}
     var projectName by rememberSaveable{mutableStateOf(defaultProject)}
     var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
     var raw by rememberSaveable{mutableStateOf("")}
@@ -79,6 +80,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     }
     DisposableEffect(Unit){onDispose{onBusy(false)}}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        RoomKindDropdown(RoomKind.valueOf(roomKind),!busy){kind,label->roomKind=kind.name;roomName=if(kind==RoomKind.OTHER)"" else label}
         Text(stringResource(R.string.repair_dimensions),style=MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.repair_verify))
         OutlinedButton(enabled=!busy,onClick={photoOpen=true}){Text(stringResource(R.string.photo_plan))}
@@ -103,7 +105,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         Button(enabled=!busy&&preview!=null&&projectName.isNotBlank()&&roomName.isNotBlank()&&projectName.trim().length<=120&&roomName.trim().length<=120,onClick={
             val next=preview?:return@Button
             busy=true;onBusy(true);failed=false
-            scope.launch{try{val (pid,rid)=repo.createWithPlan(projectName,roomName,next);done(pid,rid,projectName.trim(),roomName.trim())}
+            scope.launch{try{val (pid,rid)=repo.createWithPlan(projectName,roomName,next,RoomKind.valueOf(roomKind));done(pid,rid,projectName.trim(),roomName.trim())}
                 catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false;onBusy(false)}}
         },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_finishes))}
     }
@@ -116,9 +118,13 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var loaded by remember(roomId){mutableStateOf(false)}
     var failed by remember(roomId){mutableStateOf(false)}
     var selected by rememberSaveable(roomId){mutableIntStateOf(-1)}
+    var roomKind by remember(roomId){mutableStateOf(RoomKind.OTHER)}
+    var waterproofOpen by rememberSaveable(roomId){mutableStateOf(false)}
+    var wetBusy by remember{mutableStateOf(false)}
+    val scope=rememberCoroutineScope()
     var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
     LaunchedEffect(roomId){try{
-        plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId)
+        plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId);roomKind=repo.roomKind(roomId)
         if(selected>=0 && selected !in (plan?.vertices?.indices?:IntRange.EMPTY))selected=-1
         loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
@@ -128,8 +134,33 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         Text(name,style=MaterialTheme.typography.titleLarge)
         if(!loaded)CircularProgressIndicator()
         if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+        if(loaded)RoomKindDropdown(roomKind,!wetBusy){kind,_->scope.launch{try{repo.setRoomKind(roomId,kind);roomKind=kind}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}}
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
         if(p!=null){
+            val savedWet=recorded.firstOrNull{it.kind=="waterproofing"}
+            if(roomKind==RoomKind.BATHROOM||savedWet!=null){
+                val legacyWet=recorded.any{it.kind=="tiles"&&runCatching{TileSavedCodec.decode(it.payload).wet!=null}.getOrDefault(true)}
+                val wet=remember(savedWet){savedWet?.let{runCatching{fi.vladi.renovateit.tiles.WaterproofCodec.decode(it.payload)}.getOrNull()}}
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    Checkbox(checked=savedWet!=null,onCheckedChange={checked->
+                        if(checked)waterproofOpen=true
+                        else if(!wetBusy){wetBusy=true;scope.launch{try{repo.archiveCalculation(roomId,"waterproofing",-1);recorded=repo.currentCalculations(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{wetBusy=false}}}
+                    },enabled=!wetBusy&&(!legacyWet||savedWet!=null))
+                    Text(stringResource(R.string.room_waterproof))
+                }
+                if(legacyWet)Text(stringResource(R.string.room_wet_conflict),color=MaterialTheme.colorScheme.error)
+                if(savedWet!=null){
+                    wet?.let{Text(it.brand+" · "+fi.vladi.renovateit.tiles.WetCatalogue.family(it.brand).name)}
+                    if(wet?.hash!=TileSavedCodec.fingerprint(p))Text(stringResource(R.string.shop_stale),color=MaterialTheme.colorScheme.error)
+                    OutlinedButton(enabled=!wetBusy&&!legacyWet,onClick={waterproofOpen=true}){Text(stringResource(R.string.edit_plan))}
+                }
+                if(waterproofOpen&&!legacyWet)WaterproofDialog(p,wet,{waterproofOpen=false}){value->
+                    wetBusy=true;scope.launch{try{
+                        repo.saveRoomCalculation(roomId,"waterproofing",fi.vladi.renovateit.tiles.WaterproofCodec.encode(value))
+                        recorded=repo.currentCalculations(roomId);waterproofOpen=false
+                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{wetBusy=false}}
+                }
+            }
             Text(stringResource(R.string.repair_choose_surface))
             PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){selected=it}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -153,7 +184,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                     OutlinedButton(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 }
             }
-            Text(stringResource(R.string.repair_saved)+": "+recorded.size)
+            Text(stringResource(R.string.repair_saved)+": "+recorded.count{it.kind!="room_type"})
             Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
         }
         OutlinedButton(onClick=editPlan,enabled=loaded,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}

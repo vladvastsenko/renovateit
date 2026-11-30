@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Tipo de estancia</string>
+    <string name="room_kitchen">Cocina</string>
+    <string name="room_living">Habitación</string>
+    <string name="room_corridor">Pasillo</string>
+    <string name="room_toilet">Aseo</string>
+    <string name="room_bathroom">Baño</string>
+    <string name="room_other">Otro</string>
+    <string name="room_waterproof">Impermeabilización</string>
+    <string name="room_wet_brand">Elegir fabricante</string>
+    <string name="room_wet_note">Utiliza un único sistema compatible. Verifica el soporte, consumo de imprimación y accesorios según el fabricante.</string>
+    <string name="room_wet_measure">Introduce longitud de cinta, número de esquinas, diámetros de tuberías y modelo de desagüe. Precios opcionales.</string>
+    <string name="room_wet_conflict">La impermeabilización ya está incluida en un sistema de baldosas guardado. Elimina ese cálculo para evitar compras dobles.</string>
+</resources>

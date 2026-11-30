@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Room type</string>
+    <string name="room_kitchen">Kitchen</string>
+    <string name="room_living">Room</string>
+    <string name="room_corridor">Corridor</string>
+    <string name="room_toilet">Toilet</string>
+    <string name="room_bathroom">Bathroom</string>
+    <string name="room_other">Other</string>
+    <string name="room_waterproof">Waterproofing</string>
+    <string name="room_wet_brand">Choose manufacturer</string>
+    <string name="room_wet_note">Use one complete compatible system. Confirm substrate, primer consumption and actual fittings against manufacturer instructions.</string>
+    <string name="room_wet_measure">Enter measured tape length, corner counts, pipe diameters and drain model. Prices are optional.</string>
+    <string name="room_wet_conflict">Waterproofing is already included in a saved tile system. Remove that calculation first to avoid duplicate purchases.</string>
+</resources>

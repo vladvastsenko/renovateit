@@ -1,0 +1,14 @@
+<resources>
+    <string name="room_type">Patalpos tipas</string>
+    <string name="room_kitchen">Virtuvė</string>
+    <string name="room_living">Kambarys</string>
+    <string name="room_corridor">Koridorius</string>
+    <string name="room_toilet">Tualetas</string>
+    <string name="room_bathroom">Vonios kambarys</string>
+    <string name="room_other">Kita</string>
+    <string name="room_waterproof">Hidroizoliacija</string>
+    <string name="room_wet_brand">Pasirinkite gamintoją</string>
+    <string name="room_wet_note">Naudokite vieną suderinamą sistemą. Patikrinkite pagrindą, grunto sąnaudas ir priedus pagal gamintojo instrukcijas.</string>
+    <string name="room_wet_measure">Įveskite juostos ilgį, kampų skaičių, vamzdžių skersmenis ir trapo modelį. Kainos neprivalomos.</string>
+    <string name="room_wet_conflict">Hidroizoliacija jau įtraukta į išsaugotą plytelių sistemą. Pašalinkite skaičiavimą, kad nepirktumėte dukart.</string>
+</resources>

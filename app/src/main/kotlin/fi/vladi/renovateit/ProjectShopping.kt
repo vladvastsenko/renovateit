@@ -52,11 +52,11 @@ private fun issue(i:Issue)=when(i){
     fun run(action:suspend ()->Unit){
         if(busy)return
         busy=true
-        scope.launch{try{action();current=repo.currentCalculations(roomId);entries=repo.history(roomId)}
+        scope.launch{try{action();current=repo.currentCalculations(roomId).filter{it.kind!="room_type"};entries=repo.history(roomId).filter{it.kind!="room_type"}}
             catch(e:CancellationException){throw e}catch(_:Exception){onError()}finally{busy=false}}
     }
     @Composable fun label(v:CalculationHistoryEntity):String{
-        val id=when(v.kind){"tiles"->R.string.tiles;"flooring"->R.string.flooring;"wallpaper"->R.string.wallpaper;"painting"->R.string.paint;else->R.string.calculators}
+        val id=when(v.kind){"tiles"->R.string.tiles;"flooring"->R.string.flooring;"wallpaper"->R.string.wallpaper;"painting"->R.string.paint;"waterproofing"->R.string.room_waterproof;else->R.string.calculators}
         return stringResource(id)+(if(v.kind=="tiles")" · "+if(v.surface<0)stringResource(R.string.tile_floor)else stringResource(R.string.tile_wall,v.surface+1)else "")
     }
     TextButton(onClick={run{}},enabled=!busy){Text(stringResource(R.string.shop_history))}
