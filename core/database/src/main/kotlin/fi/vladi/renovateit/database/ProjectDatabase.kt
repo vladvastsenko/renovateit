@@ -67,6 +67,19 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
         else saveRoomCalculation(RoomCalculationEntity(roomId,kind,payload))
         pruneHistory(roomId,kind,surface)
     }
+    @Query("DELETE FROM tile_calculations WHERE roomId=:roomId AND surface=:surface") suspend fun deleteTile(roomId:String,surface:Int):Int
+    @Query("DELETE FROM room_calculations WHERE roomId=:roomId AND kind=:kind") suspend fun deleteCalculation(roomId:String,kind:String):Int
+    @Transaction suspend fun archiveCalculation(roomId:String,kind:String,surface:Int,now:Long){
+        val old=if(kind=="tiles")tileCalculation(roomId,surface)else roomCalculation(roomId,kind)
+        if(old==null)return
+        insertHistory(CalculationHistoryEntity(UUID.randomUUID().toString(),roomId,kind,surface,old,now))
+        if(kind=="tiles")deleteTile(roomId,surface)else deleteCalculation(roomId,kind)
+        pruneHistory(roomId,kind,surface)
+    }
+    @Transaction suspend fun currentCalculations(roomId:String):List<CalculationHistoryEntity>{
+        return tileList(roomId).map{CalculationHistoryEntity("",roomId,"tiles",it.surface,it.payload,0)}+
+            calculationList(roomId).map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
+    }
     @Transaction suspend fun restoreHistory(id:String){
         val entry=requireNotNull(historyEntry(id))
         recordCalculation(entry.roomId,entry.kind,entry.surface,entry.payload,System.currentTimeMillis())
@@ -170,6 +183,11 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun saveShopping(id:String,payload:String){
         require(payload.length in 1..1_000_000)
         dao.upsertShopping(ProjectShoppingEntity(id,payload))
+    }
+    suspend fun currentCalculations(roomId:String)=dao.currentCalculations(roomId)
+    suspend fun archiveCalculation(roomId:String,kind:String,surface:Int){
+        require(kind in setOf("tiles","flooring","wallpaper","painting") && surface in -1..127)
+        dao.archiveCalculation(roomId,kind,surface,System.currentTimeMillis())
     }
     suspend fun history(roomId:String)=dao.history(roomId)
     suspend fun restoreHistory(id:String)=dao.restoreHistory(id)

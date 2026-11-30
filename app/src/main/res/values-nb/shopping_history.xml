@@ -1,0 +1,6 @@
+<resources>
+    <string name="shop_current">Aktuelle beregninger</string>
+    <string name="shop_archive_note">Fjerne aktiv beregning? Parametrene blir i historikken.</string>
+    <string name="shop_restore_note">Gjenopprette parametere? Nåværende beregning arkiveres.</string>
+    <string name="shop_overlap">Flere belegg på samme flate; kontroller behovet.</string>
+</resources>

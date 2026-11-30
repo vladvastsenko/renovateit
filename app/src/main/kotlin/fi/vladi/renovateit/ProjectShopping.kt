@@ -33,7 +33,7 @@ private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
 private fun parse(v:String)=BigDecimal(v.trim().replace(',','.'))
 private fun issue(i:Issue)=when(i){
     Issue.STALE->R.string.shop_stale;Issue.INVALID->R.string.shop_invalid;Issue.LOCAL_REMNANTS->R.string.shop_remnants
-    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations
+    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations;Issue.OVERLAP->R.string.shop_overlap
 }
 @Composable internal fun ShoppingProjects(repo:ProjectRepository,open:(String,String)->Unit){
     val projects by repo.projects.collectAsStateWithLifecycle(initialValue=emptyList())
@@ -45,21 +45,45 @@ private fun issue(i:Issue)=when(i){
 @Composable internal fun HistoryButton(repo:ProjectRepository,roomId:String,onError:()->Unit){
     val scope=rememberCoroutineScope()
     var entries by remember{mutableStateOf<List<CalculationHistoryEntity>?>(null)}
-    fun load(){scope.launch{try{entries=repo.history(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){onError()}}}
-    TextButton(onClick={load()}){Text(stringResource(R.string.shop_history))}
+    var current by remember{mutableStateOf<List<CalculationHistoryEntity>>(emptyList())}
+    var pending by remember{mutableStateOf<CalculationHistoryEntity?>(null)}
+    var busy by remember{mutableStateOf(false)}
+    fun run(action:suspend ()->Unit){
+        if(busy)return
+        busy=true
+        scope.launch{try{action();current=repo.currentCalculations(roomId);entries=repo.history(roomId)}
+            catch(e:CancellationException){throw e}catch(_:Exception){onError()}finally{busy=false}}
+    }
+    @Composable fun label(v:CalculationHistoryEntity):String{
+        val id=when(v.kind){"tiles"->R.string.tiles;"flooring"->R.string.flooring;"wallpaper"->R.string.wallpaper;"painting"->R.string.paint;else->R.string.calculators}
+        return stringResource(id)+(if(v.kind=="tiles")" · "+if(v.surface<0)stringResource(R.string.tile_floor)else stringResource(R.string.tile_wall,v.surface+1)else "")
+    }
+    TextButton(onClick={run{}},enabled=!busy){Text(stringResource(R.string.shop_history))}
     entries?.let{values->
-        AlertDialog(onDismissRequest={entries=null},title={Text(stringResource(R.string.shop_history))},text={
+        AlertDialog(onDismissRequest={if(!busy)entries=null},title={Text(stringResource(R.string.shop_history))},text={
             Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
+                Text(stringResource(R.string.shop_current),style=MaterialTheme.typography.titleMedium)
+                if(current.isEmpty())Text(stringResource(R.string.shop_empty))
+                for(v in current){
+                    Text(label(v))
+                    TextButton(enabled=!busy,onClick={pending=v}){Text(stringResource(R.string.delete))}
+                }
+                HorizontalDivider()
+                Text(stringResource(R.string.shop_history),style=MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.shop_history_note))
                 if(values.isEmpty())Text(stringResource(R.string.shop_empty))
                 for(v in values){
-                    val label=when(v.kind){"tiles"->R.string.tiles;"flooring"->R.string.flooring;"wallpaper"->R.string.wallpaper;"painting"->R.string.paint;else->R.string.calculators}
-                    Text(stringResource(label)+" · "+DateFormat.getDateTimeInstance().format(java.util.Date(v.savedAt)))
-                    TextButton(onClick={scope.launch{try{repo.restoreHistory(v.id);entries=repo.history(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){onError()}}}){Text(stringResource(R.string.tile_restore_saved))}
+                    Text(label(v)+" · "+DateFormat.getDateTimeInstance().format(java.util.Date(v.savedAt)))
+                    TextButton(enabled=!busy,onClick={pending=v}){Text(stringResource(R.string.tile_restore_saved))}
                     HorizontalDivider()
                 }
             }
-        },confirmButton={TextButton(onClick={entries=null}){Text(stringResource(R.string.back))}})
+        },confirmButton={TextButton(enabled=!busy,onClick={entries=null}){Text(stringResource(R.string.back))}})
+    }
+    pending?.let{v->
+        AlertDialog(onDismissRequest={pending=null},title={Text(label(v))},text={Text(stringResource(if(v.id.isEmpty())R.string.shop_archive_note else R.string.shop_restore_note))},
+            confirmButton={TextButton(onClick={pending=null;run{if(v.id.isEmpty())repo.archiveCalculation(roomId,v.kind,v.surface)else repo.restoreHistory(v.id)}}){Text(stringResource(if(v.id.isEmpty())R.string.delete else R.string.tile_restore_saved))}},
+            dismissButton={TextButton(onClick={pending=null}){Text(stringResource(R.string.cancel))}})
     }
 }
 @Composable internal fun ProjectShopping(repo:ProjectRepository,projectId:String){
@@ -131,7 +155,7 @@ private fun issue(i:Issue)=when(i){
         if(uri==null||r==null||p==null)return
         scope.launch{try{withContext(Dispatchers.IO){
             context.contentResolver.openOutputStream(uri)?.use{out->
-                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(listOf(header)+csvRows+warnings.map{listOf(warningLabel,it)})).toByteArray(Charsets.UTF_8))}
+                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(listOf(header)+csvRows+listOf(listOf(totalLabel,num(r.total)),listOf(remainingLabel,num(r.remainingCost)))+warnings.map{listOf(warningLabel,it)})).toByteArray(Charsets.UTF_8))}
                 else{
                     val doc=PdfDocument()
                     try{

@@ -1,0 +1,6 @@
+<resources>
+    <string name="shop_current">Текущие расчёты</string>
+    <string name="shop_archive_note">Удалить из активных расчётов проекта? Параметры останутся в истории.</string>
+    <string name="shop_restore_note">Восстановить эти параметры? Текущий расчёт будет сохранён в истории.</string>
+    <string name="shop_overlap">Несколько покрытий на одной поверхности; проверьте, все ли они нужны.</string>
+</resources>

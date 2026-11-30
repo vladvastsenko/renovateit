@@ -59,7 +59,7 @@ class ShoppingTest {
         val result=DemandEngine.collect(listOf(SourceRoom("r","Kitchen",raw,records)))
         assertEquals(8,result.demands.size)
         assertEquals(setOf(Material.TILE,Material.BOARD,Material.UNDERLAY,Material.SKIRTING,Material.PAPER,Material.GLUE,Material.PAINT,Material.PRIMER),result.demands.map{it.material}.toSet())
-        assertEquals(listOf(Issue.LOCAL_REMNANTS),result.warnings.map{it.issue})
+        assertEquals(setOf(Issue.LOCAL_REMNANTS,Issue.OVERLAP),result.warnings.map{it.issue}.toSet())
         assertEquals(0,b("1").compareTo(result.demands.first{it.material==Material.PAPER}.need))
         assertTrue(ShoppingEngine.calculate(result,ShoppingState()).total.signum()>0)
     }

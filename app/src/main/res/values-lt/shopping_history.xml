@@ -1,0 +1,6 @@
+<resources>
+    <string name="shop_current">Dabartiniai skaičiavimai</string>
+    <string name="shop_archive_note">Pašalinti aktyvų skaičiavimą? Parametrai liks istorijoje.</string>
+    <string name="shop_restore_note">Atkurti parametrus? Dabartinis skaičiavimas bus archyvuotas.</string>
+    <string name="shop_overlap">Kelios dangos ant vieno paviršiaus; patikrinkite poreikį.</string>
+</resources>

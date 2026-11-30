@@ -11,7 +11,7 @@ import java.security.MessageDigest
 
 enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA }
 enum class Measure { PIECE, M2, KG, L }
-enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS }
+enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP }
 data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
     val id get()="$roomId/$kind/$surface"
 }
@@ -53,6 +53,8 @@ object DemandEngine {
         val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>()
         for(room in rooms){
             if(room.calculations.isEmpty())warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
+            val active=mutableSetOf<Int>();var overlap=false
+            fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
             try{
@@ -74,6 +76,7 @@ object DemandEngine {
                             if(g.area>0){
                                 val r=TileEngine.layout(g,s,v.placement)
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
+                                register(listOf(if(c.surface==-1)-2 else c.surface))
                             }
                         }
                         "flooring"->{
@@ -83,6 +86,7 @@ object DemandEngine {
                             add(Material.BOARD,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}")
                             if(s.underlayPackM2.signum()>0)add(Material.UNDERLAY,Measure.M2,reserved(bd(r.underlayM2),s.reserve),s.underlayPackM2,s.underlayPrice,"underlay")
                             if(s.skirtingLength>0)add(Material.SKIRTING,Measure.PIECE,reserved(bd(r.skirtingCuts.maxOfOrNull{it.stock}?:0),s.reserve),BigDecimal.ONE,s.skirtingPrice,s.skirtingLength.toString())
+                            register(listOf(-2))
                         }
                         "wallpaper"->{
                             val v=PaperSavedCodec.decode(c.payload)
@@ -94,6 +98,7 @@ object DemandEngine {
                             val r=WallpaperEngine.calculate(p,s,v.walls)
                             add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}")
                             if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue")
+                            register(v.walls)
                         }
                         "painting"->{
                             val v=PaintSavedCodec.decode(c.payload)
@@ -105,12 +110,14 @@ object DemandEngine {
                                 if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i/"+revision,revision,room.name,type,a.name,Measure.L,m.requiredL,
                                     a.cans.map{Pack(BigDecimal.valueOf(it.ml,3),it.price)}.sortedBy{it.size},"${a.rgb}",a.goal))
                             }
+                            register(v.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{it.surfaces})
                         }
                         else->warnings.add(Warning(c.id,Issue.UNKNOWN))
                     }
                 }catch(e:Exception){while(demands.size>start)demands.removeAt(demands.lastIndex);throw e}
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
+            if(overlap)warnings.add(Warning(room.id,Issue.OVERLAP))
         }
         return SourceResult(demands,warnings)
     }
