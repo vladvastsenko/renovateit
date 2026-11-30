@@ -74,6 +74,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     val rollLabel=stringResource(R.string.paper_roll)
     val stripLabel=stringResource(R.string.paper_strip)
     val wallLabel=stringResource(R.string.tile_wall,1).substringBeforeLast('1').trim()
+    val acrossLabel=stringResource(R.string.paper_across)
     val phaseLabel=stringResource(R.string.paper_phase)
     val remainingLabel=stringResource(R.string.paper_remaining)
     val existingLabel=stringResource(R.string.paper_existing)
@@ -121,7 +122,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                             val lines=result.rolls.flatMap{roll->
                                 listOf(rollLabel+" #"+roll.id+" ("+(if(roll.existing)existingLabel else newLabel)+") · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel)+
                                     roll.cuts.map{c->val p=result.pieces[c.piece-1]
-                                        "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
+                                        "#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" · "+acrossLabel+" "+dim(p.sourceAcross,units)+"+"+dim(p.visibleWidth,units)+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑")
                                     }
                             }
                             for(group in lines.chunked(perPage)){
@@ -185,7 +186,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
             try{val s=replacement?:spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
                 val walls=if(roomId==null)listOf(0)else selected.sorted()
                 variants=runInterruptible(Dispatchers.Default){if(compare)WallpaperEngine.compare(p,s,walls)else listOf(WallpaperEngine.calculate(p,s,walls))}
-                index=0;wallIndex=0;params=false
+                index=0;wallIndex=if(replacement!=null)wallIndex.coerceIn(0,variants.first().walls.lastIndex) else 0;params=false
                 if(replacement!=null)apply(s)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
@@ -268,7 +269,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
             for(roll in r.rolls){
                 item{Text(rollLabel+" #"+roll.id+" ("+(if(roll.existing)existingLabel else newLabel)+") · "+remainingLabel+": "+dim(roll.remaining,units)+" "+unitLabel,style=MaterialTheme.typography.titleMedium)}
                 items(roll.cuts.size){i->val c=roll.cuts[i];val p=r.pieces[c.piece-1]
-                    Text("#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" "+unitLabel+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑"))
+                    Text("#"+p.id+" · "+wallLabel+" "+(p.wall+1)+" / "+stripLabel+" "+p.strip+" · "+dim(c.start,units)+"–"+dim(c.end,units)+" ("+dim(c.end-c.start,units)+")"+" "+unitLabel+" · "+acrossLabel+" "+dim(p.sourceAcross,units)+"+"+dim(p.visibleWidth,units)+" · "+phaseLabel+" "+dim(c.phase,units)+" · "+skipLabel+" "+dim(c.skipped,units)+(if(p.reversed)" ↓" else " ↑"))
                 }
             }
         }

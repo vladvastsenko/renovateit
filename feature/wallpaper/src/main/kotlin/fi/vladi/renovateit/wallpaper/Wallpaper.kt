@@ -37,7 +37,8 @@ data class PaperPoint(val x:Double,val y:Double)
 data class PaperShape(val shell:List<PaperPoint>,val holes:List<List<PaperPoint>>)
 data class PaperWall(val index:Int,val width:Long,val height:Long,val shapes:List<PaperShape>)
 data class PaperPiece(val id:Int,val wall:Int,val strip:Int,val top:Long,val bottom:Long,
-    val cutLength:Long,val phase:Long,val reversed:Boolean,val shapes:List<PaperShape>,val areaM2:Double)
+    val cutLength:Long,val phase:Long,val reversed:Boolean,val shapes:List<PaperShape>,val areaM2:Double,
+    val sourceAcross:Long=0,val visibleWidth:Long=0)
 data class RollCut(val piece:Int,val roll:Int,val start:Long,val end:Long,val skipped:Long,val phase:Long)
 data class PaperRoll(val id:Int,val cuts:List<RollCut>,val remaining:Long,val capacity:Long,val startPhase:Long,val existing:Boolean)
 data class PaperResult(val spec:PaperSpec,val walls:List<PaperWall>,val pieces:List<PaperPiece>,
@@ -129,8 +130,12 @@ object WallpaperEngine {
                     val cut=bottom-top+s.topTrim+s.bottomTrim
                     val phase=Math.floorMod(s.firstPhase+shift+top-s.topTrim,s.period)
                     require(pieces.size<10000)
-                    pieces.add(PaperPiece(pieces.size+1,edge,strip,top,bottom,cut,phase,s.reverse && strip%2==0,
-                        group.map(::shape),group.sumOf{it.area}/1e12))
+                    val reversed=s.reverse && strip%2==0
+                    val left=floor(group.minOf{it.envelopeInternal.minX}-x).toLong().coerceIn(0,s.width)
+                    val right=ceil(group.maxOf{it.envelopeInternal.maxX}-x).toLong().coerceIn(left,s.width)
+                    val across=if(reversed)s.width-right else left
+                    pieces.add(PaperPiece(pieces.size+1,edge,strip,top,bottom,cut,phase,reversed,
+                        group.map(::shape),group.sumOf{it.area}/1e12,across,right-left))
                 }
             }
         }

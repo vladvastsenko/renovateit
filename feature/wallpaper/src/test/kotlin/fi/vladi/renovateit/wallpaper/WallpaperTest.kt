@@ -101,4 +101,41 @@ class WallpaperTest {
         val v=SavedPaper(s.copy(existing=listOf(ExistingRoll(m,0))),listOf(0),PaperSavedCodec.fingerprint(p))
         assertEquals(v,PaperSavedCodec.decode(PaperSavedCodec.encode(v)))
     }
+    @Test fun edgeStripWidthAndReverseOrientation() {
+        val plan=RoomPlan.rectangle(750_000,m,2_500_000)
+        val r=WallpaperEngine.calculate(plan,s.copy(reverse=true),listOf(0))
+        assertEquals(2,r.pieces.size)
+        assertEquals(500_000L,r.pieces[0].visibleWidth)
+        assertEquals(250_000L,r.pieces[1].visibleWidth)
+        assertEquals(250_000L,r.pieces[1].sourceAcross)
+        assertTrue(r.pieces[1].reversed)
+        val normal=WallpaperEngine.calculate(plan,s,listOf(0))
+        assertEquals(0L,normal.pieces[1].sourceAcross)
+    }
+    @Test fun randomizedLayoutsConserveAreaLengthAndPhase() {
+        val random=java.util.Random(51)
+        for(i in 0 until 24) {
+            val width=1_000_000L+random.nextInt(2_000_000)
+            val plan=RoomPlan.rectangle(width,m,2_500_000).copy(openings=listOf(
+                Opening(0,100_000,600_000,500_000,900_000,OpeningKind.WINDOW)))
+            val spec=s.copy(match=Match.OFFSET,repeat=640_000,offset=320_000,rollPhase=random.nextInt(640_000).toLong(),
+                horizontalShift=random.nextInt(500_000).toLong(),existing=listOf(ExistingRoll(2_000_000,random.nextInt(640_000).toLong())))
+            val result=WallpaperEngine.calculate(plan,spec,listOf(0))
+            assertEquals(width*2_500_000.0/1e12-0.54,result.netM2,1e-8)
+            assertEquals(result.netM2,result.pieces.sumOf{it.areaM2},1e-8)
+            assertEquals(result.pieces.size,result.rolls.flatMap{it.cuts}.map{it.piece}.distinct().size)
+            for(roll in result.rolls) {
+                var end=0L
+                for(c in roll.cuts) {
+                    assertTrue(c.start>=end && c.end<=roll.capacity)
+                    assertEquals(Math.floorMod(roll.startPhase+c.start,spec.period),c.phase)
+                    val piece=result.pieces[c.piece-1]
+                    assertEquals(piece.cutLength,c.end-c.start)
+                    assertTrue(piece.sourceAcross>=0 && piece.sourceAcross+piece.visibleWidth<=spec.width)
+                    end=c.end
+                }
+                assertEquals(roll.capacity,end+roll.remaining)
+            }
+        }
+    }
 }
