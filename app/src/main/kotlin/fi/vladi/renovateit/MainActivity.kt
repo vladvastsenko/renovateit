@@ -1,0 +1,243 @@
+package fi.vladi.renovateit
+
+import android.content.res.Configuration
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fi.vladi.renovateit.database.ProjectRepository
+import fi.vladi.renovateit.settings.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val app = application as RenovateApplication
+        setContent {
+            val settings by app.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            val host = LocalContext.current
+            val configuration = LocalConfiguration.current
+            val language = settings?.language ?: "en"
+            val localized = remember(host, configuration, language) {
+                host.createConfigurationContext(Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) })
+            }
+            CompositionLocalProvider(LocalContext provides localized,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalResources provides localized.resources) {
+                MaterialTheme(colorScheme = lightColorScheme()) {
+                    Surface(Modifier.fillMaxSize()) {
+                        val current = settings
+                        if (current == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        } else RenovateScreen(current, app.settings, app.projects)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class Screen(val title: Int) {
+    HOME(R.string.app_name), QUICK(R.string.quick), PROJECTS(R.string.projects),
+    LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
+    SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
+    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun RenovateScreen(settings: UserSettings, preferences: SettingsRepository, repository: ProjectRepository) {
+    var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedName by rememberSaveable { mutableStateOf("") }
+    var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
+    val page = Screen.valueOf(screen)
+    val scope = rememberCoroutineScope()
+    var error by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val failure = stringResource(R.string.operation_failed)
+    LaunchedEffect(error, failure) {
+        if (error) { snackbar.showSnackbar(failure); error = false }
+    }
+    fun perform(action: suspend () -> Unit) {
+        scope.launch { try { action() } catch (e: CancellationException) { throw e } catch (_: Exception) { error = true } }
+    }
+    fun open(target: Screen) { screen = target.name }
+    fun back() {
+        when (page) {
+            Screen.ROOMS -> open(Screen.PROJECTS)
+            Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT -> open(Screen.valueOf(origin))
+            else -> open(Screen.HOME)
+        }
+    }
+    BackHandler(enabled = settings.chosen && page != Screen.HOME) { back() }
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
+                navigationIcon = {
+                    if (settings.chosen && page != Screen.HOME) TextButton(onClick = { back() }) {
+                        Text(stringResource(R.string.back))
+                    }
+                })
+        }
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            if (!settings.chosen) {
+                LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
+            } else when (page) {
+                Screen.HOME -> Menu(listOf(Screen.QUICK, Screen.PROJECTS, Screen.LAYOUTS, Screen.CALCULATORS,
+                    Screen.SHOPPING, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
+                Screen.QUICK, Screen.CALCULATORS, Screen.LAYOUTS -> Menu(
+                    if (page == Screen.LAYOUTS) listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER)
+                    else listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT)
+                ) { origin = page.name; open(it) }
+                Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge) }
+                    items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = settings.language == tag, onClick = { perform { preferences.chooseLanguage(tag) } })
+                            Text(name)
+                        }
+                    }
+                    item { HorizontalDivider(); Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
+                    items(UnitSystem.entries) { unit ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = settings.units == unit, onClick = { perform { preferences.setUnits(unit) } })
+                            Text(stringResource(if (unit == UnitSystem.METRIC) R.string.metric else R.string.imperial))
+                        }
+                    }
+                }
+                Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
+                    selectedProject = id; selectedName = name; open(Screen.ROOMS)
+                }, onError = { error = true })
+                Screen.ROOMS -> {
+                    val id = selectedProject
+                    if (id != null) Rooms(repository, id, selectedName, onError = { error = true })
+                    else Text(stringResource(R.string.operation_failed))
+                }
+                Screen.MANUAL -> Text(stringResource(R.string.manual_body), Modifier.padding(24.dp))
+                else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
+            }
+        }
+    }
+}
+
+@Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
+    var language by rememberSaveable { mutableStateOf(selected) }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        LazyColumn(Modifier.weight(1f)) {
+            items(SettingsRepository.languages.entries.toList(), key = { it.key }) { (tag, name) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = tag == language, onClick = { language = tag })
+                    Text(name)
+                }
+            }
+        }
+        Button(onClick = { onSelect(language) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_label)) }
+    }
+}
+@Composable private fun Menu(entries: List<Screen>, onSelect: (Screen) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(entries, key = { it.name }) { item ->
+            ElevatedCard(onClick = { onSelect(item) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(item.title), Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
+}
+@Composable private fun Projects(repository: ProjectRepository, onOpen: (String, String) -> Unit, onError: () -> Unit) {
+    val projects by repository.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    fun perform(action: suspend () -> Unit) {
+        scope.launch { try { action() } catch (e: CancellationException) { throw e } catch (_: Exception) { onError() } }
+    }
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Button(onClick = { name = ""; editing = "" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_project)) } }
+        if (projects.isEmpty()) item { Text(stringResource(R.string.no_projects)) }
+        items(projects, key = { it.id }) { project ->
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    TextButton(onClick = { onOpen(project.id, project.name) }) {
+                        Text(project.name, style = MaterialTheme.typography.titleLarge)
+                    }
+                    Row {
+                        TextButton(onClick = { name = project.name; editing = project.id }) { Text(stringResource(R.string.rename)) }
+                        TextButton(onClick = { deleting = project.id }) { Text(stringResource(R.string.delete)) }
+                    }
+                }
+            }
+        }
+    }
+    editing?.let { id ->
+        NameDialog(name, { name = it }, { editing = null }, {
+            val value = name.trim()
+            editing = null
+            perform { if (id.isEmpty()) repository.create(value) else repository.rename(id, value) }
+        })
+    }
+    deleting?.let { id ->
+        DeleteDialog({ deleting = null }, { deleting = null; perform { repository.delete(id) } })
+    }
+}
+@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onError: () -> Unit) {
+    val flow = remember(id) { repository.rooms(id) }
+    val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    fun perform(action: suspend () -> Unit) {
+        scope.launch { try { action() } catch (e: CancellationException) { throw e } catch (_: Exception) { onError() } }
+    }
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Text(projectName, style = MaterialTheme.typography.titleLarge) }
+        item { Button(onClick = { name = ""; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
+        if (rooms.isEmpty()) item { Text(stringResource(R.string.no_rooms)) }
+        items(rooms, key = { it.id }) { room ->
+            ElevatedCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(room.name, Modifier.weight(1f))
+                    TextButton(onClick = { deleting = room.id }) { Text(stringResource(R.string.delete)) }
+                }
+            }
+        }
+    }
+    if (adding) NameDialog(name, { name = it }, { adding = false }, {
+        val value = name.trim(); adding = false; perform { repository.addRoom(id, value) }
+    })
+    deleting?.let { roomId -> DeleteDialog({ deleting = null }, { deleting = null; perform { repository.deleteRoom(roomId) } }) }
+}
+@Composable private fun NameDialog(value: String, onChange: (String) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.name)) },
+        text = { OutlinedTextField(value, onChange, singleLine = true, label = { Text(stringResource(R.string.name)) }) },
+        confirmButton = { TextButton(onClick = onSave, enabled = value.isNotBlank() && value.trim().length <= 120) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+}
+@Composable private fun DeleteDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.delete)) },
+        text = { Text(stringResource(R.string.delete_confirm)) },
+        confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Quick calculation</string>
+    <string name="projects">My projects</string>
+    <string name="layouts">Material layouts</string>
+    <string name="calculators">Calculators</string>
+    <string name="shopping">Shopping list</string>
+    <string name="settings">Settings</string>
+    <string name="manual">User guide</string>
+    <string name="tiles">Tiles</string>
+    <string name="flooring">Flooring</string>
+    <string name="wallpaper">Wallpaper</string>
+    <string name="paint">Paint and primer</string>
+    <string name="rooms">Rooms</string>
+    <string name="choose_language">Choose language</string>
+    <string name="continue_label">Continue</string>
+    <string name="back">Back</string>
+    <string name="coming_soon">This feature is not available in this development version.</string>
+    <string name="units">Units</string>
+    <string name="metric">Metric</string>
+    <string name="imperial">Imperial</string>
+    <string name="new_project">New project</string>
+    <string name="no_projects">No projects yet</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_confirm">Delete this item and its associated data?</string>
+    <string name="new_room">New room</string>
+    <string name="no_rooms">No rooms yet</string>
+    <string name="operation_failed">Could not complete the operation.</string>
+    <string name="manual_body">Create a project and add rooms. Choose your language and units in Settings. Calculation modules will be added in later versions.</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Kiirarvutus</string>
+    <string name="projects">Minu projektid</string>
+    <string name="layouts">Materjalide paigutus</string>
+    <string name="calculators">Kalkulaatorid</string>
+    <string name="shopping">Ostunimekiri</string>
+    <string name="settings">Seaded</string>
+    <string name="manual">Kasutusjuhend</string>
+    <string name="tiles">Plaadid</string>
+    <string name="flooring">Põrandakatted</string>
+    <string name="wallpaper">Tapeet</string>
+    <string name="paint">Värv ja krunt</string>
+    <string name="rooms">Ruumid</string>
+    <string name="choose_language">Vali keel</string>
+    <string name="continue_label">Jätka</string>
+    <string name="back">Tagasi</string>
+    <string name="coming_soon">See funktsioon ei ole arendusversioonis veel saadaval.</string>
+    <string name="units">Mõõtühikud</string>
+    <string name="metric">Meetermõõdustik</string>
+    <string name="imperial">Inglise mõõdustik</string>
+    <string name="new_project">Uus projekt</string>
+    <string name="no_projects">Projekte veel pole</string>
+    <string name="rename">Nimeta ümber</string>
+    <string name="delete">Kustuta</string>
+    <string name="name">Nimi</string>
+    <string name="save">Salvesta</string>
+    <string name="cancel">Loobu</string>
+    <string name="delete_confirm">Kas kustutada üksus ja seotud andmed?</string>
+    <string name="new_room">Uus ruum</string>
+    <string name="no_rooms">Ruume veel pole</string>
+    <string name="operation_failed">Toiming ebaõnnestus.</string>
+    <string name="manual_body">Loo projekt ja lisa ruumid. Vali seadetes keel ja mõõtühikud. Arvutusmoodulid lisatakse hiljem.</string>
+</resources>

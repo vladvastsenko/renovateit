@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Ātrais aprēķins</string>
+    <string name="projects">Mani projekti</string>
+    <string name="layouts">Materiālu izkārtojums</string>
+    <string name="calculators">Kalkulatori</string>
+    <string name="shopping">Iepirkumu saraksts</string>
+    <string name="settings">Iestatījumi</string>
+    <string name="manual">Lietotāja rokasgrāmata</string>
+    <string name="tiles">Flīzes</string>
+    <string name="flooring">Grīdas segumi</string>
+    <string name="wallpaper">Tapetes</string>
+    <string name="paint">Krāsa un grunts</string>
+    <string name="rooms">Telpas</string>
+    <string name="choose_language">Izvēlieties valodu</string>
+    <string name="continue_label">Turpināt</string>
+    <string name="back">Atpakaļ</string>
+    <string name="coming_soon">Šī funkcija izstrādes versijā vēl nav pieejama.</string>
+    <string name="units">Mērvienības</string>
+    <string name="metric">Metriskās</string>
+    <string name="imperial">Imperiālās</string>
+    <string name="new_project">Jauns projekts</string>
+    <string name="no_projects">Projektu vēl nav</string>
+    <string name="rename">Pārdēvēt</string>
+    <string name="delete">Dzēst</string>
+    <string name="name">Nosaukums</string>
+    <string name="save">Saglabāt</string>
+    <string name="cancel">Atcelt</string>
+    <string name="delete_confirm">Dzēst šo vienumu un saistītos datus?</string>
+    <string name="new_room">Jauna telpa</string>
+    <string name="no_rooms">Telpu vēl nav</string>
+    <string name="operation_failed">Neizdevās pabeigt darbību.</string>
+    <string name="manual_body">Izveidojiet projektu un pievienojiet telpas. Iestatījumos izvēlieties valodu un mērvienības. Aprēķinu moduļi tiks pievienoti vēlāk.</string>
+</resources>

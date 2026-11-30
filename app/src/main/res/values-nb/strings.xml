@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Hurtigberegning</string>
+    <string name="projects">Mine prosjekter</string>
+    <string name="layouts">Materialoppsett</string>
+    <string name="calculators">Kalkulatorer</string>
+    <string name="shopping">Handleliste</string>
+    <string name="settings">Innstillinger</string>
+    <string name="manual">Brukerveiledning</string>
+    <string name="tiles">Fliser</string>
+    <string name="flooring">Gulvbelegg</string>
+    <string name="wallpaper">Tapet</string>
+    <string name="paint">Maling og grunning</string>
+    <string name="rooms">Rom</string>
+    <string name="choose_language">Velg språk</string>
+    <string name="continue_label">Fortsett</string>
+    <string name="back">Tilbake</string>
+    <string name="coming_soon">Funksjonen er ennå ikke tilgjengelig i utviklingsversjonen.</string>
+    <string name="units">Måleenheter</string>
+    <string name="metric">Metrisk</string>
+    <string name="imperial">Britisk</string>
+    <string name="new_project">Nytt prosjekt</string>
+    <string name="no_projects">Ingen prosjekter ennå</string>
+    <string name="rename">Gi nytt navn</string>
+    <string name="delete">Slett</string>
+    <string name="name">Navn</string>
+    <string name="save">Lagre</string>
+    <string name="cancel">Avbryt</string>
+    <string name="delete_confirm">Slette elementet og tilhørende data?</string>
+    <string name="new_room">Nytt rom</string>
+    <string name="no_rooms">Ingen rom ennå</string>
+    <string name="operation_failed">Kunne ikke fullføre handlingen.</string>
+    <string name="manual_body">Opprett et prosjekt og legg til rom. Velg språk og måleenheter i innstillingene. Beregningsmoduler kommer senere.</string>
+</resources>

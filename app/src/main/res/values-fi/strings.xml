@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Pikalaskenta</string>
+    <string name="projects">Omat projektit</string>
+    <string name="layouts">Materiaalien asettelu</string>
+    <string name="calculators">Laskurit</string>
+    <string name="shopping">Ostoslista</string>
+    <string name="settings">Asetukset</string>
+    <string name="manual">Käyttöohje</string>
+    <string name="tiles">Laatat</string>
+    <string name="flooring">Lattiapäällysteet</string>
+    <string name="wallpaper">Tapetti</string>
+    <string name="paint">Maali ja pohjamaali</string>
+    <string name="rooms">Huoneet</string>
+    <string name="choose_language">Valitse kieli</string>
+    <string name="continue_label">Jatka</string>
+    <string name="back">Takaisin</string>
+    <string name="coming_soon">Toiminto ei ole vielä käytettävissä tässä kehitysversiossa.</string>
+    <string name="units">Mittayksiköt</string>
+    <string name="metric">Metrinen</string>
+    <string name="imperial">Brittiläinen</string>
+    <string name="new_project">Uusi projekti</string>
+    <string name="no_projects">Ei vielä projekteja</string>
+    <string name="rename">Nimeä uudelleen</string>
+    <string name="delete">Poista</string>
+    <string name="name">Nimi</string>
+    <string name="save">Tallenna</string>
+    <string name="cancel">Peruuta</string>
+    <string name="delete_confirm">Poistetaanko kohde ja siihen liittyvät tiedot?</string>
+    <string name="new_room">Uusi huone</string>
+    <string name="no_rooms">Ei vielä huoneita</string>
+    <string name="operation_failed">Toimintoa ei voitu suorittaa.</string>
+    <string name="manual_body">Luo projekti ja lisää huoneita. Valitse kieli ja mittayksiköt asetuksissa. Laskentamoduulit lisätään myöhemmissä versioissa.</string>
+</resources>

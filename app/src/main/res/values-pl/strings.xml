@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Szybkie obliczenia</string>
+    <string name="projects">Moje projekty</string>
+    <string name="layouts">Układ materiałów</string>
+    <string name="calculators">Kalkulatory</string>
+    <string name="shopping">Lista zakupów</string>
+    <string name="settings">Ustawienia</string>
+    <string name="manual">Instrukcja obsługi</string>
+    <string name="tiles">Płytki</string>
+    <string name="flooring">Pokrycia podłogowe</string>
+    <string name="wallpaper">Tapety</string>
+    <string name="paint">Farba i grunt</string>
+    <string name="rooms">Pomieszczenia</string>
+    <string name="choose_language">Wybierz język</string>
+    <string name="continue_label">Kontynuuj</string>
+    <string name="back">Wstecz</string>
+    <string name="coming_soon">Ta funkcja nie jest jeszcze dostępna w wersji rozwojowej.</string>
+    <string name="units">Jednostki</string>
+    <string name="metric">Metryczne</string>
+    <string name="imperial">Imperialne</string>
+    <string name="new_project">Nowy projekt</string>
+    <string name="no_projects">Brak projektów</string>
+    <string name="rename">Zmień nazwę</string>
+    <string name="delete">Usuń</string>
+    <string name="name">Nazwa</string>
+    <string name="save">Zapisz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="delete_confirm">Usunąć ten element i powiązane dane?</string>
+    <string name="new_room">Nowe pomieszczenie</string>
+    <string name="no_rooms">Brak pomieszczeń</string>
+    <string name="operation_failed">Nie udało się wykonać operacji.</string>
+    <string name="manual_body">Utwórz projekt i dodaj pomieszczenia. Wybierz język i jednostki w ustawieniach. Moduły obliczeniowe zostaną dodane później.</string>
+</resources>

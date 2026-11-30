@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Calcolo rapido</string>
+    <string name="projects">I miei progetti</string>
+    <string name="layouts">Posa dei materiali</string>
+    <string name="calculators">Calcolatori</string>
+    <string name="shopping">Lista della spesa</string>
+    <string name="settings">Impostazioni</string>
+    <string name="manual">Guida utente</string>
+    <string name="tiles">Piastrelle</string>
+    <string name="flooring">Pavimentazioni</string>
+    <string name="wallpaper">Carta da parati</string>
+    <string name="paint">Pittura e primer</string>
+    <string name="rooms">Stanze</string>
+    <string name="choose_language">Scegli lingua</string>
+    <string name="continue_label">Continua</string>
+    <string name="back">Indietro</string>
+    <string name="coming_soon">Questa funzione non è ancora disponibile nella versione di sviluppo.</string>
+    <string name="units">Unità di misura</string>
+    <string name="metric">Metrico</string>
+    <string name="imperial">Imperiale</string>
+    <string name="new_project">Nuovo progetto</string>
+    <string name="no_projects">Nessun progetto</string>
+    <string name="rename">Rinomina</string>
+    <string name="delete">Elimina</string>
+    <string name="name">Nome</string>
+    <string name="save">Salva</string>
+    <string name="cancel">Annulla</string>
+    <string name="delete_confirm">Eliminare questo elemento e i dati associati?</string>
+    <string name="new_room">Nuova stanza</string>
+    <string name="no_rooms">Nessuna stanza</string>
+    <string name="operation_failed">Impossibile completare l’operazione.</string>
+    <string name="manual_body">Crea un progetto e aggiungi stanze. Scegli lingua e unità nelle impostazioni. I moduli di calcolo saranno aggiunti in seguito.</string>
+</resources>

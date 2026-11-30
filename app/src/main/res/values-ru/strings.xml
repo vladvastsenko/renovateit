@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Быстрый расчёт</string>
+    <string name="projects">Мои проекты</string>
+    <string name="layouts">Раскладка материалов</string>
+    <string name="calculators">Калькуляторы</string>
+    <string name="shopping">Список покупок</string>
+    <string name="settings">Настройки</string>
+    <string name="manual">Руководство пользователя</string>
+    <string name="tiles">Плитка</string>
+    <string name="flooring">Напольные покрытия</string>
+    <string name="wallpaper">Обои</string>
+    <string name="paint">Краска и грунтовка</string>
+    <string name="rooms">Помещения</string>
+    <string name="choose_language">Выберите язык</string>
+    <string name="continue_label">Продолжить</string>
+    <string name="back">Назад</string>
+    <string name="coming_soon">Эта функция пока недоступна в версии разработки.</string>
+    <string name="units">Единицы измерения</string>
+    <string name="metric">Метрические</string>
+    <string name="imperial">Имперские</string>
+    <string name="new_project">Новый проект</string>
+    <string name="no_projects">Пока нет проектов</string>
+    <string name="rename">Переименовать</string>
+    <string name="delete">Удалить</string>
+    <string name="name">Название</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="delete_confirm">Удалить этот элемент и связанные с ним данные?</string>
+    <string name="new_room">Новое помещение</string>
+    <string name="no_rooms">Пока нет помещений</string>
+    <string name="operation_failed">Не удалось выполнить операцию.</string>
+    <string name="manual_body">Создайте проект и добавьте помещения. Выберите язык и единицы измерения в настройках. Калькуляторы появятся в следующих версиях.</string>
+</resources>

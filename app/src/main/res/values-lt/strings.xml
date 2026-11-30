@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Greitas skaičiavimas</string>
+    <string name="projects">Mano projektai</string>
+    <string name="layouts">Medžiagų išdėstymas</string>
+    <string name="calculators">Skaičiuoklės</string>
+    <string name="shopping">Pirkinių sąrašas</string>
+    <string name="settings">Nustatymai</string>
+    <string name="manual">Naudotojo vadovas</string>
+    <string name="tiles">Plytelės</string>
+    <string name="flooring">Grindų dangos</string>
+    <string name="wallpaper">Tapetai</string>
+    <string name="paint">Dažai ir gruntas</string>
+    <string name="rooms">Patalpos</string>
+    <string name="choose_language">Pasirinkite kalbą</string>
+    <string name="continue_label">Tęsti</string>
+    <string name="back">Atgal</string>
+    <string name="coming_soon">Šios funkcijos kūrimo versijoje dar nėra.</string>
+    <string name="units">Matavimo vienetai</string>
+    <string name="metric">Metriniai</string>
+    <string name="imperial">Imperiniai</string>
+    <string name="new_project">Naujas projektas</string>
+    <string name="no_projects">Projektų dar nėra</string>
+    <string name="rename">Pervadinti</string>
+    <string name="delete">Ištrinti</string>
+    <string name="name">Pavadinimas</string>
+    <string name="save">Išsaugoti</string>
+    <string name="cancel">Atšaukti</string>
+    <string name="delete_confirm">Ištrinti elementą ir susijusius duomenis?</string>
+    <string name="new_room">Nauja patalpa</string>
+    <string name="no_rooms">Patalpų dar nėra</string>
+    <string name="operation_failed">Nepavyko atlikti veiksmo.</string>
+    <string name="manual_body">Sukurkite projektą ir pridėkite patalpas. Nustatymuose pasirinkite kalbą ir vienetus. Skaičiavimo moduliai bus pridėti vėliau.</string>
+</resources>
