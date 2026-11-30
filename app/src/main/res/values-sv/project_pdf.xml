@@ -1,0 +1,5 @@
+<resources>
+    <string name="create_project_pdf">Skapa PDF</string>
+    <string name="project_pdf_creating">Skapar PDF…</string>
+    <string name="project_pdf_saved">PDF sparad</string>
+</resources>

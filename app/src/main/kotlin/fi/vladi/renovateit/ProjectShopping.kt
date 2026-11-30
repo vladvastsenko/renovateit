@@ -147,48 +147,14 @@ private fun issue(i:Issue)=when(i){
         needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
         buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}?:emptyList()
     fun export(uri:android.net.Uri?,pdf:Boolean){
-        if(uri==null||r==null||p==null)return
-        scope.launch{try{withContext(Dispatchers.IO){
-            context.contentResolver.openOutputStream(uri)?.use{out->
-                if(!pdf){out.write(("\uFEFF"+ShoppingCsv.encode(ShoppingCsv.report(r,names,header,totalLabel,remainingLabel,warningLabel,warnings))).toByteArray(Charsets.UTF_8))}
-                else{
-                    val doc=PdfDocument()
-                    try{
-                        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total),remainingLabel+": "+num(r.remainingCost))
-                        val measure=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f}
-                        fun wrap(value:String):List<String>{
-                            val result=mutableListOf<String>()
-                            for(line in value.lines()){
-                                var rest=line
-                                if(rest.isEmpty())result.add("")
-                                while(rest.isNotEmpty()){
-                                    var n=measure.breakText(rest,true,547f,null).coerceIn(1,rest.length)
-                                    if(n<rest.length){
-                                        val space=rest.lastIndexOf(' ',n-1)
-                                        if(space>0)n=space+1
-                                        if(n<rest.length && Character.isHighSurrogate(rest[n-1]))n=(n-1).coerceAtLeast(1)
-                                    }
-                                    result.add(rest.take(n).trimEnd());rest=rest.drop(n).trimStart()
-                                }
-                            }
-                            return result
-                        }
-                        val heading=wrap(p.project.name)
-                        val content=heading+listOf("")+all.flatMap(::wrap)
-                        for((i,group)in content.chunked(44).withIndex()){
-                            val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
-                            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
-                            page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
-                            paint.textSize=10f;page.canvas.drawText((i+1).toString(),550f,47f,paint)
-                            paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*17f,paint)}
-                            doc.finishPage(page)
-                        }
-                        appendProjectLayouts(doc,context,p,units)
-                        doc.writeTo(out)
-                    }finally{doc.close()}
-                }
+        if(uri==null||r==null||p==null||busy)return
+        busy=true;error=false
+        scope.launch{try{runInterruptible(Dispatchers.IO){
+            if(pdf)writeProjectPdf(context,uri,p,r,units)
+            else context.contentResolver.openOutputStream(uri,"wt")?.use{out->
+                out.write(("\uFEFF"+ShoppingCsv.encode(ShoppingCsv.report(r,names,header,totalLabel,remainingLabel,warningLabel,warnings))).toByteArray(Charsets.UTF_8))
             }?:kotlin.error("No stream")
-        }}catch(e:CancellationException){throw e}catch(_:Exception){error=true}}
+        }}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,true)}
     val csv=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){export(it,false)}
@@ -237,7 +203,7 @@ private fun issue(i:Issue)=when(i){
         }
         Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
             Button(enabled=!busy&&r!=null,onClick={editExtra=null;extraDialog=true}){Text(stringResource(R.string.shop_extra))}
-            OutlinedButton(enabled=!busy&&r!=null,onClick={pdf.launch("renovateit-project.pdf")}){Text("PDF")}
+            Button(enabled=!busy&&r!=null,onClick={pdf.launch("renovateit-project.pdf")}){Text(stringResource(R.string.create_project_pdf))}
             OutlinedButton(enabled=!busy&&r!=null,onClick={csv.launch("renovateit-shopping.csv")}){Text("CSV")}
         }
     }
@@ -274,5 +240,66 @@ private fun issue(i:Issue)=when(i){
             val v=Extra(editExtra?.id?:UUID.randomUUID().toString(),name.trim(),count.toLong(),parse(price))
             extraDialog=false;update(state.copy(extras=state.extras.filter{it.id!=v.id}+v))
         }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={extraDialog=false}){Text(stringResource(R.string.cancel))}})
+    }
+}
+
+
+// The same report is used by the direct button and the shopping screen.
+internal fun writeProjectPdf(context:android.content.Context,uri:android.net.Uri,p:ProjectSnapshot,r:ShoppingResult,units:fi.vladi.renovateit.settings.UnitSystem){
+    fun label(id:Int)=context.getString(id)
+    val title=label(R.string.shopping)
+    val needLabel=label(R.string.shop_need)
+    val stockLabel=label(R.string.shop_inventory)
+    val buyLabel=label(R.string.shop_buy)
+    val totalLabel=label(R.string.tile_total)
+    val remainingLabel=label(R.string.shop_remaining_cost)
+    val warningLabel=label(R.string.shop_incomplete)
+    val warnings=r.warnings.map{w->label(issue(w.issue))+" · "+(p.rooms.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}
+    val lines=r.rows.flatMap{row->listOf(row.name.ifBlank{label(mat(row.material))}+"  "+row.sku+" · "+row.rooms.joinToString(", "),
+        needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
+        buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}
+    val doc=PdfDocument()
+    try{
+        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total),remainingLabel+": "+num(r.remainingCost))
+        val measure=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f}
+        fun wrap(value:String):List<String>{
+            val result=mutableListOf<String>()
+            for(line in value.lines()){
+                var rest=line
+                if(rest.isEmpty())result.add("")
+                while(rest.isNotEmpty()){
+                    var n=measure.breakText(rest,true,547f,null).coerceIn(1,rest.length)
+                    if(n<rest.length){
+                        val space=rest.lastIndexOf(' ',n-1)
+                        if(space>0)n=space+1
+                        if(n<rest.length && Character.isHighSurrogate(rest[n-1]))n=(n-1).coerceAtLeast(1)
+                    }
+                    result.add(rest.take(n).trimEnd());rest=rest.drop(n).trimStart()
+                }
+            }
+            return result
+        }
+        val heading=wrap(p.project.name)
+        val content=heading+listOf("")+all.flatMap(::wrap)
+        for((i,group)in content.chunked(44).withIndex()){
+            val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
+            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
+            page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
+            paint.textSize=10f;page.canvas.drawText((i+1).toString(),550f,47f,paint)
+            paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*17f,paint)}
+            doc.finishPage(page)
+        }
+        appendProjectLayouts(doc,context,p,units)
+        context.contentResolver.openOutputStream(uri,"wt")?.use{doc.writeTo(it)} ?: kotlin.error("No stream")
+    }finally{doc.close()}
+}
+internal suspend fun exportSavedProjectPdf(repo:ProjectRepository,projectId:String,context:android.content.Context,uri:android.net.Uri,units:fi.vladi.renovateit.settings.UnitSystem){
+    val p=repo.snapshot(projectId)
+    runInterruptible(Dispatchers.IO){
+        val source=DemandEngine.collect(p.rooms.map{r->SourceRoom(r.room.id,r.room.name,r.plan,
+            r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+
+                r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})})
+        val result=ShoppingEngine.calculate(source,p.shopping?.let(ShoppingCodec::decode)?:ShoppingState())
+        writeProjectPdf(context,uri,p,result,units)
     }
 }

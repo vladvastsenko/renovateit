@@ -1,0 +1,5 @@
+<resources>
+    <string name="create_project_pdf">Loo PDF</string>
+    <string name="project_pdf_creating">PDF-i loomine…</string>
+    <string name="project_pdf_saved">PDF salvestatud</string>
+</resources>

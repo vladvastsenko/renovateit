@@ -1,0 +1,5 @@
+<resources>
+    <string name="create_project_pdf">Opprett PDF</string>
+    <string name="project_pdf_creating">Oppretter PDF…</string>
+    <string name="project_pdf_saved">PDF lagret</string>
+</resources>

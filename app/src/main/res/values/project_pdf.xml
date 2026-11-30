@@ -1,0 +1,5 @@
+<resources>
+    <string name="create_project_pdf">Create PDF</string>
+    <string name="project_pdf_creating">Creating PDF…</string>
+    <string name="project_pdf_saved">PDF saved</string>
+</resources>

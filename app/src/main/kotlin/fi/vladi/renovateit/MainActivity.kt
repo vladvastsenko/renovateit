@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
@@ -118,6 +120,20 @@ private enum class Screen(val title: Int) {
     var error by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val failure = stringResource(R.string.operation_failed)
+    val pdfReady=stringResource(R.string.project_pdf_saved)
+    val context=LocalContext.current
+    var pdfBusy by remember{mutableStateOf(false)}
+    var exportProject by rememberSaveable{mutableStateOf<String?>(null)}
+    val pdfLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
+        val id=exportProject;exportProject=null
+        if(uri!=null&&id!=null&&!pdfBusy){
+            pdfBusy=true
+            scope.launch{try{
+                exportSavedProjectPdf(repository,id,context,uri,settings.units)
+                pdfBusy=false;snackbar.showSnackbar(pdfReady)
+            }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{pdfBusy=false}}
+        }
+    }
     LaunchedEffect(error, failure) {
         if (error) { snackbar.showSnackbar(failure); error = false }
     }
@@ -126,6 +142,7 @@ private enum class Screen(val title: Int) {
     }
     fun open(target: Screen) { screen = target.name }
     fun back() {
+        if(pdfBusy)return
         if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR) && editorBusy) return
         when (page) {
             Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL -> open(Screen.ADVANCED)
@@ -141,16 +158,23 @@ private enum class Screen(val title: Int) {
         }
     }
     val showBack=settings.chosen && page!=Screen.HOME
-    val backBlocked=editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR)
+    val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR))
+    val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
     BackHandler(enabled = showBack) { back() }
     Scaffold(
         containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if(showBack) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp),
-                    horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                    RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp)){
+                    if(pdfBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
+                        RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
+                        if(showProjectPdf)Button(enabled=!pdfBusy&&exportProject==null,onClick={
+                            exportProject=selectedProject
+                            pdfLauncher.launch("renovateit-project.pdf")
+                        },modifier=Modifier.weight(1f)){Text(stringResource(if(pdfBusy)R.string.project_pdf_creating else R.string.create_project_pdf))}
+                    }
                 }
             }
         },
