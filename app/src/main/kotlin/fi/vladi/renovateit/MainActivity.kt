@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
@@ -45,7 +47,11 @@ class MainActivity : ComponentActivity() {
             val localized = remember(host, configuration, language) {
                 host.createConfigurationContext(Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) })
             }
-            CompositionLocalProvider(LocalContext provides localized,
+            // Localized configuration contexts are not Activity owners. Keep the actual host
+            // for camera, document pickers and every editor's result launchers.
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalActivity provides this@MainActivity,
+                LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,
                 LocalResources provides localized.resources) {
                 MaterialTheme(colorScheme = lightColorScheme()) {
