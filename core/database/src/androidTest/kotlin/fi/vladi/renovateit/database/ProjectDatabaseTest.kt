@@ -59,4 +59,23 @@ class ProjectDatabaseTest {
             repo.delete(p);assertTrue(repo.history(r).isEmpty());assertEquals(2,repo.snapshot(copy).rooms.size)
         }finally{db.close()}
     }
+    @Test fun backupSnapshotImportAndRollback()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val p=repo.create("Existing");repo.addRoom(p,"Kitchen");val r=repo.rooms(p).first().single().id
+            val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+            repo.savePlan(r,plan);repo.saveTileCalculation(r,-1,"old");repo.saveTileCalculation(r,-1,"new")
+            repo.saveShopping(p,"state")
+            val original=repo.backupSnapshots().single();assertEquals("old",original.rooms.single().history.single().payload)
+            val copy=ProjectSnapshot(original.project.copy(id="copy"),original.rooms.map{v->
+                RoomSnapshot(v.room.copy(id="roomcopy",projectId="copy"),v.plan,v.tiles.map{it.copy(roomId="roomcopy")},emptyList(),v.history.map{it.copy(id="historycopy",roomId="roomcopy")})
+            },"state")
+            try{repo.importSnapshots(listOf(copy,original));fail("Expected duplicate key")}catch(_:Exception){}
+            assertEquals(listOf(original),repo.backupSnapshots())
+            repo.importSnapshots(listOf(copy));assertEquals(copy,repo.snapshot("copy"))
+            assertEquals(original,repo.snapshot(p))
+        }finally{db.close()}
+    }
 }

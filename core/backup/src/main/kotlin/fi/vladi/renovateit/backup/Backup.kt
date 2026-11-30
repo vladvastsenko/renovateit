@@ -122,8 +122,49 @@ object BackupArchive {
     }
     // Validate local headers AND central directory using ZipFile on a bounded temporary
     // file supplied by the Android caller. This detects missing/truncated central records.
+    private fun verifyDirectory(file:File){
+        RandomAccessFile(file,"r").use{r->
+            fun u16()=java.lang.Short.toUnsignedInt(java.lang.Short.reverseBytes(r.readShort()))
+            fun u32()=Integer.toUnsignedLong(Integer.reverseBytes(r.readInt()))
+            require(r.length()>=22)
+            val end=r.length()-22
+            r.seek(end);require(u32()==0x06054b50L)
+            require(u16()==0 && u16()==0 && u16()==2 && u16()==2)
+            val size=u32();val offset=u32()
+            require(u16()==0 && size in 1..65536 && offset+size==end)
+            // Bound directory entries before ZipFile builds its index; no ZIP64,
+            // split disks, descriptors, encryption, or unreferenced local data.
+            var expectedLocal=0L
+            r.seek(offset)
+            for(name in listOf("manifest.txt","projects.bin")){
+                require(u32()==0x02014b50L)
+                r.skipBytes(4)
+                val flags=u16();require(flags==0 || flags==2048)
+                require(u16()==0);r.skipBytes(4)
+                val crc=u32();val compressed=u32();val length=u32()
+                require(compressed==length && length in 1..MAX_BYTES.toLong())
+                val n=u16();val extra=u16();val comment=u16()
+                require(n==name.length && extra<=4096 && comment==0 && u16()==0)
+                r.skipBytes(6);val local=u32();require(local==expectedLocal)
+                val nameBytes=ByteArray(n);r.readFully(nameBytes);require(String(nameBytes,Charsets.US_ASCII)==name)
+                r.skipBytes(extra);val next=r.filePointer
+                require(next<=end)
+                r.seek(local);require(u32()==0x04034b50L);r.skipBytes(2)
+                require(u16()==flags && u16()==0);r.skipBytes(4)
+                require(u32()==crc && u32()==compressed && u32()==length)
+                val localName=u16();val localExtra=u16()
+                require(localName==n && localExtra<=4096)
+                val localBytes=ByteArray(localName);r.readFully(localBytes);require(localBytes.contentEquals(nameBytes))
+                expectedLocal=r.filePointer+localExtra+length
+                require(expectedLocal<=offset)
+                r.seek(next)
+            }
+            require(r.filePointer==end && expectedLocal==offset)
+        }
+    }
     fun read(file:File):BackupData{
         require(file.length() in 1..(MAX_BYTES+65536L))
+        verifyDirectory(file)
         ZipFile(file).use{z->
             val entries=z.entries().toList()
             require(entries.size==2 && entries.map{it.name}.toSet()==setOf("manifest.txt","projects.bin"))

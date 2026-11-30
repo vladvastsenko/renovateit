@@ -7,6 +7,9 @@ import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.tiles.*
 import java.math.BigDecimal
 import fi.vladi.renovateit.shopping.*
+import fi.vladi.renovateit.flooring.*
+import fi.vladi.renovateit.wallpaper.*
+import fi.vladi.renovateit.painting.*
 class BackupTest{
     private val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
     private val tile=BackupCalculation("tiles",-1,TileSavedCodec.encode(SavedTile(TileSpec(500_000,500_000,0,0,0,5,BigDecimal.ZERO,BigDecimal.TEN),Placement(),TileSavedCodec.fingerprint(plan))))
@@ -35,5 +38,33 @@ class BackupTest{
         val restored=ShoppingEngine.calculate(src(copy),ShoppingCodec.decode(copy.shopping!!)).rows.single()
         assertEquals("SKU",restored.sku);assertEquals(BigDecimal.TEN,restored.inventory);assertTrue(restored.acquired)
         assertEquals(p.rooms.single().history,copy.rooms.single().history)
+    }
+    @Test fun trailingBytesRejected()=file{f->BackupArchive.write(data,f.outputStream());f.appendBytes(byteArrayOf(1,2,3));rejected{BackupArchive.read(f)}}
+    @Test fun wrongDigestWithValidZipCrc()=file{f->
+        BackupArchive.write(data,f.outputStream())
+        val entries=ZipFile(f).use{z->z.entries().toList().map{it.name to z.getInputStream(it).use{v->v.readBytes()}}}
+        ZipOutputStream(f.outputStream()).use{z->for((n,raw)in entries){
+            val bytes=raw.copyOf();if(n=="projects.bin")bytes[bytes.lastIndex]=(bytes.last().toInt() xor 1).toByte()
+            val e=ZipEntry(n);e.method=ZipEntry.STORED;e.size=bytes.size.toLong();e.compressedSize=e.size;e.crc=CRC32().apply{update(bytes)}.value
+            z.putNextEntry(e);z.write(bytes);z.closeEntry()
+        }}
+        rejected{BackupArchive.read(f)}
+    }
+    @Test fun allModulesAndStaleHistoryRoundTrip()=file{f->
+        val zero=BigDecimal.ZERO;val ten=BigDecimal.TEN
+        val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,zero,ten)
+        val paper=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,zero,ten,zero,zero,zero)
+        val paint=Coating("White",0xffffff,ProductKind.PAINT,listOf(0),2,ten,RateUnit.M2_PER_L,zero,listOf(Can(1000,ten)),Goal.COST)
+        val calculations=listOf(tile,
+            BackupCalculation("flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,FloorSavedCodec.fingerprint(plan)))),
+            BackupCalculation("wallpaper",-1,PaperSavedCodec.encode(SavedPaper(paper,listOf(0),PaperSavedCodec.fingerprint(plan)))),
+            BackupCalculation("painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(paint,paint.copy(kind=ProductKind.PRIMER)),false,PaintSavedCodec.fingerprint(plan)))))
+        val p=data.projects.single();val r=p.rooms.single().copy(calculations=calculations,history=calculations.map{BackupHistory(it,5)})
+        val full=data.copy(projects=listOf(p.copy(rooms=listOf(r),shopping=ShoppingCodec.encode(ShoppingState(extras=listOf(Extra("x","Brush",2,ten,true))))),
+            BackupProject("p2","Empty",4,5,false,emptyList(),null)))
+        BackupArchive.write(full,f.outputStream());val restored=BackupArchive.read(f);assertEquals(full,restored)
+        val copied=BackupRemap.copy(restored.projects.first())
+        assertEquals(calculations,copied.rooms.single().calculations);assertEquals(r.history,copied.rooms.single().history)
+        assertEquals(full.projects.first().shopping,copied.shopping)
     }
 }
