@@ -247,16 +247,16 @@ private fun thumbnail(bitmap:Bitmap):String{
             ManufacturerPicker(setOf(k),!busy){brand=it}
             ManufacturerProductPicker(k,brand,!busy){v->
                 name=v.name;brand=v.brand;width=v.width;length=v.length
-                if(v.pack.isNotBlank())pack=v.pack
+                pack=v.pack
                 repeat=v.repeat;offset=v.offset
-                if(v.barcode.isNotBlank()&&code.isBlank())code=v.barcode
-                color="";price="";sourceUrl=""
+                code=v.barcode
+                color="";price="";photo="";sourceUrl=runCatching{OfficialProductSource.normalize(v.url,k).url}.getOrDefault("")
             }
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length
                 repeat=v.repeat;offset=v.offset;pack=v.pack
-                code=v.barcode;price="";color="";sourceUrl=v.page.url
+                code=v.barcode;price="";color="";photo="";sourceUrl=v.page.url
             }
             if(sourceUrl.isNotBlank()){
                 Text(sourceUrl,style=MaterialTheme.typography.bodySmall)

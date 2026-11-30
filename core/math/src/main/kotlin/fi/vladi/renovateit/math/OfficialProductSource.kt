@@ -15,6 +15,7 @@ enum class OfficialBrand(val display:String,val kind:CatalogKind,val hosts:Set<S
     TIMBERWISE("Timberwise",CatalogKind.PARQUET,setOf("timberwise.fi","www.timberwise.fi")),
     COLE_SON("Cole & Son",CatalogKind.WALLPAPER,setOf("cole-and-son.com","www.cole-and-son.com")),
     ATLAS_CONCORDE("Atlas Concorde",CatalogKind.TILE,setOf("atlasconcorde.com","www.atlasconcorde.com")),
+    RAKO("RAKO",CatalogKind.TILE,setOf("rako.cz","www.rako.cz")),
     QUICK_STEP_WOOD("Quick-Step",CatalogKind.PARQUET,setOf("int.quick-step.com")),
     QUICK_STEP_LAMINATE("Quick-Step",CatalogKind.LAMINATE,setOf("int.quick-step.com")),
     QUICK_STEP_VINYL("Quick-Step",CatalogKind.VINYL,setOf("int.quick-step.com"))
@@ -36,6 +37,7 @@ object OfficialProductSource {
             OfficialBrand.TIMBERWISE->"https://timberwise.fi/tuote-osasto/tuoteryhma/"+if(page==1)""else "page/"+page+"/"
             OfficialBrand.COLE_SON->"https://cole-and-son.com/en-eu/collections/wallpapers"+if(page==1)""else "?page="+page
             OfficialBrand.ATLAS_CONCORDE->if(page==1)"https://www.atlasconcorde.com/en/floors-walls/floor-tiles"else null
+            OfficialBrand.RAKO->"https://www.rako.cz/en/floor-tiles?productListing.page="+page
             OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->if(page==1)"https://int.quick-step.com/en/find-your-floor"else null
         }
     }
@@ -77,6 +79,7 @@ object OfficialProductSource {
             OfficialBrand.TIMBERWISE->path.matches(Regex("/tuote/[a-zA-Z0-9-]+/?"))
             OfficialBrand.COLE_SON->path.matches(Regex("/(?:en-eu/|en-gb/|en-de/|en-fr/)?(?:collections/[a-zA-Z0-9-]+/)?products/[a-zA-Z0-9-]+-roll/?"))
             OfficialBrand.ATLAS_CONCORDE->path.matches(Regex("/en/ac-collection/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+-[a-zA-Z0-9]{4,8}/?"))
+            OfficialBrand.RAKO->path.matches(Regex("/en/[a-zA-Z]{3}[a-zA-Z0-9]{5}/?"))
             OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->{
                 val section=when(brand){OfficialBrand.QUICK_STEP_WOOD->"hardwood";OfficialBrand.QUICK_STEP_LAMINATE->"laminate";else->"vinyl"}
                 path.matches(Regex("/en/"+section+"/[a-zA-Z0-9-]+/[a-zA-Z0-9]+_[a-zA-Z0-9-]+/?"))
@@ -156,6 +159,18 @@ object OfficialProductSource {
                 r=mm(exactField(d,"Pattern Repeat"),zero=true)
                 // Product pages can contain multiple colour variants; don't assign a guessed SKU.
                 id=article(exactField(d,"SKU","Article number"))
+            }
+            OfficialBrand.RAKO->{
+                require(exactField(d,"Product type")?.lowercase(Locale.ROOT) in setOf("fully sintered tile","wall tile","compact tile"))
+                // English-language RAKO work dimensions use comma thousands and dot decimals.
+                // Reject missing/ambiguous sizes rather than substituting nominal dimensions.
+                val n="([0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?)"
+                val v=Regex("^"+n+"\\s*[x×X]\\s*"+n+"\\s*[x×X]\\s*"+n+"$").matchEntire(exactField(d,"Size (mm)").orEmpty())?:error("Missing actual tile size")
+                w=mm(v.groupValues[1].replace(",",""),"mm")
+                l=mm(v.groupValues[2].replace(",",""),"mm")
+                count=integer(exactField(d,"pc/carton","pcs/carton"))
+                area=exactField(d,"m²/carton")?.let(::decimal)?.takeIf{it.signum()>0}?.let(::fmt).orEmpty()
+                id=article(URI(page.url).path.trimEnd('/').substringAfterLast('/').uppercase(Locale.ROOT))
             }
             OfficialBrand.ATLAS_CONCORDE->{
                 // Individual product pages carry a nominal format in the title.

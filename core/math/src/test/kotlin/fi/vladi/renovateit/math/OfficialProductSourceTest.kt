@@ -46,6 +46,11 @@ class OfficialProductSourceTest{
         val v=OfficialProductSource.parse(p,"""<h1>Pavo Parade</h1><p>Roll Length: 10 m</p><p>Roll Width: 0.52 m</p><p>Pattern Repeat: 76.2 cm</p><p>Match: Straight</p>""")
         assertEquals("520",v.width);assertEquals("10000",v.length);assertEquals("762",v.repeat);assertEquals("0",v.offset)
     }
+    @Test fun rakoUsesActualNotNominalTileDimensions(){
+        val p=OfficialProductSource.normalize("https://www.rako.cz/en/dak92900",CatalogKind.TILE)
+        val v=OfficialProductSource.parse(p,"""<h1>RAKO Rave DAK92900 fully sintered tile grey 120x120 cm</h1><table><tr><th>Product type</th><td>fully sintered tile</td></tr><tr><th>Dimension (cm)</th><td>120 x 120</td></tr><tr><th>Size (mm)</th><td>1,198 x 1,198 x 8.5</td></tr><tr><th>pc/carton</th><td>2</td></tr><tr><th>m²/carton</th><td>2.88</td></tr></table>""")
+        assertEquals("1198",v.width);assertEquals("1198",v.length);assertEquals("2",v.pack);assertEquals("2.88",v.packageArea);assertEquals("DAK92900",v.article)
+    }
     @Test fun atlasNominalFormatWithoutInventedPackage(){
         val p=OfficialProductSource.normalize("https://www.atlasconcorde.com/en/ac-collection/boost-stone/clay/matte-sensitech-60x120-9-a6q5",CatalogKind.TILE)
         val v=OfficialProductSource.parse(p,"""<h1>Boost Stone Clay 60x120 Matte Sensitech</h1><dl><dt>Product code</dt><dd>a6q5</dd></dl>""")

@@ -28,7 +28,10 @@ internal object ManufacturerDirectory {
         Manufacturer("Boråstapeter","https://www.borastapeter.com/en/collections"),
         Manufacturer("Sandberg","https://sandbergwallpaper.com/fi"),
         Manufacturer("Rasch","https://rasch.de/eu/Collections/"),
-        Manufacturer("Cole & Son","https://cole-and-son.com/en-eu/collections")
+        Manufacturer("Cole & Son","https://cole-and-son.com/en-eu/collections"),
+        Manufacturer("A.S. Création","https://www.as-creation.com/en/wallpaper-highlights"),
+        Manufacturer("Erismann","https://www.erismann.de/en"),
+        Manufacturer("Arte","https://www.arte-international.com/en/products")
     )
     private val parquet=listOf(
         Manufacturer("Kährs","https://www.kahrs.com/fi/b2b"),
@@ -36,18 +39,23 @@ internal object ManufacturerDirectory {
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
         Manufacturer("BOEN","https://boen.com/en"),
-        Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor")
+        Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"),
+        Manufacturer("HARO","https://www.haro.com/en/products/parquet/assortment/")
     )
     private val tiles=listOf(
         Manufacturer("Atlas Concorde","https://www.atlasconcorde.com/en/floors-walls/floor-tiles"),
         Manufacturer("Marazzi","https://www.marazzigroup.com/collections/"),
-        Manufacturer("Ceramika Paradyż","https://www.paradyz.com/en/products")
+        Manufacturer("Ceramika Paradyż","https://www.paradyz.com/en/products"),
+        Manufacturer("RAKO","https://www.rako.cz/en/products"),
+        Manufacturer("Porcelanosa","https://store.porcelanosa.com/uk/catalogues")
     )
     private val resilient=listOf(Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"))
+    private val laminate=listOf(Manufacturer("HARO","https://www.haro.com/en/products/laminate/assortment/"))
     // Technical data from the linked product pages, checked 2026-11-30.
     // The two floor pack counts are inferred from the stated rounded pack area
     // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
     val products=listOf(
+        ProductTemplate("RAKO","Rave DAK92900",CatalogKind.TILE,"https://www.rako.cz/en/dak92900","1198","1198",pack="2",packageArea="2.88"),
         ProductTemplate("Cole & Son","Pavo Parade",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/products/pavo-parade-roll","520","10000",repeat="762"),
         ProductTemplate("Atlas Concorde","Boost Stone Clay A6Q5",CatalogKind.TILE,"https://www.atlasconcorde.com/en/ac-collection/boost-stone/clay/matte-sensitech-60x120-9-a6q5","600","1200"),
         ProductTemplate("Quick-Step","Luma QSPA925",CatalogKind.LAMINATE,"https://int.quick-step.com/en/laminate/paluma/qspa925_luma","215","1200",pack="9",packageArea="2.322"),
@@ -63,7 +71,8 @@ internal object ManufacturerDirectory {
     fun forKinds(kinds:Set<CatalogKind>)=((if(CatalogKind.WALLPAPER in kinds)wallpaper else emptyList())+
         (if(CatalogKind.PARQUET in kinds)parquet else emptyList())+
         (if(CatalogKind.TILE in kinds)tiles else emptyList())+
-        (if(CatalogKind.LAMINATE in kinds||CatalogKind.VINYL in kinds)resilient else emptyList())).distinctBy{it.name}.sortedBy{it.name.lowercase(java.util.Locale.ROOT)}
+        (if(CatalogKind.LAMINATE in kinds||CatalogKind.VINYL in kinds)resilient else emptyList())+
+        (if(CatalogKind.LAMINATE in kinds)laminate else emptyList())).distinctBy{it.name}.sortedBy{it.name.lowercase(java.util.Locale.ROOT)}
 }
 @Composable internal fun ManufacturerPicker(kinds:Set<CatalogKind>,enabled:Boolean=true,select:(String)->Unit){
     val brands=ManufacturerDirectory.forKinds(kinds)
