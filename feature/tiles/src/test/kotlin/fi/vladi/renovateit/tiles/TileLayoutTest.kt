@@ -1,0 +1,59 @@
+package fi.vladi.renovateit.tiles
+import fi.vladi.renovateit.geometry.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.math.BigDecimal
+class TileLayoutTest {
+    private val m=1_000_000L
+    private val s=TileSpec(600_000,600_000,0,3000,100_000,5,BigDecimal.ZERO,BigDecimal("20"))
+    private fun rect(w:Long,h:Long)=TileSurface.rectangle(w.toDouble(),h.toDouble())
+    @Test fun exactFit() {
+        val r=TileEngine.layout(rect(1_200_000,1_200_000),s,Placement())
+        assertEquals(4,r.full);assertEquals(4,r.stock);assertEquals(1L,r.packs);assertEquals(BigDecimal("20"),r.price)
+    }
+    @Test fun jointIndependentOfKerf() {
+        val r=TileEngine.layout(rect(1_203_000,600_000),s.copy(joint=3000),Placement())
+        assertEquals(2,r.full);assertEquals(.72,r.installedM2,1e-8)
+    }
+    @Test fun symmetricEdges() {
+        val r=TileEngine.layout(rect(1_000_000,600_000),s,Placement(centered=true))
+        val cuts=r.pieces.filter{!it.full}
+        assertEquals(2,cuts.size);assertEquals(cuts[0].width,cuts[1].width)
+    }
+    @Test fun obstacles() {
+        val plan=RoomPlan.rectangle(2*m,2*m,2*m).copy(obstacles=listOf(Obstacle(500_000,500_000,m,m)))
+        val r=TileEngine.layout(TileSurface.floor(plan),s,Placement())
+        assertEquals(3.0,r.installedM2,1e-8);assertTrue(r.reviewPieces>0)
+    }
+    @Test fun wallOpening() {
+        val plan=RoomPlan.rectangle(2*m,2*m,2*m).copy(openings=listOf(Opening(0,0,m,0,m,OpeningKind.DOOR)))
+        val r=TileEngine.layout(TileSurface.wall(plan,0),s,Placement())
+        assertEquals(3.0,r.installedM2,1e-8)
+    }
+    @Test fun diagonalCovers() {
+        val r=TileEngine.layout(rect(2*m,2*m),s,Placement(angle=45.0))
+        assertEquals(4.0,r.installedM2,1e-7);assertTrue(r.trimmed>0)
+    }
+    @Test fun rowPatternsCover() {
+        for(p in TilePattern.entries) assertEquals(2.0,TileEngine.layout(rect(2*m,m),s,Placement(p)).installedM2,1e-7)
+    }
+    private fun piece(id:Int,w:Long)=TilePiece(id,emptyList(),w,600_000,false,true,false,w*600_000.0/1e12)
+    @Test fun kerfPreventsFalseReuse() {
+        val p=listOf(piece(1,350_000),piece(2,250_000))
+        assertEquals(2,CutPlanner.plan(p,s).maxOf{it.stockId})
+        assertEquals(1,CutPlanner.plan(p,s.copy(kerf=0)).maxOf{it.stockId})
+    }
+    @Test fun reuseAndNoOverlap() {
+        val p=listOf(piece(1,350_000),piece(2,247_000))
+        val cuts=CutPlanner.plan(p,s)
+        assertEquals(1,cuts.maxOf{it.stockId});assertEquals(353_000L,cuts[1].x)
+    }
+    @Test fun reserveAndCompare() {
+        val r=TileEngine.compare(rect(2*m,2*m),s.copy(reserve=BigDecimal("10")),Placement())
+        assertTrue(r.size>=4);assertTrue(r.zipWithNext().all { it.first.narrow<=it.second.narrow })
+        assertTrue(r.all{it.purchasedTiles>=it.stock*1.1})
+    }
+    @Test(expected=IllegalArgumentException::class) fun limits() {
+        TileEngine.layout(rect(100*m,100*m),s.copy(width=1000,height=1000),Placement())
+    }
+}

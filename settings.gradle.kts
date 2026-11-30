@@ -3,3 +3,4 @@ dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_P
 rootProject.name = "RenovateIt"
 include(":app", ":core:math", ":core:database", ":core:settings")
 include(":core:geometry")
+include(":feature:tiles")

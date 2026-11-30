@@ -1,0 +1,156 @@
+package fi.vladi.renovateit.tiles
+
+import fi.vladi.renovateit.geometry.*
+import fi.vladi.renovateit.math.Procurement
+import org.locationtech.jts.geom.*
+import org.locationtech.jts.geom.util.AffineTransformation
+import org.locationtech.jts.operation.overlayng.OverlayNG
+import org.locationtech.jts.operation.overlayng.OverlayNGRobust
+import java.math.BigDecimal
+import kotlin.math.*
+
+enum class TilePattern { STRAIGHT, HALF, THIRD }
+data class TileSpec(val width: Long, val height: Long, val joint: Long, val kerf: Long,
+    val narrow: Long, val perPack: Int, val reserve: BigDecimal, val packPrice: BigDecimal) {
+    init {
+        require(width in 1..MAX_COORD && height in 1..MAX_COORD && joint in 0..min(width,height))
+        require(kerf in 0..min(width,height) && narrow in 0..min(width,height))
+        require(perPack>0 && reserve.signum()>=0 && reserve<=BigDecimal("1000") && packPrice.signum()>=0)
+    }
+}
+data class Placement(val pattern: TilePattern=TilePattern.STRAIGHT, val angle: Double=0.0,
+    val shiftX: Long=0, val shiftY: Long=0, val centered: Boolean=false) {
+    init { require(angle.isFinite() && angle in -360.0..360.0 && shiftX in -MAX_COORD..MAX_COORD && shiftY in -MAX_COORD..MAX_COORD) }
+}
+data class XY(val x: Double,val y: Double)
+data class Ring(val points: List<XY>)
+data class Shape(val shell: Ring,val holes: List<Ring>)
+data class TilePiece(val id: Int,val shapes: List<Shape>,val width: Long,val height: Long,
+    val full: Boolean,val reusableRectangle: Boolean,val narrow: Boolean,val areaM2: Double)
+data class CutAssignment(val pieceId: Int,val stockId: Int,val x: Long,val y: Long,val width: Long,val height: Long)
+data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pieces: List<TilePiece>,
+    val cuts: List<CutAssignment>,val stock: Int,val packs: Long,val price: BigDecimal,val installedM2: Double,
+    val purchasedTiles: Long,val reviewPieces: Int) {
+    val full get()=pieces.count { it.full }
+    val trimmed get()=pieces.size-full
+    val narrow get()=pieces.count { it.narrow }
+    val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil(installedM2 / (tileAreaM2)).toInt()
+    internal var tileAreaM2: Double=1.0
+}
+object TileSurface {
+    private val factory=GeometryFactory()
+    fun rectangle(w: Double,h: Double): Geometry {
+        require(w.isFinite() && h.isFinite() && w>0 && h>0 && w<=MAX_COORD*3.0 && h<=MAX_COORD*3.0)
+        return factory.toGeometry(Envelope(0.0,w,0.0,h))
+    }
+    fun floor(plan: RoomPlan): Geometry { RoomGeometry.metrics(plan); return RoomGeometry.usableFloor(plan) }
+    fun wall(plan: RoomPlan,edge: Int): Geometry {
+        RoomGeometry.metrics(plan)
+        var g=rectangle(RoomGeometry.edgeLength(plan,edge),plan.wallHeight.toDouble())
+        for(o in plan.openings.filter { it.edge==edge }) {
+            val p=factory.toGeometry(Envelope(o.offset.toDouble(),(o.offset+o.width).toDouble(),o.sill.toDouble(),(o.sill+o.height).toDouble()))
+            g=OverlayNGRobust.overlay(g,p,OverlayNG.DIFFERENCE)
+        }
+        return g
+    }
+}
+object TileEngine {
+    private val factory=GeometryFactory()
+    private const val EPS=0.00001
+    private fun polygons(g: Geometry): List<Polygon> = when(g) {
+        is Polygon -> if(g.isEmpty || g.area<=0) emptyList() else listOf(g)
+        is GeometryCollection -> (0 until g.numGeometries).flatMap { polygons(g.getGeometryN(it)) }
+        else -> emptyList()
+    }
+    private fun shape(p: Polygon): Shape {
+        fun ring(l: LineString)=Ring(l.coordinates.dropLast(1).map { XY(it.x,it.y) })
+        return Shape(ring(p.exteriorRing),(0 until p.numInteriorRing).map { ring(p.getInteriorRingN(it)) })
+    }
+    private fun roundedUp(value: Double, maximum: Long): Long {
+        require(value.isFinite() && value>0 && value<=maximum+EPS)
+        // Snap only numerical noise below 0.00001 micrometres, never whole millimetres.
+        val near=round(value)
+        return (if(abs(value-near)<EPS) near else ceil(value)).toLong().coerceIn(1,maximum)
+    }
+    private fun phase(span: Double, dimension: Long): Double {
+        return (span-dimension)/2
+    }
+    fun layout(surface: Geometry,spec: TileSpec,placement: Placement): LayoutResult {
+        require(surface.isValid && surface.area>0 && surface.dimension==2)
+        val a=placement.angle*PI/180
+        val toGrid=AffineTransformation.rotationInstance(-a)
+        val toWorld=AffineTransformation.rotationInstance(a)
+        val local=toGrid.transform(surface)
+        val bounds=local.envelopeInternal
+        val px=spec.width+spec.joint; val py=spec.height+spec.joint
+        val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width) else 0.0)+Math.floorMod(placement.shiftX,px)
+        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height) else 0.0)+Math.floorMod(placement.shiftY,py)
+        val firstY=floor((bounds.minY-sy-spec.height)/py).toLong()
+        val lastY=ceil((bounds.maxY-sy)/py).toLong()
+        val cols=ceil(bounds.width/px).toLong()+5
+        require(lastY>=firstY && lastY-firstY+1<=20000 && cols<=20000 && (lastY-firstY+1)*cols<=20000) { "Layout exceeds cell limit" }
+        val pieces=ArrayList<TilePiece>()
+        for(row in firstY..lastY) {
+            if(Thread.currentThread().isInterrupted) throw InterruptedException()
+            val shift=when(placement.pattern) { TilePattern.STRAIGHT->0.0;TilePattern.HALF->Math.floorMod(row,2L)*px/2.0;TilePattern.THIRD->Math.floorMod(row,3L)*px/3.0 }
+            val x0=sx+shift;val y=sy+row*py
+            val start=floor((bounds.minX-x0-spec.width)/px).toLong()
+            val end=ceil((bounds.maxX-x0)/px).toLong()
+            for(col in start..end) {
+                val x=x0+col*px
+                val cell=factory.toGeometry(Envelope(x,x+spec.width,y,y+spec.height))
+                if(!local.envelopeInternal.intersects(cell.envelopeInternal)) continue
+                val clipped=OverlayNGRobust.overlay(local,cell,OverlayNG.INTERSECTION)
+                for(p in polygons(clipped)) {
+                    val e=p.envelopeInternal
+                    val w=roundedUp(e.width,spec.width);val h=roundedUp(e.height,spec.height)
+                    val rect=p.isRectangle
+                    val full=rect && abs(e.width-spec.width)<EPS && abs(e.height-spec.height)<EPS
+                    pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
+                        !full && min(w,h)<spec.narrow,p.area/1e12))
+                }
+            }
+        }
+        val cuts=CutPlanner.plan(pieces,spec)
+        val stock=cuts.maxOfOrNull { it.stockId }?:0
+        val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
+        return LayoutResult(placement,polygons(surface).map(::shape),pieces,cuts,stock,packs,Procurement.cost(packs,spec.packPrice),
+            pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle })
+            .also { it.tileAreaM2=spec.width.toDouble()*spec.height/1e12 }
+    }
+    // Finite candidate search, not proof of optimality.
+    fun compare(surface: Geometry,spec: TileSpec,base: Placement): List<LayoutResult> {
+        val candidates=listOf(base,base.copy(centered=true,shiftX=0,shiftY=0),
+            base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=0),
+            base.copy(centered=true,shiftX=0,shiftY=(spec.height+spec.joint)/2),
+            base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=(spec.height+spec.joint)/2),
+            base.copy(angle=(base.angle+90)%360,centered=true,shiftX=0,shiftY=0)).distinct()
+        return candidates.map { layout(surface,spec,it) }.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
+    }
+}
+object CutPlanner {
+    private data class Free(val stock:Int,val x:Long,val y:Long,val w:Long,val h:Long)
+    // Guillotine cuts only, no rotation (directional patterns). Complex shapes get their own
+    // stock blank; their physical cutting feasibility is explicitly left for review.
+    fun plan(pieces: List<TilePiece>,spec: TileSpec): List<CutAssignment> {
+        val free=mutableListOf<Free>();val out=mutableListOf<CutAssignment>();var count=0
+        for(p in pieces.sortedWith(compareByDescending<TilePiece>{it.full}.thenByDescending{it.width.toDouble()*it.height}.thenBy{it.id})) {
+            require(p.width in 1..spec.width && p.height in 1..spec.height)
+            if(p.full || !p.reusableRectangle) {
+                out.add(CutAssignment(p.id,++count,0,0,p.width,p.height));continue
+            }
+            val index=free.indices.filter { free[it].w>=p.width && free[it].h>=p.height &&
+                (free[it].w==p.width || free[it].w-p.width>=spec.kerf) &&
+                (free[it].h==p.height || free[it].h-p.height>=spec.kerf) }
+                .minByOrNull { free[it].w.toDouble()*free[it].h }
+            val f=if(index!=null) free.removeAt(index) else Free(++count,0,0,spec.width,spec.height)
+            // Cutting close to a factory edge can consume the whole scrap. Never offer negative leftovers.
+            out.add(CutAssignment(p.id,f.stock,f.x,f.y,p.width,p.height))
+            val right=f.w-p.width-spec.kerf
+            val bottom=f.h-p.height-spec.kerf
+            if(right>0) free.add(Free(f.stock,f.x+p.width+spec.kerf,f.y,right,f.h))
+            if(bottom>0) free.add(Free(f.stock,f.x,f.y+p.height+spec.kerf,p.width,bottom))
+        }
+        return out.sortedBy { it.pieceId }
+    }
+}
