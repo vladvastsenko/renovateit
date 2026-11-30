@@ -181,13 +181,13 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
     val hash=PaintSavedCodec.fingerprint(plan)
     return records.flatMap{r->runCatching{
         when(r.kind){
-            "tiles"->TileSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(r.surface,R.string.tiles,s.grout?.colour.orEmpty()))}
+            "tiles"->TileSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(r.surface,R.string.tiles,s.product?.name?:s.grout?.colour.orEmpty()))}
             "flooring"->FloorSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(-1,when(s.spec.material){
                 FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl
-            }))}
-            "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper)}}
+            },s.product?.name.orEmpty()))}
+            "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper,s.product?.name.orEmpty())}}
             "painting"->PaintSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{c->
-                c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.displayName,c.rgb)}
+                c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.product?.name?:c.displayName,c.rgb)}
             }}
             else->emptyList()
         }

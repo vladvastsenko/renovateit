@@ -221,8 +221,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
             try{val raw=repository.loadRoomCalculation(id,"wallpaper")
                 if(raw==null){notice=2;return@launch}
                 val groups=PaperSavedCodec.decodeAll(raw)
-                val saved=groups.firstOrNull{initialSurface>=0&&initialSurface in it.walls}
-                    ?:groups.firstOrNull{it.walls.any{wall->wall in selected}}?:groups.first()
+                val saved=PaperSavedCodec.forSurfaces(groups,selected)?:run{notice=2;return@launch}
                 productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec)
                 apply(saved.spec);selected=ArrayList(saved.walls.filter{it in p.vertices.indices})
                 variants=emptyList();params=true;notice=if(saved.hash==PaperSavedCodec.fingerprint(p))1 else 3

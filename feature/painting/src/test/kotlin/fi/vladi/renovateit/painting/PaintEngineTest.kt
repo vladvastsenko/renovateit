@@ -74,6 +74,16 @@ class PaintEngineTest {
         }
     }
     @Test(expected=IllegalArgumentException::class) fun limit(){CanOptimizer.optimize(d("100000"),listOf(Can(1,d("1"))),Goal.COST)}
+    @Test fun replaceOneWallOfSharedPaintGroup(){
+        val old=c.copy(surfaces=listOf(0,1,2))
+        val other=c.copy(name="Ceiling",surfaces=listOf(-1))
+        val replacement=c.copy(name="Blue",rgb=0x0000ff,surfaces=listOf(1))
+        val groups=PaintAssignments.replaceSurface(listOf(old,other),0,1,replacement)
+        assertEquals(listOf(old.copy(surfaces=listOf(0,2)),replacement,other),groups)
+        val saved=SavedPaint(groups,false,PaintSavedCodec.fingerprint(plan))
+        assertEquals(saved,PaintSavedCodec.decode(PaintSavedCodec.encode(saved)))
+        assertEquals(3,PaintEngine.calculate(plan,groups).materials.size)
+    }
     @Test fun paintProductIdentityRoundTrip(){
         val product=fi.vladi.renovateit.math.CatalogIdentity("paint-1","Brand · Interior paint","0012345678905")
         val item=c.copy(cans=listOf(Can(9000,d("45"))),product=product)

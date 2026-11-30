@@ -31,6 +31,13 @@ object PaperSavedCodec {
         if(!raw.startsWith("3\n"))return listOf(decode(raw))
         return raw.lineSequence().drop(1).map(::decode).toList().also{encodeAll(it)}
     }
+    /** Restore only the requested surfaces. Existing roll inventory belongs
+     * to the saved group, not to each wall; a partial copy starts without it. */
+    fun forSurfaces(groups:List<SavedPaper>,selected:List<Int>):SavedPaper?{
+        val group=groups.firstOrNull{g->g.walls.any{it in selected}}?:return null
+        val walls=group.walls.filter{it in selected}
+        return if(walls.size==group.walls.size)group else group.copy(walls=walls,spec=group.spec.copy(existing=emptyList()))
+    }
     /** A new assignment replaces only the selected walls, not other products. */
     fun assign(previous:List<SavedPaper>,next:SavedPaper):List<SavedPaper>{
         val retained=previous.mapNotNull{old->

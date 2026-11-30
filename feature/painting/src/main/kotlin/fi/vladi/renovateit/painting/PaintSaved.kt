@@ -8,6 +8,17 @@ import java.util.Base64
 data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boolean,val hash:String){
     init { require(coatings.size in 1..258 && hash.matches(Regex("[a-f0-9]{64}"))) }
 }
+object PaintAssignments {
+    /** Replace one surface of a shared coating while preserving all other
+     * surfaces and the original product identity on the retained group. */
+    fun replaceSurface(groups:List<Coating>,index:Int,surface:Int,replacement:Coating):List<Coating>{
+        val old=groups[index]
+        require(surface in old.surfaces&&replacement.kind==old.kind&&replacement.surfaces==listOf(surface))
+        val rest=old.surfaces.filterNot{it==surface}
+        return groups.flatMapIndexed{i,c->if(i!=index)listOf(c)else
+            (if(rest.isEmpty())emptyList()else listOf(c.copy(surfaces=rest)))+replacement}
+    }
+}
 object PaintSavedCodec {
     fun fingerprint(p:RoomPlan):String=MessageDigest.getInstance("SHA-256")
         .digest(PlanCodec.encode(p).toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}

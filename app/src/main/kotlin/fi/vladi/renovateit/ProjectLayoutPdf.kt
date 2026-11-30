@@ -40,6 +40,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 group.forEachIndexed{i,line->c.drawText(line,24f,52f+i*16f,paint)}}
         }
     }
+    fun productRows(v:fi.vladi.renovateit.math.CatalogIdentity?)=v?.let{listOf(it.name)+(if(it.barcode.isNotBlank())listOf(label(R.string.catalog_barcode)+": "+it.barcode)else emptyList())}?:emptyList()
     fun warning(title:String,stale:Boolean){textPages(title,listOf(label(if(stale)R.string.shop_stale else R.string.shop_invalid)))}
     fun <T> decode(title:String,load:()->T):T?=try{load()}catch(e:InterruptedException){throw e}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){warning(title,false);null}
     for(room in project.rooms){
@@ -54,7 +55,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
             val s=decode(title){TileSavedCodec.decode(entry.payload)}?:continue
             if(s.planHash!=hash){warning(title,true);continue}
             val r=decode(title){TileEngine.layout(if(entry.surface<0)TileSurface.floor(plan)else TileSurface.wall(plan,entry.surface),s.spec,s.placement)}?:continue
-            val rows=listOf(label(R.string.tile_width)+" × "+label(R.string.tile_height)+": "+dim(r.spec.width)+" × "+dim(r.spec.height)+" "+unit,
+            val rows=productRows(s.product)+listOf(label(R.string.tile_width)+" × "+label(R.string.tile_height)+": "+dim(r.spec.width)+" × "+dim(r.spec.height)+" "+unit,
                 label(R.string.tile_joint)+": "+dim(r.spec.joint)+" "+unit,label(R.string.tile_angle)+": "+n(r.placement.angle)+"°",
                 label(R.string.tile_full)+": "+r.full,label(R.string.tile_cut)+": "+r.trimmed,label(R.string.tile_stock)+": "+r.stock,
                 label(R.string.tile_packs)+": "+r.packs,label(R.string.tile_total)+": "+n(r.price))+
@@ -71,7 +72,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                     val r=decode(title){FloorEngine.layout(plan,s.spec)}?:continue
                     val material=label(when(s.spec.material){FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl})
                     val heading=name+" · "+material
-                    val rows=listOf(label(R.string.floor_board_length)+" × "+label(R.string.tile_width)+": "+dim(r.spec.length)+" × "+dim(r.spec.width)+" "+unit,
+                    val rows=productRows(s.product)+listOf(label(R.string.floor_board_length)+" × "+label(R.string.tile_width)+": "+dim(r.spec.length)+" × "+dim(r.spec.width)+" "+unit,
                         label(R.string.floor_gap)+": "+dim(r.spec.gap)+" "+unit,label(R.string.tile_angle)+": "+n(r.spec.angle)+"°",label(R.string.floor_area)+": "+area(r.netM2),
                         label(R.string.floor_stock)+": "+r.stock,label(R.string.tile_packs)+": "+r.packs,label(R.string.floor_underlay)+": "+area(r.underlayM2),
                         label(R.string.tile_total)+": "+n(r.total),label(R.string.tile_review)+": "+r.review)
@@ -83,7 +84,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                     for(s in groups){
                     if(s.hash!=hash){warning(title,true);continue}
                     val r=decode(title){WallpaperEngine.calculate(plan,s.spec,s.walls)}?:continue
-                    val rows=listOf(label(R.string.paper_roll_width)+" × "+label(R.string.paper_roll_length)+": "+dim(r.spec.width)+" × "+dim(r.spec.rollLength)+" "+unit,
+                    val rows=productRows(s.product)+listOf(label(R.string.paper_roll_width)+" × "+label(R.string.paper_roll_length)+": "+dim(r.spec.width)+" × "+dim(r.spec.rollLength)+" "+unit,
                         label(R.string.paper_repeat)+": "+dim(r.spec.repeat),label(R.string.paper_drop)+": "+dim(r.spec.offset),label(R.string.wall_area)+": "+area(r.netM2),
                         label(R.string.paper_pieces)+": "+r.pieces.size,label(R.string.paper_rolls_buy)+": "+r.purchasedRolls,
                         label(R.string.paper_glue)+": "+n(r.glueKg)+" kg",label(R.string.tile_total)+": "+n(r.total))
@@ -98,7 +99,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                     if(s.hash!=hash){warning(title,true);continue}
                     val r=decode(title){PaintEngine.calculate(plan,s.coatings,s.excludeCeilingObstacles)}?:continue
                     for(m in r.materials){
-                        val rows=listOf(label(if(m.coating.kind==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer)+" · "+m.coating.displayName+" · #"+String.format(java.util.Locale.ROOT,"%06X",m.coating.rgb),
+                        val rows=productRows(m.coating.product)+listOf(label(if(m.coating.kind==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer)+" · "+m.coating.displayName+" · #"+String.format(java.util.Locale.ROOT,"%06X",m.coating.rgb),
                             label(R.string.paint_coats)+": "+m.coating.coats,label(R.string.paint_required)+": "+n(m.requiredL)+" L",
                             label(R.string.paint_bought)+": "+n(m.purchase.purchasedL)+" L",
                             m.purchase.counts.joinToString(" + "){n(BigDecimal.valueOf(it.can.ml,3))+" L × "+it.count},

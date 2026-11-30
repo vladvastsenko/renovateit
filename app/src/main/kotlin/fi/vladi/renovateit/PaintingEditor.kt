@@ -60,6 +60,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var records by rememberSaveable(roomId){mutableStateOf<List<String>>(arrayListOf())}
     var initialLoaded by rememberSaveable(roomId){mutableStateOf(false)}
     var editIndex by rememberSaveable{mutableIntStateOf(-2)}
+    var editSingle by rememberSaveable{mutableStateOf(false)}
     var result by remember{mutableStateOf<PaintResult?>(null)}
     var resultPlan by remember{mutableStateOf<RoomPlan?>(null)}
     var resultExclude by remember{mutableStateOf(false)}
@@ -216,11 +217,15 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                             Text(stringResource(kindLabel(c.kind))+" · "+c.displayName)
                             Text(c.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},style=MaterialTheme.typography.bodySmall)
                         }
-                        TextButton(onClick={editIndex=i},enabled=!busy){Text(stringResource(R.string.edit_plan))}
+                        TextButton(onClick={editSingle=false;editIndex=i},enabled=!busy){Text(stringResource(R.string.edit_plan))}
                         TextButton(onClick={records=ArrayList(records.filterIndexed{j,_->j!=i})},enabled=!busy){Text(stringResource(R.string.paint_remove))}
                     }
+                    val target=initialSurface?.takeIf{it in c.surfaces&&c.surfaces.size>1}
+                    if(target!=null)OutlinedButton(onClick={editSingle=true;editIndex=i},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        Text(stringResource(R.string.edit_plan)+" · "+(surfaceNames[target]?:target.toString()))
+                    }
                 }
-                OutlinedButton(onClick={editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
+                OutlinedButton(onClick={editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{
@@ -254,17 +259,19 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         }
     }
     if(editIndex>=-1){
-        val initial=groupList.getOrNull(editIndex)
-        key(editIndex){
-            CoatingDialog(initial,available,surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2},initialSurface){c->
-                records=ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
-                editIndex=-2
+        val target=initialSurface?.takeIf{editSingle}
+        val initial=groupList.getOrNull(editIndex)?.let{if(target==null)it else it.copy(surfaces=listOf(target))}
+        key(editIndex,editSingle){
+            CoatingDialog(initial,if(target==null)available else listOf(target),surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2;editSingle=false},initialSurface,editSingle){c->
+                records=if(target!=null)ArrayList(PaintAssignments.replaceSurface(groupList,editIndex,target,c).map(PaintSavedCodec::encodeCoating))
+                else ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
+                editIndex=-2;editSingle=false
             }
         }
     }
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,initialSurface:Int?,save:(Coating)->Unit){
+@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,initialSurface:Int?,fixedSurface:Boolean=false,save:(Coating)->Unit){
     var productIdentity by rememberSaveable{mutableStateOf(initial?.product?.let(CatalogIdentityCodec::encode).orEmpty())}
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
@@ -285,7 +292,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={if(kind!=k.name)productIdentity="";kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,enabled=!fixedSurface||kind==k.name,onClick={if(kind!=k.name)productIdentity="";kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
             CatalogPicker(setOf(if(kind==ProductKind.PAINT.name)CatalogKind.PAINT else CatalogKind.PRIMER)){v->
                 name=v.displayName.take(80);rgb=v.color.removePrefix("#").ifBlank{"FFFFFF"}
                 productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v).let{if(v.color.isBlank())it.copy(barcode="")else it})

@@ -8,6 +8,17 @@ class WallpaperTest {
     private val s=PaperSpec(500_000,10*m,0,0,Match.FREE,false,50_000,50_000,0,0,0,
         BigDecimal.ZERO,BigDecimal("20"),BigDecimal("200"),BigDecimal("1"),BigDecimal("5"))
     private val p=RoomPlan.rectangle(2*m,m,2_500_000)
+    @Test fun restoreSingleWallDoesNotSelectOtherWallsOrReuseTheirStock(){
+        val hash=PaperSavedCodec.fingerprint(p)
+        val old=SavedPaper(s.copy(existing=listOf(ExistingRoll(5*m,0))),listOf(0,1,2),hash)
+        val restored=requireNotNull(PaperSavedCodec.forSurfaces(listOf(old),listOf(1)))
+        assertEquals(listOf(1),restored.walls);assertTrue(restored.spec.existing.isEmpty())
+        assertNull(PaperSavedCodec.forSurfaces(listOf(old),listOf(3)))
+        val groups=PaperSavedCodec.assign(listOf(old),restored.copy(spec=restored.spec.copy(width=530_000)))
+        assertEquals(listOf(0,2),groups.first().walls);assertEquals(old.spec,groups.first().spec)
+        assertEquals(listOf(1),groups.last().walls)
+        assertEquals(1,groups.sumOf{it.spec.existing.size})
+    }
     @Test fun independentWallpaperAssignments(){
         val hash=PaperSavedCodec.fingerprint(p)
         val old=SavedPaper(s,listOf(0,1,2,3),hash)
