@@ -11,6 +11,19 @@ class ShoppingTest {
     private fun b(v:String)=BigDecimal(v)
     private fun demand(id:String,n:String,signature:String="600/600",revision:String="r")=Demand(id,revision,id,Material.TILE,"",Measure.PIECE,b(n),listOf(Pack(b("5"),b("20"))),signature)
     private val source=SourceResult(listOf(demand("a","3"),demand("b","2")),emptyList())
+    @Test fun differentWallpapersHaveIndependentShoppingRows(){
+        val p=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+        val spec=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,b("0"),b("20"),b("0"),b("0"),b("0"))
+        val hash=PaperSavedCodec.fingerprint(p)
+        val a=SavedPaper(spec,listOf(0,2),hash)
+        val z=SavedPaper(spec.copy(width=530_000,rollPrice=b("35")),listOf(1,3),hash)
+        val raw=PaperSavedCodec.encodeAll(listOf(a,z))
+        val r=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(p),listOf(SavedCalculation("r","Room","wallpaper",-1,raw)))))
+        assertTrue(r.warnings.isEmpty())
+        assertEquals(2,r.demands.size)
+        assertEquals(2,r.demands.map{it.id}.distinct().size)
+        assertEquals(setOf(b("20"),b("35")),r.demands.map{it.packs.single().price}.toSet())
+    }
     @Test fun noImplicitMerge(){assertEquals(b("40"),ShoppingEngine.calculate(source,ShoppingState()).total)}
     @Test fun confirmedMergeBeforeRounding(){
         val s=ShoppingState(edits=mapOf("a" to ItemEdit("","sku"),"b" to ItemEdit("","sku")))

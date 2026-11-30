@@ -218,7 +218,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                         TextButton(onClick={records=ArrayList(records.filterIndexed{j,_->j!=i})},enabled=!busy){Text(stringResource(R.string.paint_remove))}
                     }
                 }
-                OutlinedButton(onClick={editIndex=-1},enabled=!busy&&records.size<32){Text(stringResource(R.string.paint_add))}
+                OutlinedButton(onClick={editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{

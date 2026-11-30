@@ -5,7 +5,7 @@ import java.security.MessageDigest
 import java.util.Base64
 
 data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boolean,val hash:String){
-    init { require(coatings.size in 1..32 && hash.matches(Regex("[a-f0-9]{64}"))) }
+    init { require(coatings.size in 1..258 && hash.matches(Regex("[a-f0-9]{64}"))) }
 }
 object PaintSavedCodec {
     fun fingerprint(p:RoomPlan):String=MessageDigest.getInstance("SHA-256")
@@ -25,7 +25,7 @@ object PaintSavedCodec {
     fun encode(s:SavedPaint):String=(listOf(if(s.coatings.any{it.shade!=null})"2" else "1",s.hash,s.excludeCeilingObstacles.toString())+s.coatings.map(::encodeCoating)).joinToString("\n").also{require(it.length<=64000)}
     fun decode(raw:String):SavedPaint{
         require(raw.length<=64000)
-        val a=raw.split('\n');require(a.size in 4..35 && a[0] in setOf("1","2"))
+        val a=raw.split('\n');require(a.size in 4..261 && a[0] in setOf("1","2"))
         val coatings=a.drop(3).map(::decodeCoating)
         require(a[0]=="2" || coatings.none{it.shade!=null})
         return SavedPaint(coatings,a[2].toBooleanStrict(),a[1])

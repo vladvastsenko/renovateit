@@ -33,6 +33,17 @@ class BackupTest{
         }
         assertEquals(data.copy(catalog=null),BackupArchive.read(f))
     }
+    @Test fun wallpaperGroupsSurviveBackupAndCopy()=file{f->
+        val spec=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,BigDecimal.ZERO,BigDecimal.TEN,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO)
+        val hash=PaperSavedCodec.fingerprint(plan)
+        val groups=listOf(SavedPaper(spec,listOf(0,2),hash),SavedPaper(spec.copy(width=530_000),listOf(1,3),hash))
+        val paper=BackupCalculation("wallpaper",-1,PaperSavedCodec.encodeAll(groups))
+        val project=data.projects.single().let{p->p.copy(rooms=listOf(p.rooms.single().copy(calculations=listOf(paper))),shopping=null)}
+        val d=data.copy(projects=listOf(project))
+        BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))
+        val copy=BackupRemap.copy(BackupArchive.read(f).projects.single())
+        assertEquals(groups,PaperSavedCodec.decodeAll(copy.rooms.single().calculations.single().payload))
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))

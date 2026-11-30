@@ -113,7 +113,7 @@ object PaintEngine {
         return result+Surface(-1,area,polys(ceiling).map(::shape))
     }
     fun calculate(plan:RoomPlan,coatings:List<Coating>,excludeCeilingObstacles:Boolean=false):PaintResult{
-        require(coatings.size in 1..32)
+        require(coatings.size in 1..258)
         val surfaces=surfaces(plan,excludeCeilingObstacles)
         val map=surfaces.associateBy{it.id}
         // One finish and one primer per surface. Distinct products/colours never share cans.

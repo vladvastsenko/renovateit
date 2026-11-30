@@ -8,6 +8,22 @@ class WallpaperTest {
     private val s=PaperSpec(500_000,10*m,0,0,Match.FREE,false,50_000,50_000,0,0,0,
         BigDecimal.ZERO,BigDecimal("20"),BigDecimal("200"),BigDecimal("1"),BigDecimal("5"))
     private val p=RoomPlan.rectangle(2*m,m,2_500_000)
+    @Test fun independentWallpaperAssignments(){
+        val hash=PaperSavedCodec.fingerprint(p)
+        val old=SavedPaper(s,listOf(0,1,2,3),hash)
+        val next=SavedPaper(s.copy(width=530_000,rollPrice=BigDecimal("35")),listOf(1,3),hash)
+        val groups=PaperSavedCodec.assign(listOf(old),next)
+        assertEquals(listOf(0,2),groups[0].walls)
+        assertEquals(listOf(1,3),groups[1].walls)
+        assertEquals(next,groups[1])
+        assertEquals(groups,PaperSavedCodec.decodeAll(PaperSavedCodec.encodeAll(groups)))
+        assertEquals(listOf(old),PaperSavedCodec.decodeAll(PaperSavedCodec.encode(old)))
+        assertEquals(listOf(next.copy(walls=listOf(0,1,2,3))),PaperSavedCodec.assign(groups,next.copy(walls=listOf(0,1,2,3))))
+    }
+    @Test(expected=IllegalArgumentException::class) fun overlappingWallpaperGroupsRejected(){
+        val v=SavedPaper(s,listOf(0,1),PaperSavedCodec.fingerprint(p))
+        PaperSavedCodec.encodeAll(listOf(v,v.copy(walls=listOf(1,2))))
+    }
     @Test fun freeMatch() {
         val r=WallpaperEngine.calculate(p,s,listOf(0))
         assertEquals(4,r.pieces.size);assertEquals(2,r.rolls.size);assertEquals(5.0,r.netM2,1e-9)
