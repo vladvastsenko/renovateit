@@ -45,8 +45,8 @@ class FloorLayoutTest {
     @Test fun doorwayDeductionAndCosts() {
         val p=RoomPlan.rectangle(2*m,m,2*m).copy(openings=listOf(Opening(0,0,500_000,0,m,OpeningKind.DOOR),Opening(0,250_000,500_000,0,m,OpeningKind.DOOR)))
         val r=FloorEngine.layout(p,s.copy(underlayPackM2=BigDecimal("1.5"),underlayPrice=BigDecimal("10"),skirtingLength=2*m,skirtingPrice=BigDecimal("5")))
-        assertEquals(5.25,r.skirtingM,1e-9);assertEquals(2L,r.underlayPacks);assertEquals(3L,r.skirtingPieces)
-        assertEquals(r.packs*20+35,r.total.longValueExact())
+        assertEquals(5.25,r.skirtingM,1e-9);assertEquals(2L,r.underlayPacks);assertEquals(4L,r.skirtingPieces)
+        assertEquals(r.packs*20+40,r.total.longValueExact())
     }
     @Test fun herringboneGlue() {
         val r=FloorEngine.quick(2*m,2*m,s.copy(pattern=FloorPattern.HERRINGBONE,connection=Connection.GLUE,angle=45.0))

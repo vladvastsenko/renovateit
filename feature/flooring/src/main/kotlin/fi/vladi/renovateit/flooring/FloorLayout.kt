@@ -41,7 +41,8 @@ data class BoardCut(val pieceId:Int,val stock:Int,val from:Long,val length:Long,
     val startLock:Boolean,val endLock:Boolean,val across:Long=0,val sideStartLock:Boolean=true,val sideEndLock:Boolean=true)
 data class FloorResult(val spec:FloorSpec,val outline:List<FloorShape>,val pieces:List<BoardPiece>,val cuts:List<BoardCut>,
     val staggerViolations:Int,val netM2:Double,val underlayM2:Double,val skirtingM:Double,
-    val packs:Long,val purchasedBoards:Long,val underlayPacks:Long,val skirtingPieces:Long,val total:BigDecimal) {
+    val packs:Long,val purchasedBoards:Long,val underlayPacks:Long,val skirtingPieces:Long,val total:BigDecimal,
+    val skirtingCuts:List<SkirtingCut>) {
     val stock get()=cuts.maxOfOrNull{it.stock}?:0
     val reused get()=cuts.count{it.reused}
     val short get()=pieces.count{it.short}
@@ -108,7 +109,7 @@ object FloorEngine {
         return layout(RoomPlan.rectangle(w,h,2_500_000),spec)
     }
     fun layout(plan:RoomPlan,spec:FloorSpec):FloorResult {
-        val metrics=RoomGeometry.metrics(plan)
+        RoomGeometry.metrics(plan)
         val raw=RoomGeometry.usableFloor(plan)
         val buffered=if(spec.gap==0L) raw else BufferOp.bufferOp(raw,-spec.gap.toDouble(),BufferParameters(8,BufferParameters.CAP_FLAT,BufferParameters.JOIN_MITRE,5.0))
         require(!buffered.isEmpty && buffered.area>0) { "Expansion gap consumes surface" }
@@ -193,16 +194,13 @@ object FloorEngine {
         val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
         // Underlay covers the raw usable floor, before the board expansion gap.
         val underlay=raw.area/1e12
-        val doors=plan.openings.filter{it.kind==OpeningKind.DOOR}.groupBy{it.edge}.values.sumOf { list ->
-            var total=0L;var end=0L
-            for(o in list.sortedBy{it.offset}) { val hi=o.offset+o.width; if(hi>end){total+=hi-maxOf(end,o.offset);end=hi} };total
-        }
-        val skirting=(metrics.perimeterM-doors/1e6).coerceAtLeast(0.0)
+        val trim=SkirtingEngine.calculate(plan,spec.skirtingLength,spec.kerf)
+        val skirting=trim.lengthM
         val upacks=if(spec.underlayPackM2.signum()>0) Procurement.packs(BigDecimal.valueOf(underlay),spec.underlayPackM2,spec.reserve) else 0L
-        val strips=if(spec.skirtingLength>0) Procurement.packs(BigDecimal.valueOf(skirting),BigDecimal.valueOf(spec.skirtingLength,6),spec.reserve) else 0L
+        val strips=Procurement.packs(BigDecimal.valueOf(trim.stock.toLong()),BigDecimal.ONE,spec.reserve)
         val total=Procurement.cost(packs,spec.packPrice)+Procurement.cost(upacks,spec.underlayPrice)+Procurement.cost(strips,spec.skirtingPrice)
         return FloorResult(spec,polys(buffered).map(::shape),numbered,cuts,violations,buffered.area/1e12,underlay,skirting,
-            packs,Math.multiplyExact(packs,spec.perPack.toLong()),upacks,strips,total)
+            packs,Math.multiplyExact(packs,spec.perPack.toLong()),upacks,strips,total,trim.cuts)
     }
     fun compare(plan:RoomPlan,spec:FloorSpec):List<FloorResult> {
         val candidates=listOf(spec,spec.copy(phase=spec.length/4),spec.copy(phase=spec.length/2),

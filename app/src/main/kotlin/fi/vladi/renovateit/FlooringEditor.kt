@@ -68,6 +68,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     val title=stringResource(R.string.flooring)
     val rowLabel=stringResource(R.string.floor_row)
     val stockLabel=stringResource(R.string.floor_stock)
+    val skirtingLabel=stringResource(R.string.floor_skirting)
+    val wallLabel=stringResource(R.string.tile_wall,1).substringBeforeLast('1').trim()
     val cutLabel=stringResource(R.string.tile_cut_list)
     val warning=stringResource(R.string.floor_warning)
     val cutNote=stringResource(R.string.floor_cut_note)
@@ -116,6 +118,18 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                                     val piece=result.pieces[c.pieceId-1]
                                     val line=rowLabel+" "+piece.row+" · #"+piece.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(piece.width,units)+" @ "+dim(c.from,units)+", "+dim(c.across,units)+" · "+(if(c.startLock)"L" else "-")+"/"+(if(c.endLock)"R" else "-")+(if(!piece.rectangular)" *" else "")
                                     p.canvas.drawText(line,24f,58f+j*16f,paint)
+                                }
+                                doc.finishPage(p)
+                            }
+                            var pageNo=2+(result.cuts.size+perPage-1)/perPage
+                            for(group in result.skirtingCuts.chunked(perPage)){
+                                val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+                                val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
+                                p.canvas.drawText(skirtingLabel+" · "+unitLabel,24f,28f,paint)
+                                paint.textSize=10f
+                                for((j,c) in group.withIndex()){
+                                    val line=wallLabel+" "+(c.wall+1)+" @ "+dim(c.offset,units)+" · "+dim(c.length,units)+" → #"+c.stock+" @ "+dim(c.from,units)
+                                    p.canvas.drawText(line,24f,49f+j*16f,paint)
                                 }
                                 doc.finishPage(p)
                             }
@@ -239,7 +253,14 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     if(cutsOpen&&r!=null)AlertDialog(onDismissRequest={cutsOpen=false},title={Text(cutLabel)},text={
         LazyColumn{item{Text(cutNote,style=MaterialTheme.typography.bodySmall)};items(r.cuts.size){i->val c=r.cuts[i];val p=r.pieces[c.pieceId-1]
             Text(rowLabel+" "+p.row+" · #"+p.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(p.width,units)+" "+unitLabel+" @ "+dim(c.from,units)+", "+dim(c.across,units)+(if(c.reused)" ↺" else ""))
-        }}
+        }
+        if(r.skirtingCuts.isNotEmpty()){
+            item{HorizontalDivider();Text(skirtingLabel,style=MaterialTheme.typography.titleMedium)}
+            items(r.skirtingCuts.size){i->val c=r.skirtingCuts[i]
+                Text(wallLabel+" "+(c.wall+1)+" @ "+dim(c.offset,units)+" · "+dim(c.length,units)+" → #"+c.stock+" @ "+dim(c.from,units))
+            }
+        }
+        }
     },confirmButton={TextButton(onClick={cutsOpen=false}){Text(stringResource(R.string.back))}})
 }
 private data class FloorBounds(val x:Double,val y:Double,val w:Double,val h:Double)
