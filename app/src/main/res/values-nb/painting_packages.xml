@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Pakker</string>
+    <string name="paint_package_volume">Volum (l)</string>
+    <string name="paint_add_package">Legg til pakke</string>
+    <string name="paint_surface_area">Areal</string>
+    <string name="paint_price_note">Oppgi faktiske priser for kostnadsoptimalisering; null betyr gratis.</string>
+</resources>

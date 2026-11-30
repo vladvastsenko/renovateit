@@ -82,7 +82,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         val label=kind+" · "+m.coating.name+" · #"+hex(m.coating.rgb)
         listOf(label,
             m.coating.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},
-            stringResource(R.string.wall_area)+": "+nf.format(m.areaM2.toDouble()/areaFactor)+" "+areaUnit+" · "+stringResource(R.string.paint_coats)+": "+m.coating.coats,
+            stringResource(R.string.paint_surface_area)+": "+nf.format(m.areaM2.toDouble()/areaFactor)+" "+areaUnit+" · "+stringResource(R.string.paint_coats)+": "+m.coating.coats,
             stringResource(R.string.paint_rate)+": "+nf.format(m.coating.rate)+" "+(if(m.coating.unit==RateUnit.M2_PER_L)"m²/L" else "L/m²")+" · "+stringResource(R.string.tile_reserve)+": "+nf.format(m.coating.reserve)+"%",
             stringResource(R.string.paint_base)+": "+nf.format(m.baseL)+" L",
             stringResource(R.string.paint_required)+": "+nf.format(m.requiredL)+" L · "+stringResource(R.string.paint_bought)+": "+nf.format(m.purchase.purchasedL)+" L · "+stringResource(R.string.paint_leftover)+": "+nf.format(m.purchase.leftoverL)+" L",
@@ -103,7 +103,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                         val doc=PdfDocument()
                         try{
                             var pageNo=1
-                            val lines=rows.flatten()+totalText
+                            val lines=rows.flatten().flatMap{line->if(line.length>110)line.chunked(110) else listOf(line)}+totalText
                             val perPage=((height-80)/18).coerceAtLeast(1)
                             for(batch in lines.chunked(perPage)){
                                 val p=doc.startPage(PdfDocument.PageInfo.Builder(width,height,pageNo++).create())
@@ -255,7 +255,8 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var rate by rememberSaveable{mutableStateOf(initial?.rate?.toPlainString()?:"10")}
     var rateUnit by rememberSaveable{mutableStateOf(initial?.unit?.name?:RateUnit.M2_PER_L.name)}
     var reserve by rememberSaveable{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
-    var cans by rememberSaveable{mutableStateOf(initial?.cans?.joinToString("\n"){BigDecimal.valueOf(it.ml,3).stripTrailingZeros().toPlainString()+" "+it.price.toPlainString()}?:"1 0\n3 0\n10 0")}
+    var packageVolumes by rememberSaveable{mutableStateOf(ArrayList(initial?.cans?.map{BigDecimal.valueOf(it.ml,3).stripTrailingZeros().toPlainString()}?:listOf("1","3","10")))}
+    var packagePrices by rememberSaveable{mutableStateOf(ArrayList(initial?.cans?.map{it.price.toPlainString()}?:listOf("0","0","0")))}
     var goal by rememberSaveable{mutableStateOf(initial?.goal?.name?:Goal.REMAINDER.name)}
     var invalid by remember{mutableStateOf(false)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={
@@ -275,13 +276,30 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in RateUnit.entries)FilterChip(selected=rateUnit==u.name,onClick={rateUnit=u.name},label={Text(if(u==RateUnit.M2_PER_L)"m²/L" else "L/m²")})}
             OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate))},singleLine=true)
             OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve))},singleLine=true)
-            OutlinedTextField(cans,{cans=it},label={Text(stringResource(R.string.paint_cans))},minLines=3)
+            Text(stringResource(R.string.paint_packages),style=MaterialTheme.typography.titleSmall)
+            for(i in packageVolumes.indices){
+                Row(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    OutlinedTextField(packageVolumes[i],{v->packageVolumes=ArrayList(packageVolumes).also{it[i]=v}},
+                        label={Text(stringResource(R.string.paint_package_volume))},singleLine=true,modifier=Modifier.weight(1f))
+                    OutlinedTextField(packagePrices[i],{v->packagePrices=ArrayList(packagePrices).also{it[i]=v}},
+                        label={Text(stringResource(R.string.tile_price))},singleLine=true,modifier=Modifier.weight(1f))
+                    TextButton(enabled=packageVolumes.size>1,onClick={
+                        packageVolumes=ArrayList(packageVolumes.filterIndexed{j,_->j!=i})
+                        packagePrices=ArrayList(packagePrices.filterIndexed{j,_->j!=i})
+                    }){Text("−")}
+                }
+            }
+            OutlinedButton(enabled=packageVolumes.size<12,onClick={
+                packageVolumes=ArrayList(packageVolumes+"")
+                packagePrices=ArrayList(packagePrices+"0")
+            }){Text(stringResource(R.string.paint_add_package))}
+            Text(stringResource(R.string.paint_price_note),style=MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(g in Goal.entries)FilterChip(selected=goal==g.name,onClick={goal=g.name},label={Text(stringResource(if(g==Goal.COST)R.string.paint_min_cost else R.string.paint_min_leftover))})}
         }
     },confirmButton={TextButton(onClick={
         try{
             val color=rgb.trim().removePrefix("#");require(color.matches(Regex("[0-9a-fA-F]{6}")))
-            val packages=cans.lineSequence().filter{it.isNotBlank()}.map{line->val a=line.trim().split(Regex("\\s+"));require(a.size==2);Can(pd(a[0]).movePointRight(3).longValueExact(),pd(a[1]))}.toList()
+            val packages=packageVolumes.indices.map{i->Can(pd(packageVolumes[i]).movePointRight(3).longValueExact(),pd(packagePrices[i]))}
             val k=ProductKind.valueOf(kind)
             require(selected.all{it in available} && other.filter{it.kind==k}.none{c->c.surfaces.any{it in selected}})
             save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal)))

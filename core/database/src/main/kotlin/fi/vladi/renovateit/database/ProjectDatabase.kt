@@ -105,7 +105,7 @@ class ProjectRepository(private val dao: ProjectDao) {
         return dao.roomCalculation(roomId,kind)
     }
     suspend fun saveRoomCalculation(roomId:String,kind:String,payload:String) {
-        require(kind.matches(Regex("[a-z_]{1,32}")) && payload.length in 1..8192)
+        require(kind.matches(Regex("[a-z_]{1,32}")) && payload.length in 1..64000)
         dao.saveRoomCalculation(RoomCalculationEntity(roomId,kind,payload))
     }
     suspend fun deleteRoom(id: String) { check(dao.deleteRoom(id) == 1) }

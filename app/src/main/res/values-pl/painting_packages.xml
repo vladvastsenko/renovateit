@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Opakowania</string>
+    <string name="paint_package_volume">Objętość (l)</string>
+    <string name="paint_add_package">Dodaj opakowanie</string>
+    <string name="paint_surface_area">Powierzchnia</string>
+    <string name="paint_price_note">Wprowadź rzeczywiste ceny do optymalizacji kosztów; zero oznacza bezpłatnie.</string>
+</resources>

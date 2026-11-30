@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Iepakojumi</string>
+    <string name="paint_package_volume">Tilpums (l)</string>
+    <string name="paint_add_package">Pievienot iepakojumu</string>
+    <string name="paint_surface_area">Virsmas platība</string>
+    <string name="paint_price_note">Izmaksu optimizācijai ievadiet faktiskās cenas; nulle nozīmē bez maksas.</string>
+</resources>

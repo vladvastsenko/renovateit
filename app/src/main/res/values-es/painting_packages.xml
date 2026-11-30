@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Envases</string>
+    <string name="paint_package_volume">Volumen (L)</string>
+    <string name="paint_add_package">Añadir envase</string>
+    <string name="paint_surface_area">Superficie</string>
+    <string name="paint_price_note">Introduce precios reales para optimizar el coste; cero significa gratis.</string>
+</resources>

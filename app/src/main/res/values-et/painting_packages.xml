@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Pakendid</string>
+    <string name="paint_package_volume">Maht (l)</string>
+    <string name="paint_add_package">Lisa pakend</string>
+    <string name="paint_surface_area">Pindala</string>
+    <string name="paint_price_note">Sisesta tegelikud hinnad kulude optimeerimiseks; null tähendab tasuta.</string>
+</resources>

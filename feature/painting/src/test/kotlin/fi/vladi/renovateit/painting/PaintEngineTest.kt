@@ -107,4 +107,12 @@ class PaintEngineTest {
         assertEquals(6.0,r.last().areaM2.toDouble(),1e-10)
         assertEquals(10.0,r[1].areaM2.toDouble(),1e-10)
     }
+    @Test fun largeSavedConfigurationFitsStorageLimit(){
+        val packages=(1..12).map{Can(it*1000L,d("123456.123456"))}
+        val groups=(0..31).map{c.copy(name="Я".repeat(80),surfaces=listOf(it),cans=packages)}
+        val v=SavedPaint(groups,false,PaintSavedCodec.fingerprint(plan))
+        val encoded=PaintSavedCodec.encode(v)
+        assertTrue(encoded.length>8192 && encoded.length<=64000)
+        assertEquals(v,PaintSavedCodec.decode(encoded))
+    }
 }

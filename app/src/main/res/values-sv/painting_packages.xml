@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Förpackningar</string>
+    <string name="paint_package_volume">Volym (l)</string>
+    <string name="paint_add_package">Lägg till förpackning</string>
+    <string name="paint_surface_area">Yta</string>
+    <string name="paint_price_note">Ange faktiska priser för kostnadsoptimering; noll betyder gratis.</string>
+</resources>

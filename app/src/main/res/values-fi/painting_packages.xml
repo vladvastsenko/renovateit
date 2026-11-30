@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Pakkaukset</string>
+    <string name="paint_package_volume">Tilavuus (l)</string>
+    <string name="paint_add_package">Lisää pakkaus</string>
+    <string name="paint_surface_area">Pinta-ala</string>
+    <string name="paint_price_note">Syötä todelliset hinnat kustannusoptimointiin; nolla tarkoittaa ilmaista.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Pots</string>
+    <string name="paint_package_volume">Volume (L)</string>
+    <string name="paint_add_package">Ajouter un pot</string>
+    <string name="paint_surface_area">Surface</string>
+    <string name="paint_price_note">Saisir les prix réels pour optimiser le coût ; zéro signifie gratuit.</string>
+</resources>

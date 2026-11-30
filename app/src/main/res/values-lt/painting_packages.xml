@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Pakuotės</string>
+    <string name="paint_package_volume">Tūris (l)</string>
+    <string name="paint_add_package">Pridėti pakuotę</string>
+    <string name="paint_surface_area">Plotas</string>
+    <string name="paint_price_note">Įveskite tikrąsias kainas išlaidoms optimizuoti; nulis reiškia nemokamai.</string>
+</resources>

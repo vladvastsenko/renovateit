@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Gebinde</string>
+    <string name="paint_package_volume">Volumen (l)</string>
+    <string name="paint_add_package">Gebinde hinzufügen</string>
+    <string name="paint_surface_area">Fläche</string>
+    <string name="paint_price_note">Tatsächliche Preise zur Kostenoptimierung eingeben; null bedeutet kostenlos.</string>
+</resources>

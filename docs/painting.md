@@ -4,3 +4,5 @@ Wall surfaces use existing room geometry and JTS opening union/difference; ceili
 Compose editor supports independent groups, hexadecimal RGB preview, paint/primer surface switch, quick room dimensions/openings or saved room, A4 PDF material list and per-surface drawings, PNG/JPG selected surface. Existing Room v4 room_calculations stores a versioned codec with geometry fingerprint and explicit recalculation. 14 locales. Metric coverage and litres are explicit even with imperial geometry.
 
 Both cost-minimizing and leftover-minimizing package combinations are extracted from one DP pass and shown in the material list. Reserve is applied before division to avoid double rounding at exact purchase boundaries. Group assignments prohibit duplicate finishes/primers, with UI filtering and engine validation.
+
+Package editor uses structured volume/price rows (up to 12), with zero price explicitly meaning free. Saved painting records may reach 64,000 characters for 32 groups; existing generic Room payload validation accepts that bound without schema migration.

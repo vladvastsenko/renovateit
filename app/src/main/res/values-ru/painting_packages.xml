@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Упаковки</string>
+    <string name="paint_package_volume">Объём (л)</string>
+    <string name="paint_add_package">Добавить упаковку</string>
+    <string name="paint_surface_area">Площадь поверхности</string>
+    <string name="paint_price_note">Для оптимизации стоимости укажите реальные цены; ноль означает бесплатно.</string>
+</resources>

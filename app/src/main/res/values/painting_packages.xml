@@ -1,0 +1,7 @@
+<resources>
+    <string name="paint_packages">Packages</string>
+    <string name="paint_package_volume">Volume (L)</string>
+    <string name="paint_add_package">Add package</string>
+    <string name="paint_surface_area">Surface area</string>
+    <string name="paint_price_note">Enter actual prices for cost optimization; zero means free.</string>
+</resources>
