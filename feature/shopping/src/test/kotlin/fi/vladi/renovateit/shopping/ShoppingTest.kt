@@ -24,6 +24,18 @@ class ShoppingTest {
         assertEquals(2,r.demands.map{it.id}.distinct().size)
         assertEquals(setOf(b("20"),b("35")),r.demands.map{it.packs.single().price}.toSet())
     }
+    @Test fun catalogueIdentitySurvivesSavedTileAndShopping(){
+        val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000)
+        val identity=fi.vladi.renovateit.math.CatalogIdentity("p1","Brand · Product A","0012345678905")
+        val spec=TileSpec(500_000,500_000,0,0,0,5,b("0"),b("20"))
+        val tile=SavedTile(spec,Placement(),TileSavedCodec.fingerprint(p),product=identity)
+        val raw=TileSavedCodec.encode(tile)
+        assertEquals(tile,TileSavedCodec.decode(raw))
+        val r=DemandEngine.collect(listOf(SourceRoom("r","Kitchen",PlanCodec.encode(p),listOf(SavedCalculation("r","Kitchen","tiles",-1,raw)))))
+        assertEquals(identity.name,r.demands.single().name)
+        val row=ShoppingEngine.calculate(r,ShoppingState()).rows.single()
+        assertEquals(identity.name,row.name);assertEquals(identity.barcode,row.sku)
+    }
     @Test fun noImplicitMerge(){assertEquals(b("40"),ShoppingEngine.calculate(source,ShoppingState()).total)}
     @Test fun confirmedMergeBeforeRounding(){
         val s=ShoppingState(edits=mapOf("a" to ItemEdit("","sku"),"b" to ItemEdit("","sku")))

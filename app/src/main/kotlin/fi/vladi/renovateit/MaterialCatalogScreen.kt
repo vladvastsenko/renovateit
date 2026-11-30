@@ -161,7 +161,7 @@ private fun thumbnail(bitmap:Bitmap):String{
 }
 
 /** Shared picker: manual selection, or camera scan and create a missing product. */
-@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,apply:(CatalogMaterial)->Unit){
+@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,apply:(CatalogMaterial)->Unit){
     val context=LocalContext.current
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val values by repo.materials.collectAsState(initial=emptyList())
@@ -184,7 +184,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     }
     OutlinedButton(enabled=enabled&&!busy,onClick={query="";error=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_choose))}
-    if(chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
+    if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
     if(error)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){

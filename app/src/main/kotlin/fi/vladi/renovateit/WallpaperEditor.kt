@@ -34,6 +34,8 @@ import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.wallpaper.*
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.math.CatalogKind
+import fi.vladi.renovateit.math.CatalogIdentity
+import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -52,6 +54,10 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var notice by remember{mutableIntStateOf(0)}
+    var productIdentity by rememberSaveable{mutableStateOf("")}
+    var productKey by rememberSaveable{mutableStateOf("")}
+    fun productKeyOf(s:PaperSpec)="${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}"
+    fun identityFor(s:PaperSpec)=productIdentity.takeIf{it.isNotBlank()&&productKey==productKeyOf(s)}?.let(CatalogIdentityCodec::decode)
     var shiftMode by rememberSaveable{mutableStateOf(false)}
     var params by rememberSaveable{mutableStateOf(true)}
     var landscape by rememberSaveable{mutableStateOf(true)}
@@ -203,7 +209,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         busy=true;scope.launch{
             try{
                 val previous=repository.loadRoomCalculation(id,"wallpaper")?.let(PaperSavedCodec::decodeAll).orEmpty()
-                val next=SavedPaper(result.spec,result.walls.map{it.index},PaperSavedCodec.fingerprint(p))
+                val next=SavedPaper(result.spec,result.walls.map{it.index},PaperSavedCodec.fingerprint(p),identityFor(result.spec))
                 repository.saveRoomCalculation(id,"wallpaper",PaperSavedCodec.encodeAll(PaperSavedCodec.assign(previous,next)));notice=4
             }
             catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
@@ -217,6 +223,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 val groups=PaperSavedCodec.decodeAll(raw)
                 val saved=groups.firstOrNull{initialSurface>=0&&initialSurface in it.walls}
                     ?:groups.firstOrNull{it.walls.any{wall->wall in selected}}?:groups.first()
+                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec)
                 apply(saved.spec);selected=ArrayList(saved.walls.filter{it in p.vertices.indices})
                 variants=emptyList();params=true;notice=if(saved.hash==PaperSavedCodec.fingerprint(p))1 else 3
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
@@ -242,11 +249,13 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 }
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=reverse,onCheckedChange={reverse=it},enabled=!busy&&match==Match.FREE.name);Text(stringResource(R.string.paper_reverse))}
                 Text(stringResource(R.string.paper_assumptions),style=MaterialTheme.typography.bodySmall)
-                CatalogPicker(setOf(CatalogKind.WALLPAPER),!busy){v->
+                CatalogPicker(setOf(CatalogKind.WALLPAPER),!busy,false){v->
                     match=when{v.repeat.toBigDecimal().signum()==0->Match.FREE.name;v.offset.toBigDecimal().signum()>0->Match.OFFSET.name;else->Match.STRAIGHT.name}
                     reverse=false;existing=""
                     values=ArrayList(values).also{it[2]=catalogDimension(v.width,units);it[3]=catalogDimension(v.length,units);it[4]=catalogDimension(v.repeat,units);it[5]=catalogDimension(v.offset,units);it[8]="0";it[9]="0";it[12]=v.price}
+                    productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${len(values[2],units)}/${len(values[3],units)}/${len(values[4],units)}/${len(values[5],units)}/${match}"
                 }
+                if(productIdentity.isNotBlank()&&runCatching{identityFor(spec())!=null}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(values[2],values[3],R.string.paper_roll_width,R.string.paper_roll_length,units,!busy){a,b->
                     values=ArrayList(values).also{it[2]=a;it[3]=b}
                 }

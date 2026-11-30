@@ -34,6 +34,8 @@ import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.math.CatalogKind
+import fi.vladi.renovateit.math.CatalogIdentity
+import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -53,6 +55,10 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var notice by remember{mutableIntStateOf(0)}
+    var productIdentity by rememberSaveable{mutableStateOf("")}
+    var productKey by rememberSaveable{mutableStateOf("")}
+    fun productKeyOf(s:FloorSpec)="${s.material}/${s.length}/${s.width}/${s.perPack}"
+    fun identityFor(s:FloorSpec)=productIdentity.takeIf{it.isNotBlank()&&productKey==productKeyOf(s)}?.let(CatalogIdentityCodec::decode)
     var shiftMode by rememberSaveable{mutableStateOf(false)}
     var params by rememberSaveable{mutableStateOf(true)}
     var cutsOpen by rememberSaveable{mutableStateOf(false)}
@@ -192,7 +198,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     fun save(){
         val id=roomId?:return;val p=room?:return;val result=r?:return
         busy=true;scope.launch{
-            try{repository.saveRoomCalculation(id,"flooring",FloorSavedCodec.encode(SavedFloor(result.spec,FloorSavedCodec.fingerprint(p))));notice=4}
+            try{repository.saveRoomCalculation(id,"flooring",FloorSavedCodec.encode(SavedFloor(result.spec,FloorSavedCodec.fingerprint(p),identityFor(result.spec))));notice=4}
             catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
     }
@@ -201,7 +207,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         busy=true;scope.launch{
             try{val raw=repository.loadRoomCalculation(id,"flooring")
                 if(raw==null){notice=2;return@launch}
-                val saved=FloorSavedCodec.decode(raw);applySpec(saved.spec);variants=emptyList();params=true
+                val saved=FloorSavedCodec.decode(raw);productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec);applySpec(saved.spec);variants=emptyList();params=true
                 notice=if(saved.planHash==FloorSavedCodec.fingerprint(p))1 else 3
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
@@ -227,10 +233,12 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     FilterChip(selected=pattern==FloorPattern.HERRINGBONE.name,onClick={pattern=FloorPattern.HERRINGBONE.name},label={Text(stringResource(R.string.tile_herringbone))},enabled=!busy&&connection==Connection.GLUE.name)
                 }
                 Text(stringResource(R.string.floor_compatibility),style=MaterialTheme.typography.bodySmall)
-                CatalogPicker(setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL),!busy){v->
+                CatalogPicker(setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL),!busy,false){v->
                     material=v.kind.name
                     values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}
+                    productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13].toInt()}"
                 }
+                if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13].toInt()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
                     values=ArrayList(values).also{it[3]=a;it[2]=b}
                 }

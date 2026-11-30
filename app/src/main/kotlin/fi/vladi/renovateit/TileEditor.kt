@@ -35,6 +35,8 @@ import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.math.CatalogKind
+import fi.vladi.renovateit.math.CatalogIdentity
+import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -52,6 +54,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var savedNotice by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var productIdentity by rememberSaveable{mutableStateOf("")}
+    var productKey by rememberSaveable{mutableStateOf("")}
+    fun productKeyOf(s:TileSpec)="${s.width}/${s.height}/${s.perPack}"
+    fun identityFor(s:TileSpec)=productIdentity.takeIf{it.isNotBlank()&&productKey==productKeyOf(s)}?.let(CatalogIdentityCodec::decode)
     var surfaceW by rememberSaveable(units) { mutableStateOf(inputLength(4000,units)) }
     var surfaceH by rememberSaveable(units) { mutableStateOf(inputLength(3000,units)) }
     var tileW by rememberSaveable(units) { mutableStateOf(inputLength(600,units)) }
@@ -189,6 +195,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val stored=repository.loadTileCalculation(id,if(allWalls)0 else surface)
                 if(stored==null) { savedNotice=2;return@launch }
                 val saved=TileSavedCodec.decode(stored)
+                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec)
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
@@ -215,10 +222,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     require(wallGroup.isNotEmpty())
                     // Do not silently overwrite an existing waterproofing system.
                     if(repository.currentCalculations(id).any{it.kind=="tiles"&&it.surface>=0&&TileSavedCodec.decode(it.payload).wet!=null}){wetConflict=true;return@launch}
-                    val values=wallGroup.associate{(i,r)->i to TileSavedCodec.encode(SavedTile(r.spec,r.placement,TileSavedCodec.fingerprint(current),groutChoice,null))}
+                    val values=wallGroup.associate{(i,r)->i to TileSavedCodec.encode(SavedTile(r.spec,r.placement,TileSavedCodec.fingerprint(current),groutChoice,null,identityFor(r.spec)))}
                     repository.saveWallTiles(id,values);savedNotice=4;return@launch
                 }
-                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan))
+                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan,identityFor(value.spec)))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally{busy=false}
@@ -283,11 +290,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     }
                 }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
-                CatalogPicker(setOf(CatalogKind.TILE),!busy){v->
+                CatalogPicker(setOf(CatalogKind.TILE),!busy,false){v->
                     tileW=catalogDimension(v.width,units);tileH=catalogDimension(v.length,units)
                     pack=v.pack;price=v.price
+                    productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"
                     if(wetPlan!=null)wetReview=true
                 }
+                if(productIdentity.isNotBlank()&&runCatching{productKey=="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
                     tileW=a;tileH=b;if(wetPlan!=null)wetReview=true
                 }

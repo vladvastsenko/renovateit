@@ -6,6 +6,7 @@ import fi.vladi.renovateit.flooring.*
 import fi.vladi.renovateit.wallpaper.*
 import fi.vladi.renovateit.painting.*
 import java.math.BigDecimal
+import fi.vladi.renovateit.math.CatalogIdentity
 import java.math.RoundingMode
 import java.security.MessageDigest
 
@@ -21,7 +22,7 @@ data class Pack(val size:BigDecimal,val price:BigDecimal){
     init { require(size.signum()>0 && price.signum()>=0) }
 }
 data class Demand(val id:String,val revision:String,val room:String,val material:Material,val name:String,val unit:Measure,
-    val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST,val surface:Int?=null){
+    val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST,val surface:Int?=null,val sku:String=""){
     init { require(need.signum()>=0 && packs.isNotEmpty()) }
 }
 data class SourceResult(val demands:List<Demand>,val warnings:List<Warning>)
@@ -67,8 +68,8 @@ object DemandEngine {
                 if(p==null){warnings.add(Warning(c.id,Issue.STALE));continue}
                 val fingerprint=hash(PlanCodec.encode(p))
                 val revision=hash(c.payload)
-                fun add(material:Material,unit:Measure,quantity:BigDecimal,pack:BigDecimal,price:BigDecimal,signature:String,name:String="",suffix:String=material.name){
-                    if(quantity.signum()>0)demands.add(Demand(c.id+"/"+suffix+"/"+revision,revision,room.name,material,name,unit,quantity,listOf(Pack(pack,price)),signature,surface=if(c.kind=="tiles")c.surface else null))
+                fun add(material:Material,unit:Measure,quantity:BigDecimal,pack:BigDecimal,price:BigDecimal,signature:String,name:String="",suffix:String=material.name,product:CatalogIdentity?=null){
+                    if(quantity.signum()>0)demands.add(Demand(c.id+"/"+suffix+"/"+revision,revision,room.name,material,product?.name?:name,unit,quantity,listOf(Pack(pack,price)),signature+(product?.let{"/"+it.compatibility}?:""),surface=if(c.kind=="tiles")c.surface else null,sku=product?.barcode.orEmpty()))
                 }
                 val start=demands.size
                 try{
@@ -80,7 +81,7 @@ object DemandEngine {
                             val g=if(c.surface==-1)TileSurface.floor(p)else TileSurface.wall(p,c.surface)
                             if(g.area>0){
                                 val r=TileEngine.layout(g,s,v.placement)
-                                add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
+                                add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}",product=v.product)
                                 v.wet?.let{wet->
                                     wetBrands.add(wet.brand)
                                     if(standalone)duplicateWet=true
@@ -117,7 +118,7 @@ object DemandEngine {
                             val v=FloorSavedCodec.decode(c.payload)
                             if(v.planHash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
                             val s=v.spec;val r=FloorEngine.layout(p,s)
-                            add(Material.BOARD,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}")
+                            add(Material.BOARD,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}",product=v.product)
                             if(s.underlayPackM2.signum()>0)add(Material.UNDERLAY,Measure.M2,reserved(bd(r.underlayM2),s.reserve),s.underlayPackM2,s.underlayPrice,"underlay")
                             if(s.skirtingLength>0)add(Material.SKIRTING,Measure.PIECE,reserved(bd(r.skirtingCuts.maxOfOrNull{it.stock}?:0),s.reserve),BigDecimal.ONE,s.skirtingPrice,s.skirtingLength.toString())
                             register(listOf(-2))
@@ -132,7 +133,7 @@ object DemandEngine {
                             if(v.spec.existing.isNotEmpty())warnings.add(Warning(c.id,Issue.LOCAL_REMNANTS))
                             val r=WallpaperEngine.calculate(p,s,v.walls)
                             val suffix=if(groups.size==1)""else "-"+v.walls.min()
-                            add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}",suffix=Material.PAPER.name+suffix)
+                            add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}",suffix=Material.PAPER.name+suffix,product=v.product)
                             if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue",suffix=Material.GLUE.name+suffix)
                             register(v.walls)
                             }
@@ -201,7 +202,7 @@ object ShoppingEngine {
                 }
                 val cost=orders.fold(BigDecimal.ZERO){a,b->a+b.pack.price*BigDecimal.valueOf(b.count)}
                 val label=group.mapNotNull{state.edits[it.id]?.name?.takeIf{n->n.isNotBlank()}}.firstOrNull()?:first.name
-                rows.add(ShoppingRow(id,first.material,first.unit,label,state.edits[first.id]?.sku.orEmpty(),group.map{it.id},
+                rows.add(ShoppingRow(id,first.material,first.unit,label,state.edits[first.id]?.sku?.takeIf{it.isNotBlank()}?:first.sku,group.map{it.id},
                     group.map{it.room}.distinct(),need,edit.inventory,orders,cost,edit.acquired))
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(key,Issue.PURCHASE_LIMIT))}
         }
