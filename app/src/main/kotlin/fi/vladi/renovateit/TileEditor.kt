@@ -74,18 +74,25 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits=3 }}
     val result=variants.getOrNull(chosen)
     val exportTitle=stringResource(R.string.tiles)
+    val cutTitle=stringResource(R.string.tile_cut_list)
+    val stockLabel=stringResource(R.string.tile_stock)
+    val reviewLabel=stringResource(R.string.tile_review)
     val exportRows=result?.let { listOf(stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
         stringResource(R.string.tile_review)+": "+it.reviewPieces) }?:emptyList()
+    var landscape by rememberSaveable { mutableStateOf(true) }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if(uri!=null && result!=null) scope.launch {
             try { withContext(Dispatchers.IO) {
                 val doc=PdfDocument()
                 try {
-                    val page=doc.startPage(PdfDocument.PageInfo.Builder(842,595,1).create())
-                    renderTilePage(page.canvas,result,exportTitle,exportRows,units,842,595)
+                    val w=if(landscape)842 else 595
+                    val h=if(landscape)595 else 842
+                    val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,1).create())
+                    renderTilePage(page.canvas,result,exportTitle,exportRows,units,w,h)
                     doc.finishPage(page)
+                    renderCutSheets(doc,result,cutTitle,stockLabel,reviewLabel,units,w,h)
                     context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
                 } finally { doc.close() }
             } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -185,6 +192,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 OutlinedButton(onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
+                OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }
                 OutlinedButton(onClick={pdf.launch("renovateit-tiles.pdf")}) { Text("PDF") }
                 OutlinedButton(onClick={png.launch("renovateit-tiles.png")}) { Text("PNG") }
             }
@@ -238,7 +246,7 @@ private fun bounds(result:LayoutResult):View {
             val shape=path(s);drawPath(shape,if(tile.full)Color(0xffd5e0e5) else if(tile.narrow)Color(0xffe6a196) else Color(0xffe9cf9f))
             drawPath(shape,Color(0xff687982),style=Stroke(.6.dp.toPx()))
             val box=shape.getBounds()
-            val label=if(tile.full) tile.id.toString() else "${tile.id}: ${(tile.width.toDouble()/unitFactor(units)).toInt()}×${(tile.height.toDouble()/unitFactor(units)).toInt()}"
+            val label=if(tile.full) tile.id.toString() else "${tile.id}: ${formatDimension(tile.width,units)}×${formatDimension(tile.height,units)}"
             if(box.width>paint.measureText(label)+4 && box.height>paint.textSize+4) drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)
         }
     }
@@ -254,8 +262,57 @@ private fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String
     val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     for(s in r.outline){paint.color=0xff939da1.toInt();c.drawPath(path(s),paint)}
     for(t in r.pieces) for(s in t.shapes){val p=path(s);paint.style=Paint.Style.FILL;paint.color=if(t.full)0xffd5e0e5.toInt() else if(t.narrow)0xffe6a196.toInt() else 0xffe9cf9f.toInt();c.drawPath(p,paint);paint.style=Paint.Style.STROKE;paint.color=0xff687982.toInt();paint.strokeWidth=.5f;c.drawPath(p,paint)
-        val box=android.graphics.RectF();p.computeBounds(box,true);val label=t.id.toString()
+        val box=android.graphics.RectF();p.computeBounds(box,true);val label=if(t.full)t.id.toString() else "${t.id}: ${formatDimension(t.width,units)}×${formatDimension(t.height,units)}"
         text.textSize=8f;text.textAlign=Paint.Align.CENTER
         if(box.width()>text.measureText(label)+3 && box.height()>10) c.drawText(label,box.centerX(),box.centerY(),text)
+    }
+}
+
+private fun formatDimension(value:Long,units:UnitSystem):String =
+    BigDecimal.valueOf(value).divide(BigDecimal.valueOf(unitFactor(units)),if(units==UnitSystem.METRIC) 3 else 4,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
+private fun renderCutSheets(doc:PdfDocument,r:LayoutResult,title:String,stockLabel:String,reviewLabel:String,units:UnitSystem,w:Int,h:Int) {
+    val unit=if(units==UnitSystem.METRIC) "mm" else "in"
+    // Print every assigned piece; chunk exceptionally busy stock tiles over pages.
+    val groups=r.cuts.groupBy{it.stockId}.toSortedMap()
+    var pageNo=2
+    val slots=if(w>h) 3 else 4
+    val blockHeight=(h-72f)/slots
+    val rowsPerBlock=((blockHeight-26)/13).toInt().coerceAtLeast(1)
+    val blocks=groups.entries.flatMap { entry -> entry.value.chunked(rowsPerBlock).map { entry.key to it } }
+    val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+    for(batch in blocks.chunked(slots)) {
+        val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,pageNo++).create())
+        val c=page.canvas
+        c.drawColor(android.graphics.Color.WHITE)
+        paint.color=android.graphics.Color.BLACK;paint.style=Paint.Style.FILL;paint.textSize=16f
+        c.drawText("RenovateIt — "+title,24f,29f,paint)
+        paint.textSize=10f;c.drawText(unit+"  ·  "+(pageNo-1),24f,44f,paint)
+        for((i,block) in batch.withIndex()) {
+            val top=54f+i*blockHeight
+            val stock=block.first;val cuts=block.second
+            paint.color=android.graphics.Color.BLACK;paint.style=Paint.Style.FILL;paint.textSize=12f
+            c.drawText(stockLabel+" #"+stock,24f,top+13f,paint)
+            val scale=minOf(160.0/r.spec.width,(blockHeight-29).toDouble()/r.spec.height)
+            val x0=24f;val y0=top+20f
+            paint.color=0xffdddddd.toInt()
+            c.drawRect(x0,y0,(x0+r.spec.width*scale).toFloat(),(y0+r.spec.height*scale).toFloat(),paint)
+            for((j,cut) in cuts.withIndex()) {
+                val piece=r.pieces[cut.pieceId-1]
+                val x=(x0+cut.x*scale).toFloat();val y=(y0+cut.y*scale).toFloat()
+                val right=(x+cut.width*scale).toFloat();val bottom=(y+cut.height*scale).toFloat()
+                paint.style=Paint.Style.FILL;paint.color=if(piece.reusableRectangle)0xffc7dfcc.toInt() else 0xffe6a196.toInt()
+                c.drawRect(x,y,right,bottom,paint)
+                paint.style=Paint.Style.STROKE;paint.color=0xff52616b.toInt();paint.strokeWidth=.5f;c.drawRect(x,y,right,bottom,paint)
+                paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=10f
+                val id="#"+piece.id
+                if(right-x>paint.measureText(id)+3 && bottom-y>12) c.drawText(id,x+2,y+11,paint)
+                val label=id+"  "+formatDimension(cut.width,units)+" × "+formatDimension(cut.height,units)+" "+unit+
+                    "  @ "+formatDimension(cut.x,units)+", "+formatDimension(cut.y,units)+if(!piece.reusableRectangle) " · "+reviewLabel else ""
+                c.save();c.clipRect(200f,top+16,w-18f,top+blockHeight-2)
+                c.drawText(label,200f,top+28+j*13f,paint);c.restore()
+            }
+        }
+        doc.finishPage(page)
     }
 }

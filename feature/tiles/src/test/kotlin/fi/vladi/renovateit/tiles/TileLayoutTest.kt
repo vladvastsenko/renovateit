@@ -68,6 +68,28 @@ class TileLayoutTest {
     @Test(expected=IllegalArgumentException::class) fun incompatibleHerringbone() {
         TileEngine.layout(rect(m,m),s,Placement(TilePattern.HERRINGBONE))
     }
+    @Test fun assignedPiecesNeverOverlapAndRespectStock() {
+        val rng=java.util.Random(47)
+        for(i in 0 until 30) {
+            val r=TileEngine.layout(rect(1_000_000+rng.nextInt(2_000_000),1_000_000+rng.nextInt(2_000_000)),
+                s.copy(joint=3000),Placement(TilePattern.entries[i%3],shiftX=rng.nextInt(603_000).toLong(),shiftY=rng.nextInt(603_000).toLong()))
+            assertEquals(r.pieces.size,r.cuts.map{it.pieceId}.distinct().size)
+            for(group in r.cuts.groupBy{it.stockId}.values) {
+                for(a in group) {
+                    assertTrue(a.x>=0 && a.y>=0 && a.x+a.width<=s.width && a.y+a.height<=s.height)
+                    for(b in group.filter{it.pieceId>a.pieceId}) {
+                        assertTrue(a.x+a.width+s.kerf<=b.x || b.x+b.width+s.kerf<=a.x ||
+                            a.y+a.height+s.kerf<=b.y || b.y+b.height+s.kerf<=a.y)
+                    }
+                }
+            }
+        }
+    }
+    @Test fun exactModularHerringboneWithJoint() {
+        val spec=s.copy(width=603_000,height=300_000,joint=3000)
+        val r=TileEngine.layout(rect(3*m,2*m),spec,Placement(TilePattern.HERRINGBONE))
+        assertTrue(r.full>0);assertTrue(r.installedM2<6.0);assertTrue(r.installedM2>5.7)
+    }
     @Test(expected=IllegalArgumentException::class) fun limits() {
         TileEngine.layout(rect(100*m,100*m),s.copy(width=1000,height=1000),Placement())
     }

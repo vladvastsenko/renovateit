@@ -30,7 +30,7 @@ data class TilePiece(val id: Int,val shapes: List<Shape>,val width: Long,val hei
 data class CutAssignment(val pieceId: Int,val stockId: Int,val x: Long,val y: Long,val width: Long,val height: Long)
 data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pieces: List<TilePiece>,
     val cuts: List<CutAssignment>,val stock: Int,val packs: Long,val price: BigDecimal,val installedM2: Double,
-    val purchasedTiles: Long,val reviewPieces: Int,val tileAreaM2: Double) {
+    val purchasedTiles: Long,val reviewPieces: Int,val tileAreaM2: Double,val spec: TileSpec) {
     val full get()=pieces.count { it.full }
     val trimmed get()=pieces.size-full
     val narrow get()=pieces.count { it.narrow }
@@ -139,7 +139,7 @@ object TileEngine {
         val stock=cuts.maxOfOrNull { it.stockId }?:0
         val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
         return LayoutResult(placement,polygons(surface).map(::shape),pieces,cuts,stock,packs,Procurement.cost(packs,spec.packPrice),
-            pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle },spec.width.toDouble()*spec.height/1e12)
+            pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle },spec.width.toDouble()*spec.height/1e12,spec)
     }
     // Finite candidate search, not proof of optimality.
     fun compare(surface: Geometry,spec: TileSpec,base: Placement): List<LayoutResult> {
