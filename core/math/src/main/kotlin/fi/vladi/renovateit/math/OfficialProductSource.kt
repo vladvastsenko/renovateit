@@ -135,20 +135,27 @@ object OfficialProductSource {
         val values=listOfNotNull(field(doc,*names),inlineField(doc,*names)).distinct()
         return values.singleOrNull()
     }
-    private val measure=Regex("([0-9]+(?:[.,][0-9]+)?)\\s*(mm|cm|m)(?![a-zA-Z²0-9])",RegexOption.IGNORE_CASE)
+    private val measure=Regex("^([0-9]+(?:[.,][0-9]+)?)\\s*(mm|cm|m)$",RegexOption.IGNORE_CASE)
+    private val imperial=Regex("^(?:[0-9]+(?:[.,][0-9]+)?\\s*(?:ft|feet|foot|in|inch|inches|tuumaa|jalkaa|[\"']))(?:\\s+[0-9]+(?:[.,][0-9]+)?\\s*(?:in|inch|inches|tuumaa|[\"']))?$",RegexOption.IGNORE_CASE)
     private fun decimal(s:String)=s.replace(',','.').toBigDecimalOrNull()
     private fun fmt(n:BigDecimal)=n.stripTrailingZeros().toPlainString()
+    private fun multiplier(unit:String)=when(unit.lowercase(Locale.ROOT)){"m"->BigDecimal("1000");"cm"->BigDecimal.TEN;else->BigDecimal.ONE}
     private fun mm(s:String?,implicit:String?=null,zero:Boolean=false):String{
         if(s.isNullOrBlank())return ""
-        val values=measure.findAll(s).mapNotNull{m->
-            val n=decimal(m.groupValues[1])?:return@mapNotNull null
-            n*when(m.groupValues[2].lowercase(Locale.ROOT)){"m"->BigDecimal("1000");"cm"->BigDecimal("10");else->BigDecimal.ONE}
-        }.map(::fmt).distinct().toList()
-        val v=when{
-            values.size==1->values.single().toBigDecimal()
-            values.isEmpty()&&implicit!=null->decimal(s)?.multiply(when(implicit){"m"->BigDecimal("1000");"cm"->BigDecimal.TEN;else->BigDecimal.ONE})
-            else->null
-        }?:return ""
+        // A whole scalar or metric/imperial equivalents only. Never read the
+        // last number of a range ("185–230 mm") or a mixed-size assortment.
+        val parts=clean(s).split('/').map{it.trim()}
+        val values=mutableListOf<String>()
+        for(part in parts){
+            val m=measure.matchEntire(part)
+            if(m!=null){
+                val n=decimal(m.groupValues[1])?:return ""
+                values.add(fmt(n*multiplier(m.groupValues[2])))
+            }else if(parts.size==1&&implicit!=null&&part.matches(Regex("[0-9]+(?:[.,][0-9]+)?"))){
+                values.add(fmt((decimal(part)?:return "")*multiplier(implicit)))
+            }else if(parts.size==1||!imperial.matches(part))return ""
+        }
+        val v=values.distinct().singleOrNull()?.toBigDecimalOrNull()?:return ""
         return if(v<=BigDecimal("1000000")&&(v.signum()>0||zero&&v.signum()==0))fmt(v)else ""
     }
     private fun integer(s:String?):String=Regex("^([0-9]+)(?:\\s+(?:planks?|boards?|pieces?|pcs?\\.?|tiles?|Stück))?$",RegexOption.IGNORE_CASE).matchEntire(s?.trim().orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.takeIf{it in 1..100000}?.toString().orEmpty()

@@ -192,7 +192,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedButton(onClick={suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
             ManufacturerPicker(allowed){brand->
                 suggestedBrand=brand
-                suggestedKind=if(CatalogKind.WALLPAPER in allowed)CatalogKind.WALLPAPER.name else CatalogKind.PARQUET.name
+                suggestedKind=allowed.singleOrNull()?.name ?: allowed.first().name
                 code="";open=false
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)

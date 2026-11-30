@@ -99,6 +99,13 @@ class OfficialProductSourceTest{
             assertTrue(runCatching{OfficialProductSource.normalize(url,CatalogKind.WALLPAPER)}.isFailure)
         }
     }
+    @Test fun ambiguousRangesAndAssortmentsAreNotSingleDimensions(){
+        val p=OfficialProductSource.normalize("https://www.kahrs.com/global/b2b/product/oak-finnveden",CatalogKind.PARQUET)
+        for(width in listOf("185–230 mm","185-230 mm","185/230 mm","185, 230 mm","-185 mm")){
+            val html="""<h1>Oak parquet</h1><dl><dt>Width</dt><dd>$width</dd><dt>Length</dt><dd>2420 mm</dd></dl>"""
+            assertTrue(width,runCatching{OfficialProductSource.parse(p,html)}.isFailure)
+        }
+    }
     @Test fun conflictingWidthsRejected(){
         val p=OfficialProductSource.normalize("https://www.kahrs.com/fi/tuote/tammi-clay",CatalogKind.PARQUET)
         assertTrue(runCatching{OfficialProductSource.parse(p,"""<h1>Oak parquet</h1><dl><dt>Width</dt><dd>200 mm</dd><dt>Width</dt><dd>185 mm</dd><dt>Length</dt><dd>2423 mm</dd></dl>""")}.isFailure)

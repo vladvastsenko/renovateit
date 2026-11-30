@@ -55,7 +55,7 @@ internal object ManufacturerDirectory {
     private val vinyl=listOf(Manufacturer("Forbo","https://www.forbo.com/flooring/en-gl/products/pfrv6u"))
     private val laminate=listOf(Manufacturer("HARO","https://www.haro.com/en/products/laminate/assortment/"),Manufacturer("EGGER","https://www.egger.com/en/flooring/flooring-collection-25"))
     // Technical data from the linked product pages, checked 2026-11-30.
-    // The two floor pack counts are inferred from the stated rounded pack area
+    // The two original Kährs/Karelia floor pack counts are inferred from the stated rounded pack area
     // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
     val products=listOf(
         ProductTemplate("RAKO","System WAKVK000",CatalogKind.TILE,"https://www.rako.cz/en/wakvk000","598","298",pack="8"),
