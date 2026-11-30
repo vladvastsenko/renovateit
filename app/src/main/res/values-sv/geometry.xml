@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Rumsplan</string>
+    <string name="floor_area">Nettogolvyta</string>
+    <string name="wall_area">Nettoväggyta</string>
+    <string name="perimeter">Omkrets</string>
+    <string name="no_plan">Ingen plan ännu</string>
+    <string name="rectangle">Rektangel</string>
+    <string name="l_shape">L-form</string>
+    <string name="u_shape">U-form</string>
+    <string name="edit_plan">Redigera plan</string>
+    <string name="undo">Ångra</string>
+    <string name="redo">Gör om</string>
+    <string name="plan_format">Enhet: %1$s. Ett objekt per rad med mellanslag. Hörn: x y. Hinder: x y bredd djup. Öppningar: väggnummer (från 1), avstånd, bredd, underkant, höjd, DOOR eller WINDOW.</string>
+    <string name="invalid_plan">Ogiltig geometri eller mått.</string>
+    <string name="wall_height">Vägghöjd</string>
+    <string name="vertices">Hörn: x y</string>
+    <string name="obstacles">Hinder: x y bredd djup</string>
+    <string name="openings">Öppningar</string>
+</resources>

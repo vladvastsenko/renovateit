@@ -59,13 +59,16 @@ private enum class Screen(val title: Int) {
     HOME(R.string.app_name), QUICK(R.string.quick), PROJECTS(R.string.projects),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
-    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms)
+    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun RenovateScreen(settings: UserSettings, preferences: SettingsRepository, repository: ProjectRepository) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
     var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedRoomName by rememberSaveable { mutableStateOf("") }
+    var editorBusy by remember { mutableStateOf(false) }
     var selectedName by rememberSaveable { mutableStateOf("") }
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
     val page = Screen.valueOf(screen)
@@ -81,7 +84,9 @@ private enum class Screen(val title: Int) {
     }
     fun open(target: Screen) { screen = target.name }
     fun back() {
+        if (page == Screen.ROOM_EDITOR && editorBusy) return
         when (page) {
+            Screen.ROOM_EDITOR -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
             Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT -> open(Screen.valueOf(origin))
             else -> open(Screen.HOME)
@@ -131,7 +136,12 @@ private enum class Screen(val title: Int) {
                 }, onError = { error = true })
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, onError = { error = true })
+                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.ROOM_EDITOR) }, onError = { error = true })
+                    else Text(stringResource(R.string.operation_failed))
+                }
+                Screen.ROOM_EDITOR -> {
+                    val id = selectedRoom
+                    if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.MANUAL -> Text(stringResource(R.string.manual_body), Modifier.padding(24.dp))
@@ -201,7 +211,7 @@ private enum class Screen(val title: Int) {
         DeleteDialog({ deleting = null }, { deleting = null; perform { repository.delete(id) } })
     }
 }
-@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onError: () -> Unit) {
+@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onOpen: (String, String) -> Unit, onError: () -> Unit) {
     val flow = remember(id) { repository.rooms(id) }
     val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
@@ -218,7 +228,7 @@ private enum class Screen(val title: Int) {
         items(rooms, key = { it.id }) { room ->
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(room.name, Modifier.weight(1f))
+                    TextButton(onClick = { onOpen(room.id, room.name) }, modifier = Modifier.weight(1f)) { Text(room.name) }
                     TextButton(onClick = { deleting = room.id }) { Text(stringResource(R.string.delete)) }
                 }
             }

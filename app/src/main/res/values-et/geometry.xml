@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Ruumi plaan</string>
+    <string name="floor_area">Põranda netopindala</string>
+    <string name="wall_area">Seinte netopindala</string>
+    <string name="perimeter">Ümbermõõt</string>
+    <string name="no_plan">Plaani veel pole</string>
+    <string name="rectangle">Ristkülik</string>
+    <string name="l_shape">L-kuju</string>
+    <string name="u_shape">U-kuju</string>
+    <string name="edit_plan">Muuda plaani</string>
+    <string name="undo">Võta tagasi</string>
+    <string name="redo">Tee uuesti</string>
+    <string name="plan_format">Ühik: %1$s. Üks element real, tühikutega. Tipud: x y. Takistused: x y laius sügavus. Avad: seina number (alates 1), nihe, laius, alumine kõrgus, kõrgus, DOOR või WINDOW.</string>
+    <string name="invalid_plan">Vigane geomeetria või mõõdud.</string>
+    <string name="wall_height">Seina kõrgus</string>
+    <string name="vertices">Tipud: x y</string>
+    <string name="obstacles">Takistused: x y laius sügavus</string>
+    <string name="openings">Avad</string>
+</resources>

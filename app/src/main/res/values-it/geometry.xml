@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Pianta della stanza</string>
+    <string name="floor_area">Superficie netta del pavimento</string>
+    <string name="wall_area">Superficie netta delle pareti</string>
+    <string name="perimeter">Perimetro</string>
+    <string name="no_plan">Nessuna pianta</string>
+    <string name="rectangle">Rettangolo</string>
+    <string name="l_shape">Forma a L</string>
+    <string name="u_shape">Forma a U</string>
+    <string name="edit_plan">Modifica pianta</string>
+    <string name="undo">Annulla</string>
+    <string name="redo">Ripeti</string>
+    <string name="plan_format">Unità: %1$s. Un elemento per riga, separato da spazi. Vertici: x y. Ostacoli: x y larghezza profondità. Aperture: numero parete (da 1), distanza, larghezza, quota inferiore, altezza, DOOR o WINDOW.</string>
+    <string name="invalid_plan">Geometria o dimensioni non valide.</string>
+    <string name="wall_height">Altezza pareti</string>
+    <string name="vertices">Vertici: x y</string>
+    <string name="obstacles">Ostacoli: x y larghezza profondità</string>
+    <string name="openings">Aperture</string>
+</resources>

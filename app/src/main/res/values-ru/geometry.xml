@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">План помещения</string>
+    <string name="floor_area">Чистая площадь пола</string>
+    <string name="wall_area">Чистая площадь стен</string>
+    <string name="perimeter">Периметр</string>
+    <string name="no_plan">Плана пока нет</string>
+    <string name="rectangle">Прямоугольник</string>
+    <string name="l_shape">Г-образное</string>
+    <string name="u_shape">П-образное</string>
+    <string name="edit_plan">Редактировать план</string>
+    <string name="undo">Отменить</string>
+    <string name="redo">Повторить</string>
+    <string name="plan_format">Единицы: %1$s. Один элемент в строке, через пробел. Вершины: x y. Препятствия: x y ширина глубина. Проёмы: номер стены (с 1), отступ, ширина, высота низа, высота, DOOR или WINDOW.</string>
+    <string name="invalid_plan">Недопустимая геометрия или размеры.</string>
+    <string name="wall_height">Высота стен</string>
+    <string name="vertices">Вершины: x y</string>
+    <string name="obstacles">Препятствия: x y ширина глубина</string>
+    <string name="openings">Проёмы</string>
+</resources>

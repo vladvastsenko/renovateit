@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Room plan</string>
+    <string name="floor_area">Net floor area</string>
+    <string name="wall_area">Net wall area</string>
+    <string name="perimeter">Perimeter</string>
+    <string name="no_plan">No plan yet</string>
+    <string name="rectangle">Rectangle</string>
+    <string name="l_shape">L shape</string>
+    <string name="u_shape">U shape</string>
+    <string name="edit_plan">Edit plan</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="plan_format">Units: %1$s. One row per item, separated by spaces. Vertices: x y. Obstacles: x y width depth. Openings: wall number (from 1), offset, width, sill, height, DOOR or WINDOW.</string>
+    <string name="invalid_plan">Invalid geometry or dimensions.</string>
+    <string name="wall_height">Wall height</string>
+    <string name="vertices">Vertices: x y</string>
+    <string name="obstacles">Obstacles: x y width depth</string>
+    <string name="openings">Openings</string>
+</resources>

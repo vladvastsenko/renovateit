@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Plan pomieszczenia</string>
+    <string name="floor_area">Powierzchnia netto podłogi</string>
+    <string name="wall_area">Powierzchnia netto ścian</string>
+    <string name="perimeter">Obwód</string>
+    <string name="no_plan">Brak planu</string>
+    <string name="rectangle">Prostokąt</string>
+    <string name="l_shape">Kształt L</string>
+    <string name="u_shape">Kształt U</string>
+    <string name="edit_plan">Edytuj plan</string>
+    <string name="undo">Cofnij</string>
+    <string name="redo">Ponów</string>
+    <string name="plan_format">Jednostka: %1$s. Jeden element w wierszu, oddzielony spacjami. Wierzchołki: x y. Przeszkody: x y szerokość głębokość. Otwory: numer ściany (od 1), odstęp, szerokość, wysokość dolna, wysokość, DOOR lub WINDOW.</string>
+    <string name="invalid_plan">Nieprawidłowa geometria lub wymiary.</string>
+    <string name="wall_height">Wysokość ścian</string>
+    <string name="vertices">Wierzchołki: x y</string>
+    <string name="obstacles">Przeszkody: x y szerokość głębokość</string>
+    <string name="openings">Otwory</string>
+</resources>

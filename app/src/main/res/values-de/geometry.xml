@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Raumplan</string>
+    <string name="floor_area">Nettobodenfläche</string>
+    <string name="wall_area">Nettowandfläche</string>
+    <string name="perimeter">Umfang</string>
+    <string name="no_plan">Noch kein Plan</string>
+    <string name="rectangle">Rechteck</string>
+    <string name="l_shape">L-Form</string>
+    <string name="u_shape">U-Form</string>
+    <string name="edit_plan">Plan bearbeiten</string>
+    <string name="undo">Rückgängig</string>
+    <string name="redo">Wiederholen</string>
+    <string name="plan_format">Einheit: %1$s. Ein Element pro Zeile, mit Leerzeichen getrennt. Eckpunkte: x y. Hindernisse: x y Breite Tiefe. Öffnungen: Wandnummer (ab 1), Abstand, Breite, Unterkante, Höhe, DOOR oder WINDOW.</string>
+    <string name="invalid_plan">Ungültige Geometrie oder Maße.</string>
+    <string name="wall_height">Wandhöhe</string>
+    <string name="vertices">Eckpunkte: x y</string>
+    <string name="obstacles">Hindernisse: x y Breite Tiefe</string>
+    <string name="openings">Öffnungen</string>
+</resources>

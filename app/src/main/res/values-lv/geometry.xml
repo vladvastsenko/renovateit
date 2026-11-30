@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Telpas plāns</string>
+    <string name="floor_area">Grīdas neto platība</string>
+    <string name="wall_area">Sienu neto platība</string>
+    <string name="perimeter">Perimetrs</string>
+    <string name="no_plan">Plāna vēl nav</string>
+    <string name="rectangle">Taisnstūris</string>
+    <string name="l_shape">L forma</string>
+    <string name="u_shape">U forma</string>
+    <string name="edit_plan">Rediģēt plānu</string>
+    <string name="undo">Atsaukt</string>
+    <string name="redo">Atkārtot</string>
+    <string name="plan_format">Vienība: %1$s. Viens elements rindā, atdalīts ar atstarpēm. Virsotnes: x y. Šķēršļi: x y platums dziļums. Atveres: sienas numurs (no 1), attālums, platums, apakšas augstums, augstums, DOOR vai WINDOW.</string>
+    <string name="invalid_plan">Nederīga ģeometrija vai izmēri.</string>
+    <string name="wall_height">Sienu augstums</string>
+    <string name="vertices">Virsotnes: x y</string>
+    <string name="obstacles">Šķēršļi: x y platums dziļums</string>
+    <string name="openings">Atveres</string>
+</resources>

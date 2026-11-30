@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Plan de pièce</string>
+    <string name="floor_area">Surface nette du sol</string>
+    <string name="wall_area">Surface nette des murs</string>
+    <string name="perimeter">Périmètre</string>
+    <string name="no_plan">Aucun plan</string>
+    <string name="rectangle">Rectangle</string>
+    <string name="l_shape">Forme en L</string>
+    <string name="u_shape">Forme en U</string>
+    <string name="edit_plan">Modifier le plan</string>
+    <string name="undo">Annuler</string>
+    <string name="redo">Rétablir</string>
+    <string name="plan_format">Unité : %1$s. Un élément par ligne, séparé par des espaces. Sommets : x y. Obstacles : x y largeur profondeur. Ouvertures : numéro du mur (dès 1), distance, largeur, allège, hauteur, DOOR ou WINDOW.</string>
+    <string name="invalid_plan">Géométrie ou dimensions invalides.</string>
+    <string name="wall_height">Hauteur des murs</string>
+    <string name="vertices">Sommets : x y</string>
+    <string name="obstacles">Obstacles : x y largeur profondeur</string>
+    <string name="openings">Ouvertures</string>
+</resources>

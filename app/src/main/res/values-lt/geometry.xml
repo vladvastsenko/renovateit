@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Patalpos planas</string>
+    <string name="floor_area">Grynasis grindų plotas</string>
+    <string name="wall_area">Grynasis sienų plotas</string>
+    <string name="perimeter">Perimetras</string>
+    <string name="no_plan">Plano dar nėra</string>
+    <string name="rectangle">Stačiakampis</string>
+    <string name="l_shape">L forma</string>
+    <string name="u_shape">U forma</string>
+    <string name="edit_plan">Redaguoti planą</string>
+    <string name="undo">Atšaukti</string>
+    <string name="redo">Pakartoti</string>
+    <string name="plan_format">Vienetas: %1$s. Vienas elementas eilutėje, atskirtas tarpais. Viršūnės: x y. Kliūtys: x y plotis gylis. Angos: sienos numeris (nuo 1), atstumas, plotis, apačios aukštis, aukštis, DOOR arba WINDOW.</string>
+    <string name="invalid_plan">Netinkama geometrija arba matmenys.</string>
+    <string name="wall_height">Sienų aukštis</string>
+    <string name="vertices">Viršūnės: x y</string>
+    <string name="obstacles">Kliūtys: x y plotis gylis</string>
+    <string name="openings">Angos</string>
+</resources>
