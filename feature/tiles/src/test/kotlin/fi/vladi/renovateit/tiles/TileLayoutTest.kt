@@ -121,4 +121,20 @@ class TileLayoutTest {
             fail("Interrupted planner continued")
         }catch(_:InterruptedException){}finally{Thread.interrupted()}
     }
+    @Test fun groutSelectionAndLegacyRoundTrip(){
+        val hash=TileSavedCodec.fingerprint(RoomPlan.rectangle(m,m,m))
+        val legacy=SavedTile(s,Placement(),hash)
+        assertEquals(legacy,TileSavedCodec.decode(TileSavedCodec.encode(legacy)))
+        assertTrue(TileSavedCodec.encode(legacy).startsWith("1|"))
+        assertEquals(64,GroutCatalogue.families.sumOf{it.colours.size})
+        for(f in GroutCatalogue.families)for(colour in f.colours){
+            val choice=GroutCatalogue.choice(f.brand,colour)
+            val saved=legacy.copy(grout=choice)
+            assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
+            assertEquals(2,GroutCatalogue.labels(choice).size)
+        }
+    }
+    @Test(expected=IllegalArgumentException::class) fun unconfirmedGroutPairRejected(){
+        GroutCatalogue.choice("Kiilto","110 Manhattan 2000")
+    }
 }

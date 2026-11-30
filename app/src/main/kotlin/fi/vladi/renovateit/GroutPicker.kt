@@ -1,0 +1,42 @@
+package fi.vladi.renovateit
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fi.vladi.renovateit.tiles.*
+@Composable internal fun GroutPicker(close:()->Unit,select:(GroutChoice)->Unit){
+    var brand by rememberSaveable{mutableStateOf(GroutCatalogue.families.first().brand)}
+    var search by rememberSaveable{mutableStateOf("")}
+    val f=GroutCatalogue.families.first{it.brand==brand}
+    val browser=LocalUriHandler.current
+    AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.grout_title))},text={
+        Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
+            LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                items(GroutCatalogue.families,key={it.brand}){item->
+                    FilterChip(selected=brand==item.brand,onClick={brand=item.brand;search=""},label={Text(item.brand)})
+                }
+            }
+            Text(f.grout)
+            OutlinedTextField(search,{search=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true)
+            Text(stringResource(R.string.grout_note),style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick={runCatching{browser.openUri(f.chart)}}){Text(stringResource(R.string.palette_catalogue))}
+            LazyColumn(Modifier.heightIn(max=if(compactWindow())100.dp else 300.dp)){
+                items(f.colours.filter{it.contains(search.trim(),ignoreCase=true)},key={it}){colour->
+                    ElevatedCard(onClick={select(GroutCatalogue.choice(brand,colour))},modifier=Modifier.fillMaxWidth().padding(vertical=2.dp)){
+                        Column(Modifier.padding(8.dp)){
+                            Text(colour)
+                            Text(stringResource(R.string.grout_match)+": "+f.silicone,style=MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.back))}})
+}

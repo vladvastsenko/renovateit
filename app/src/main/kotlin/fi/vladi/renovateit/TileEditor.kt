@@ -71,6 +71,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var chosen by remember { mutableIntStateOf(0) }
     var showCuts by rememberSaveable { mutableStateOf(false) }
     var shiftMode by rememberSaveable { mutableStateOf(false) }
+    var groutKey by rememberSaveable { mutableStateOf("") }
+    var groutOpen by rememberSaveable { mutableStateOf(false) }
+    val groutChoice=remember(groutKey){groutKey.takeIf{it.isNotEmpty()}?.let{runCatching{GroutCatalogue.decode(it)}.getOrNull()}}
+    val groutLabels=groutChoice?.let(GroutCatalogue::labels).orEmpty()
     var params by rememberSaveable { mutableStateOf(true) }
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
@@ -93,7 +97,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_price)+": "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
-        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow) }?:emptyList()
+        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+groutLabels }?:emptyList()
     var landscape by rememberSaveable { mutableStateOf(true) }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if(uri!=null && result!=null) scope.launch {
@@ -150,6 +154,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val saved=TileSavedCodec.decode(stored)
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
+                groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
                 shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name
@@ -166,7 +171,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0
         scope.launch {
             try {
-                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current)))
+                val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally{busy=false}
@@ -224,6 +229,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 }
                 Field(shiftX,{shiftX=it},R.string.tile_shift_x,!busy);Field(shiftY,{shiftY=it},R.string.tile_shift_y,!busy)
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(centered,{centered=it},enabled=!busy);Text(stringResource(R.string.tile_centered))}
+                OutlinedButton(enabled=!busy,onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
+                groutLabels.forEach{Text(it)}
+                if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey=""}){Text(stringResource(R.string.grout_clear))}
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -242,6 +250,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Text(stringResource(R.string.tile_full)+": "+result.full+"  ·  "+stringResource(R.string.tile_cut)+": "+result.trimmed)
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
+            groutLabels.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
             TileCanvas(result,units,shiftMode,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
@@ -263,6 +272,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
         }
     }
+    if(groutOpen)GroutPicker({groutOpen=false}){groutKey=GroutCatalogue.encode(it);groutOpen=false}
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {
             items(result.cuts.size) { i -> val cut=result.cuts[i];val p=result.pieces[cut.pieceId-1]
