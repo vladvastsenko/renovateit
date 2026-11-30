@@ -84,4 +84,27 @@ class PaintEngineTest {
         assertEquals(2,r.materials.size)
         assertEquals(d("20"),r.total)
     }
+    @Test fun reserveBeforeRoundingAvoidsExtraPackage(){
+        val p=RoomPlan.rectangle(1_000_000,1_000_000,1_000_000)
+        val r=PaintEngine.calculate(p,listOf(c.copy(coats=1,rate=d("3"),reserve=d("200"),cans=listOf(Can(1000,d("10")))))).materials.single()
+        assertEquals(d("1.000000"),r.requiredL)
+        assertEquals(1000L,r.purchase.purchasedMl)
+    }
+    @Test fun optionsUseIdenticalRequirements(){
+        val a=listOf(Can(1000,d("10")),Can(5000,d("15")))
+        val r=CanOptimizer.options(d("2.0"),a)
+        assertEquals(d("15"),r.cost.cost);assertEquals(d("20"),r.remainder.cost)
+        assertEquals(r.cost.requiredL,r.remainder.requiredL)
+    }
+    @Test fun fullyCoveredWallNeedsNoMaterial(){
+        val p=plan.copy(openings=listOf(Opening(0,0,4_000_000,0,2_500_000,OpeningKind.DOOR)))
+        val r=PaintEngine.calculate(p,listOf(c)).materials.single()
+        assertEquals(0,r.requiredL.signum());assertEquals(0L,r.purchase.purchasedMl)
+    }
+    @Test fun nonRectangularCeilingAndDiagonalWall(){
+        val p=RoomPlan(listOf(Point(0,0),Point(3_000_000,0),Point(0,4_000_000)),2_000_000)
+        val r=PaintEngine.surfaces(p)
+        assertEquals(6.0,r.last().areaM2.toDouble(),1e-10)
+        assertEquals(10.0,r[1].areaM2.toDouble(),1e-10)
+    }
 }

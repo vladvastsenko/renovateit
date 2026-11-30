@@ -28,14 +28,18 @@ data class Purchase(val requiredL:BigDecimal,val purchasedMl:Long,val cost:BigDe
     val purchasedL get()=BigDecimal.valueOf(purchasedMl,3)
     val leftoverL get()=purchasedL.subtract(requiredL)
 }
+data class PurchaseOptions(val cost:Purchase,val remainder:Purchase) {
+    fun forGoal(goal:Goal)=if(goal==Goal.COST)cost else remainder
+}
 object CanOptimizer {
     private fun gcd(a:Long,b:Long):Long=if(b==0L)a else gcd(b,a%b)
     // Exact unbounded integer optimization over reachable volumes on the gcd lattice.
     // A solution beyond target+largest can can always remove one can and remain feasible.
     // Tie breakers: the other objective, then fewer cans. Reject oversized state spaces.
-    fun optimize(requiredL:BigDecimal,cans:List<Can>,goal:Goal):Purchase {
+    fun optimize(requiredL:BigDecimal,cans:List<Can>,goal:Goal):Purchase = options(requiredL,cans).forGoal(goal)
+    fun options(requiredL:BigDecimal,cans:List<Can>):PurchaseOptions {
         require(requiredL.signum()>=0 && cans.size in 1..12 && cans.map{it.ml}.distinct().size==cans.size)
-        if(requiredL.signum()==0)return Purchase(requiredL,0,BigDecimal.ZERO,emptyList())
+        if(requiredL.signum()==0){val zero=Purchase(requiredL,0,BigDecimal.ZERO,emptyList());return PurchaseOptions(zero,zero)}
         val step=cans.map{it.ml}.reduce(::gcd)
         val target=requiredL.movePointRight(3).divide(BigDecimal.valueOf(step),0,RoundingMode.CEILING).longValueExact()
         val sizes=cans.map{(it.ml/step).toInt()}
@@ -57,22 +61,25 @@ object CanOptimizer {
                 }
             }
         }
-        var best=-1
+        var cheapest=-1;var smallest=-1
         for(v in target.toInt()..limit){
             val c=cost[v]?:continue
-            if(best<0 || (goal==Goal.COST && (c<cost[best]!! || (c.compareTo(cost[best]!!)==0 && v<best))) ||
-                (goal==Goal.REMAINDER && v<best))best=v
+            if(smallest<0)smallest=v
+            if(cheapest<0 || c<cost[cheapest]!! || (c.compareTo(cost[cheapest]!!)==0 && v<cheapest))cheapest=v
         }
-        check(best>=0)
-        val counts=LongArray(cans.size);var v=best
-        while(v>0){val i=previous[v];check(i>=0);counts[i]++;v-=sizes[i]}
-        return Purchase(requiredL,best*step,cost[best]!!,cans.indices.filter{counts[it]>0}.map{CanCount(cans[it],counts[it])})
+        check(cheapest>=0 && smallest>=0)
+        fun purchase(best:Int):Purchase{
+            val counts=LongArray(cans.size);var v=best
+            while(v>0){val i=previous[v];check(i>=0);counts[i]++;v-=sizes[i]}
+            return Purchase(requiredL,best*step,cost[best]!!,cans.indices.filter{counts[it]>0}.map{CanCount(cans[it],counts[it])})
+        }
+        return PurchaseOptions(purchase(cheapest),purchase(smallest))
     }
 }
 data class PaintPoint(val x:Double,val y:Double)
 data class PaintShape(val shell:List<PaintPoint>,val holes:List<List<PaintPoint>>)
 data class Surface(val id:Int,val areaM2:BigDecimal,val shapes:List<PaintShape>)
-data class MaterialNeed(val coating:Coating,val areaM2:BigDecimal,val baseL:BigDecimal,val requiredL:BigDecimal,val purchase:Purchase)
+data class MaterialNeed(val coating:Coating,val areaM2:BigDecimal,val baseL:BigDecimal,val requiredL:BigDecimal,val purchase:Purchase,val alternative:Purchase)
 data class PaintResult(val surfaces:List<Surface>,val materials:List<MaterialNeed>) {
     val total get()=materials.fold(BigDecimal.ZERO){a,b->a+b.purchase.cost}
 }
@@ -115,9 +122,14 @@ object PaintEngine {
         val needs=coatings.map{c->
             val area=c.surfaces.fold(BigDecimal.ZERO){a,id->a+requireNotNull(map[id]).areaM2}
             val multilayer=area.multiply(BigDecimal.valueOf(c.coats.toLong()))
-            val base=if(c.unit==RateUnit.M2_PER_L)multilayer.divide(c.rate,12,RoundingMode.CEILING)else multilayer*c.rate
-            val required=base.multiply(BigDecimal.ONE+c.reserve.movePointLeft(2)).setScale(6,RoundingMode.CEILING)
-            MaterialNeed(c,area,base.setScale(6,RoundingMode.CEILING),required,CanOptimizer.optimize(required,c.cans,c.goal))
+            val base=if(c.unit==RateUnit.M2_PER_L)multilayer.divide(c.rate,6,RoundingMode.CEILING)else (multilayer*c.rate).setScale(6,RoundingMode.CEILING)
+            val reservedArea=multilayer.multiply(BigDecimal.ONE+c.reserve.movePointLeft(2))
+            // Apply reserve before division. Rounding an intermediate quotient can
+            // otherwise push an exact package boundary into the next package.
+            val required=if(c.unit==RateUnit.M2_PER_L)reservedArea.divide(c.rate,6,RoundingMode.CEILING)
+                else (reservedArea*c.rate).setScale(6,RoundingMode.CEILING)
+            val options=CanOptimizer.options(required,c.cans)
+            MaterialNeed(c,area,base,required,options.forGoal(c.goal),options.forGoal(if(c.goal==Goal.COST)Goal.REMAINDER else Goal.COST))
         }
         return PaintResult(surfaces,needs)
     }

@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Sans réserve</string>
+    <string name="paint_assignment_rule">Un groupe de peinture et un de primaire par surface.</string>
+</resources>

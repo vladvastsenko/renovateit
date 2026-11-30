@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Uten reserve</string>
+    <string name="paint_assignment_rule">Én malingsgruppe og én grunning per flate.</string>
+</resources>

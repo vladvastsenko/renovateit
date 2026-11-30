@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Ilman varaa</string>
+    <string name="paint_assignment_rule">Yksi maali- ja yksi pohjamaaliryhmä pintaa kohden.</string>
+</resources>

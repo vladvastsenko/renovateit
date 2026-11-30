@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Utan reserv</string>
+    <string name="paint_assignment_rule">En färggrupp och en grundfärgsgrupp per yta.</string>
+</resources>

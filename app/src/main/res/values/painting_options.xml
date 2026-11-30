@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Without reserve</string>
+    <string name="paint_assignment_rule">One paint and one primer group per surface.</string>
+</resources>

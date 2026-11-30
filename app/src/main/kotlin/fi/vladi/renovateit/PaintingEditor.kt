@@ -84,9 +84,11 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             m.coating.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},
             stringResource(R.string.wall_area)+": "+nf.format(m.areaM2.toDouble()/areaFactor)+" "+areaUnit+" · "+stringResource(R.string.paint_coats)+": "+m.coating.coats,
             stringResource(R.string.paint_rate)+": "+nf.format(m.coating.rate)+" "+(if(m.coating.unit==RateUnit.M2_PER_L)"m²/L" else "L/m²")+" · "+stringResource(R.string.tile_reserve)+": "+nf.format(m.coating.reserve)+"%",
+            stringResource(R.string.paint_base)+": "+nf.format(m.baseL)+" L",
             stringResource(R.string.paint_required)+": "+nf.format(m.requiredL)+" L · "+stringResource(R.string.paint_bought)+": "+nf.format(m.purchase.purchasedL)+" L · "+stringResource(R.string.paint_leftover)+": "+nf.format(m.purchase.leftoverL)+" L",
             m.purchase.counts.joinToString(" + "){nf.format(BigDecimal.valueOf(it.can.ml,3))+" L × "+it.count},
-            stringResource(R.string.tile_total)+": "+nf.format(m.purchase.cost))
+            stringResource(R.string.tile_total)+": "+nf.format(m.purchase.cost)+" · "+stringResource(if(m.coating.goal==Goal.COST)R.string.paint_min_cost else R.string.paint_min_leftover),
+            stringResource(if(m.coating.goal==Goal.COST)R.string.paint_min_leftover else R.string.paint_min_cost)+": "+nf.format(m.alternative.purchasedL)+" L · "+nf.format(m.alternative.cost)+" · "+m.alternative.counts.joinToString(" + "){nf.format(BigDecimal.valueOf(it.can.ml,3))+" L × "+it.count})
     }?:emptyList()
     val totalText=stringResource(R.string.tile_total)+": "+nf.format(r?.total?:BigDecimal.ZERO)
     fun export(uri:android.net.Uri?,format:String){
@@ -236,7 +238,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     if(editIndex>=-1){
         val initial=groupList.getOrNull(editIndex)
         key(editIndex){
-            CoatingDialog(initial,available,surfaceNames,{editIndex=-2}){c->
+            CoatingDialog(initial,available,surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2}){c->
                 records=ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
                 editIndex=-2
             }
@@ -244,11 +246,11 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     }
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,close:()->Unit,save:(Coating)->Unit){
+@Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,save:(Coating)->Unit){
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
     var kind by rememberSaveable{mutableStateOf(initial?.kind?.name?:ProductKind.PAINT.name)}
-    var selected by rememberSaveable{mutableStateOf(ArrayList(initial?.surfaces?:available))}
+    var selected by rememberSaveable{mutableStateOf(ArrayList(initial?.surfaces?:available.filter{i->other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
     var coats by rememberSaveable{mutableStateOf((initial?.coats?:2).toString())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate?.toPlainString()?:"10")}
     var rateUnit by rememberSaveable{mutableStateOf(initial?.unit?.name?:RateUnit.M2_PER_L.name)}
@@ -259,7 +261,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={kind=k.name},label={Text(stringResource(kindLabel(k)))})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
             OutlinedTextField(rgb,{rgb=it},label={Text(stringResource(R.string.paint_color))},singleLine=true)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -267,7 +269,8 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                     FilterChip(selected=rgb.equals(hex(c),true),onClick={rgb=hex(c)},label={Canvas(Modifier.size(22.dp)){drawRect(Color(0xff000000.toInt() or c))}})
                 }
             }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())},enabled=i in selected || other.none{it.kind.name==kind && i in it.surfaces})}
+            Text(stringResource(R.string.paint_assignment_rule),style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(coats,{coats=it},label={Text(stringResource(R.string.paint_coats))},singleLine=true)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in RateUnit.entries)FilterChip(selected=rateUnit==u.name,onClick={rateUnit=u.name},label={Text(if(u==RateUnit.M2_PER_L)"m²/L" else "L/m²")})}
             OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate))},singleLine=true)
@@ -279,7 +282,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         try{
             val color=rgb.trim().removePrefix("#");require(color.matches(Regex("[0-9a-fA-F]{6}")))
             val packages=cans.lineSequence().filter{it.isNotBlank()}.map{line->val a=line.trim().split(Regex("\\s+"));require(a.size==2);Can(pd(a[0]).movePointRight(3).longValueExact(),pd(a[1]))}.toList()
-            save(Coating(name.trim(),color.toInt(16),ProductKind.valueOf(kind),selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal)))
+            val k=ProductKind.valueOf(kind)
+            require(selected.all{it in available} && other.filter{it.kind==k}.none{c->c.surfaces.any{it in selected}})
+            save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal)))
         }catch(_:Exception){invalid=true}
     }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
 }

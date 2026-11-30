@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Ilma varuta</string>
+    <string name="paint_assignment_rule">Igal pinnal üks värvi- ja üks krundirühm.</string>
+</resources>

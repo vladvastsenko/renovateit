@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Без запаса</string>
+    <string name="paint_assignment_rule">На каждой поверхности — одна группа краски и одна группа грунтовки.</string>
+</resources>

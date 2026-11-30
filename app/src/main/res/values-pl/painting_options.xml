@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Bez zapasu</string>
+    <string name="paint_assignment_rule">Jedna grupa farby i jedna gruntu na powierzchnię.</string>
+</resources>

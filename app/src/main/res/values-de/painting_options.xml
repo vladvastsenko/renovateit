@@ -1,0 +1,4 @@
+<resources>
+    <string name="paint_base">Ohne Reserve</string>
+    <string name="paint_assignment_rule">Eine Farb- und eine Grundierungsgruppe je Fläche.</string>
+</resources>
