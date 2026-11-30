@@ -8,6 +8,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -27,6 +29,7 @@ import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.painting.*
 import fi.vladi.renovateit.painting.Surface as PaintSurface
 import fi.vladi.renovateit.settings.UnitSystem
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -34,7 +37,7 @@ import kotlinx.coroutines.*
 
 private fun paintFactor(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun paintDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(paintFactor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-private fun pd(s:String)=BigDecimal(s.trim().replace(',','.'))
+private fun pd(s:String)=DecimalInput.parse(s)
 private fun pl(s:String,u:UnitSystem)=pd(s).multiply(BigDecimal.valueOf(paintFactor(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun hex(rgb:Int)=String.format(java.util.Locale.ROOT,"%06X",rgb)
 private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer
@@ -51,7 +54,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var h by rememberSaveable(units){mutableStateOf(paintDim(2500_000,units))}
     var openings by rememberSaveable(units){mutableStateOf("")}
     var exclude by rememberSaveable{mutableStateOf(false)}
-    var records by rememberSaveable(roomId){mutableStateOf(arrayListOf<String>())}
+    var records by rememberSaveable(roomId){mutableStateOf<List<String>>(arrayListOf())}
     var editIndex by rememberSaveable{mutableIntStateOf(-2)}
     var result by remember{mutableStateOf<PaintResult?>(null)}
     var resultPlan by remember{mutableStateOf<RoomPlan?>(null)}
@@ -183,9 +186,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(roomId==null){
                     Text(stringResource(R.string.units)+": "+unitLabel)
-                    OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w))},singleLine=true,enabled=!busy)
-                    OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.paint_depth))},singleLine=true,enabled=!busy)
-                    OutlinedTextField(h,{h=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,enabled=!busy)
+                    OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
+                    OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.paint_depth))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
+                    OutlinedTextField(h,{h=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paint_openings))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }else OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(exclude,{exclude=it},enabled=!busy);Text(stringResource(R.string.paint_ceiling_exclude))}
@@ -206,7 +209,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{
-            Column(Modifier.heightIn(max=180.dp).verticalScroll(rememberScrollState())){
+            Column(Modifier.heightIn(max=if(LocalConfiguration.current.screenHeightDp<500)80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in r.surfaces.indices){val s=r.surfaces[i];FilterChip(selected=i==showSurface,onClick={showSurface=i},label={Text(surfaceNames[s.id]?:s.id.toString())})}
                 }
@@ -250,12 +253,12 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
     var kind by rememberSaveable{mutableStateOf(initial?.kind?.name?:ProductKind.PAINT.name)}
-    var selected by rememberSaveable{mutableStateOf(ArrayList(initial?.surfaces?:available.filter{i->other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
+    var selected by rememberSaveable{mutableStateOf<List<Int>>(ArrayList(initial?.surfaces?:available.filter{i->other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
     var coats by rememberSaveable{mutableStateOf((initial?.coats?:2).toString())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate?.toPlainString()?:"10")}
     var rateUnit by rememberSaveable{mutableStateOf(initial?.unit?.name?:RateUnit.M2_PER_L.name)}
     var reserve by rememberSaveable{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
-    var packageVolumes by rememberSaveable{mutableStateOf(ArrayList(initial?.cans?.map{BigDecimal.valueOf(it.ml,3).stripTrailingZeros().toPlainString()}?:listOf("1","3","10")))}
+    var packageVolumes by rememberSaveable{mutableStateOf<List<String>>(ArrayList(initial?.cans?.map{BigDecimal.valueOf(it.ml,3).stripTrailingZeros().toPlainString()}?:listOf("1","3","10")))}
     var packagePrices by rememberSaveable{mutableStateOf(ArrayList(initial?.cans?.map{it.price.toPlainString()}?:listOf("0","0","0")))}
     var goal by rememberSaveable{mutableStateOf(initial?.goal?.name?:Goal.REMAINDER.name)}
     var invalid by remember{mutableStateOf(false)}
@@ -272,17 +275,17 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())},enabled=i in selected || other.none{it.kind.name==kind && i in it.surfaces})}
             Text(stringResource(R.string.paint_assignment_rule),style=MaterialTheme.typography.bodySmall)
-            OutlinedTextField(coats,{coats=it},label={Text(stringResource(R.string.paint_coats))},singleLine=true)
+            OutlinedTextField(coats,{coats=it},label={Text(stringResource(R.string.paint_coats))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal))
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in RateUnit.entries)FilterChip(selected=rateUnit==u.name,onClick={rateUnit=u.name},label={Text(if(u==RateUnit.M2_PER_L)"m²/L" else "L/m²")})}
-            OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate))},singleLine=true)
-            OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve))},singleLine=true)
+            OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal))
+            OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal))
             Text(stringResource(R.string.paint_packages),style=MaterialTheme.typography.titleSmall)
             for(i in packageVolumes.indices){
                 Row(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                     OutlinedTextField(packageVolumes[i],{v->packageVolumes=ArrayList(packageVolumes).also{it[i]=v}},
-                        label={Text(stringResource(R.string.paint_package_volume))},singleLine=true,modifier=Modifier.weight(1f))
+                        label={Text(stringResource(R.string.paint_package_volume))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.weight(1f))
                     OutlinedTextField(packagePrices[i],{v->packagePrices=ArrayList(packagePrices).also{it[i]=v}},
-                        label={Text(stringResource(R.string.tile_price))},singleLine=true,modifier=Modifier.weight(1f))
+                        label={Text(stringResource(R.string.tile_price))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.weight(1f))
                     TextButton(enabled=packageVolumes.size>1,onClick={
                         packageVolumes=ArrayList(packageVolumes.filterIndexed{j,_->j!=i})
                         packagePrices=ArrayList(packagePrices.filterIndexed{j,_->j!=i})

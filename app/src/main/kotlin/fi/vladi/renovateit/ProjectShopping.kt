@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.renovateit.database.*
 import fi.vladi.renovateit.shopping.*
 import kotlinx.coroutines.*
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.util.UUID
 import java.text.DateFormat
@@ -30,7 +31,7 @@ private fun mat(m:Material)=when(m){
 }
 private fun unit(m:Measure)=when(m){Measure.PIECE->"×";Measure.M2->"m²";Measure.KG->"kg";Measure.L->"L"}
 private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
-private fun parse(v:String)=BigDecimal(v.trim().replace(',','.'))
+private fun parse(v:String)=DecimalInput.parse(v)
 private fun issue(i:Issue)=when(i){
     Issue.STALE->R.string.shop_stale;Issue.INVALID->R.string.shop_invalid;Issue.LOCAL_REMNANTS->R.string.shop_remnants
     Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations;Issue.OVERLAP->R.string.shop_overlap

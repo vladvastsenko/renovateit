@@ -42,3 +42,14 @@ object Procurement {
             .divide(coverage, 6, RoundingMode.CEILING)
     }
 }
+
+/** Bounded plain decimal input for user-entered dimensions and prices. No exponent expansion. */
+object DecimalInput {
+    private val syntax=Regex("[+-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)")
+    fun parse(raw:String):BigDecimal {
+        require(raw.length<=64)
+        val text=raw.trim()
+        require(syntax.matches(text))
+        return BigDecimal(text.replace(',','.')).also{require(it.precision()<=32 && it.scale() in 0..12)}
+    }
+}

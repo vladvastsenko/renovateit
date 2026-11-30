@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import kotlin.math.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -31,13 +33,14 @@ import fi.vladi.renovateit.geometry.RoomPlan
 import fi.vladi.renovateit.tiles.*
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import androidx.compose.ui.platform.LocalConfiguration
 
 private fun unitFactor(u:UnitSystem)=if(u==UnitSystem.METRIC) 1000L else 25400L
-private fun decimal(s:String)=BigDecimal(s.trim().replace(',','.'))
+private fun decimal(s:String)=DecimalInput.parse(s)
 private fun length(s:String,u:UnitSystem)=decimal(s).multiply(BigDecimal.valueOf(unitFactor(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide(BigDecimal.valueOf(unitFactor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
@@ -268,7 +271,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     },confirmButton={TextButton(onClick={showCuts=false}){Text(stringResource(R.string.back))}})
 }
 @Composable private fun Field(value:String,change:(String)->Unit,label:Int,enabled:Boolean) {
-    OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,enabled=enabled,modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,keyboardOptions=if(label in listOf(R.string.tile_shift_x,R.string.tile_shift_y,R.string.tile_angle))KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=enabled,modifier=Modifier.fillMaxWidth())
 }
 private data class View(val minX:Double,val minY:Double,val maxX:Double,val maxY:Double) {
     val w get()=maxX-minX

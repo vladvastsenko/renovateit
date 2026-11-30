@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import kotlin.math.roundToLong
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +32,7 @@ import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.wallpaper.*
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -37,7 +40,7 @@ import kotlinx.coroutines.*
 
 private fun factor(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun dim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(factor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-private fun d(s:String)=BigDecimal(s.trim().replace(',','.'))
+private fun d(s:String)=DecimalInput.parse(s)
 private fun len(s:String,u:UnitSystem)=d(s).multiply(BigDecimal.valueOf(factor(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.STRAIGHT->R.string.paper_straight;Match.OFFSET->R.string.paper_offset}
 
@@ -57,10 +60,10 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     var wallIndex by rememberSaveable{mutableIntStateOf(0)}
     var match by rememberSaveable{mutableStateOf(Match.FREE.name)}
     var reverse by rememberSaveable{mutableStateOf(false)}
-    var selected by rememberSaveable(roomId){mutableStateOf(arrayListOf<Int>())}
+    var selected by rememberSaveable(roomId){mutableStateOf<List<Int>>(arrayListOf())}
     var existing by rememberSaveable(units){mutableStateOf("")}
     var openings by rememberSaveable(units){mutableStateOf("")}
-    var values by rememberSaveable(units){mutableStateOf(arrayListOf(
+    var values by rememberSaveable(units){mutableStateOf<List<String>>(arrayListOf(
         dim(4000_000,units),dim(2500_000,units),dim(530_000,units),dim(10050_000,units),
         dim(640_000,units),dim(320_000,units),dim(50_000,units),dim(50_000,units),
         "0","0","0","10","0","0","0","0"))}
@@ -233,7 +236,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     if(i<2&&roomId!=null)continue
                     if(i in listOf(4,8,9)&&match==Match.FREE.name)continue
                     if(i==5&&match!=Match.OFFSET.name)continue
-                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,keyboardOptions=if(i==10)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }
                 OutlinedTextField(existing,{existing=it},label={Text(stringResource(R.string.paper_existing_input))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings))},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
@@ -243,7 +246,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 OutlinedButton(onClick={calculate(true)},enabled=!busy&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_compare))}
             }
         }else{
-            Column(Modifier.heightIn(max=190.dp).verticalScroll(rememberScrollState())){
+            Column(Modifier.heightIn(max=if(LocalConfiguration.current.screenHeightDp<500)80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i;wallIndex=0},label={Text("#"+(i+1)+" · "+variants[i].purchasedRolls)},enabled=!busy)}
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in r.walls.indices)FilterChip(selected=i==wallIndex,onClick={wallIndex=i},label={Text(stringResource(R.string.tile_wall,r.walls[i].index+1))})}
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

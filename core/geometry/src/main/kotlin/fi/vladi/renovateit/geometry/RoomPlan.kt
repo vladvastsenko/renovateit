@@ -26,13 +26,16 @@ data class RoomPlan(val vertices: List<Point>, val wallHeight: Long, val obstacl
     val openings: List<Opening> = emptyList()) {
     init { require(vertices.size in 3..128 && wallHeight in 1..MAX_COORD && obstacles.size <= 128 && openings.size <= 128) }
     companion object {
-        fun rectangle(w: Long, d: Long, h: Long) = RoomPlan(listOf(Point(0,0), Point(w,0), Point(w,d), Point(0,d)),h)
+        fun rectangle(w: Long, d: Long, h: Long):RoomPlan {
+            require(w in 1..MAX_COORD && d in 1..MAX_COORD)
+            return RoomPlan(listOf(Point(0,0), Point(w,0), Point(w,d), Point(0,d)),h)
+        }
         fun lShape(w: Long, d: Long, h: Long, cutW: Long, cutD: Long): RoomPlan {
-            require(cutW in 1 until w && cutD in 1 until d)
+            require(w in 1..MAX_COORD && d in 1..MAX_COORD && cutW in 1 until w && cutD in 1 until d)
             return RoomPlan(listOf(Point(0,0),Point(w,0),Point(w,d-cutD),Point(w-cutW,d-cutD),Point(w-cutW,d),Point(0,d)),h)
         }
         fun uShape(w: Long, d: Long, h: Long, arm: Long, recess: Long): RoomPlan {
-            require(arm > 0 && arm < w/2 && recess in 1 until d)
+            require(w in 1..MAX_COORD && d in 1..MAX_COORD && arm > 0 && arm < w/2 && recess in 1 until d)
             return RoomPlan(listOf(Point(0,0),Point(w,0),Point(w,d),Point(w-arm,d),Point(w-arm,d-recess),Point(arm,d-recess),Point(arm,d),Point(0,d)),h)
         }
     }

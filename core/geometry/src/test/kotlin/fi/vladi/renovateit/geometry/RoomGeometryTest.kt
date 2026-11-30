@@ -42,4 +42,6 @@ class RoomGeometryTest {
     @Test fun reverseWinding() {
         assertEquals(RoomGeometry.metrics(rect),RoomGeometry.metrics(rect.copy(vertices=rect.vertices.reversed())))
     }
+    @Test(expected=IllegalArgumentException::class) fun negativeRectangleRejected(){RoomPlan.rectangle(-1000,2000,3000)}
+    @Test(expected=IllegalArgumentException::class) fun zeroRectangleRejected(){RoomPlan.rectangle(0,2000,3000)}
 }

@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -24,6 +26,9 @@ import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -31,7 +36,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 
 private fun factor(units: UnitSystem) = if (units == UnitSystem.METRIC) 1000L else 25400L
 private fun readLength(value: String, units: UnitSystem): Long =
-    BigDecimal(value.replace(',', '.')).multiply(BigDecimal.valueOf(factor(units))).setScale(0, RoundingMode.HALF_UP).longValueExact()
+    DecimalInput.parse(value).multiply(BigDecimal.valueOf(factor(units))).setScale(0, RoundingMode.HALF_UP).longValueExact()
 private fun writeLength(value: Long, units: UnitSystem): String =
     BigDecimal.valueOf(value).divide(BigDecimal.valueOf(factor(units)), 7, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
@@ -47,7 +52,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     var history by remember(roomId) { mutableStateOf(listOf<RoomPlan>()) }
     var future by remember(roomId) { mutableStateOf(listOf<RoomPlan>()) }
     val scope = rememberCoroutineScope()
-    var addKind by rememberSaveable(roomId) { mutableStateOf(0) }
+    var addKind by rememberSaveable(roomId) { mutableIntStateOf(0) }
     var edit by rememberSaveable(roomId) { mutableStateOf(false) }
     var vertices by rememberSaveable(roomId) { mutableStateOf("") }
     var height by rememberSaveable(roomId) { mutableStateOf("") }
@@ -60,10 +65,10 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     DisposableEffect(roomId) { onDispose { onBusy(false) } }
     fun persist(next: RoomPlan, action: Int = 0) {
         if (busy) return
-        try { RoomGeometry.metrics(next) } catch (_: Exception) { invalid = true; return }
         busy = true; onBusy(true); invalid = false; failed = false
         scope.launch {
             try {
+                try{withContext(Dispatchers.Default){RoomGeometry.metrics(next)}}catch(e:CancellationException){throw e}catch(_:Exception){invalid=true;return@launch}
                 repository.savePlan(roomId, next)
                 val old = plan
                 when (action) {
@@ -120,6 +125,8 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                 }
             }
         } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
+        val actionHeight=if(LocalConfiguration.current.screenHeightDp<500)112.dp else 240.dp
+        Column(Modifier.heightIn(max=actionHeight).verticalScroll(rememberScrollState())) {
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             if(current!=null) {
                 Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
@@ -137,6 +144,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             TextButton(enabled=!busy && history.isNotEmpty(),onClick={persist(history.last(),-1)}) { Text(stringResource(R.string.undo)) }
             TextButton(enabled=!busy && future.isNotEmpty(),onClick={persist(future.last(),1)}) { Text(stringResource(R.string.redo)) }
         }
+        }
     }
     val currentPlan=plan
     if(addKind!=0 && currentPlan!=null) {
@@ -149,7 +157,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                     Text(stringResource(R.string.plan_format,if(units==UnitSystem.METRIC) "mm" else "in"))
                     if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     if(failed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                    OutlinedTextField(height,{height=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,enabled=!busy)
+                    OutlinedTextField(height,{height=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
                     OutlinedTextField(vertices,{vertices=it},label={Text(stringResource(R.string.vertices))},minLines=3,enabled=!busy)
                     OutlinedTextField(obstacles,{obstacles=it},label={Text(stringResource(R.string.obstacles))},minLines=2,enabled=!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.openings))},minLines=2,enabled=!busy)

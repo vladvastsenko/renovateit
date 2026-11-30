@@ -10,6 +10,8 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import kotlin.math.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,13 +32,14 @@ import fi.vladi.renovateit.geometry.RoomPlan
 import fi.vladi.renovateit.flooring.*
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
+import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 
 private fun unit(u:UnitSystem)=if(u==UnitSystem.METRIC) 1000L else 25400L
 private fun dim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(unit(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-private fun dec(s:String)=BigDecimal(s.trim().replace(',','.'))
+private fun dec(s:String)=DecimalInput.parse(s)
 private fun len(s:String,u:UnitSystem)=dec(s).multiply(BigDecimal.valueOf(unit(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun areaFactor(u:UnitSystem)=if(u==UnitSystem.METRIC) BigDecimal.ONE else BigDecimal("0.09290304")
 private fun areaInput(s:String,u:UnitSystem)=dec(s).multiply(areaFactor(u))
@@ -59,7 +62,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     var connection by rememberSaveable{mutableStateOf(Connection.CLICK.name)}
     var pattern by rememberSaveable{mutableStateOf(FloorPattern.ROWS.name)}
     // Canonical field order, all text survives rotation.
-    var values by rememberSaveable(units){mutableStateOf(arrayListOf(
+    var values by rememberSaveable(units){mutableStateOf<List<String>>(arrayListOf(
         dim(4_000_000,units),dim(3_000_000,units),dim(1200_000,units),dim(200_000,units),
         dim(10_000,units),dim(3000,units),dim(300_000,units),dim(50_000,units),dim(300_000,units),
         dim(400_000,units),"0","0","0","8","10","0","0","0","0","0"))}
@@ -224,7 +227,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
-                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==10)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(a in listOf("0","45","90"))AssistChip(onClick={values=ArrayList(values).also{it[10]=a}},label={Text(a+"°")},enabled=!busy)
                     }
@@ -235,7 +238,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 OutlinedButton(onClick={calculate(true)},enabled=!busy){Text(stringResource(R.string.tile_compare))}
             }
         }else{
-            Column(Modifier.heightIn(max=180.dp).verticalScroll(rememberScrollState())){
+            Column(Modifier.heightIn(max=if(LocalConfiguration.current.screenHeightDp<500)80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i},label={Text("#"+(i+1)+" · "+variants[i].stock)},enabled=!busy)
                 }
