@@ -121,7 +121,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                             for((variantIndex,variant) in variants.withIndex()){
                             val label=title+(if(variants.size>1)" · #"+(variantIndex+1)+(if(variantIndex==index)" ✓" else "") else "")
                             val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                            drawFloorPage(page.canvas,variant,label,variantRows[variantIndex],w,h)
+                            drawFloorPage(page.canvas,variant,label,variantRows[variantIndex],w,h,room.floorOpeningMarks())
                             doc.finishPage(page)
                             val perPage=((h-80)/16).coerceAtLeast(1)
                             for(group in variant.cuts.chunked(perPage)){
@@ -153,7 +153,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                         }finally{doc.close()}
                     }else{
                         val bmp=Bitmap.createBitmap(w*2,h*2,Bitmap.Config.ARGB_8888)
-                        try {val c=android.graphics.Canvas(bmp);c.scale(2f,2f);drawFloorPage(c,result,title,summary,w,h)
+                        try {val c=android.graphics.Canvas(bmp);c.scale(2f,2f);drawFloorPage(c,result,title,summary,w,h,room.floorOpeningMarks())
                             check(bmp.compress(if(format=="PNG")Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,95,out))
                         }finally{bmp.recycle()}
                     }
@@ -264,7 +264,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 if(!r.valid||r.review>0)Text(warning,color=MaterialTheme.colorScheme.error)
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             }
-            FloorCanvas(r,shiftMode,Modifier.weight(1f).fillMaxWidth()){dx,dy->
+            FloorCanvas(r,shiftMode,Modifier.weight(1f).fillMaxWidth(),room.floorOpeningMarks()){dx,dy->
                 if(!busy){
                     val angle=r.spec.angle*PI/180
                     val x=(cos(angle)*dx+sin(angle)*dy).roundToLong()
@@ -305,7 +305,7 @@ private fun bounds(r:FloorResult):FloorBounds{
     return FloorBounds(x,y,all.maxOf{it.x}-x,all.maxOf{it.y}-y)
 }
 private fun boardColor(p:BoardPiece)=if(p.short||p.narrow)0xffe6a196.toInt() else if(!p.rectangular)0xffe6ce9d.toInt() else if(p.row%2==0)0xffc7a781.toInt() else 0xffddc5a5.toInt()
-@Composable private fun FloorCanvas(r:FloorResult,shiftMode:Boolean,modifier:Modifier,onShift:(Double,Double)->Unit){
+@Composable private fun FloorCanvas(r:FloorResult,shiftMode:Boolean,modifier:Modifier,marks:List<OpeningMark>,onShift:(Double,Double)->Unit){
     var zoom by remember(r){mutableFloatStateOf(1f)};var pan by remember(r){mutableStateOf(Offset.Zero)}
     val b=remember(r){bounds(r)}
     val latestShift by rememberUpdatedState(onShift)
@@ -322,9 +322,10 @@ private fun boardColor(p:BoardPiece)=if(p.short||p.narrow)0xffe6a196.toInt() els
         fun path(s:FloorShape)=Path().apply{fillType=PathFillType.EvenOdd;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()}}
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=10.dp.toPx();textAlign=Paint.Align.CENTER}
         for(piece in r.pieces){val shape=path(piece.shape);drawPath(shape,Color(boardColor(piece)));drawPath(shape,Color(0xff796755),style=Stroke(.6.dp.toPx()));val box=shape.getBounds();val label="${piece.row}.${piece.id}";if(box.width>paint.measureText(label)+4&&box.height>paint.textSize+4)drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)}
+        drawOpeningMarks(marks){x,y->p(FloorPoint(x,y))}
     }
 }
-internal fun drawFloorPage(c:android.graphics.Canvas,r:FloorResult,title:String,rows:List<String>,w:Int,h:Int){
+internal fun drawFloorPage(c:android.graphics.Canvas,r:FloorResult,title:String,rows:List<String>,w:Int,h:Int,marks:List<OpeningMark> = emptyList()){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title,24f,30f,paint)
@@ -333,4 +334,5 @@ internal fun drawFloorPage(c:android.graphics.Canvas,r:FloorResult,title:String,
     val top=58f+split*15f;val b=bounds(r);val scale=minOf((w-48)/b.w,(h-top-24)/b.h)
     fun path(s:FloorShape)=android.graphics.Path().apply{fillType=android.graphics.Path.FillType.EVEN_ODD;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val x=(24+(v.x-b.x)*scale).toFloat();val y=(top+(v.y-b.y)*scale).toFloat();if(i==0)moveTo(x,y)else lineTo(x,y)};close()}}
     for(p in r.pieces){val path=path(p.shape);paint.style=Paint.Style.FILL;paint.color=boardColor(p);c.drawPath(path,paint);paint.style=Paint.Style.STROKE;paint.color=0xff796755.toInt();paint.strokeWidth=.5f;c.drawPath(path,paint);paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=8f;val box=android.graphics.RectF();path.computeBounds(box,true);val label="${p.row}.${p.id}";if(box.width()>paint.measureText(label)+4&&box.height()>10)c.drawText(label,box.left+2,box.centerY(),paint)}
+    c.drawOpeningMarks(marks){x,y->android.graphics.PointF((24+(x-b.x)*scale).toFloat(),(top+(y-b.y)*scale).toFloat())}
 }

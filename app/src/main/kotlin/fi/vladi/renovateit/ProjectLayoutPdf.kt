@@ -61,7 +61,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 label(R.string.tile_packs)+": "+r.packs,label(R.string.tile_total)+": "+n(r.price))+
                 (if(r.belowHalf>0)listOf(label(R.string.tile_half_warning)+": "+r.belowHalf)else emptyList())+
                 (s.grout?.let(GroutCatalogue::labels)?:emptyList())+(s.wet?.let{listOf(WetCatalogue.family(it.brand).name)}?:emptyList())
-            page{renderTilePage(it,r,title,rows,units,w,h)}
+            page{renderTilePage(it,r,title,rows,units,w,h,plan.tileOpeningMarks(entry.surface))}
         }
         for(entry in room.calculations){
             when(entry.kind){
@@ -76,7 +76,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                         label(R.string.floor_gap)+": "+dim(r.spec.gap)+" "+unit,label(R.string.tile_angle)+": "+n(r.spec.angle)+"°",label(R.string.floor_area)+": "+area(r.netM2),
                         label(R.string.floor_stock)+": "+r.stock,label(R.string.tile_packs)+": "+r.packs,label(R.string.floor_underlay)+": "+area(r.underlayM2),
                         label(R.string.tile_total)+": "+n(r.total),label(R.string.tile_review)+": "+r.review)
-                    page{drawFloorPage(it,r,heading,rows,w,h)}
+                    page{drawFloorPage(it,r,heading,rows,w,h,plan.floorOpeningMarks())}
                 }
                 "wallpaper"->{
                     val title=name+" · "+label(R.string.wallpaper)
@@ -90,7 +90,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                         label(R.string.paper_glue)+": "+n(r.glueKg)+" kg",label(R.string.tile_total)+": "+n(r.total))
                     val wallLabel=wall(0).substringBeforeLast('1').trim()
                     val legend=label(R.string.paper_legend)+" · "+label(R.string.paper_phase_marks)
-                    for(v in r.walls)page{drawPaperPage(it,r,v,title,wallLabel,rows,legend,w,h)}
+                    for(v in r.walls)page{drawPaperPage(it,r,v,title,wallLabel,rows,legend,w,h,plan.wallOpeningMarks(v.index))}
                     }
                 }
                 "painting"->{
@@ -106,7 +106,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                             label(R.string.tile_total)+": "+n(m.purchase.cost))
                         for(v in r.surfaces.filter{it.id in m.coating.surfaces}){
                             val face=if(v.id<0)label(R.string.paint_ceiling)else wall(v.id)
-                            page{drawPaintPage(it,v,m.coating.rgb,title,face,rows+listOf(label(R.string.paint_surface_area)+": "+area(v.areaM2.toDouble())),w,h)}
+                            page{drawPaintPage(it,v,m.coating.rgb,title,face,rows+listOf(label(R.string.paint_surface_area)+": "+area(v.areaM2.toDouble())),w,h,plan.wallOpeningMarks(v.id))}
                         }
                     }
                 }

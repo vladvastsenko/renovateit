@@ -126,7 +126,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                                     val material=q.materials.firstOrNull{it.coating.kind==k&&s.id in it.coating.surfaces}?:continue
                                     val p=doc.startPage(PdfDocument.PageInfo.Builder(width,height,pageNo++).create())
                                     val i=q.materials.indexOf(material)
-                                    drawPaintPage(p.canvas,s,material.coating.rgb,title,surfaceNames[s.id]?:"",rows[i],width,height)
+                                    drawPaintPage(p.canvas,s,material.coating.rgb,title,surfaceNames[s.id]?:"",rows[i],width,height,resultPlan.wallOpeningMarks(s.id))
                                     doc.finishPage(p)
                                 }
                             }
@@ -136,7 +136,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                         val material=q.materials.firstOrNull{it.coating.kind==selectedKind&&current.id in it.coating.surfaces}
                         val bmp=Bitmap.createBitmap(width*2,height*2,Bitmap.Config.ARGB_8888)
                         try{val c=android.graphics.Canvas(bmp);c.scale(2f,2f)
-                            drawPaintPage(c,current,material?.coating?.rgb?:0xcccccc,title,surfaceNames[current.id]?:"",material?.let{rows[q.materials.indexOf(it)]}?:listOf(unassigned),width,height)
+                            drawPaintPage(c,current,material?.coating?.rgb?:0xcccccc,title,surfaceNames[current.id]?:"",material?.let{rows[q.materials.indexOf(it)]}?:listOf(unassigned),width,height,resultPlan.wallOpeningMarks(current.id))
                             check(bmp.compress(if(format=="PNG")Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,95,stream))
                         }finally{bmp.recycle()}
                     }
@@ -243,7 +243,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                 Text((m?.coating?.name?:unassigned)+" · "+nf.format(surface.areaM2.toDouble()/areaFactor)+" "+areaUnit)
             }
             val rgb=r.materials.firstOrNull{it.coating.kind==selectedKind&&surface.id in it.coating.surfaces}?.coating?.rgb?:0xcccccc
-            PaintPreview(surface,rgb,Modifier.weight(1f).fillMaxWidth())
+            PaintPreview(surface,rgb,Modifier.weight(1f).fillMaxWidth(),resultPlan.wallOpeningMarks(surface.id))
             LayoutActions {
                 OutlinedButton(onClick={result=null},enabled=!busy){Text(stringResource(R.string.edit_plan))}
                 if(roomId!=null)Button(onClick={save()},enabled=!busy){Text(stringResource(R.string.save))}
@@ -364,7 +364,7 @@ private fun paintBounds(s:PaintSurface):PaintBounds?{
     val all=s.shapes.flatMap{it.shell};if(all.isEmpty())return null
     val x=all.minOf{it.x};val y=all.minOf{it.y};return PaintBounds(x,y,all.maxOf{it.x}-x,all.maxOf{it.y}-y)
 }
-@Composable private fun PaintPreview(s:PaintSurface,rgb:Int,modifier:Modifier){
+@Composable private fun PaintPreview(s:PaintSurface,rgb:Int,modifier:Modifier,marks:List<OpeningMark>){
     var zoom by remember(s){mutableFloatStateOf(1f)};var pan by remember(s){mutableStateOf(Offset.Zero)}
     val b=remember(s){paintBounds(s)}
     Canvas(modifier.pointerInput(s){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}){
@@ -374,6 +374,7 @@ private fun paintBounds(s:PaintSurface):PaintBounds?{
         for(shape in s.shapes){val path=Path().apply{fillType=PathFillType.EvenOdd;for(ring in listOf(shape.shell)+shape.holes){ring.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()}}
             drawPath(path,Color(0xff000000.toInt() or rgb));drawPath(path,Color(0xff53636a),style=Stroke(1.dp.toPx()))
         }
+        drawOpeningMarks(marks){x,y->p(PaintPoint(x,y))}
     }
 }
 private fun drawFit(c:android.graphics.Canvas,line:String,x:Float,y:Float,width:Float,paint:Paint){
@@ -381,7 +382,7 @@ private fun drawFit(c:android.graphics.Canvas,line:String,x:Float,y:Float,width:
     while(paint.measureText(line)>width&&paint.textSize>7)paint.textSize-=.5f
     c.save();c.clipRect(x,y-14,x+width,y+4);c.drawText(line,x,y,paint);c.restore()
 }
-internal fun drawPaintPage(c:android.graphics.Canvas,s:PaintSurface,rgb:Int,title:String,label:String,rows:List<String>,w:Int,h:Int){
+internal fun drawPaintPage(c:android.graphics.Canvas,s:PaintSurface,rgb:Int,title:String,label:String,rows:List<String>,w:Int,h:Int,marks:List<OpeningMark> = emptyList()){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title+" · "+label,24f,30f,paint)
@@ -393,4 +394,5 @@ internal fun drawPaintPage(c:android.graphics.Canvas,s:PaintSurface,rgb:Int,titl
         paint.style=Paint.Style.FILL;paint.color=0xff000000.toInt() or rgb;c.drawPath(path,paint)
         paint.style=Paint.Style.STROKE;paint.color=0xff53636a.toInt();paint.strokeWidth=.8f;c.drawPath(path,paint)
     }
+    c.drawOpeningMarks(marks){x,y->android.graphics.PointF((24+(x-b.x)*scale).toFloat(),(top+(y-b.y)*scale).toFloat())}
 }

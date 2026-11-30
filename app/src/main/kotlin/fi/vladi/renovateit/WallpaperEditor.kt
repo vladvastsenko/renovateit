@@ -127,7 +127,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                             val label=title+(if(variants.size>1)" · #"+(variantIndex+1)+(if(variantIndex==index)" ✓" else "") else "")
                             for(v in variant.walls){
                                 val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                                drawPaperPage(p.canvas,variant,v,label,wallLabel,variantRows[variantIndex],legend,w,h)
+                                drawPaperPage(p.canvas,variant,v,label,wallLabel,variantRows[variantIndex],legend,w,h,room.wallOpeningMarks(v.index))
                                 doc.finishPage(p)
                             }
                             val perPage=((h-76)/16).coerceAtLeast(1)
@@ -150,7 +150,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                         }finally{doc.close()}
                     }else{
                         val bmp=Bitmap.createBitmap(w*2,h*2,Bitmap.Config.ARGB_8888)
-                        try{val c=android.graphics.Canvas(bmp);c.scale(2f,2f);drawPaperPage(c,result,chosenWall,title,wallLabel,summary,legend,w,h)
+                        try{val c=android.graphics.Canvas(bmp);c.scale(2f,2f);drawPaperPage(c,result,chosenWall,title,wallLabel,summary,legend,w,h,room.wallOpeningMarks(chosenWall.index))
                             check(bmp.compress(if(format=="PNG")Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,95,stream))
                         }finally{bmp.recycle()}
                     }
@@ -278,7 +278,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in r.walls.indices)FilterChip(selected=i==wallIndex,onClick={wallIndex=i},label={Text(stringResource(R.string.tile_wall,r.walls[i].index+1))})}
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             }
-            PaperCanvas(r,wall,shiftMode,Modifier.weight(1f).fillMaxWidth()){dx->
+            PaperCanvas(r,wall,shiftMode,Modifier.weight(1f).fillMaxWidth(),room.wallOpeningMarks(wall.index)){dx->
                 if(!busy)calculate(false,r.spec.copy(horizontalShift=(r.spec.horizontalShift+dx.roundToLong()).coerceIn(-1_000_000_000L,1_000_000_000L)))
             }
             Text(legend,style=MaterialTheme.typography.bodySmall)
@@ -306,7 +306,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     },confirmButton={RenovateBackButton(onClick={cutDialog=false})})
 }
 private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc7d7e7.toInt(),0xffe4c9c7.toInt(),0xffd9d4e5.toInt())[(n-1)%5]
-@Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,shiftMode:Boolean,modifier:Modifier,onShift:(Double)->Unit){
+@Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,shiftMode:Boolean,modifier:Modifier,marks:List<OpeningMark>,onShift:(Double)->Unit){
     var zoom by remember(r,wall){mutableFloatStateOf(1f)};var pan by remember(r,wall){mutableStateOf(Offset.Zero)}
     val cutMap=remember(r){r.rolls.flatMap{it.cuts}.associateBy{it.piece}}
     val latestShift by rememberUpdatedState(onShift)
@@ -341,9 +341,10 @@ private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc
             val label="#"+piece.id+"/"+roll+(if(piece.reversed)" ↓" else " ↑")
             if(box.width>paint.measureText(label)+4&&box.height>paint.textSize+4)drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)
         }
+        drawOpeningMarks(marks){x,y->p(PaperPoint(x,y))}
     }
 }
-internal fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall,title:String,wallLabel:String,rows:List<String>,legend:String,w:Int,h:Int){
+internal fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall,title:String,wallLabel:String,rows:List<String>,legend:String,w:Int,h:Int,marks:List<OpeningMark> = emptyList()){
     c.drawColor(android.graphics.Color.WHITE)
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title+" · "+wallLabel+" "+(wall.index+1),24f,30f,paint)
@@ -366,4 +367,5 @@ internal fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWal
         }
         paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=8f;val label="#"+p.id+"/"+roll+(if(p.reversed)" ↓" else " ↑");if(box.width()>paint.measureText(label)+4&&box.height()>10)c.drawText(label,box.left+2,box.centerY(),paint)
     }
+    c.drawOpeningMarks(marks){x,y->android.graphics.PointF((24+x*scale).toFloat(),(top+y*scale).toFloat())}
 }

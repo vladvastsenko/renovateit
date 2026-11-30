@@ -145,13 +145,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         for((i,group) in wallVariants.withIndex())for((j,entry) in group.withIndex()){
                             val label=exportTitle+" · "+wallLabels[entry.first]+" · #"+(i+1)+(if(i==chosen)" ✓" else "")
                             val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                            renderTilePage(page.canvas,entry.second,label,wallRows[i][j],units,w,h)
+                            renderTilePage(page.canvas,entry.second,label,wallRows[i][j],units,w,h,room.tileOpeningMarks(entry.first))
                             doc.finishPage(page)
                         }
                     }else for((i,variant) in variants.withIndex()){
                         val label=exportTitle+(if(variants.size>1) " · #"+(i+1)+(if(i==chosen)" ✓" else "") else "")
                         val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                        renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h)
+                        renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h,room.tileOpeningMarks(edge))
                         doc.finishPage(page)
                     }
                     if(wetReport.isNotEmpty())renderWetPages(doc,wetTitle+(if(variants.size>1)" · #"+(chosen+1)+" ✓" else ""),wetReport,w,h,doc.pages.size+1)
@@ -166,7 +166,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
                 try {
                     val c=android.graphics.Canvas(image);c.scale(2f,2f)
-                    renderTilePage(c,result,exportTitle,exportRows,units,842,595)
+                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
                     context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.PNG,100,it)) } ?: kotlin.error("No stream")
                 } finally { image.recycle() }
             } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -178,7 +178,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
                 try {
                     val c=android.graphics.Canvas(image);c.scale(2f,2f)
-                    renderTilePage(c,result,exportTitle,exportRows,units,842,595)
+                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
                     context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.JPEG,95,it)) } ?: kotlin.error("No stream")
                 } finally { image.recycle() }
             } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -365,7 +365,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             if(result.belowHalf>0) Text(stringResource(R.string.tile_half_warning)+": "+result.belowHalf,color=MaterialTheme.colorScheme.error)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
-            TileCanvas(result,units,shiftMode&&!allWalls&&!floorStart,Modifier.weight(1f).fillMaxWidth()) { dx,dy ->
+            TileCanvas(result,units,shiftMode&&!allWalls&&!floorStart,Modifier.weight(1f).fillMaxWidth(),room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge)) { dx,dy ->
                 val a=result.placement.angle*PI/180
                 val x=(cos(a)*dx+sin(a)*dy).roundToLong()
                 val y=(-sin(a)*dx+cos(a)*dy).roundToLong()
@@ -407,7 +407,7 @@ private fun bounds(result:LayoutResult):View {
     val p=result.outline.flatMap { it.shell.points }
     return View(p.minOf{it.x},p.minOf{it.y},p.maxOf{it.x},p.maxOf{it.y})
 }
-@Composable private fun TileCanvas(result:LayoutResult,units:UnitSystem,shiftMode:Boolean,modifier:Modifier,onShift:(Double,Double)->Unit) {
+@Composable private fun TileCanvas(result:LayoutResult,units:UnitSystem,shiftMode:Boolean,modifier:Modifier,marks:List<OpeningMark>,onShift:(Double,Double)->Unit) {
     var zoom by remember(result){mutableFloatStateOf(1f)}
     var pan by remember(result){mutableStateOf(Offset.Zero)}
     val b=remember(result){bounds(result)}
@@ -438,9 +438,10 @@ private fun bounds(result:LayoutResult):View {
             val label=if(tile.full) tile.id.toString() else "${tile.id}: ${formatDimension(tile.width,units)}×${formatDimension(tile.height,units)}"
             if(box.width>paint.measureText(label)+4 && box.height>paint.textSize+4) drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)
         }
+        drawOpeningMarks(marks){x,y->p(XY(x,y))}
     }
 }
-internal fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String,rows:List<String>,units:UnitSystem,w:Int,h:Int) {
+internal fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:String,rows:List<String>,units:UnitSystem,w:Int,h:Int,marks:List<OpeningMark> = emptyList()) {
     c.drawColor(android.graphics.Color.WHITE)
     val text=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
     c.drawText("RenovateIt — "+title,24f,30f,text)
@@ -463,6 +464,7 @@ internal fun renderTilePage(c:android.graphics.Canvas,r:LayoutResult,title:Strin
         text.textSize=8f;text.textAlign=Paint.Align.CENTER
         if(box.width()>text.measureText(label)+3 && box.height()>10) c.drawText(label,box.centerX(),box.centerY(),text)
     }
+    c.drawOpeningMarks(marks){x,y->android.graphics.PointF((24+(x-b.minX)*scale).toFloat(),(top+(y-b.minY)*scale).toFloat())}
 }
 
 private fun formatDimension(value:Long,units:UnitSystem):String =
