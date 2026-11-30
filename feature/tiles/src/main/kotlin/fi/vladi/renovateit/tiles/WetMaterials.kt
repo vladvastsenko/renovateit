@@ -31,14 +31,14 @@ object WetCatalogue {
             piece(WetRole.DRAIN,"Mapeband B DC / DCL",true),piece(WetRole.INNER,"Mapeband Easy Internal 90"),piece(WetRole.OUTER,"Mapeband Easy External 270"),
             area(WetRole.ADHESIVE,"Keraflex Extra S1",WetUnit.KG))),
         WetFamily("ARDEX","8+9","https://ardex.fi/tyoohjeet/markatilat/",listOf(
-            area(WetRole.PRIMER,"ARDEX P 51",WetUnit.KG),
+            area(WetRole.PRIMER,"ARDEX P 51",WetUnit.KG,packs=sizes("1","5","10","25")),
             area(WetRole.MEMBRANE,"ARDEX 8",WetUnit.KG,"0.75",sizes("5","20"),true),
             area(WetRole.MEMBRANE_B,"ARDEX 9",WetUnit.KG,"0.75",sizes("5","20"),true),
             tape("ARDEX SK 12","10","50"),piece(WetRole.PIPE,"ARDEX SRM",true),
             piece(WetRole.DRAIN,"ARDEX STA",true),piece(WetRole.INNER,"ARDEX SK 90"),piece(WetRole.OUTER,"ARDEX SK 270"),
-            area(WetRole.ADHESIVE,"ARDEX X 77",WetUnit.KG))),
+            area(WetRole.ADHESIVE,"ARDEX X 77",WetUnit.KG,"2.2",sizes("5","20")))),
         WetFamily("SCHÖNOX","HA","https://www.schonox.com/media/schonox-vedeneriste-092022-web.pdf",listOf(
-            area(WetRole.PRIMER,"SCHÖNOX KH",WetUnit.KG),
+            area(WetRole.PRIMER,"SCHÖNOX KH",WetUnit.KG,packs=sizes("5","10")),
             area(WetRole.MEMBRANE,"SCHÖNOX HA",WetUnit.KG,"1.1",sizes("7","16","22"),true),
             tape("WetStop KL","15","30"),piece(WetRole.PIPE,"WetStop putkiläpivienti",true),
             piece(WetRole.DRAIN,"WetStop MG",true),piece(WetRole.INNER,"WetStop PC"),piece(WetRole.OUTER,"WetStop PC-E"),
@@ -48,7 +48,7 @@ object WetCatalogue {
             area(WetRole.MEMBRANE,"weber WP+",WetUnit.L,"0.8",sizes("5","15"),true),
             tape("webertec sealstrip 120"),piece(WetRole.PIPE,"webertec PC",true),
             piece(WetRole.DRAIN,"webertec DC",true),piece(WetRole.INNER,"webertec IC"),piece(WetRole.OUTER,"webertec OC"),
-            area(WetRole.ADHESIVE,"weber rex fix",WetUnit.KG,"3"))))
+            area(WetRole.ADHESIVE,"weber rex fix",WetUnit.KG,"3",sizes("20"))))
     )
     fun family(brand:String)=requireNotNull(families.singleOrNull{it.brand==brand})
     fun products(brand:String,grout:GroutChoice):List<WetProduct>{

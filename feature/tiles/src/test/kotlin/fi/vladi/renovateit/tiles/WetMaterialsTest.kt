@@ -25,4 +25,17 @@ class WetMaterialsTest{
     @Test(expected=IllegalArgumentException::class) fun crossBrandRejected(){val p=plan("Kiilto");p.copy(grout=GroutCatalogue.choice("Mapei","100 White"))}
     @Test(expected=IllegalArgumentException::class) fun minimumCannotBeLowered(){val p=plan("Kiilto");p.copy(lines=p.lines.map{if(it.role==WetRole.MEMBRANE)it.copy(value=b("0.1"))else it})}
     @Test(expected=IllegalArgumentException::class) fun malformedExponentRejected(){WetLine(WetRole.PRIMER,b("1E+1000000000"),b("1"),b("1"))}
+    @Test fun surfaceValidationAndTileCodec(){
+        val p=plan("Weber")
+        WetEngine.validateSurface(p,false)
+        try{WetEngine.validateSurface(p,true);fail("Classic grout accepted for floor")}catch(_:IllegalArgumentException){}
+        val spec=TileSpec(600000,600000,3000,3000,50000,4,b("10"),b("25"))
+        val saved=SavedTile(spec,Placement(),"a".repeat(64),p.grout,p)
+        assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
+        assertTrue(TileSavedCodec.encode(saved).startsWith("3|"))
+        assertEquals(0,b("3.25").compareTo(WetEngine.areaM2(3.25e12)))
+    }
+    @Test(expected=IllegalArgumentException::class) fun mismatchedArdexComponentsRejected(){
+        val p=plan("ARDEX");p.copy(lines=p.lines.map{if(it.role==WetRole.MEMBRANE_B)it.copy(value=b("1"))else it})
+    }
 }

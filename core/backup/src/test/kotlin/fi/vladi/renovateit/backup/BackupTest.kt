@@ -103,4 +103,19 @@ class BackupTest{
         val restored=BackupRemap.copy(BackupArchive.read(f).projects.single())
         assertEquals(choice,TileSavedCodec.decode(restored.rooms.single().calculations.single().payload).grout)
     }
+    @Test fun wetMaterialPlanSurvivesZip(){
+        val g=GroutCatalogue.choice("Kiilto","40 Concrete")
+        val wet=WetPlan("Kiilto",g,WetCatalogue.products("Kiilto",g).map{v->
+            WetLine(v.role,v.suggestedRate?:if(v.areaRate)BigDecimal.ONE else BigDecimal.ZERO,
+                v.sizes.firstOrNull()?:BigDecimal.ONE,BigDecimal.TEN)
+        },BigDecimal("5"),BigDecimal("5"))
+        file{f->
+            val payload=TileSavedCodec.encode(TileSavedCodec.decode(tile.payload).copy(grout=g,wet=wet))
+            val p=data.projects.single()
+            val r=p.rooms.single().copy(calculations=listOf(tile.copy(payload=payload)))
+            BackupArchive.write(data.copy(projects=listOf(p.copy(rooms=listOf(r),shopping=null))),f.outputStream())
+            val restored=BackupRemap.copy(BackupArchive.read(f).projects.single())
+            assertEquals(wet,TileSavedCodec.decode(restored.rooms.single().calculations.single().payload).wet)
+        }
+    }
 }

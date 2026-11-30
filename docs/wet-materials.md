@@ -9,3 +9,5 @@ Sources:
 Tile saved v3 includes bounded WetCodec payload, v1/v2 remain readable. No schema change.
 
 UI: select grout and matching silicone, then configure the reference family in the tile editor. Rates and package price confirmation required; empty unused quantities are not bought. A surface-specific plan is saved with the tile calculation and recomputed from actual usable surface geometry. Weber rapid/classic selection is restricted to floor/wall respectively for room surfaces; wall drains must be zero. PDF contains additional paginated material list; image export retains layout and material cost summary. Shopping adds individual product demands in kg, litres, metres or pieces, using exact variant/product signature and existing explicit SKU confirmation.
+
+Additional pack presets: ARDEX P51 1/5/10/25kg, ARDEX X77 5/20kg and 2.2kg/m² at 8mm trowel (https://ardex.fi/product/ardex-x-77/); SCHÖNOX KH 5/10kg (https://www.schonox.com/fi/tuotteet/?p=1557&pc=524); weber rex fix 20kg (official product page). Regression tests exercise net wall area with opening, project demands and ZIP.

@@ -104,4 +104,22 @@ class ShoppingTest {
         val old=DemandEngine.collect(listOf(source("c",coating.copy(shade=null))))
         assertEquals("16777215",old.demands.single().compatibility)
     }
+    @Test fun wetMaterialsUseNetWallAreaAndProjectPurchases(){
+        val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000).copy(openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR)))
+        val g=GroutCatalogue.choice("Kiilto","40 Concrete")
+        val wet=WetPlan("Kiilto",g,WetCatalogue.products("Kiilto",g).map{v->
+            WetLine(v.role,v.suggestedRate?:if(v.areaRate)b("1")else if(v.role==WetRole.TAPE)b("4")else b("0"),
+                v.sizes.firstOrNull()?:b("1"),b("10"))
+        },b("5"),b("5"))
+        val spec=TileSpec(500_000,500_000,0,0,0,5,b("0"),b("20"))
+        val raw=TileSavedCodec.encode(SavedTile(spec,Placement(),TileSavedCodec.fingerprint(p),g,wet))
+        val r=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(p),listOf(SavedCalculation("r","Bath","tiles",0,raw)))))
+        assertTrue(r.warnings.isEmpty())
+        val membrane=r.demands.single{it.name=="Kiilto KeraPro"}
+        assertEquals(0,b("2.25").compareTo(membrane.need));assertEquals(Measure.L,membrane.unit)
+        assertEquals(Measure.M,r.demands.single{it.name=="Kiilto Nurkkavahvikenauha"}.unit)
+        val shopping=ShoppingEngine.calculate(r,ShoppingState())
+        assertEquals(1L,shopping.rows.single{it.name=="Kiilto KeraPro"}.orders.single().count)
+        assertTrue(shopping.total.signum()>0)
+    }
 }
