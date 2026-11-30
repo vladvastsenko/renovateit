@@ -42,15 +42,16 @@ object WetAudit {
         }
     }
     fun purchasePacks(plan:WetPlan,product:WetProduct,variant:String=""):List<BigDecimal> = purchasePacks(plan.grout,product,variant)
-    fun purchasePacks(choice:GroutChoice,product:WetProduct,variant:String=""):List<BigDecimal> = when {
-        product.role==WetRole.GROUT->groutPacks(choice)
-        choice.brand=="Kiilto" && product.role==WetRole.TAPE->if(variant=="200 mm")packs("25")else packs("25","100")
-        GroutCatalogue.family(choice).brand=="Weber" && product.role==WetRole.TAPE->packs("30")
-        choice.brand=="SCHÖNOX" && product.role==WetRole.TAPE->packs("30")
-        choice.brand=="Mapei" && product.role==WetRole.PRIMER->packs("1","5","10","25")
-        choice.brand=="Mapei" && product.role==WetRole.ADHESIVE->packs("20")
+    fun purchasePacks(choice:GroutChoice,product:WetProduct,variant:String=""):List<BigDecimal> =
+        if(product.role==WetRole.GROUT)groutPacks(choice) else waterproofPacks(GroutCatalogue.family(choice).brand,product,variant)
+    fun waterproofPacks(brand:String,product:WetProduct,variant:String=""):List<BigDecimal> = when {
+        brand=="Kiilto" && product.role==WetRole.TAPE->if(variant=="200 mm")packs("25")else packs("25","100")
+        brand=="Weber" && product.role==WetRole.TAPE->packs("30")
+        brand=="SCHÖNOX" && product.role==WetRole.TAPE->packs("30")
+        brand=="Mapei" && product.role==WetRole.PRIMER->packs("1","5","10","25")
+        brand=="Mapei" && product.role==WetRole.ADHESIVE->packs("20")
         product.role==WetRole.SILICONE->listOf(requireNotNull(product.packageHint))
-        GroutCatalogue.family(choice).brand=="Weber" && product.role==WetRole.PRIMER->packs("1","3","10","20")
+        brand=="Weber" && product.role==WetRole.PRIMER->packs("1","3","10","20")
         else->product.sizes
     }
     fun validatePurchase(plan:WetPlan,jointUm:Long){

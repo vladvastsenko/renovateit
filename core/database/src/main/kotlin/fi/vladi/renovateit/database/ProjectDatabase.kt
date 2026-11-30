@@ -6,6 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import fi.vladi.renovateit.geometry.PlanCodec
 import fi.vladi.renovateit.geometry.RoomPlan
+import fi.vladi.renovateit.geometry.RoomKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -106,6 +107,9 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
             p.shopping?.let{upsertShopping(ProjectShoppingEntity(p.project.id,it))}
         }
     }
+    @Transaction suspend fun insertTypedRoom(room:RoomEntity,kind:String){
+        insertRoom(room);saveRoomCalculation(RoomCalculationEntity(room.id,"room_type",kind))
+    }
     @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String){
         val original=requireNotNull(room(sourceId))
         insertRoom(original.copy(id=newId,projectId=destProject,name=name))
@@ -173,19 +177,21 @@ class ProjectRepository(private val dao: ProjectDao) {
         return id
     }
     /** Create the first room and its validated geometry atomically, without empty draft projects. */
-    suspend fun createWithPlan(projectName:String,roomName:String,plan:RoomPlan):Pair<String,String>{
+    suspend fun createWithPlan(projectName:String,roomName:String,plan:RoomPlan,kind:RoomKind=RoomKind.OTHER):Pair<String,String>{
         val pid=UUID.randomUUID().toString();val rid=UUID.randomUUID().toString()
         val now=System.currentTimeMillis()
         val payload=withContext(Dispatchers.Default){PlanCodec.encode(plan)}
         dao.importSnapshots(listOf(ProjectSnapshot(ProjectEntity(pid,clean(projectName),now,now),
-            listOf(RoomSnapshot(RoomEntity(rid,pid,clean(roomName)),payload,emptyList(),emptyList())),null)))
+            listOf(RoomSnapshot(RoomEntity(rid,pid,clean(roomName)),payload,emptyList(),listOf(RoomCalculationEntity(rid,"room_type",kind.name)))),null)))
         return pid to rid
     }
     suspend fun rename(id: String, name: String) { check(dao.rename(id, clean(name), System.currentTimeMillis()) == 1) }
     suspend fun delete(id: String) { check(dao.delete(id) == 1) }
-    suspend fun addRoom(projectId: String, name: String) {
-        dao.insertRoom(RoomEntity(UUID.randomUUID().toString(), projectId, clean(name)))
+    suspend fun addRoom(projectId: String, name: String,kind:RoomKind=RoomKind.OTHER) {
+        dao.insertTypedRoom(RoomEntity(UUID.randomUUID().toString(), projectId, clean(name)),kind.name)
     }
+    suspend fun roomKind(id:String):RoomKind=dao.roomCalculation(id,"room_type")?.let{RoomKind.valueOf(it)}?:RoomKind.OTHER
+    suspend fun setRoomKind(id:String,kind:RoomKind){dao.saveRoomCalculation(RoomCalculationEntity(id,"room_type",kind.name))}
     suspend fun loadPlan(roomId: String): RoomPlan? {
         val raw=dao.plan(roomId)?:return null
         return withContext(Dispatchers.Default){PlanCodec.decode(raw)}
@@ -219,7 +225,7 @@ class ProjectRepository(private val dao: ProjectDao) {
     }
     suspend fun currentCalculations(roomId:String)=dao.currentCalculations(roomId)
     suspend fun archiveCalculation(roomId:String,kind:String,surface:Int){
-        require(kind in setOf("tiles","flooring","wallpaper","painting") && surface in -1..127)
+        require(kind in setOf("tiles","flooring","wallpaper","painting","waterproofing") && surface in -1..127)
         dao.archiveCalculation(roomId,kind,surface,System.currentTimeMillis())
     }
     suspend fun history(roomId:String)=dao.history(roomId)
