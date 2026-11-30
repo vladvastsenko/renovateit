@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Sisesta mõõdud käsitsi</string>
+    <string name="catalog_manufacturers">Tootjate kataloogid</string>
+    <string name="catalog_official">Ametlik kataloog</string>
+    <string name="catalog_brand_select">Vali tootja</string>
+    <string name="catalog_brand_note">Vali kaubamärk ja sisesta toote täpsed mõõdud, mustrikordus, pakend ja hind etiketilt või ametlikust kataloogist.</string>
+</resources>

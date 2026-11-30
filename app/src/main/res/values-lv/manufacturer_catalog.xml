@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Ievadīt izmērus manuāli</string>
+    <string name="catalog_manufacturers">Ražotāju katalogi</string>
+    <string name="catalog_official">Oficiālais katalogs</string>
+    <string name="catalog_brand_select">Izvēlēties ražotāju</string>
+    <string name="catalog_brand_note">Izvēlieties zīmolu un ievadiet precīzus preces izmērus, raksta atkārtojumu, iepakojumu un cenu no etiķetes vai oficiālā kataloga.</string>
+</resources>

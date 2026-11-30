@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Wprowadź wymiary ręcznie</string>
+    <string name="catalog_manufacturers">Katalogi producentów</string>
+    <string name="catalog_official">Oficjalny katalog</string>
+    <string name="catalog_brand_select">Wybierz producenta</string>
+    <string name="catalog_brand_note">Wybierz markę i wprowadź dokładne wymiary, raport, opakowanie i cenę produktu z etykiety lub oficjalnego katalogu.</string>
+</resources>

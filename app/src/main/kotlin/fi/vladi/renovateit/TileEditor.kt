@@ -288,6 +288,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     pack=v.pack;price=v.price
                     if(wetPlan!=null)wetReview=true
                 }
+                ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
+                    tileW=a;tileH=b;if(wetPlan!=null)wetReview=true
+                }
                 Field(tileW,{if(tileW!=it && wetPlan!=null)wetReview=true;tileW=it},R.string.tile_width,!busy);Field(tileH,{if(tileH!=it && wetPlan!=null)wetReview=true;tileH=it},R.string.tile_height,!busy)
                 Field(joint,{if(joint!=it && wetPlan!=null)wetReview=true;joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 if(wallMode){

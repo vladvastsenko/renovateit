@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Enter dimensions manually</string>
+    <string name="catalog_manufacturers">Manufacturer catalogs</string>
+    <string name="catalog_official">Official catalog</string>
+    <string name="catalog_brand_select">Choose manufacturer</string>
+    <string name="catalog_brand_note">Select a brand, then enter the exact product dimensions, pattern repeat, package and price from the product label or official catalog.</string>
+</resources>

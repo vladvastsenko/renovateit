@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Ввести размеры вручную</string>
+    <string name="catalog_manufacturers">Каталоги производителей</string>
+    <string name="catalog_official">Официальный каталог</string>
+    <string name="catalog_brand_select">Выбрать производителя</string>
+    <string name="catalog_brand_note">Выберите бренд, затем внесите точные размеры, раппорт, упаковку и цену конкретного товара по этикетке или официальному каталогу.</string>
+</resources>

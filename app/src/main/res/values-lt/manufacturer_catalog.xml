@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Įvesti matmenis rankiniu būdu</string>
+    <string name="catalog_manufacturers">Gamintojų katalogai</string>
+    <string name="catalog_official">Oficialus katalogas</string>
+    <string name="catalog_brand_select">Pasirinkti gamintoją</string>
+    <string name="catalog_brand_note">Pasirinkite prekės ženklą ir įrašykite tikslius gaminio matmenis, rašto pasikartojimą, pakuotę ir kainą iš etiketės ar oficialaus katalogo.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Maße manuell eingeben</string>
+    <string name="catalog_manufacturers">Herstellerkataloge</string>
+    <string name="catalog_official">Offizieller Katalog</string>
+    <string name="catalog_brand_select">Hersteller auswählen</string>
+    <string name="catalog_brand_note">Wählen Sie die Marke und geben Sie Maße, Rapport, Packungsinhalt und Preis des Produkts vom Etikett oder offiziellen Katalog ein.</string>
+</resources>

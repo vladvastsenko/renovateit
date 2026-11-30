@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Angi mål manuelt</string>
+    <string name="catalog_manufacturers">Produsentenes kataloger</string>
+    <string name="catalog_official">Offisiell katalog</string>
+    <string name="catalog_brand_select">Velg produsent</string>
+    <string name="catalog_brand_note">Velg merke og angi produktets nøyaktige mål, mønsterrapport, pakning og pris fra etiketten eller den offisielle katalogen.</string>
+</resources>

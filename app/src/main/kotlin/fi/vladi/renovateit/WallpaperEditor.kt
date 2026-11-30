@@ -240,6 +240,9 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     reverse=false;existing=""
                     values=ArrayList(values).also{it[2]=catalogDimension(v.width,units);it[3]=catalogDimension(v.length,units);it[4]=catalogDimension(v.repeat,units);it[5]=catalogDimension(v.offset,units);it[8]="0";it[9]="0";it[12]=v.price}
                 }
+                ManualMaterialSize(values[2],values[3],R.string.paper_roll_width,R.string.paper_roll_length,units,!busy){a,b->
+                    values=ArrayList(values).also{it[2]=a;it[3]=b}
+                }
                 val labels=listOf(R.string.tile_surface_w,R.string.tile_surface_h,R.string.paper_roll_width,R.string.paper_roll_length,R.string.paper_repeat,R.string.paper_drop,R.string.paper_top_trim,R.string.paper_bottom_trim,R.string.paper_first_phase,R.string.paper_roll_phase,R.string.tile_shift_x,R.string.tile_reserve,R.string.paper_roll_price,R.string.paper_glue_rate,R.string.paper_glue_pack,R.string.paper_glue_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue

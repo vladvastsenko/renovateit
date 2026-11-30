@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Syötä mitat käsin</string>
+    <string name="catalog_manufacturers">Valmistajien tuoteluettelot</string>
+    <string name="catalog_official">Virallinen tuoteluettelo</string>
+    <string name="catalog_brand_select">Valitse valmistaja</string>
+    <string name="catalog_brand_note">Valitse merkki ja syötä tuotteen tarkat mitat, kuviokohdistus, pakkaus ja hinta etiketistä tai virallisesta luettelosta.</string>
+</resources>

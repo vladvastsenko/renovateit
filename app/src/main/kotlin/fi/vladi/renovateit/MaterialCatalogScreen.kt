@@ -138,13 +138,15 @@ private fun thumbnail(bitmap:Bitmap):String{
     var query by rememberSaveable{mutableStateOf("")}
     var code by rememberSaveable{mutableStateOf<String?>(null)}
     var chosen by rememberSaveable{mutableStateOf("")}
+    var suggestedBrand by rememberSaveable{mutableStateOf("")}
+    var suggestedKind by rememberSaveable{mutableStateOf<String?>(null)}
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
             val v=values.firstOrNull{it.barcode==raw}
-            if(v==null){code=raw;open=false}
+            if(v==null){suggestedBrand="";suggestedKind=null;code=raw;open=false}
             else if(v.kind in allowed){apply(v);chosen=v.displayName;open=false}
             else error=true
         }
@@ -155,7 +157,12 @@ private fun thumbnail(bitmap:Bitmap):String{
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-            OutlinedButton(onClick={code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            OutlinedButton(onClick={suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            ManufacturerPicker(allowed){brand->
+                suggestedBrand=brand
+                suggestedKind=if(CatalogKind.WALLPAPER in allowed)CatalogKind.WALLPAPER.name else CatalogKind.PARQUET.name
+                code="";open=false
+            }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(Modifier.heightIn(max=260.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 val matches=values.filter{it.kind in allowed&&(it.displayName+" "+it.barcode).contains(query,true)}
@@ -164,17 +171,17 @@ private fun thumbnail(bitmap:Bitmap):String{
             }
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
-    code?.let{raw->CatalogEdit(null,raw,allowed,busy,error,{code=null;error=false},null){v->
+    code?.let{raw->CatalogEdit(null,raw,allowed,busy,error,{code=null;error=false},null,suggestedBrand,suggestedKind){v->
         busy=true;error=false
         scope.launch{try{repo.saveMaterial(v);apply(v);chosen=v.displayName;code=null}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,save:(CatalogMaterial)->Unit){
+@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
-    var kind by rememberSaveable{mutableStateOf((initial?.kind?:allowed.first()).name)}
+    var kind by rememberSaveable{mutableStateOf((initial?.kind?:suggestedKind?.let(CatalogKind::valueOf)?.takeIf{it in allowed}?:allowed.first()).name)}
     var name by rememberSaveable{mutableStateOf(initial?.name.orEmpty())}
-    var brand by rememberSaveable{mutableStateOf(initial?.brand.orEmpty())}
+    var brand by rememberSaveable{mutableStateOf(initial?.brand?:suggestedBrand)}
     var code by rememberSaveable{mutableStateOf(initial?.barcode?:barcode)}
     var color by rememberSaveable{mutableStateOf(initial?.color.orEmpty())}
     var width by rememberSaveable{mutableStateOf(initial?.width.orEmpty())}
@@ -203,6 +210,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
+            ManufacturerPicker(setOf(k),!busy){brand=it}
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)

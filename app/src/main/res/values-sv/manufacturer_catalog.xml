@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Ange mått manuellt</string>
+    <string name="catalog_manufacturers">Tillverkarnas kataloger</string>
+    <string name="catalog_official">Officiell katalog</string>
+    <string name="catalog_brand_select">Välj tillverkare</string>
+    <string name="catalog_brand_note">Välj märke och ange produktens exakta mått, mönsterrapport, förpackning och pris från etiketten eller den officiella katalogen.</string>
+</resources>

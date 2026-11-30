@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_manual_size">Saisir les dimensions</string>
+    <string name="catalog_manufacturers">Catalogues des fabricants</string>
+    <string name="catalog_official">Catalogue officiel</string>
+    <string name="catalog_brand_select">Choisir le fabricant</string>
+    <string name="catalog_brand_note">Choisissez la marque puis saisissez les dimensions, le raccord, le conditionnement et le prix exacts du produit selon son étiquette ou le catalogue officiel.</string>
+</resources>
