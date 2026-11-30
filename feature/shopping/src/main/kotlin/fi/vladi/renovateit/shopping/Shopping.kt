@@ -1,0 +1,162 @@
+package fi.vladi.renovateit.shopping
+
+import fi.vladi.renovateit.geometry.*
+import fi.vladi.renovateit.tiles.*
+import fi.vladi.renovateit.flooring.*
+import fi.vladi.renovateit.wallpaper.*
+import fi.vladi.renovateit.painting.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.security.MessageDigest
+
+enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA }
+enum class Measure { PIECE, M2, KG, L }
+enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT }
+data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
+    val id get()="$roomId/$kind/$surface"
+}
+data class SourceRoom(val id:String,val name:String,val plan:String?,val calculations:List<SavedCalculation>)
+data class Warning(val source:String,val issue:Issue)
+data class Pack(val size:BigDecimal,val price:BigDecimal){
+    init { require(size.signum()>0 && price.signum()>=0) }
+}
+data class Demand(val id:String,val revision:String,val room:String,val material:Material,val name:String,val unit:Measure,
+    val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST){
+    init { require(need.signum()>=0 && packs.isNotEmpty()) }
+}
+data class SourceResult(val demands:List<Demand>,val warnings:List<Warning>)
+data class ItemEdit(val name:String="",val sku:String="")
+data class RowEdit(val inventory:BigDecimal=BigDecimal.ZERO,val acquired:Boolean=false){
+    init { require(inventory.signum()>=0 && inventory<=BigDecimal("1000000000")) }
+}
+data class Extra(val id:String,val name:String,val count:Long,val price:BigDecimal,val acquired:Boolean=false){
+    init { require(id.isNotBlank() && name.isNotBlank() && name.length<=120 && count in 1..1000000 && price.signum()>=0) }
+}
+data class ShoppingState(val edits:Map<String,ItemEdit> = emptyMap(),val rows:Map<String,RowEdit> = emptyMap(),val extras:List<Extra> = emptyList())
+data class Order(val pack:Pack,val count:Long)
+data class ShoppingRow(val id:String,val material:Material,val unit:Measure,val name:String,val sku:String,
+    val sourceIds:List<String>,val rooms:List<String>,val need:BigDecimal,val inventory:BigDecimal,
+    val orders:List<Order>,val cost:BigDecimal,val acquired:Boolean){
+    val purchased get()=orders.fold(BigDecimal.ZERO){a,b->a+b.pack.size*BigDecimal.valueOf(b.count)}
+    val surplus get()=(purchased+inventory-need).max(BigDecimal.ZERO)
+}
+data class ShoppingResult(val rows:List<ShoppingRow>,val warnings:List<Warning>){
+    val total get()=rows.fold(BigDecimal.ZERO){a,b->a+b.cost}
+}
+internal fun hash(s:String)=MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}
+private fun canonical(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
+private fun reserved(v:BigDecimal,r:BigDecimal)=v.multiply(BigDecimal.ONE+r.movePointLeft(2))
+private fun bd(n:Number)=BigDecimal(n.toString())
+object DemandEngine {
+    fun collect(rooms:List<SourceRoom>):SourceResult {
+        val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>()
+        for(room in rooms)for(c in room.calculations){
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            try{
+                val p=room.plan?.let(PlanCodec::decode)
+                if(p==null){warnings.add(Warning(c.id,Issue.STALE));continue}
+                val fingerprint=hash(PlanCodec.encode(p))
+                val revision=hash(c.payload)
+                fun add(material:Material,unit:Measure,quantity:BigDecimal,pack:BigDecimal,price:BigDecimal,signature:String,name:String="",suffix:String=material.name){
+                    if(quantity.signum()>0)demands.add(Demand(c.id+"/"+suffix,revision,room.name,material,name,unit,quantity,listOf(Pack(pack,price)),signature))
+                }
+                val start=demands.size
+                try{
+                    when(c.kind){
+                        "tiles"->{
+                            val v=TileSavedCodec.decode(c.payload)
+                            if(v.planHash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            val s=v.spec
+                            val g=if(c.surface==-1)TileSurface.floor(p)else TileSurface.wall(p,c.surface)
+                            if(g.area>0){
+                                val r=TileEngine.layout(g,s,v.placement)
+                                add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
+                            }
+                        }
+                        "flooring"->{
+                            val v=FloorSavedCodec.decode(c.payload)
+                            if(v.planHash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            val s=v.spec;val r=FloorEngine.layout(p,s)
+                            add(Material.BOARD,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}")
+                            if(s.underlayPackM2.signum()>0)add(Material.UNDERLAY,Measure.M2,reserved(bd(r.underlayM2),s.reserve),s.underlayPackM2,s.underlayPrice,"underlay")
+                            if(s.skirtingLength>0)add(Material.SKIRTING,Measure.PIECE,reserved(bd(r.skirtingCuts.maxOfOrNull{it.stock}?:0),s.reserve),BigDecimal.ONE,s.skirtingPrice,s.skirtingLength.toString())
+                        }
+                        "wallpaper"->{
+                            val v=PaperSavedCodec.decode(c.payload)
+                            if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            // A saved room's remnants have no project-wide inventory identity.
+                            // Recompute without them rather than consuming the same remainder twice.
+                            val s=v.spec.copy(existing=emptyList())
+                            if(v.spec.existing.isNotEmpty())warnings.add(Warning(c.id,Issue.LOCAL_REMNANTS))
+                            val r=WallpaperEngine.calculate(p,s,v.walls)
+                            add(Material.PAPER,Measure.PIECE,reserved(bd(r.newRolls),s.reserve),BigDecimal.ONE,s.rollPrice,"${s.width}/${s.rollLength}/${s.repeat}/${s.offset}/${s.match}/${s.reverse}/${s.rollPhase}")
+                            if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue")
+                        }
+                        "painting"->{
+                            val v=PaintSavedCodec.decode(c.payload)
+                            if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            val r=PaintEngine.calculate(p,v.coatings,v.excludeCeilingObstacles)
+                            r.materials.forEachIndexed{i,m->
+                                val a=m.coating
+                                val type=if(a.kind==ProductKind.PAINT)Material.PAINT else Material.PRIMER
+                                if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i",revision,room.name,type,a.name,Measure.L,m.requiredL,
+                                    a.cans.map{Pack(BigDecimal.valueOf(it.ml,3),it.price)}.sortedBy{it.size},"${a.rgb}",a.goal))
+                            }
+                        }
+                        else->warnings.add(Warning(c.id,Issue.UNKNOWN))
+                    }
+                }catch(e:Exception){while(demands.size>start)demands.removeAt(demands.lastIndex);throw e}
+            }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
+        }
+        return SourceResult(demands,warnings)
+    }
+}
+object ShoppingEngine {
+    private fun signature(d:Demand)=listOf(d.material.name,d.unit.name,d.compatibility,d.goal.name,
+        d.packs.sortedBy{it.size}.joinToString(";"){canonical(it.size)+":"+canonical(it.price)}).joinToString("|")
+    fun calculate(source:SourceResult,state:ShoppingState):ShoppingResult{
+        val warnings=source.warnings.toMutableList()
+        val bySku=source.demands.filter{!state.edits[it.id]?.sku.isNullOrBlank()}.groupBy{state.edits.getValue(it.id).sku.trim()}
+        val conflicts=bySku.filterValues{it.map(::signature).distinct().size>1}.keys
+        for(sku in conflicts)warnings.add(Warning(sku,Issue.INCOMPATIBLE))
+        val groups=source.demands.groupBy{d->
+            val sku=state.edits[d.id]?.sku?.trim().orEmpty()
+            if(sku.isEmpty()||sku in conflicts)"single:"+d.id else "sku:"+sku+"|"+signature(d)
+        }
+        val rows=mutableListOf<ShoppingRow>()
+        for((key,group)in groups){
+            try{
+                val first=group.first()
+                val id=hash(key+"|"+group.sortedBy{it.id}.joinToString(";"){it.id+":"+it.revision})
+                val edit=state.rows[id]?:RowEdit()
+                require(first.unit!=Measure.PIECE || edit.inventory.stripTrailingZeros().scale()<=0)
+                val need=group.fold(BigDecimal.ZERO){a,b->a+b.need}
+                val remaining=(need-edit.inventory).max(BigDecimal.ZERO)
+                val orders=if(remaining.signum()==0)emptyList()else if(first.packs.size==1){
+                    val p=first.packs.single();listOf(Order(p,remaining.divide(p.size,0,RoundingMode.CEILING).longValueExact()))
+                }else{
+                    val result=CanOptimizer.optimize(remaining,first.packs.map{Can(it.size.movePointRight(3).longValueExact(),it.price)},first.goal)
+                    result.counts.map{Order(Pack(BigDecimal.valueOf(it.can.ml,3),it.can.price),it.count)}
+                }
+                val cost=orders.fold(BigDecimal.ZERO){a,b->a+b.pack.price*BigDecimal.valueOf(b.count)}
+                val label=group.mapNotNull{state.edits[it.id]?.name?.takeIf{n->n.isNotBlank()}}.firstOrNull()?:first.name
+                rows.add(ShoppingRow(id,first.material,first.unit,label,state.edits[first.id]?.sku.orEmpty(),group.map{it.id},
+                    group.map{it.room}.distinct(),need,edit.inventory,orders,cost,edit.acquired))
+            }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(key,Issue.PURCHASE_LIMIT))}
+        }
+        for(e in state.extras){
+            val p=Pack(BigDecimal.ONE,e.price)
+            rows.add(ShoppingRow("extra:"+e.id,Material.EXTRA,Measure.PIECE,e.name,"",emptyList(),emptyList(),bd(e.count),BigDecimal.ZERO,listOf(Order(p,e.count)),p.price*bd(e.count),e.acquired))
+        }
+        return ShoppingResult(rows,warnings)
+    }
+}
+object ShoppingCsv {
+    // All values quoted; neutralize spreadsheet formula prefixes in user-controlled text.
+    fun cell(value:String):String{
+        val dangerous=value.trimStart().firstOrNull() in listOf('=','+','-','@','\t','\r','\n')
+        val safe=if(dangerous)"'"+value else value
+        return "\""+safe.replace("\"","\"\"")+"\""
+    }
+    fun encode(rows:List<List<String>>):String=rows.joinToString("\r\n"){it.joinToString(";"){v->cell(v)}}+"\r\n"
+}
