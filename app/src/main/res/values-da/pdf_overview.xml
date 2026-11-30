@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Aksonometrisk rumvisning</string>
+    <string name="pdf_axon_note">Oversigt uden forreste vægge og loft. Præcise snit findes på arbejdstegningerne.</string>
+    <string name="pdf_plan_views">Gulv- og loftplaner</string>
+    <string name="pdf_elevations">Vægopstalter</string>
+    <string name="pdf_elevation_note">Tegningerne tilpasses siden, ikke en fast udskriftsskala. Brug de angivne mål.</string>
+    <string name="pdf_surface_key">Fladeforklaring</string>
+    <string name="pdf_wet_key">Blå stiplet linje: gemt vandtætningsområde; delenes placering vises ikke.</string>
+</resources>

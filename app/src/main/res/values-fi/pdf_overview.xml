@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Huoneen aksonometria</string>
+    <string name="pdf_axon_note">Leikkausnäkymä ilman etuseiniä ja kattoa. Tarkat leikkaukset ovat työpiirustuksissa.</string>
+    <string name="pdf_plan_views">Lattia- ja kattopohjat</string>
+    <string name="pdf_elevations">Seinäkaaviot</string>
+    <string name="pdf_elevation_note">Kaaviot sovitetaan sivulle, ei kiinteään tulostusmittakaavaan. Noudata annettuja mittoja.</string>
+    <string name="pdf_surface_key">Pintojen selite</string>
+    <string name="pdf_wet_key">Sininen katkoviiva: tallennettu vedeneristysalue; osien sijainteja ei ole merkitty.</string>
+</resources>

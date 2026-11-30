@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Aksonometrisk romvisning</string>
+    <string name="pdf_axon_note">Oversikt uten fremre vegger og tak. Nøyaktige kutt finnes på arbeidstegningene.</string>
+    <string name="pdf_plan_views">Gulv- og takplaner</string>
+    <string name="pdf_elevations">Veggtegninger</string>
+    <string name="pdf_elevation_note">Tegningene tilpasses siden, ikke en fast utskriftsskala. Bruk oppgitte mål.</string>
+    <string name="pdf_surface_key">Overflateforklaring</string>
+    <string name="pdf_wet_key">Blå stiplet linje: lagret membranareal; plassering av deler vises ikke.</string>
+</resources>

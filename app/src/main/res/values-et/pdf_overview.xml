@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Ruumi aksonomeetria</string>
+    <string name="pdf_axon_note">Lõikevaade ilma esiseinte ja laeta. Täpsed lõiked on tööjoonistel.</string>
+    <string name="pdf_plan_views">Põranda ja lae plaanid</string>
+    <string name="pdf_elevations">Seinte laotised</string>
+    <string name="pdf_elevation_note">Joonised sobitatakse lehele, mitte kindlasse trükimõõtkavasse. Kasuta antud mõõte.</string>
+    <string name="pdf_surface_key">Pindade tähised</string>
+    <string name="pdf_wet_key">Sinine katkendjoon: salvestatud hüdroisolatsiooniala; tarvikute asukohti ei näidata.</string>
+</resources>

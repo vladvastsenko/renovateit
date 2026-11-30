@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Vista axonométrica de la estancia</string>
+    <string name="pdf_axon_note">Vista seccionada sin paredes delanteras ni techo. Cortes exactos en las hojas de trabajo.</string>
+    <string name="pdf_plan_views">Planos de suelo y techo</string>
+    <string name="pdf_elevations">Alzados de paredes</string>
+    <string name="pdf_elevation_note">Esquemas ajustados a la página, sin escala fija. Usa las dimensiones indicadas.</string>
+    <string name="pdf_surface_key">Leyenda de superficies</string>
+    <string name="pdf_wet_key">Línea azul discontinua: zona impermeabilizada guardada; accesorios sin ubicación.</string>
+</resources>

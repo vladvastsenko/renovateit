@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Patalpos aksonometrija</string>
+    <string name="pdf_axon_note">Vaizdas be priekinių sienų ir lubų. Tikslūs pjūviai pateikti darbo brėžiniuose.</string>
+    <string name="pdf_plan_views">Grindų ir lubų planai</string>
+    <string name="pdf_elevations">Sienų išklotinės</string>
+    <string name="pdf_elevation_note">Schemos pritaikytos lapui, be fiksuoto spausdinimo mastelio. Vadovaukitės matmenimis.</string>
+    <string name="pdf_surface_key">Paviršių legenda</string>
+    <string name="pdf_wet_key">Mėlyna punktyrinė linija: išsaugota hidroizoliacijos zona; priedų vietos nerodomos.</string>
+</resources>

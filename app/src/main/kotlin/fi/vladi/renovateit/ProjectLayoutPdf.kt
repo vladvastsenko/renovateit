@@ -48,6 +48,7 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
         val plan=decode(name){PlanCodec.decode(requireNotNull(room.plan))}
         if(plan==null)continue
         val hash=TileSavedCodec.fingerprint(plan)
+        appendRoomOverview(doc,context,name,room,plan,units)
         for(entry in room.tiles){
             val title=name+" · "+label(R.string.tiles)+" · "+surface(entry.surface)
             val s=decode(title){TileSavedCodec.decode(entry.payload)}?:continue

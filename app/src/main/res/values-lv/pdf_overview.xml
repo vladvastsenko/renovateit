@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Telpas aksonometrija</string>
+    <string name="pdf_axon_note">Griezuma skats bez priekšējām sienām un griestiem. Precīzi griezumi darba rasējumos.</string>
+    <string name="pdf_plan_views">Grīdas un griestu plāni</string>
+    <string name="pdf_elevations">Sienu izklājumi</string>
+    <string name="pdf_elevation_note">Shēmas pielāgotas lapai, bez fiksēta drukas mēroga. Izmantojiet norādītos izmērus.</string>
+    <string name="pdf_surface_key">Virsmu apzīmējumi</string>
+    <string name="pdf_wet_key">Zila pārtraukta līnija: saglabātā hidroizolācijas zona; piederumu vietas nav norādītas.</string>
+</resources>

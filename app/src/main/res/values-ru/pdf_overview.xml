@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Аксонометрия помещения</string>
+    <string name="pdf_axon_note">Обзор со снятыми передними стенами и потолком. Точные подрезки — на рабочих листах.</string>
+    <string name="pdf_plan_views">Планы пола и потолка</string>
+    <string name="pdf_elevations">Развёртки стен</string>
+    <string name="pdf_elevation_note">Схемы вписаны в лист, масштаб печати не фиксирован. Ориентируйтесь на указанные размеры.</string>
+    <string name="pdf_surface_key">Обозначения поверхностей</string>
+    <string name="pdf_wet_key">Синий пунктир: сохранённая зона гидроизоляции; места комплектующих не указаны.</string>
+</resources>

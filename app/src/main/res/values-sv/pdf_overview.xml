@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Axonometrisk rumsvy</string>
+    <string name="pdf_axon_note">Översikt utan främre väggar och tak. Exakta kapningar finns på arbetsritningarna.</string>
+    <string name="pdf_plan_views">Golv- och takplaner</string>
+    <string name="pdf_elevations">Väggvyer</string>
+    <string name="pdf_elevation_note">Ritningarna anpassas till sidan, inte till en fast utskriftsskala. Följ angivna mått.</string>
+    <string name="pdf_surface_key">Ytförklaring</string>
+    <string name="pdf_wet_key">Blå streckad linje: sparat tätskiktsområde; tillbehörens lägen visas inte.</string>
+</resources>

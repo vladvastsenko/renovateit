@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Axonometric room view</string>
+    <string name="pdf_axon_note">Cutaway overview; ceiling and foreground walls omitted. See working sheets for exact cuts.</string>
+    <string name="pdf_plan_views">Floor and ceiling plans</string>
+    <string name="pdf_elevations">Wall elevations</string>
+    <string name="pdf_elevation_note">Schemes are fitted to the page, not to a fixed print scale. Dimensions are authoritative.</string>
+    <string name="pdf_surface_key">Surface key</string>
+    <string name="pdf_wet_key">Dashed blue outline: saved waterproofing area; fittings are not located.</string>
+</resources>

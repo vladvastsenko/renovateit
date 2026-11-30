@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Widok aksonometryczny pomieszczenia</string>
+    <string name="pdf_axon_note">Widok bez przednich ścian i sufitu. Dokładne docinki są na rysunkach roboczych.</string>
+    <string name="pdf_plan_views">Rzuty podłogi i sufitu</string>
+    <string name="pdf_elevations">Rozwinięcia ścian</string>
+    <string name="pdf_elevation_note">Rysunki dopasowano do strony, bez stałej skali wydruku. Stosuj podane wymiary.</string>
+    <string name="pdf_surface_key">Legenda powierzchni</string>
+    <string name="pdf_wet_key">Niebieska linia przerywana: zapisana strefa hydroizolacji; położenia akcesoriów nie pokazano.</string>
+</resources>

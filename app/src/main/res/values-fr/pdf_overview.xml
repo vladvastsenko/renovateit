@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Vue axonométrique de la pièce</string>
+    <string name="pdf_axon_note">Vue en coupe sans murs avant ni plafond. Coupes exactes sur les plans de travail.</string>
+    <string name="pdf_plan_views">Plans du sol et du plafond</string>
+    <string name="pdf_elevations">Élévations des murs</string>
+    <string name="pdf_elevation_note">Schémas adaptés à la page, sans échelle fixe. Utilisez les dimensions indiquées.</string>
+    <string name="pdf_surface_key">Légende des surfaces</string>
+    <string name="pdf_wet_key">Pointillés bleus : zone étanchée enregistrée ; positions des accessoires non indiquées.</string>
+</resources>

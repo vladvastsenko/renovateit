@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Vista assonometrica della stanza</string>
+    <string name="pdf_axon_note">Vista in sezione senza pareti anteriori e soffitto. Tagli esatti nei disegni di lavoro.</string>
+    <string name="pdf_plan_views">Piante di pavimento e soffitto</string>
+    <string name="pdf_elevations">Prospetti delle pareti</string>
+    <string name="pdf_elevation_note">Schemi adattati alla pagina, senza scala fissa. Usare le dimensioni indicate.</string>
+    <string name="pdf_surface_key">Legenda delle superfici</string>
+    <string name="pdf_wet_key">Tratteggio blu: area di impermeabilizzazione salvata; posizione accessori non indicata.</string>
+</resources>

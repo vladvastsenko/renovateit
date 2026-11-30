@@ -1,0 +1,9 @@
+<resources>
+    <string name="pdf_axon">Axonometrische Raumansicht</string>
+    <string name="pdf_axon_note">Übersicht ohne Vorderwände und Decke. Genaue Zuschnitte stehen in den Arbeitszeichnungen.</string>
+    <string name="pdf_plan_views">Boden- und Deckenpläne</string>
+    <string name="pdf_elevations">Wandansichten</string>
+    <string name="pdf_elevation_note">Zeichnungen sind seitenangepasst, nicht maßstabsgetreu gedruckt. Angegebene Maße verwenden.</string>
+    <string name="pdf_surface_key">Flächenlegende</string>
+    <string name="pdf_wet_key">Blaue gestrichelte Linie: gespeicherter Abdichtungsbereich; Zubehörpositionen fehlen.</string>
+</resources>
