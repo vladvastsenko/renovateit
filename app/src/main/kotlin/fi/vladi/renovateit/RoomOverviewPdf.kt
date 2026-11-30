@@ -148,24 +148,34 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
 private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int){
     val d=OverviewDraw(c)
     overviewHeader(d,name,context.getString(R.string.pdf_axon),context.getString(R.string.pdf_axon_note),page)
-    // Orthographic view from above (60 degrees elevation), looking down into
-    // the room with the roof and the two foreground directions cut away.
+    // Camera looks down from positive X/Y/Z. The floor is its top face at z=0.
+    // No ceiling or underside is drawn. Rear walls extend from z=0 to the
+    // actual wall height, with openings and finishes in the same coordinates.
+    val elevation=Math.toRadians(55.0)
     fun raw(x:Double,y:Double,z:Double):P2 {
         val horizontal=(x+y)/sqrt(2.0)
-        return P2((x-y)/sqrt(2.0),horizontal*sqrt(3.0)/2-z/2)
+        return P2((x-y)/sqrt(2.0),horizontal*sin(elevation)-z*cos(elevation))
     }
-    val bounds=plan.vertices.flatMap{v->listOf(raw(v.x.toDouble(),v.y.toDouble(),0.0),raw(v.x.toDouble(),v.y.toDouble(),plan.wallHeight.toDouble()))}
+    val signed=plan.vertices.indices.sumOf{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()*b.y-b.x.toDouble()*a.y}
+    val visible=plan.vertices.indices.filter{i->
+        val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
+        // Interior-facing edges only, independent of polygon winding.
+        (b.x-a.x-(b.y-a.y))*sign(signed)>0
+    }.sortedBy{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()+a.y+b.x+b.y}
+    val bounds=plan.vertices.map{v->raw(v.x.toDouble(),v.y.toDouble(),0.0)}+
+        visible.flatMap{i->listOf(plan.vertices[i],plan.vertices[(i+1)%plan.vertices.size]).map{v->raw(v.x.toDouble(),v.y.toDouble(),plan.wallHeight.toDouble())}}
     val x0=bounds.minOf{it.x};val y0=bounds.minOf{it.y};val bw=bounds.maxOf{it.x}-x0;val bh=bounds.maxOf{it.y}-y0
     val scale=minOf(574.0/bw,452.0/bh)
     fun project(v:P2)=PointF((25+(574-bw*scale)/2+(v.x-x0)*scale).toFloat(),(83+(452-bh*scale)/2+(v.y-y0)*scale).toFloat())
     fun floorPoint(v:P2)=project(raw(v.x,v.y,0.0))
-    val signed=plan.vertices.indices.sumOf{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()*b.y-b.x.toDouble()*a.y}
-    val visible=plan.vertices.indices.filter{i->
-        val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
-        (b.y-a.y-(b.x-a.x))*sign(signed)<=0
-    }.sortedBy{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()+a.y+b.x+b.y}
     val floor=faces.getValue(FLOOR)
-    // Render the visible interior walls behind the floor, then the open floor.
+    // Paint the upper floor surface first; full-height walls must not be
+    // erased by a later floor fill (especially in concave rooms).
+    floor.shapes.forEach{d.shape(it,::floorPoint)}
+    for(obstacle in plan.obstacles){
+        d.shape(FaceShape(listOf(obstacle.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
+    }
+    if(floor.wet)d.dashedOutline(plan.vertices.map{floorPoint(P2(it.x.toDouble(),it.y.toDouble()))})
     for(i in visible){
         val face=faces.getValue(i);val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         fun wallPoint(v:P2):PointF{val t=v.x/face.width;return project(raw(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,plan.wallHeight-v.y))}
@@ -173,11 +183,6 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         if(face.wet)d.dashedOutline(corners(face).map(::wallPoint))
         val at=wallPoint(P2(face.width/2,0.0));d.text(title(context,i),at.x,at.y-6,10f,100f,true)
     }
-    floor.shapes.forEach{d.shape(it,::floorPoint)}
-    for(obstacle in plan.obstacles){
-        d.shape(FaceShape(listOf(obstacle.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
-    }
-    if(floor.wet)d.dashedOutline(plan.vertices.map{floorPoint(P2(it.x.toDouble(),it.y.toDouble()))})
     // Draw the cut-away floor perimeter and wall IDs without inventing obstacle height.
     for(i in plan.vertices.indices){
         val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
