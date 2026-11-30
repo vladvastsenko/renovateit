@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Bahnen verschieben</string>
+    <string name="paper_phase_marks">Linien = Rapportphase, kein tatsächliches Motiv</string>
+</resources>

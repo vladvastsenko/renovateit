@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Flytta våder</string>
+    <string name="paper_phase_marks">Linjer = rapportfas, inte själva mönstret</string>
+</resources>

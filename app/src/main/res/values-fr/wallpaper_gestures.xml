@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Déplacer les lés</string>
+    <string name="paper_phase_marks">Lignes = phase du rapport, pas le motif réel</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Siirrä vuotia</string>
+    <string name="paper_phase_marks">Viivat = kuviokerran vaihe, ei varsinainen kuvio</string>
+</resources>

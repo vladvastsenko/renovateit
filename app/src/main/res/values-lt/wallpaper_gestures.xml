@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Perkelti juostas</string>
+    <string name="paper_phase_marks">Linijos = pasikartojimo fazė, ne tikras raštas</string>
+</resources>

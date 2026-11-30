@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import kotlin.math.roundToLong
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
@@ -45,6 +48,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var notice by remember{mutableIntStateOf(0)}
+    var shiftMode by rememberSaveable{mutableStateOf(false)}
     var params by rememberSaveable{mutableStateOf(true)}
     var landscape by rememberSaveable{mutableStateOf(true)}
     var cutDialog by rememberSaveable{mutableStateOf(false)}
@@ -78,7 +82,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
     val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
     val areaFactor=if(units==UnitSystem.METRIC)1.0 else 0.09290304
-    val legend=stringResource(R.string.paper_legend)
+    val legend=stringResource(R.string.paper_legend)+" · "+stringResource(R.string.paper_phase_marks)
     val summary=r?.let{q->listOf(
         stringResource(matchLabel(q.spec.match))+(if(q.spec.reverse)" · "+stringResource(R.string.paper_reverse) else ""),
         stringResource(R.string.paper_roll_width)+" × "+stringResource(R.string.paper_roll_length)+": "+dim(q.spec.width,units)+" × "+dim(q.spec.rollLength,units)+" "+unitLabel,
@@ -174,14 +178,15 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         }.toList()
         return RoomPlan.rectangle(w,1_000_000,h).copy(openings=list)
     }
-    fun calculate(compare:Boolean){
+    fun calculate(compare:Boolean,replacement:PaperSpec?=null){
         if(busy)return
         busy=true;failed=false;notice=0;variants=emptyList()
         scope.launch{
-            try{val s=spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
+            try{val s=replacement?:spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
                 val walls=if(roomId==null)listOf(0)else selected.sorted()
                 variants=runInterruptible(Dispatchers.Default){if(compare)WallpaperEngine.compare(p,s,walls)else listOf(WallpaperEngine.calculate(p,s,walls))}
                 index=0;wallIndex=0;params=false
+                if(replacement!=null)apply(s)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
         }
     }
@@ -242,9 +247,12 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in r.walls.indices)FilterChip(selected=i==wallIndex,onClick={wallIndex=i},label={Text(stringResource(R.string.tile_wall,r.walls[i].index+1))})}
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             }
-            PaperCanvas(r,wall,Modifier.weight(1f).fillMaxWidth())
+            PaperCanvas(r,wall,shiftMode,Modifier.weight(1f).fillMaxWidth()){dx->
+                if(!busy)calculate(false,r.spec.copy(horizontalShift=(r.spec.horizontalShift+dx.roundToLong()).coerceIn(-1_000_000_000L,1_000_000_000L)))
+            }
             Text(legend,style=MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}){Text(stringResource(if(shiftMode)R.string.pan_mode else R.string.paper_move_layout))}
                 OutlinedButton(enabled=!busy,onClick={apply(r.spec);params=true;variants=emptyList()}){Text(stringResource(R.string.edit_plan))}
                 if(roomId!=null)Button(enabled=!busy,onClick={save()}){Text(stringResource(R.string.save))}
                 OutlinedButton(onClick={cutDialog=true}){Text(stringResource(R.string.tile_cut_list))}
@@ -267,10 +275,18 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     },confirmButton={TextButton(onClick={cutDialog=false}){Text(stringResource(R.string.back))}})
 }
 private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc7d7e7.toInt(),0xffe4c9c7.toInt(),0xffd9d4e5.toInt())[(n-1)%5]
-@Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,modifier:Modifier){
+@Composable private fun PaperCanvas(r:PaperResult,wall:PaperWall,shiftMode:Boolean,modifier:Modifier,onShift:(Double)->Unit){
     var zoom by remember(r,wall){mutableFloatStateOf(1f)};var pan by remember(r,wall){mutableStateOf(Offset.Zero)}
     val cutMap=remember(r){r.rolls.flatMap{it.cuts}.associateBy{it.piece}}
-    Canvas(modifier.pointerInput(r,wall){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}){
+    val latestShift by rememberUpdatedState(onShift)
+    val gesture=if(shiftMode)Modifier.pointerInput(r,wall){
+        var dx=0f
+        detectDragGestures(onDragStart={dx=0f},onDragEnd={
+            val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/wall.width,(size.height-16.dp.toPx()).coerceAtLeast(1f)/wall.height)*zoom
+            if(dx!=0f)latestShift(dx.toDouble()/scale)
+        }){change,move->change.consume();dx+=move.x}
+    }else Modifier.pointerInput(r,wall){detectTransformGestures{centroid,delta,z,_->val old=zoom;zoom=(zoom*z).coerceIn(.5f,15f);val center=Offset(size.width/2f,size.height/2f);pan=(pan+center-centroid)*(zoom/old)+centroid-center+delta}}
+    Canvas(modifier.then(gesture)){
         val scale=minOf((size.width-16.dp.toPx()).coerceAtLeast(1f)/wall.width,(size.height-16.dp.toPx()).coerceAtLeast(1f)/wall.height)*zoom
         fun p(v:PaperPoint)=Offset(((v.x-wall.width/2.0)*scale).toFloat()+center.x+pan.x,((v.y-wall.height/2.0)*scale).toFloat()+center.y+pan.y)
         fun path(s:PaperShape)=Path().apply{fillType=PathFillType.EvenOdd;for(ring in listOf(s.shell)+s.holes){ring.forEachIndexed{i,v->val a=p(v);if(i==0)moveTo(a.x,a.y)else lineTo(a.x,a.y)};close()}}
@@ -278,7 +294,20 @@ private fun paperColor(n:Int)=listOf(0xffd0ded4.toInt(),0xffe6d3ad.toInt(),0xffc
         for(piece in r.pieces.filter{it.wall==wall.index})for(s in piece.shapes){
             val shape=path(s);val roll=cutMap.getValue(piece.id).roll
             drawPath(shape,Color(paperColor(roll)));drawPath(shape,Color(0xff67777e),style=Stroke(.8.dp.toPx()))
-            val box=shape.getBounds();val label="#"+piece.id+"/"+roll+(if(piece.reversed)" ↓" else " ↑")
+            val box=shape.getBounds()
+            if(r.spec.match!=Match.FREE && r.spec.repeat*scale>=5){
+                val installed=Math.floorMod(piece.phase+r.spec.topTrim,r.spec.repeat)
+                var y=piece.top+Math.floorMod(-installed,r.spec.repeat)
+                clipPath(shape){
+                    var count=0
+                    while(y<piece.bottom && count++<2000){
+                        val py=p(PaperPoint(0.0,y.toDouble())).y
+                        drawLine(Color(0xff71858a).copy(alpha=.6f),Offset(box.left,py),Offset(box.right,py),strokeWidth=.7.dp.toPx())
+                        y+=r.spec.repeat
+                    }
+                }
+            }
+            val label="#"+piece.id+"/"+roll+(if(piece.reversed)" ↓" else " ↑")
             if(box.width>paint.measureText(label)+4&&box.height>paint.textSize+4)drawContext.canvas.nativeCanvas.drawText(label,box.center.x,box.center.y,paint)
         }
     }
@@ -295,6 +324,15 @@ private fun drawPaperPage(c:android.graphics.Canvas,r:PaperResult,wall:PaperWall
     val cuts=r.rolls.flatMap{it.cuts}.associateBy{it.piece}
     for(p in r.pieces.filter{it.wall==wall.index})for(s in p.shapes){val shape=path(s);val roll=cuts.getValue(p.id).roll
         paint.style=Paint.Style.FILL;paint.color=paperColor(roll);c.drawPath(shape,paint);paint.style=Paint.Style.STROKE;paint.color=0xff67777e.toInt();paint.strokeWidth=.5f;c.drawPath(shape,paint)
-        paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=8f;val box=android.graphics.RectF();shape.computeBounds(box,true);val label="#"+p.id+"/"+roll+(if(p.reversed)" ↓" else " ↑");if(box.width()>paint.measureText(label)+4&&box.height()>10)c.drawText(label,box.left+2,box.centerY(),paint)
+        val box=android.graphics.RectF();shape.computeBounds(box,true)
+        if(r.spec.match!=Match.FREE && r.spec.repeat*scale>=3){
+            val installed=Math.floorMod(p.phase+r.spec.topTrim,r.spec.repeat)
+            var y=p.top+Math.floorMod(-installed,r.spec.repeat)
+            c.save();c.clipPath(shape);paint.style=Paint.Style.STROKE;paint.color=0xff71858a.toInt();paint.strokeWidth=.4f
+            var count=0
+            while(y<p.bottom && count++<2000){val py=(top+y*scale).toFloat();c.drawLine(box.left,py,box.right,py,paint);y+=r.spec.repeat}
+            c.restore()
+        }
+        paint.style=Paint.Style.FILL;paint.color=android.graphics.Color.BLACK;paint.textSize=8f;val label="#"+p.id+"/"+roll+(if(p.reversed)" ↓" else " ↑");if(box.width()>paint.measureText(label)+4&&box.height()>10)c.drawText(label,box.left+2,box.centerY(),paint)
     }
 }

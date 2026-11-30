@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Flytt lengder</string>
+    <string name="paper_phase_marks">Linjer = rapportfase, ikke selve motivet</string>
+</resources>

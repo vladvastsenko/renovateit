@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Mover tiras</string>
+    <string name="paper_phase_marks">Líneas = fase del rapport, no el dibujo real</string>
+</resources>

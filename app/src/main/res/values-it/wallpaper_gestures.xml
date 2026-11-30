@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Sposta teli</string>
+    <string name="paper_phase_marks">Linee = fase del rapporto, non il motivo reale</string>
+</resources>

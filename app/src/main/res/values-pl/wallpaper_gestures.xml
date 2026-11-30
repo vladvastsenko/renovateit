@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Przesuń bryty</string>
+    <string name="paper_phase_marks">Linie = faza raportu, nie rzeczywisty wzór</string>
+</resources>

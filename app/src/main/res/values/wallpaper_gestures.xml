@@ -1,0 +1,4 @@
+<resources>
+    <string name="paper_move_layout">Move strips</string>
+    <string name="paper_phase_marks">Lines = repeat phase (not actual motif)</string>
+</resources>
