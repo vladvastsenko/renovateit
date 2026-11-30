@@ -77,7 +77,7 @@ import java.io.File
         scope.launch{
             try{
                 val values=runInterruptible(Dispatchers.Default){BackupBridge.imports(data,ids)}
-                if(applyCatalog&&data.catalog!=null)preferences.mergeMaterials(fi.vladi.renovateit.math.CatalogCodec.decode(data.catalog))
+                if(applyCatalog)data.catalog?.let{preferences.mergeMaterials(fi.vladi.renovateit.math.CatalogCodec.decode(it))}
                 repo.importSnapshots(values)
                 imported=values.size
                 preview=null;selected=emptySet()

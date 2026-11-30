@@ -16,6 +16,23 @@ class BackupTest{
     private val data=BackupData(BackupSettings("ru",true,"METRIC"),listOf(BackupProject("p","Квартира",1,2,true,listOf(BackupRoom("r","Кухня",PlanCodec.encode(plan),listOf(tile),listOf(BackupHistory(tile,3)))),"1")))
     private fun file(block:(File)->Unit){val f=File.createTempFile("backup",".zip");try{block(f)}finally{f.delete()}}
     private fun rejected(action:()->Unit){try{action();fail("Accepted invalid archive")}catch(_:Exception){}}
+    @Test fun readLegacyV1Archive()=file{f->
+        BackupArchive.write(data.copy(catalog=null),f.outputStream())
+        val old=java.util.zip.ZipFile(f).use{z->z.getInputStream(z.getEntry("projects.bin")).use{it.readBytes()}}
+        // Version 1 had the same project fields but no trailing optional catalogue.
+        val payload=old.copyOf(old.size-1)
+        java.nio.ByteBuffer.wrap(payload).putInt(1)
+        val hash=java.security.MessageDigest.getInstance("SHA-256").digest(payload).joinToString(""){ "%02x".format(it.toInt() and 255) }
+        val manifest=("RenovateIt\n1\n"+payload.size+"\n"+hash+"\n").toByteArray(Charsets.US_ASCII)
+        java.util.zip.ZipOutputStream(f.outputStream()).use{z->
+            for((name,bytes) in listOf("manifest.txt" to manifest,"projects.bin" to payload)){
+                val e=java.util.zip.ZipEntry(name);e.method=java.util.zip.ZipEntry.STORED;e.size=bytes.size.toLong();e.compressedSize=e.size
+                e.crc=java.util.zip.CRC32().apply{update(bytes)}.value
+                z.putNextEntry(e);z.write(bytes);z.closeEntry()
+            }
+        }
+        assertEquals(data.copy(catalog=null),BackupArchive.read(f))
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))

@@ -1,5 +1,7 @@
 package fi.vladi.renovateit
 
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,23 +100,23 @@ private fun thumbnail(bitmap:Bitmap):String{
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
-        r.contents?.let{code->val existing=values.firstOrNull{it.barcode==code};newCode=if(existing==null)code else "";editId=existing?.id?:""}
+        r.contents?.let{code->failure=false;val existing=values.firstOrNull{it.barcode==code};newCode=if(existing==null)code else "";editId=existing?.id?:""}
     }
     Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(stringResource(R.string.catalog_note),style=MaterialTheme.typography.bodySmall)
         Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-        OutlinedButton(enabled=!busy,onClick={newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+        OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
         OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
         if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
             val filtered=values.filter{(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
             if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
-            items(filtered,key={it.id}){v->CatalogRow(v){editId=v.id;newCode=""}}
+            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
         }
     }
     editId?.let{id->
         val initial=values.firstOrNull{it.id==id}
-        if(id.isEmpty()||initial!=null)CatalogEdit(initial,newCode,CatalogKind.entries.toSet(),busy,{editId=null},if(initial==null)null else { {removeId=id} }){v->
+        if(id.isEmpty()||initial!=null)CatalogEdit(initial,newCode,CatalogKind.entries.toSet(),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} }){v->
             busy=true;failure=false
             scope.launch{try{repo.saveMaterial(v);editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
         }
@@ -162,13 +164,13 @@ private fun thumbnail(bitmap:Bitmap):String{
             }
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
-    code?.let{raw->CatalogEdit(null,raw,allowed,busy,{code=null},null){v->
+    code?.let{raw->CatalogEdit(null,raw,allowed,busy,error,{code=null;error=false},null){v->
         busy=true;error=false
         scope.launch{try{repo.saveMaterial(v);apply(v);chosen=v.displayName;code=null}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,close:()->Unit,remove:(()->Unit)?,save:(CatalogMaterial)->Unit){
+@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf((initial?.kind?:allowed.first()).name)}
     var name by rememberSaveable{mutableStateOf(initial?.name.orEmpty())}
@@ -190,6 +192,10 @@ private fun thumbnail(bitmap:Bitmap):String{
     val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->
         bitmap?.let{try{photo=thumbnail(it)}catch(_:Exception){invalid=true}}
     }
+    val context=LocalContext.current
+    val cameraPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+        if(granted)try{camera.launch(null)}catch(_:Exception){invalid=true}else invalid=true
+    }
     val k=CatalogKind.valueOf(kind)
     fun decimal(v:String)=DecimalInput.parse(v).stripTrailingZeros().toPlainString()
     AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text={
@@ -200,7 +206,10 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)
-            OutlinedButton(enabled=!busy,onClick={try{camera.launch(null)}catch(_:Exception){invalid=true}}){Text(stringResource(R.string.catalog_photo))}
+            OutlinedButton(enabled=!busy,onClick={try{
+                if(ContextCompat.checkSelfPermission(context,android.Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)camera.launch(null)
+                else cameraPermission.launch(android.Manifest.permission.CAMERA)
+            }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.catalog_photo))}
             if(photo.isNotEmpty())TextButton(enabled=!busy,onClick={photo=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_photo))}
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
             OutlinedTextField(color,{color=it},label={Text(stringResource(if(liquid)R.string.paint_color else R.string.catalog_color))},enabled=!busy,singleLine=true)
@@ -216,7 +225,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 }else OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.tile_per_pack))},enabled=!busy,singleLine=true)
             }
             OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))},enabled=!busy,singleLine=true)
-            if(invalid)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
+            if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             if(remove!=null)TextButton(enabled=!busy,onClick=remove){Text(stringResource(R.string.delete))}
         }
     },confirmButton={TextButton(enabled=!busy,onClick={
