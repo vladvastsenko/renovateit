@@ -36,7 +36,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     BigDecimal.valueOf(value).divide(BigDecimal.valueOf(factor(units)), 7, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit) {
+@Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit) {
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
@@ -120,6 +120,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             }
         } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            if(current!=null) Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.rectangle)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.lShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.l_shape)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.uShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.u_shape)) }

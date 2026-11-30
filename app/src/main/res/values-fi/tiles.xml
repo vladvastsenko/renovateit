@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Pinnan leveys</string>
+    <string name="tile_surface_h">Pinnan korkeus</string>
+    <string name="tile_floor">Lattia</string>
+    <string name="tile_wall">Seinä %1$d</string>
+    <string name="tile_width">Laatan leveys</string>
+    <string name="tile_height">Laatan korkeus</string>
+    <string name="tile_joint">Sauman leveys</string>
+    <string name="tile_kerf">Sahausraon leveys</string>
+    <string name="tile_narrow_limit">Kapean palan raja</string>
+    <string name="tile_straight">Suora</string>
+    <string name="tile_half">Puoliladonta</string>
+    <string name="tile_third">Kolmannesladonta</string>
+    <string name="tile_angle">Kulma (asteina)</string>
+    <string name="tile_shift_x">Vaakasiirto</string>
+    <string name="tile_shift_y">Pystysiirto</string>
+    <string name="tile_centered">Keskitetty ladonta</string>
+    <string name="tile_per_pack">Laattoja pakkauksessa</string>
+    <string name="tile_reserve">Vara (%)</string>
+    <string name="tile_price">Pakkauksen hinta</string>
+    <string name="tile_calculate">Laske</string>
+    <string name="tile_compare">Vertaa vaihtoehtoja</string>
+    <string name="tile_best">Parhaat löydetyt vaihtoehdot: laatat / kapeat palat</string>
+    <string name="tile_full">Kokonaiset laatat</string>
+    <string name="tile_cut">Leikatut palat</string>
+    <string name="tile_stock">Tarvittavat laatat</string>
+    <string name="tile_packs">Pakkaukset</string>
+    <string name="tile_purchased">Ostettavat laatat</string>
+    <string name="tile_total">Kokonaishinta</string>
+    <string name="tile_narrow_count">Kapeat palat</string>
+    <string name="tile_review">Vaikeat leikkaukset: tarkistettava</string>
+    <string name="tile_cut_list">Leikkausluettelo</string>
+</resources>

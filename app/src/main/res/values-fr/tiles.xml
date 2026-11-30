@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Largeur de surface</string>
+    <string name="tile_surface_h">Hauteur de surface</string>
+    <string name="tile_floor">Sol</string>
+    <string name="tile_wall">Mur %1$d</string>
+    <string name="tile_width">Largeur du carreau</string>
+    <string name="tile_height">Hauteur du carreau</string>
+    <string name="tile_joint">Largeur du joint</string>
+    <string name="tile_kerf">Trait de scie</string>
+    <string name="tile_narrow_limit">Seuil de coupe étroite</string>
+    <string name="tile_straight">Droite</string>
+    <string name="tile_half">Décalage moitié</string>
+    <string name="tile_third">Décalage tiers</string>
+    <string name="tile_angle">Angle (degrés)</string>
+    <string name="tile_shift_x">Décalage horizontal</string>
+    <string name="tile_shift_y">Décalage vertical</string>
+    <string name="tile_centered">Calepinage centré</string>
+    <string name="tile_per_pack">Carreaux par paquet</string>
+    <string name="tile_reserve">Réserve (%)</string>
+    <string name="tile_price">Prix du paquet</string>
+    <string name="tile_calculate">Calculer</string>
+    <string name="tile_compare">Comparer les variantes</string>
+    <string name="tile_best">Meilleures variantes trouvées : carreaux / coupes étroites</string>
+    <string name="tile_full">Carreaux entiers</string>
+    <string name="tile_cut">Pièces découpées</string>
+    <string name="tile_stock">Carreaux bruts</string>
+    <string name="tile_packs">Paquets</string>
+    <string name="tile_purchased">Carreaux à acheter</string>
+    <string name="tile_total">Coût total</string>
+    <string name="tile_narrow_count">Coupes étroites</string>
+    <string name="tile_review">Coupes complexes : vérifier</string>
+    <string name="tile_cut_list">Liste de découpe</string>
+</resources>

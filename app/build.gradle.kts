@@ -6,14 +6,16 @@ android {
         applicationId = "fi.vladi.renovateit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
 }
 dependencies {
     implementation(project(":core:math"))
+    implementation(project(":feature:tiles"))
+    implementation("org.locationtech.jts:jts-core:1.20.0")
     implementation(project(":core:geometry"))
     implementation(project(":core:database"))
     implementation(project(":core:settings"))

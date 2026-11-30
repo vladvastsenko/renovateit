@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Larghezza superficie</string>
+    <string name="tile_surface_h">Altezza superficie</string>
+    <string name="tile_floor">Pavimento</string>
+    <string name="tile_wall">Parete %1$d</string>
+    <string name="tile_width">Larghezza piastrella</string>
+    <string name="tile_height">Altezza piastrella</string>
+    <string name="tile_joint">Larghezza fuga</string>
+    <string name="tile_kerf">Spessore taglio</string>
+    <string name="tile_narrow_limit">Soglia tagli stretti</string>
+    <string name="tile_straight">Dritta</string>
+    <string name="tile_half">Sfalsamento metà</string>
+    <string name="tile_third">Sfalsamento terzo</string>
+    <string name="tile_angle">Angolo (gradi)</string>
+    <string name="tile_shift_x">Spostamento orizzontale</string>
+    <string name="tile_shift_y">Spostamento verticale</string>
+    <string name="tile_centered">Posa centrata</string>
+    <string name="tile_per_pack">Piastrelle per confezione</string>
+    <string name="tile_reserve">Riserva (%)</string>
+    <string name="tile_price">Prezzo confezione</string>
+    <string name="tile_calculate">Calcola</string>
+    <string name="tile_compare">Confronta varianti</string>
+    <string name="tile_best">Migliori varianti trovate: piastrelle / tagli stretti</string>
+    <string name="tile_full">Piastrelle intere</string>
+    <string name="tile_cut">Pezzi tagliati</string>
+    <string name="tile_stock">Piastrelle di origine</string>
+    <string name="tile_packs">Confezioni</string>
+    <string name="tile_purchased">Piastrelle da comprare</string>
+    <string name="tile_total">Costo totale</string>
+    <string name="tile_narrow_count">Tagli stretti</string>
+    <string name="tile_review">Tagli complessi: verificare</string>
+    <string name="tile_cut_list">Lista tagli</string>
+</resources>

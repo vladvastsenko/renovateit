@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Virsmas platums</string>
+    <string name="tile_surface_h">Virsmas augstums</string>
+    <string name="tile_floor">Grīda</string>
+    <string name="tile_wall">Siena %1$d</string>
+    <string name="tile_width">Flīzes platums</string>
+    <string name="tile_height">Flīzes augstums</string>
+    <string name="tile_joint">Šuves platums</string>
+    <string name="tile_kerf">Griezuma platums</string>
+    <string name="tile_narrow_limit">Šauru griezumu robeža</string>
+    <string name="tile_straight">Taisni</string>
+    <string name="tile_half">Puses nobīde</string>
+    <string name="tile_third">Trešdaļas nobīde</string>
+    <string name="tile_angle">Leņķis (grādos)</string>
+    <string name="tile_shift_x">Horizontālā nobīde</string>
+    <string name="tile_shift_y">Vertikālā nobīde</string>
+    <string name="tile_centered">Centrēts izkārtojums</string>
+    <string name="tile_per_pack">Flīzes iepakojumā</string>
+    <string name="tile_reserve">Rezerve (%)</string>
+    <string name="tile_price">Iepakojuma cena</string>
+    <string name="tile_calculate">Aprēķināt</string>
+    <string name="tile_compare">Salīdzināt variantus</string>
+    <string name="tile_best">Labākie atrastie: flīzes / šauri griezumi</string>
+    <string name="tile_full">Veselas flīzes</string>
+    <string name="tile_cut">Grieztie gabali</string>
+    <string name="tile_stock">Sākotnējās flīzes</string>
+    <string name="tile_packs">Iepakojumi</string>
+    <string name="tile_purchased">Pērkamās flīzes</string>
+    <string name="tile_total">Kopējā cena</string>
+    <string name="tile_narrow_count">Šauri griezumi</string>
+    <string name="tile_review">Sarežģīti griezumi: jāpārbauda</string>
+    <string name="tile_cut_list">Griezumu saraksts</string>
+</resources>

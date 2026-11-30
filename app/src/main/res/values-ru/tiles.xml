@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Ширина поверхности</string>
+    <string name="tile_surface_h">Высота поверхности</string>
+    <string name="tile_floor">Пол</string>
+    <string name="tile_wall">Стена %1$d</string>
+    <string name="tile_width">Ширина плитки</string>
+    <string name="tile_height">Высота плитки</string>
+    <string name="tile_joint">Ширина шва</string>
+    <string name="tile_kerf">Ширина реза</string>
+    <string name="tile_narrow_limit">Порог узкой подрезки</string>
+    <string name="tile_straight">Прямая</string>
+    <string name="tile_half">Смещение 1/2</string>
+    <string name="tile_third">Смещение 1/3</string>
+    <string name="tile_angle">Угол (градусы)</string>
+    <string name="tile_shift_x">Смещение по горизонтали</string>
+    <string name="tile_shift_y">Смещение по вертикали</string>
+    <string name="tile_centered">Симметричная раскладка</string>
+    <string name="tile_per_pack">Плиток в упаковке</string>
+    <string name="tile_reserve">Запас (%)</string>
+    <string name="tile_price">Цена упаковки</string>
+    <string name="tile_calculate">Рассчитать</string>
+    <string name="tile_compare">Сравнить варианты</string>
+    <string name="tile_best">Лучшие найденные варианты: плитки / узкие подрезки</string>
+    <string name="tile_full">Целые плитки</string>
+    <string name="tile_cut">Подрезанные детали</string>
+    <string name="tile_stock">Исходные плитки</string>
+    <string name="tile_packs">Упаковки</string>
+    <string name="tile_purchased">Плиток к покупке</string>
+    <string name="tile_total">Стоимость</string>
+    <string name="tile_narrow_count">Узкие подрезки</string>
+    <string name="tile_review">Сложные резы: требуется проверка</string>
+    <string name="tile_cut_list">Ведомость раскроя</string>
+</resources>

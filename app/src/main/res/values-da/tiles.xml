@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Fladens bredde</string>
+    <string name="tile_surface_h">Fladens højde</string>
+    <string name="tile_floor">Gulv</string>
+    <string name="tile_wall">Væg %1$d</string>
+    <string name="tile_width">Flisens bredde</string>
+    <string name="tile_height">Flisens højde</string>
+    <string name="tile_joint">Fugebredde</string>
+    <string name="tile_kerf">Savspor</string>
+    <string name="tile_narrow_limit">Grænse for smalle stykker</string>
+    <string name="tile_straight">Lige</string>
+    <string name="tile_half">Halv forskydning</string>
+    <string name="tile_third">Tredjedelsforskydning</string>
+    <string name="tile_angle">Vinkel (grader)</string>
+    <string name="tile_shift_x">Vandret forskydning</string>
+    <string name="tile_shift_y">Lodret forskydning</string>
+    <string name="tile_centered">Centreret layout</string>
+    <string name="tile_per_pack">Fliser pr. pakke</string>
+    <string name="tile_reserve">Reserve (%)</string>
+    <string name="tile_price">Pris pr. pakke</string>
+    <string name="tile_calculate">Beregn</string>
+    <string name="tile_compare">Sammenlign varianter</string>
+    <string name="tile_best">Bedste fundne: fliser / smalle stykker</string>
+    <string name="tile_full">Hele fliser</string>
+    <string name="tile_cut">Skårne stykker</string>
+    <string name="tile_stock">Råfliser</string>
+    <string name="tile_packs">Pakker</string>
+    <string name="tile_purchased">Fliser til køb</string>
+    <string name="tile_total">Samlet pris</string>
+    <string name="tile_narrow_count">Smalle stykker</string>
+    <string name="tile_review">Komplekse snit: kontrol kræves</string>
+    <string name="tile_cut_list">Skæreliste</string>
+</resources>

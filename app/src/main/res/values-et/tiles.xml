@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Pinna laius</string>
+    <string name="tile_surface_h">Pinna kõrgus</string>
+    <string name="tile_floor">Põrand</string>
+    <string name="tile_wall">Sein %1$d</string>
+    <string name="tile_width">Plaadi laius</string>
+    <string name="tile_height">Plaadi kõrgus</string>
+    <string name="tile_joint">Vuugi laius</string>
+    <string name="tile_kerf">Lõike laius</string>
+    <string name="tile_narrow_limit">Kitsa lõike piir</string>
+    <string name="tile_straight">Sirge</string>
+    <string name="tile_half">Poolnihkega</string>
+    <string name="tile_third">Kolmandiknihkega</string>
+    <string name="tile_angle">Nurk (kraadi)</string>
+    <string name="tile_shift_x">Horisontaalne nihe</string>
+    <string name="tile_shift_y">Vertikaalne nihe</string>
+    <string name="tile_centered">Keskne paigutus</string>
+    <string name="tile_per_pack">Plaate pakis</string>
+    <string name="tile_reserve">Varu (%)</string>
+    <string name="tile_price">Paki hind</string>
+    <string name="tile_calculate">Arvuta</string>
+    <string name="tile_compare">Võrdle variante</string>
+    <string name="tile_best">Parimad leitud variandid: plaadid / kitsad lõiked</string>
+    <string name="tile_full">Terved plaadid</string>
+    <string name="tile_cut">Lõigatud tükid</string>
+    <string name="tile_stock">Vajalikud plaadid</string>
+    <string name="tile_packs">Pakid</string>
+    <string name="tile_purchased">Ostetavad plaadid</string>
+    <string name="tile_total">Koguhind</string>
+    <string name="tile_narrow_count">Kitsad lõiked</string>
+    <string name="tile_review">Keerukad lõiked: kontrolli</string>
+    <string name="tile_cut_list">Lõikeloend</string>
+</resources>

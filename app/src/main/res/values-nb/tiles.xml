@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Flatens bredde</string>
+    <string name="tile_surface_h">Flatens høyde</string>
+    <string name="tile_floor">Gulv</string>
+    <string name="tile_wall">Vegg %1$d</string>
+    <string name="tile_width">Flisens bredde</string>
+    <string name="tile_height">Flisens høyde</string>
+    <string name="tile_joint">Fugebredde</string>
+    <string name="tile_kerf">Sagspor</string>
+    <string name="tile_narrow_limit">Grense for smale biter</string>
+    <string name="tile_straight">Rett</string>
+    <string name="tile_half">Halvforskyvning</string>
+    <string name="tile_third">Tredjedelsforskyvning</string>
+    <string name="tile_angle">Vinkel (grader)</string>
+    <string name="tile_shift_x">Horisontal forskyvning</string>
+    <string name="tile_shift_y">Vertikal forskyvning</string>
+    <string name="tile_centered">Sentrert oppsett</string>
+    <string name="tile_per_pack">Fliser per pakke</string>
+    <string name="tile_reserve">Reserve (%)</string>
+    <string name="tile_price">Pris per pakke</string>
+    <string name="tile_calculate">Beregn</string>
+    <string name="tile_compare">Sammenlign varianter</string>
+    <string name="tile_best">Beste funnet: fliser / smale biter</string>
+    <string name="tile_full">Hele fliser</string>
+    <string name="tile_cut">Kappede biter</string>
+    <string name="tile_stock">Råfliser</string>
+    <string name="tile_packs">Pakker</string>
+    <string name="tile_purchased">Fliser å kjøpe</string>
+    <string name="tile_total">Totalpris</string>
+    <string name="tile_narrow_count">Smale biter</string>
+    <string name="tile_review">Komplekse kutt: kontroll nødvendig</string>
+    <string name="tile_cut_list">Kappeliste</string>
+</resources>

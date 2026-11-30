@@ -68,6 +68,7 @@ private enum class Screen(val title: Int) {
     var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoomName by rememberSaveable { mutableStateOf("") }
+    var tileRoom by rememberSaveable { mutableStateOf<String?>(null) }
     var editorBusy by remember { mutableStateOf(false) }
     var selectedName by rememberSaveable { mutableStateOf("") }
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
@@ -88,7 +89,8 @@ private enum class Screen(val title: Int) {
         when (page) {
             Screen.ROOM_EDITOR -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
-            Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT -> open(Screen.valueOf(origin))
+            Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
+            Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT -> open(Screen.valueOf(origin))
             else -> open(Screen.HOME)
         }
     }
@@ -113,7 +115,7 @@ private enum class Screen(val title: Int) {
                 Screen.QUICK, Screen.CALCULATORS, Screen.LAYOUTS -> Menu(
                     if (page == Screen.LAYOUTS) listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER)
                     else listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT)
-                ) { origin = page.name; open(it) }
+                ) { origin = page.name; tileRoom=null; open(it) }
                 Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge) }
@@ -141,9 +143,10 @@ private enum class Screen(val title: Int) {
                 }
                 Screen.ROOM_EDITOR -> {
                     val id = selectedRoom
-                    if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it })
+                    if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it }, { tileRoom=id; open(Screen.TILES) })
                     else Text(stringResource(R.string.operation_failed))
                 }
+                Screen.TILES -> TileEditor(repository,tileRoom,settings.units)
                 Screen.MANUAL -> Text(stringResource(R.string.manual_body), Modifier.padding(24.dp))
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }

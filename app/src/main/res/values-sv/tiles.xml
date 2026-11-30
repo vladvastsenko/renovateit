@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Ytans bredd</string>
+    <string name="tile_surface_h">Ytans höjd</string>
+    <string name="tile_floor">Golv</string>
+    <string name="tile_wall">Vägg %1$d</string>
+    <string name="tile_width">Plattans bredd</string>
+    <string name="tile_height">Plattans höjd</string>
+    <string name="tile_joint">Fogbredd</string>
+    <string name="tile_kerf">Sågspår</string>
+    <string name="tile_narrow_limit">Gräns för smala bitar</string>
+    <string name="tile_straight">Rak</string>
+    <string name="tile_half">Halvförskjutning</string>
+    <string name="tile_third">Tredjedelsförskjutning</string>
+    <string name="tile_angle">Vinkel (grader)</string>
+    <string name="tile_shift_x">Horisontell förskjutning</string>
+    <string name="tile_shift_y">Vertikal förskjutning</string>
+    <string name="tile_centered">Centrerad läggning</string>
+    <string name="tile_per_pack">Plattor per paket</string>
+    <string name="tile_reserve">Reserv (%)</string>
+    <string name="tile_price">Pris per paket</string>
+    <string name="tile_calculate">Beräkna</string>
+    <string name="tile_compare">Jämför varianter</string>
+    <string name="tile_best">Bästa hittade varianter: plattor / smala bitar</string>
+    <string name="tile_full">Hela plattor</string>
+    <string name="tile_cut">Kapade bitar</string>
+    <string name="tile_stock">Råplattor</string>
+    <string name="tile_packs">Paket</string>
+    <string name="tile_purchased">Plattor att köpa</string>
+    <string name="tile_total">Totalpris</string>
+    <string name="tile_narrow_count">Smala bitar</string>
+    <string name="tile_review">Komplexa snitt: kontroll krävs</string>
+    <string name="tile_cut_list">Kaplista</string>
+</resources>

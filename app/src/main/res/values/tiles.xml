@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Surface width</string>
+    <string name="tile_surface_h">Surface height</string>
+    <string name="tile_floor">Floor</string>
+    <string name="tile_wall">Wall %1$d</string>
+    <string name="tile_width">Tile width</string>
+    <string name="tile_height">Tile height</string>
+    <string name="tile_joint">Joint width</string>
+    <string name="tile_kerf">Saw kerf</string>
+    <string name="tile_narrow_limit">Narrow cut threshold</string>
+    <string name="tile_straight">Straight</string>
+    <string name="tile_half">Half offset</string>
+    <string name="tile_third">Third offset</string>
+    <string name="tile_angle">Angle (degrees)</string>
+    <string name="tile_shift_x">Horizontal offset</string>
+    <string name="tile_shift_y">Vertical offset</string>
+    <string name="tile_centered">Centered layout</string>
+    <string name="tile_per_pack">Tiles per pack</string>
+    <string name="tile_reserve">Reserve (%)</string>
+    <string name="tile_price">Price per pack</string>
+    <string name="tile_calculate">Calculate</string>
+    <string name="tile_compare">Compare variants</string>
+    <string name="tile_best">Best found variants: stock / narrow cuts</string>
+    <string name="tile_full">Full tiles</string>
+    <string name="tile_cut">Cut pieces</string>
+    <string name="tile_stock">Stock tiles</string>
+    <string name="tile_packs">Packs</string>
+    <string name="tile_purchased">Purchased tiles</string>
+    <string name="tile_total">Total cost</string>
+    <string name="tile_narrow_count">Narrow cuts</string>
+    <string name="tile_review">Complex cuts: review required</string>
+    <string name="tile_cut_list">Cut list</string>
+</resources>

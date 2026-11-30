@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Paviršiaus plotis</string>
+    <string name="tile_surface_h">Paviršiaus aukštis</string>
+    <string name="tile_floor">Grindys</string>
+    <string name="tile_wall">Siena %1$d</string>
+    <string name="tile_width">Plytelės plotis</string>
+    <string name="tile_height">Plytelės aukštis</string>
+    <string name="tile_joint">Siūlės plotis</string>
+    <string name="tile_kerf">Pjūvio plotis</string>
+    <string name="tile_narrow_limit">Siauro pjūvio riba</string>
+    <string name="tile_straight">Tiesiai</string>
+    <string name="tile_half">Pusės poslinkis</string>
+    <string name="tile_third">Trečdalio poslinkis</string>
+    <string name="tile_angle">Kampas (laipsniais)</string>
+    <string name="tile_shift_x">Horizontalus poslinkis</string>
+    <string name="tile_shift_y">Vertikalus poslinkis</string>
+    <string name="tile_centered">Centruotas išdėstymas</string>
+    <string name="tile_per_pack">Plytelių pakuotėje</string>
+    <string name="tile_reserve">Atsarga (%)</string>
+    <string name="tile_price">Pakuotės kaina</string>
+    <string name="tile_calculate">Skaičiuoti</string>
+    <string name="tile_compare">Palyginti variantus</string>
+    <string name="tile_best">Geriausi rasti variantai: plytelės / siauros dalys</string>
+    <string name="tile_full">Sveikos plytelės</string>
+    <string name="tile_cut">Nupjautos dalys</string>
+    <string name="tile_stock">Pradinės plytelės</string>
+    <string name="tile_packs">Pakuotės</string>
+    <string name="tile_purchased">Perkamos plytelės</string>
+    <string name="tile_total">Bendra kaina</string>
+    <string name="tile_narrow_count">Siauros dalys</string>
+    <string name="tile_review">Sudėtingi pjūviai: patikrinti</string>
+    <string name="tile_cut_list">Pjūvių sąrašas</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Ancho de superficie</string>
+    <string name="tile_surface_h">Alto de superficie</string>
+    <string name="tile_floor">Suelo</string>
+    <string name="tile_wall">Pared %1$d</string>
+    <string name="tile_width">Ancho de baldosa</string>
+    <string name="tile_height">Alto de baldosa</string>
+    <string name="tile_joint">Ancho de junta</string>
+    <string name="tile_kerf">Ancho de corte</string>
+    <string name="tile_narrow_limit">Límite de corte estrecho</string>
+    <string name="tile_straight">Recta</string>
+    <string name="tile_half">Desfase mitad</string>
+    <string name="tile_third">Desfase tercio</string>
+    <string name="tile_angle">Ángulo (grados)</string>
+    <string name="tile_shift_x">Desfase horizontal</string>
+    <string name="tile_shift_y">Desfase vertical</string>
+    <string name="tile_centered">Distribución centrada</string>
+    <string name="tile_per_pack">Baldosas por paquete</string>
+    <string name="tile_reserve">Reserva (%)</string>
+    <string name="tile_price">Precio por paquete</string>
+    <string name="tile_calculate">Calcular</string>
+    <string name="tile_compare">Comparar variantes</string>
+    <string name="tile_best">Mejores variantes encontradas: baldosas / cortes estrechos</string>
+    <string name="tile_full">Baldosas enteras</string>
+    <string name="tile_cut">Piezas cortadas</string>
+    <string name="tile_stock">Baldosas de origen</string>
+    <string name="tile_packs">Paquetes</string>
+    <string name="tile_purchased">Baldosas a comprar</string>
+    <string name="tile_total">Coste total</string>
+    <string name="tile_narrow_count">Cortes estrechos</string>
+    <string name="tile_review">Cortes complejos: revisar</string>
+    <string name="tile_cut_list">Lista de cortes</string>
+</resources>

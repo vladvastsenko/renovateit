@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Szerokość powierzchni</string>
+    <string name="tile_surface_h">Wysokość powierzchni</string>
+    <string name="tile_floor">Podłoga</string>
+    <string name="tile_wall">Ściana %1$d</string>
+    <string name="tile_width">Szerokość płytki</string>
+    <string name="tile_height">Wysokość płytki</string>
+    <string name="tile_joint">Szerokość fugi</string>
+    <string name="tile_kerf">Szerokość cięcia</string>
+    <string name="tile_narrow_limit">Próg wąskich docinek</string>
+    <string name="tile_straight">Prosty</string>
+    <string name="tile_half">Przesunięcie połowy</string>
+    <string name="tile_third">Przesunięcie jednej trzeciej</string>
+    <string name="tile_angle">Kąt (stopnie)</string>
+    <string name="tile_shift_x">Przesunięcie poziome</string>
+    <string name="tile_shift_y">Przesunięcie pionowe</string>
+    <string name="tile_centered">Układ wyśrodkowany</string>
+    <string name="tile_per_pack">Płytki w opakowaniu</string>
+    <string name="tile_reserve">Zapas (%)</string>
+    <string name="tile_price">Cena opakowania</string>
+    <string name="tile_calculate">Oblicz</string>
+    <string name="tile_compare">Porównaj warianty</string>
+    <string name="tile_best">Najlepsze znalezione: płytki / wąskie docinki</string>
+    <string name="tile_full">Całe płytki</string>
+    <string name="tile_cut">Docinki</string>
+    <string name="tile_stock">Płytki wyjściowe</string>
+    <string name="tile_packs">Opakowania</string>
+    <string name="tile_purchased">Płytki do zakupu</string>
+    <string name="tile_total">Koszt całkowity</string>
+    <string name="tile_narrow_count">Wąskie docinki</string>
+    <string name="tile_review">Złożone cięcia: sprawdź</string>
+    <string name="tile_cut_list">Lista cięć</string>
+</resources>

@@ -1,0 +1,33 @@
+<resources>
+    <string name="tile_surface_w">Flächenbreite</string>
+    <string name="tile_surface_h">Flächenhöhe</string>
+    <string name="tile_floor">Boden</string>
+    <string name="tile_wall">Wand %1$d</string>
+    <string name="tile_width">Fliesenbreite</string>
+    <string name="tile_height">Fliesenhöhe</string>
+    <string name="tile_joint">Fugenbreite</string>
+    <string name="tile_kerf">Schnittbreite</string>
+    <string name="tile_narrow_limit">Grenze schmaler Zuschnitte</string>
+    <string name="tile_straight">Gerade</string>
+    <string name="tile_half">Halbverband</string>
+    <string name="tile_third">Drittelverband</string>
+    <string name="tile_angle">Winkel (Grad)</string>
+    <string name="tile_shift_x">Horizontaler Versatz</string>
+    <string name="tile_shift_y">Vertikaler Versatz</string>
+    <string name="tile_centered">Zentrierte Verlegung</string>
+    <string name="tile_per_pack">Fliesen pro Paket</string>
+    <string name="tile_reserve">Reserve (%)</string>
+    <string name="tile_price">Paketpreis</string>
+    <string name="tile_calculate">Berechnen</string>
+    <string name="tile_compare">Varianten vergleichen</string>
+    <string name="tile_best">Beste gefundene Varianten: Fliesen / schmale Zuschnitte</string>
+    <string name="tile_full">Ganze Fliesen</string>
+    <string name="tile_cut">Zuschnitte</string>
+    <string name="tile_stock">Rohfliesen</string>
+    <string name="tile_packs">Pakete</string>
+    <string name="tile_purchased">Zu kaufende Fliesen</string>
+    <string name="tile_total">Gesamtkosten</string>
+    <string name="tile_narrow_count">Schmale Zuschnitte</string>
+    <string name="tile_review">Komplexe Schnitte: Prüfung nötig</string>
+    <string name="tile_cut_list">Zuschnittliste</string>
+</resources>
