@@ -54,4 +54,10 @@ class FloorLayoutTest {
     }
     @Test(expected=IllegalArgumentException::class) fun rejectGenericClickHerringbone() { s.copy(pattern=FloorPattern.HERRINGBONE) }
     @Test fun compareRanks() { val r=FloorEngine.compare(RoomPlan.rectangle(3*m,2*m,2*m),s.copy(minEnd=300_000));assertTrue(r.size>=4);assertTrue(r.zipWithNext().all{it.first.short+it.first.narrow+it.first.staggerViolations<=it.second.short+it.second.narrow+it.second.staggerViolations}) }
+    @Test fun savedRoundTrip() {
+        val p=RoomPlan.rectangle(2*m,m,2*m)
+        val value=SavedFloor(s,FloorSavedCodec.fingerprint(p))
+        assertEquals(value,FloorSavedCodec.decode(FloorSavedCodec.encode(value)))
+        assertNotEquals(value.planHash,FloorSavedCodec.fingerprint(p.copy(wallHeight=3*m)))
+    }
 }

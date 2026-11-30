@@ -47,4 +47,22 @@ class MigrationTest {
             close()
         }
     }
+    @Test fun preservesTileCalculationsFromVersionThree() {
+        val name = "renovateit-migration-3-4"
+        helper.createDatabase(name,3).apply {
+            execSQL("INSERT INTO projects (id,name,createdAt,updatedAt) VALUES ('p','Home',1,1)")
+            execSQL("INSERT INTO rooms (id,projectId,name) VALUES ('r','p','Kitchen')")
+            execSQL("INSERT INTO tile_calculations (roomId,surface,payload) VALUES ('r',-1,'oldtile')")
+            close()
+        }
+        helper.runMigrationsAndValidate(name,4,true,ProjectDatabase.MIGRATION_3_4).apply {
+            query("SELECT payload FROM tile_calculations WHERE roomId='r'").use {
+                assertTrue(it.moveToFirst()); assertEquals("oldtile",it.getString(0))
+            }
+            execSQL("INSERT INTO room_calculations (roomId,kind,payload) VALUES ('r','flooring','test')")
+            execSQL("DELETE FROM projects WHERE id='p'")
+            query("SELECT COUNT(*) FROM room_calculations").use { assertTrue(it.moveToFirst()); assertEquals(0,it.getInt(0)) }
+            close()
+        }
+    }
 }
