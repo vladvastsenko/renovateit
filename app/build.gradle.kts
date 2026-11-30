@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":feature:painting"))
     implementation(project(":feature:shopping"))
     implementation(project(":core:backup"))
+    implementation(project(":core:ads"))
     implementation("org.locationtech.jts:jts-core:1.20.0")
     implementation(project(":core:geometry"))
     implementation(project(":core:database"))
