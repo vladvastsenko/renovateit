@@ -190,9 +190,7 @@ private enum class Screen(val title: Int) {
             if (!settings.chosen) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
-                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}) {
-                    LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}}
-                }
+                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)})
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,photoStart,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName

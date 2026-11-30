@@ -148,8 +148,12 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
 private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int){
     val d=OverviewDraw(c)
     overviewHeader(d,name,context.getString(R.string.pdf_axon),context.getString(R.string.pdf_axon_note),page)
-    // Orthographic isometric projection; positive X/Y walls cut away for an interior view.
-    fun raw(x:Double,y:Double,z:Double)=P2((x-y)*sqrt(3.0)/2,(x+y)/2-z)
+    // Orthographic view from above (60 degrees elevation), looking down into
+    // the room with the roof and the two foreground directions cut away.
+    fun raw(x:Double,y:Double,z:Double):P2 {
+        val horizontal=(x+y)/sqrt(2.0)
+        return P2((x-y)/sqrt(2.0),horizontal*sqrt(3.0)/2-z/2)
+    }
     val bounds=plan.vertices.flatMap{v->listOf(raw(v.x.toDouble(),v.y.toDouble(),0.0),raw(v.x.toDouble(),v.y.toDouble(),plan.wallHeight.toDouble()))}
     val x0=bounds.minOf{it.x};val y0=bounds.minOf{it.y};val bw=bounds.maxOf{it.x}-x0;val bh=bounds.maxOf{it.y}-y0
     val scale=minOf(574.0/bw,452.0/bh)
@@ -161,16 +165,17 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         (b.y-a.y-(b.x-a.x))*sign(signed)<=0
     }.sortedBy{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()+a.y+b.x+b.y}
     val floor=faces.getValue(FLOOR)
-    floor.shapes.forEach{d.shape(it,::floorPoint)}
-    for(o in plan.obstacles){
-        d.shape(FaceShape(listOf(o.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
-    }
+    // Render the visible interior walls behind the floor, then the open floor.
     for(i in visible){
         val face=faces.getValue(i);val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         fun wallPoint(v:P2):PointF{val t=v.x/face.width;return project(raw(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,plan.wallHeight-v.y))}
         face.shapes.forEach{d.shape(it,::wallPoint)}
         if(face.wet)d.dashedOutline(corners(face).map(::wallPoint))
         val at=wallPoint(P2(face.width/2,0.0));d.text(title(context,i),at.x,at.y-6,10f,100f,true)
+    }
+    floor.shapes.forEach{d.shape(it,::floorPoint)}
+    for(obstacle in plan.obstacles){
+        d.shape(FaceShape(listOf(obstacle.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
     }
     if(floor.wet)d.dashedOutline(plan.vertices.map{floorPoint(P2(it.x.toDouble(),it.y.toDouble()))})
     // Draw the cut-away floor perimeter and wall IDs without inventing obstacle height.
@@ -187,7 +192,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
         if(f.wet)d.text(context.getString(R.string.room_waterproof),625f,149f+j*24,8f,190f,color=0xff147da3.toInt())
     }
-    d.text(context.getString(R.string.pdf_wet_key),24f,556f,10f,780f,color=0xff147da3.toInt())
+    if(faces.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,556f,10f,780f,color=0xff147da3.toInt())
 }
 private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem){
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
@@ -215,7 +220,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
         drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units)
         drawFlat(d,context,f.getValue(CEILING),RectF(432f,82f,818f,548f),units)
-        d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
+        if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
     }
     // Ordered wall elevations, four per page, never omit walls of L/U-shaped rooms.
     for(group in plan.vertices.indices.toList().chunked(4)){
@@ -225,7 +230,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
                 val x=24f+(j%2)*408f;val y=83f+(j/2)*234f
                 drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units)
             }
-            d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
+            if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
         }
     }
 }

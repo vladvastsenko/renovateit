@@ -61,21 +61,9 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 (if(r.belowHalf>0)listOf(label(R.string.tile_half_warning)+": "+r.belowHalf)else emptyList())+
                 (s.grout?.let(GroutCatalogue::labels)?:emptyList())+(s.wet?.let{listOf(WetCatalogue.family(it.brand).name)}?:emptyList())
             page{renderTilePage(it,r,title,rows,units,w,h)}
-            renderCutSheets(doc,r,title+" · "+label(R.string.tile_cut_list),label(R.string.tile_stock),label(R.string.tile_review),units,w,h)
         }
         for(entry in room.calculations){
             when(entry.kind){
-                "waterproofing"->{
-                    val title=name+" · "+label(R.string.room_waterproof)
-                    val s=decode(title){WaterproofCodec.decode(entry.payload)}?:continue
-                    if(s.hash!=hash){warning(title,true);continue}
-                    val needs=decode(title){WaterproofEngine.calculate(plan,s)}?:continue
-                    textPages(title,listOf(s.brand+" · "+WetCatalogue.family(s.brand).name,
-                        s.surfaces.joinToString(", "){surface(it)},label(R.string.floor_area)+" / "+label(R.string.wall_area)+": "+area(WaterproofEngine.area(plan,s.surfaces).toDouble()),
-                        label(R.string.wet_audit_film)+": "+WetAudit.membraneThicknessMm(s.brand)+" mm",label(R.string.tile_reserve)+": "+n(s.reserve)+"%",
-                        label(R.string.room_wet_note))+
-                        needs.filter{it.count>0}.flatMap{listOf(it.name,n(it.required)+" "+wetUnit(it.product.unit)+" · "+it.count+" × "+n(it.pack)+" "+wetUnit(it.product.unit)+" · "+label(R.string.tile_total)+": "+n(it.cost))})
-                }
                 "flooring"->{
                     val title=name+" · "+label(R.string.flooring)
                     val s=decode(title){FloorSavedCodec.decode(entry.payload)}?:continue
@@ -88,12 +76,6 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                         label(R.string.floor_stock)+": "+r.stock,label(R.string.tile_packs)+": "+r.packs,label(R.string.floor_underlay)+": "+area(r.underlayM2),
                         label(R.string.tile_total)+": "+n(r.total),label(R.string.tile_review)+": "+r.review)
                     page{drawFloorPage(it,r,heading,rows,w,h)}
-                    textPages(heading+" · "+label(R.string.tile_cut_list),listOf(unit,label(R.string.floor_cut_note))+r.cuts.map{c->
-                        val piece=r.pieces[c.pieceId-1];label(R.string.floor_row)+" "+piece.row+" · #"+piece.id+" → #"+c.stock+" · "+dim(c.length)+" × "+dim(piece.width)+" @ "+dim(c.from)+", "+dim(c.across)+" · "+(if(c.startLock)"L" else "-")+"/"+(if(c.endLock)"R" else "-")+(if(!piece.rectangular)" *" else "")
-                    })
-                    if(r.skirtingCuts.isNotEmpty())textPages(heading+" · "+label(R.string.floor_skirting),listOf(unit)+r.skirtingCuts.map{c->
-                        wall(c.wall)+" @ "+dim(c.offset)+" · "+dim(c.length)+" → #"+c.stock+" @ "+dim(c.from)
-                    })
                 }
                 "wallpaper"->{
                     val title=name+" · "+label(R.string.wallpaper)
@@ -107,12 +89,6 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                     val wallLabel=wall(0).substringBeforeLast('1').trim()
                     val legend=label(R.string.paper_legend)+" · "+label(R.string.paper_phase_marks)
                     for(v in r.walls)page{drawPaperPage(it,r,v,title,wallLabel,rows,legend,w,h)}
-                    textPages(title+" · "+label(R.string.tile_cut_list),listOf(unit)+r.rolls.flatMap{roll->
-                        listOf(label(R.string.paper_roll)+" #"+roll.id+" · "+label(R.string.paper_remaining)+": "+dim(roll.remaining))+
-                        roll.cuts.map{c->val p=r.pieces[c.piece-1]
-                            "#"+p.id+" · "+wall(p.wall)+" / "+label(R.string.paper_strip)+" "+p.strip+" · "+dim(c.start)+"–"+dim(c.end)+" ("+dim(c.end-c.start)+") · "+label(R.string.paper_across)+" "+dim(p.sourceAcross)+"+"+dim(p.visibleWidth)+" · "+label(R.string.paper_phase)+" "+dim(c.phase)+" · "+label(R.string.paper_skip)+" "+dim(c.skipped)+(if(p.reversed)" ↓" else " ↑")
-                        }
-                    })
                 }
                 "painting"->{
                     val title=name+" · "+label(R.string.paint)

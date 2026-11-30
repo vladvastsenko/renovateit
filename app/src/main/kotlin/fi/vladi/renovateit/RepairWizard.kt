@@ -34,7 +34,7 @@ import kotlin.math.roundToLong
 private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit,language:@Composable ()->Unit){
+@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit){
     Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
         Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
@@ -42,8 +42,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         OutlinedButton(onClick={start(false)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
-        Spacer(Modifier.weight(1f))
-        language()
     }
 }
 @Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
@@ -117,15 +115,16 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var plan by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(false)}
     var failed by remember(roomId){mutableStateOf(false)}
-    var selected by rememberSaveable(roomId){mutableIntStateOf(-1)}
+    var selected by rememberSaveable(roomId){mutableIntStateOf(-4)}
     var roomKind by remember(roomId){mutableStateOf(RoomKind.OTHER)}
-    var waterproofOpen by rememberSaveable(roomId){mutableStateOf(false)}
-    var wetBusy by remember{mutableStateOf(false)}
+    var typeBusy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
     LaunchedEffect(roomId){try{
         plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId);roomKind=repo.roomKind(roomId)
+        if(selected==-4)selected=if(roomKind==RoomKind.BATHROOM)-3 else -1
         if(selected>=0 && selected !in (plan?.vertices?.indices?:IntRange.EMPTY))selected=-1
+        if(selected==-3&&roomKind!=RoomKind.BATHROOM)selected=-1
         loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
     val p=plan
@@ -134,35 +133,14 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         Text(name,style=MaterialTheme.typography.titleLarge)
         if(!loaded)CircularProgressIndicator()
         if(failed)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-        if(loaded)RoomKindDropdown(roomKind,!wetBusy){kind,_->scope.launch{try{repo.setRoomKind(roomId,kind);roomKind=kind}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}}
+        if(loaded)RoomKindDropdown(roomKind,!typeBusy){kind,_->
+            typeBusy=true
+            scope.launch{try{repo.setRoomKind(roomId,kind);roomKind=kind
+                if(kind==RoomKind.BATHROOM)selected=-3 else if(selected==-3)selected=-1
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{typeBusy=false}}
+        }
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
         if(p!=null){
-            val savedWet=recorded.firstOrNull{it.kind=="waterproofing"}
-            if(roomKind==RoomKind.BATHROOM||savedWet!=null){
-                val legacyWet=recorded.any{it.kind=="tiles"&&runCatching{TileSavedCodec.decode(it.payload).wet!=null}.getOrDefault(true)}
-                val wet=remember(savedWet){savedWet?.let{runCatching{fi.vladi.renovateit.tiles.WaterproofCodec.decode(it.payload)}.getOrNull()}}
-                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                    Checkbox(checked=savedWet!=null||waterproofOpen,onCheckedChange={checked->
-                        if(checked)waterproofOpen=true
-                        else if(savedWet==null)waterproofOpen=false
-                        else if(!wetBusy){wetBusy=true;scope.launch{try{repo.archiveCalculation(roomId,"waterproofing",-1);recorded=repo.currentCalculations(roomId)}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{wetBusy=false}}}
-                    },enabled=!wetBusy&&(!legacyWet||savedWet!=null))
-                    Text(stringResource(R.string.room_waterproof))
-                }
-                if(savedWet==null) Button(enabled=!wetBusy&&!legacyWet,onClick={waterproofOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.room_wet_brand))}
-                if(legacyWet)Text(stringResource(R.string.room_wet_conflict),color=MaterialTheme.colorScheme.error)
-                if(savedWet!=null){
-                    wet?.let{Text(it.brand+" · "+fi.vladi.renovateit.tiles.WetCatalogue.family(it.brand).name)}
-                    if(wet?.hash!=TileSavedCodec.fingerprint(p))Text(stringResource(R.string.shop_stale),color=MaterialTheme.colorScheme.error)
-                    OutlinedButton(enabled=!wetBusy&&!legacyWet,onClick={waterproofOpen=true}){Text(stringResource(R.string.edit_plan))}
-                }
-                if(waterproofOpen&&!legacyWet)WaterproofDialog(p,wet,{waterproofOpen=false}){value->
-                    wetBusy=true;scope.launch{try{
-                        repo.saveRoomCalculation(roomId,"waterproofing",fi.vladi.renovateit.tiles.WaterproofCodec.encode(value))
-                        recorded=repo.currentCalculations(roomId);waterproofOpen=false
-                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{wetBusy=false}}
-                }
-            }
             Text(stringResource(R.string.repair_choose_surface))
             PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){selected=it}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -180,6 +158,10 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 Button(onClick={onFinish("tiles",-1,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 for((id,label) in listOf("PARQUET" to R.string.floor_parquet,"LAMINATE" to R.string.floor_laminate,"VINYL" to R.string.floor_vinyl))
                     OutlinedButton(onClick={onFinish("flooring",-1,id)},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
+            }else if(roomKind==RoomKind.BATHROOM&&(selected>=0||selected==-3)){
+                Button(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                OutlinedButton(onClick={onFinish("painting",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                OutlinedButton(onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
             }else{
                 Button(onClick={onFinish("painting",if(selected==-2)-1 else selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
                 if(selected>=0||selected==-3){
