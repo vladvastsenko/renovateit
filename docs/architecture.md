@@ -1,6 +1,6 @@
 # Foundation architecture
 
-The app module owns navigation and Compose UI. Core math is JVM-only and has no Android dependency. Database and settings are independent Android libraries. Future geometry, optimization, export and calculator feature modules must remain separately testable and consume immutable calculation results. Room has no destructive migration fallback. Schema 1 must be committed after first successful KSP compilation; subsequent schema changes require explicit migration tests. Project ids are UUIDs.
+The app module owns navigation and Compose UI. Core math is JVM-only and has no Android dependency. Database and settings are independent Android libraries. Future geometry, optimization, export and calculator feature modules must remain separately testable and consume immutable calculation results. Room has no destructive migration fallback. Room schemas 1 and 2 are captured from successful KSP runs and committed. Migration 1→2 is explicit and non-destructive; instrumentation test source is present. Android runtime tests require an emulator/device and are not executed in compile-only CI. Project ids are UUIDs.
 
 Canonical length: integer micrometres. Area uses BigInteger/BigDecimal. Procurement uses decimal ceiling at package boundaries. Paint helper rounds up to microlitres for display/initial estimates; later packaging logic must use exact rational demand for boundary cases.
 

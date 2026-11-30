@@ -27,6 +27,8 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Compile and unit test
         run: gradle --no-daemon :core:math:test :core:geometry:test :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
+      - name: Check committed Room schemas
+        run: git diff --exit-code -- core/database/schemas && test -z "$(git status --porcelain -- core/database/schemas)"
       - name: Lint
         run: gradle --no-daemon :app:lintDebug
       - name: Upload verification reports and Room schema
