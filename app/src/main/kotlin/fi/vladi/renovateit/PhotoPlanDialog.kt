@@ -13,6 +13,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.content.FileProvider
+import java.io.File
+import android.net.Uri
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -51,13 +55,16 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
     var outline by remember{mutableStateOf<List<ImagePoint>>(emptyList())}
     var mode by remember{mutableStateOf(0)}
     var length by remember{mutableStateOf("")}
+    var depth by remember{mutableStateOf("")}
+    var perspective by remember{mutableStateOf(false)}
+    val requiredPoints=if(perspective)4 else 2
+    var pendingFile by rememberSaveable{mutableStateOf<String?>(null)}
     var height by remember{mutableStateOf(if(units==UnitSystem.METRIC)"2500" else "98.4252")}
     var failed by remember{mutableStateOf(false)}
     var loading by remember{mutableStateOf(false)}
     fun replace(b:Bitmap){bitmap=b;reference=emptyList();outline=emptyList();mode=0;failed=false}
-    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){b->if(b!=null)replace(b)}
-    val gallery=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
-        if(uri!=null){
+    fun load(uri:Uri,cleanup:File?=null){
+        run {
             loading=true;failed=false
             scope.launch{
                 try{
@@ -81,19 +88,36 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
                         }
                     }
                     replace(b)
-                }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{loading=false}
+                }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{loading=false;cleanup?.delete()}
             }
         }
+    }
+    val gallery=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->if(uri!=null)load(uri)}
+    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->
+        val file=pendingFile?.let(::File);pendingFile=null
+        if(file!=null){if(ok)load(FileProvider.getUriForFile(context,context.packageName+".photo",file),file)else file.delete()}
+    }
+    fun capture(){
+        var file:File?=null
+        try{
+            val dir=File(context.cacheDir,"photo-plans").apply{mkdirs()}
+            val target=File.createTempFile("capture-",".jpg",dir);file=target;pendingFile=target.absolutePath
+            camera.launch(FileProvider.getUriForFile(context,context.packageName+".photo",target))
+        }catch(_:Exception){file?.delete();pendingFile=null;failed=true}
     }
     fun physical(s:String)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(if(units==UnitSystem.METRIC)1000L else 25400L)).setScale(0,RoundingMode.HALF_UP).longValueExact()
     val b=bitmap
     val measure=if(units==UnitSystem.METRIC)"mm" else "in"
     AlertDialog(onDismissRequest={if(!loading)close()},title={Text(stringResource(R.string.photo_plan))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            Text(stringResource(R.string.photo_flat_note))
+            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                FilterChip(selected=!perspective,onClick={perspective=false;reference=emptyList();mode=0},label={Text(stringResource(R.string.photo_flat_mode))})
+                FilterChip(selected=perspective,onClick={perspective=true;reference=emptyList();mode=0},label={Text(stringResource(R.string.photo_perspective_mode))})
+            }
+            Text(stringResource(if(perspective)R.string.photo_perspective_note else R.string.photo_flat_note))
             if(replacing)Text(stringResource(R.string.photo_replace_note),color=MaterialTheme.colorScheme.error)
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                TextButton(enabled=!loading,onClick={try{camera.launch(null)}catch(_:Exception){failed=true}}){Text(stringResource(R.string.photo_capture))}
+                TextButton(enabled=!loading,onClick={try{capture()}catch(_:Exception){failed=true}}){Text(stringResource(R.string.photo_capture))}
                 TextButton(enabled=!loading,onClick={try{gallery.launch("image/*")}catch(_:Exception){failed=true}}){Text(stringResource(R.string.photo_gallery))}
             }
             if(loading)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -103,12 +127,12 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
                     FilterChip(selected=mode==0,onClick={mode=0},label={Text(stringResource(R.string.photo_reference))})
                     FilterChip(selected=mode==1,onClick={mode=1},label={Text(stringResource(R.string.photo_outline))})
                 }
-                Text(stringResource(if(mode==0)R.string.photo_reference_note else R.string.photo_outline_note))
+                Text(stringResource(if(mode==0){if(perspective)R.string.photo_rectangle_note else R.string.photo_reference_note}else R.string.photo_outline_note))
                 val image=remember(b){b.asImageBitmap()}
-                Canvas(Modifier.fillMaxWidth().height(220.dp).pointerInput(b,mode){
+                Canvas(Modifier.fillMaxWidth().height(220.dp).pointerInput(b,mode,perspective){
                     detectTapGestures{tap->
                         fit(size.width.toFloat(),size.height.toFloat(),b).toPoint(tap)?.let{p->
-                            if(mode==0){reference=if(reference.size==2)listOf(p) else reference+p}
+                            if(mode==0){reference=if(reference.size==requiredPoints)listOf(p) else reference+p}
                             else if(outline.size<128)outline=outline+p
                             failed=false
                         }
@@ -116,7 +140,8 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
                 }){
                     val f=fit(size.width,size.height,b)
                     drawImage(image,dstOffset=IntOffset(f.x.roundToInt(),f.y.roundToInt()),dstSize=IntSize(f.w.roundToInt().coerceAtLeast(1),f.h.roundToInt().coerceAtLeast(1)))
-                    if(reference.size==2)drawLine(Color.Yellow,f.toOffset(reference[0]),f.toOffset(reference[1]),4.dp.toPx())
+                    reference.zipWithNext().forEach{(a,z)->drawLine(Color.Yellow,f.toOffset(a),f.toOffset(z),3.dp.toPx())}
+                    if(perspective&&reference.size==4)drawLine(Color.Yellow,f.toOffset(reference.last()),f.toOffset(reference.first()),3.dp.toPx())
                     reference.forEach{drawCircle(Color.Yellow,5.dp.toPx(),f.toOffset(it))}
                     outline.zipWithNext().forEach{(a,z)->drawLine(Color.Cyan,f.toOffset(a),f.toOffset(z),3.dp.toPx())}
                     if(outline.size>=3)drawLine(Color.Cyan,f.toOffset(outline.last()),f.toOffset(outline.first()),2.dp.toPx())
@@ -127,10 +152,11 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
                     TextButton(onClick={if(mode==0)reference=emptyList()else outline=emptyList()}){Text(stringResource(R.string.photo_clear))}
                 }
                 OutlinedTextField(length,{length=it},label={Text(stringResource(R.string.photo_known_length)+" ("+measure+")")},singleLine=true)
+                if(perspective)OutlinedTextField(depth,{depth=it},label={Text(stringResource(R.string.photo_known_depth)+" ("+measure+")")},singleLine=true)
                 OutlinedTextField(height,{height=it},label={Text(stringResource(R.string.wall_height)+" ("+measure+")")},singleLine=true)
             }
         }
-    },confirmButton={TextButton(enabled=!loading&&b!=null&&reference.size==2&&outline.size>=3,onClick={
-        try{val image=requireNotNull(b);val model=PhotoPlanGeometry.trace(outline,reference[0],reference[1],physical(length),physical(height),image.width.toDouble()/image.height);accept(model)}catch(_:Exception){failed=true}
+    },confirmButton={TextButton(enabled=!loading&&b!=null&&reference.size==requiredPoints&&outline.size>=3,onClick={
+        try{val image=requireNotNull(b);val model=if(perspective)PhotoPlanGeometry.perspective(outline,reference,physical(length),physical(depth),physical(height))else PhotoPlanGeometry.trace(outline,reference[0],reference[1],physical(length),physical(height),image.width.toDouble()/image.height);accept(model)}catch(_:Exception){failed=true}
     }){Text(stringResource(R.string.edit_plan))}},dismissButton={TextButton(enabled=!loading,onClick=close){Text(stringResource(R.string.cancel))}})
 }

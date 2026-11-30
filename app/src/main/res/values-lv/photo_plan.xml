@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Atzīmējiet stūrus secīgi. Kontūra aizveras automātiski.</string>
     <string name="photo_clear">Notīrīt</string>
     <string name="photo_known_length">Zināms attālums</string>
+    <string name="photo_flat_mode">Plakans plāns</string>
+    <string name="photo_perspective_mode">Perspektīva</string>
+    <string name="photo_perspective_note">Atzīmējiet zināmu izmēru taisnstūri grīdas plaknē, piemēram, flīzi. Apvelciet tikai redzamās malas. Pārbaudiet izmērus manuāli.</string>
+    <string name="photo_rectangle_note">Atzīmējiet četrus stūrus secīgi: pirmā mala ir platums, nākamā dziļums.</string>
+    <string name="photo_known_depth">Zināms dziļums</string>
 </resources>

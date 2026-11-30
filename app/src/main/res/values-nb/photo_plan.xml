@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Merk hjørnene i rekkefølge. Omrisset lukkes automatisk.</string>
     <string name="photo_clear">Tøm</string>
     <string name="photo_known_length">Kjent avstand</string>
+    <string name="photo_flat_mode">Plantegning</string>
+    <string name="photo_perspective_mode">Perspektiv</string>
+    <string name="photo_perspective_note">Merk et rektangel med kjente mål i gulvplanet, for eksempel en flis. Tegn bare synlige gulvkanter. Kontroller målene manuelt.</string>
+    <string name="photo_rectangle_note">Merk fire hjørner i rekkefølge: første side er bredde, neste dybde.</string>
+    <string name="photo_known_depth">Kjent dybde</string>
 </resources>

@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Pažymėkite kampus eilės tvarka. Kontūras užsidaro automatiškai.</string>
     <string name="photo_clear">Išvalyti</string>
     <string name="photo_known_length">Žinomas atstumas</string>
+    <string name="photo_flat_mode">Plokščias planas</string>
+    <string name="photo_perspective_mode">Perspektyva</string>
+    <string name="photo_perspective_note">Pažymėkite žinomų matmenų stačiakampį grindų plokštumoje, pvz., plytelę. Apveskite tik matomus kraštus. Patikrinkite matmenis rankiniu būdu.</string>
+    <string name="photo_rectangle_note">Pažymėkite keturis kampus eilės tvarka: pirma kraštinė yra plotis, kita gylis.</string>
+    <string name="photo_known_depth">Žinomas gylis</string>
 </resources>

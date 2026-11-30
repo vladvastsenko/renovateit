@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Отметьте углы по порядку. Контур замкнётся автоматически.</string>
     <string name="photo_clear">Очистить</string>
     <string name="photo_known_length">Известный размер</string>
+    <string name="photo_flat_mode">Плоский план</string>
+    <string name="photo_perspective_mode">Перспектива</string>
+    <string name="photo_perspective_note">Отметьте прямоугольник известного размера в плоскости пола, например плитку. Обведите только видимые края пола. Проверьте размеры вручную.</string>
+    <string name="photo_rectangle_note">Отметьте четыре угла прямоугольника по порядку: первая сторона — ширина, вторая — глубина.</string>
+    <string name="photo_known_depth">Известная глубина</string>
 </resources>

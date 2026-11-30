@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Markieren Sie die Ecken der Reihe nach. Der Umriss schließt sich automatisch.</string>
     <string name="photo_clear">Löschen</string>
     <string name="photo_known_length">Bekannte Strecke</string>
+    <string name="photo_flat_mode">Ebener Plan</string>
+    <string name="photo_perspective_mode">Perspektive</string>
+    <string name="photo_perspective_note">Markieren Sie ein Rechteck mit bekannten Maßen in der Bodenebene, etwa eine Fliese. Zeichnen Sie nur sichtbare Bodenkanten nach. Prüfen Sie die Maße manuell.</string>
+    <string name="photo_rectangle_note">Markieren Sie vier Ecken der Reihe nach: erste Seite Breite, nächste Tiefe.</string>
+    <string name="photo_known_depth">Bekannte Tiefe</string>
 </resources>

@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Marca las esquinas en orden. El contorno se cierra automáticamente.</string>
     <string name="photo_clear">Borrar</string>
     <string name="photo_known_length">Distancia conocida</string>
+    <string name="photo_flat_mode">Plano</string>
+    <string name="photo_perspective_mode">Perspectiva</string>
+    <string name="photo_perspective_note">Marca un rectángulo de medidas conocidas en el plano del suelo, por ejemplo una baldosa. Traza solo bordes visibles. Comprueba las medidas manualmente.</string>
+    <string name="photo_rectangle_note">Marca cuatro esquinas en orden: primer lado ancho, siguiente profundidad.</string>
+    <string name="photo_known_depth">Profundidad conocida</string>
 </resources>

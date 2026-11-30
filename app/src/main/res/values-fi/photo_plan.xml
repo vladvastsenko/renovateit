@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Merkitse kulmat järjestyksessä. Ääriviiva sulkeutuu automaattisesti.</string>
     <string name="photo_clear">Tyhjennä</string>
     <string name="photo_known_length">Tunnettu mitta</string>
+    <string name="photo_flat_mode">Tasokuva</string>
+    <string name="photo_perspective_mode">Perspektiivi</string>
+    <string name="photo_perspective_note">Merkitse lattian tasossa oleva tunnetun kokoinen suorakulmio, esimerkiksi laatta. Piirrä vain näkyvät lattian reunat. Tarkista mitat käsin.</string>
+    <string name="photo_rectangle_note">Merkitse suorakulmion neljä kulmaa järjestyksessä: ensimmäinen sivu on leveys, seuraava syvyys.</string>
+    <string name="photo_known_depth">Tunnettu syvyys</string>
 </resources>

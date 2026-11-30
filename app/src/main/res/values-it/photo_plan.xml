@@ -10,4 +10,9 @@
     <string name="photo_outline_note">Segna gli angoli in ordine. Il contorno si chiude automaticamente.</string>
     <string name="photo_clear">Cancella</string>
     <string name="photo_known_length">Distanza nota</string>
+    <string name="photo_flat_mode">Pianta piana</string>
+    <string name="photo_perspective_mode">Prospettiva</string>
+    <string name="photo_perspective_note">Segna un rettangolo di dimensioni note sul piano del pavimento, ad esempio una piastrella. Traccia solo i bordi visibili. Verifica le misure manualmente.</string>
+    <string name="photo_rectangle_note">Segna quattro angoli in ordine: primo lato larghezza, successivo profondità.</string>
+    <string name="photo_known_depth">Profondità nota</string>
 </resources>
