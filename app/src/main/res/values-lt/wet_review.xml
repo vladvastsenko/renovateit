@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Patalpoje skirtingos izoliavimo sistemos. Naudokite vieną arba pašalinkite kitus aktyvius skaičiavimus.</string>
+<string name="wet_grout_depth">Siūlės gylis</string>
+<string name="wet_grout_factor">Patvirtintas gamintojo koeficientas</string>
+<string name="wet_grout_formula">Apskaičiuoti sąnaudas pagal matmenis</string>
+<string name="wet_add_variant">Pridėti kitą dydį</string>
+</resources>

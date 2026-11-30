@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Sistemi diversi nella stanza. Usare un sistema o rimuovere gli altri calcoli attivi prima del cambio.</string>
+<string name="wet_grout_depth">Profondità fuga</string>
+<string name="wet_grout_factor">Fattore confermato dal produttore</string>
+<string name="wet_grout_formula">Stimare consumo dalle misure</string>
+<string name="wet_add_variant">Aggiungi altra misura</string>
+</resources>

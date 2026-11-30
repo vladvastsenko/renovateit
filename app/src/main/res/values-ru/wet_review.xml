@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">В помещении разные системы гидроизоляции. Используйте одну систему или удалите остальные активные расчёты перед сменой.</string>
+<string name="wet_grout_depth">Глубина затирки</string>
+<string name="wet_grout_factor">Подтверждённый коэффициент производителя</string>
+<string name="wet_grout_formula">Рассчитать расход по размерам плитки</string>
+<string name="wet_add_variant">Добавить другой размер</string>
+</resources>

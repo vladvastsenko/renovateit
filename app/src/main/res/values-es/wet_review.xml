@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Distintos sistemas en la habitación. Usa uno o elimina los otros cálculos activos antes de cambiar.</string>
+<string name="wet_grout_depth">Profundidad de junta</string>
+<string name="wet_grout_factor">Factor confirmado del fabricante</string>
+<string name="wet_grout_formula">Estimar consumo según dimensiones</string>
+<string name="wet_add_variant">Añadir otro tamaño</string>
+</resources>

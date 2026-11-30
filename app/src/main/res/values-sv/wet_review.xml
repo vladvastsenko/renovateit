@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Olika tätskiktssystem i rummet. Använd ett system eller ta bort andra aktiva kalkyler före byte.</string>
+<string name="wet_grout_depth">Fogdjup</string>
+<string name="wet_grout_factor">Bekräftad tillverkarfaktor</string>
+<string name="wet_grout_formula">Beräkna fogåtgång från plattmått</string>
+<string name="wet_add_variant">Lägg till annan storlek</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Telpā dažādas hidroizolācijas sistēmas. Izmantojiet vienu vai noņemiet citus aktīvos aprēķinus pirms maiņas.</string>
+<string name="wet_grout_depth">Šuves dziļums</string>
+<string name="wet_grout_factor">Apstiprināts ražotāja koeficients</string>
+<string name="wet_grout_formula">Aprēķināt patēriņu pēc flīžu izmēriem</string>
+<string name="wet_add_variant">Pievienot citu izmēru</string>
+</resources>

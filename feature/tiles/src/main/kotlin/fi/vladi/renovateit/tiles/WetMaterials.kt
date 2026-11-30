@@ -18,7 +18,7 @@ private fun tape(name:String,vararg packs:String)=WetProduct(WetRole.TAPE,name,W
 object WetCatalogue {
     val families=listOf(
         WetFamily("Kiilto","KeraPro","https://www.kiilto.fi/rakentaminen/ratkaisut/vedeneristys/kiilto-kerapro-vedeneristysjarjestelma/",listOf(
-            area(WetRole.PRIMER,"Kiilto Pro Keraprimer",WetUnit.L),
+            area(WetRole.PRIMER,"Kiilto Pro Keraprimer",WetUnit.L,packs=sizes("1","3","10")),
             area(WetRole.MEMBRANE,"Kiilto KeraPro",WetUnit.L,"0.75",sizes("5","15"),true),
             tape("Kiilto Nurkkavahvikenauha"),piece(WetRole.PIPE,"Kiilto Läpivientivahvike",true),
             piece(WetRole.DRAIN,"Kiilto Easy Kaivolaippa",true),
@@ -42,7 +42,7 @@ object WetCatalogue {
             area(WetRole.MEMBRANE,"SCHÖNOX HA",WetUnit.KG,"1.1",sizes("7","16","22"),true),
             tape("WetStop KL","15","30"),piece(WetRole.PIPE,"WetStop putkiläpivienti",true),
             piece(WetRole.DRAIN,"WetStop MG",true),piece(WetRole.INNER,"WetStop PC"),piece(WetRole.OUTER,"WetStop PC-E"),
-            area(WetRole.ADHESIVE,"SCHÖNOX Q9 W",WetUnit.KG))),
+            area(WetRole.ADHESIVE,"SCHÖNOX Q9 W",WetUnit.KG,"2.5",sizes("15")))),
         WetFamily("Weber","weberSafe WP+","https://www.fi.weber/files/fi/2025-03/8-70-weberSafe-Vedeneristysjarjestelma-Tyoohje-FI.pdf",listOf(
             area(WetRole.PRIMER,"weber MD 16",WetUnit.L),
             area(WetRole.MEMBRANE,"weber WP+",WetUnit.L,"0.8",sizes("5","15"),true),
@@ -73,14 +73,19 @@ data class WetPlan(val brand:String,val grout:GroutChoice,val lines:List<WetLine
         bounded(siliconeWidth,"100");bounded(siliconeDepth,"100")
         require(siliconeWidth.signum()>0 && siliconeDepth.signum()>0)
         val products=WetCatalogue.products(brand,grout)
-        require(lines.map{it.role}.toSet()==products.map{it.role}.toSet() && lines.size==products.size)
+        require(lines.map{it.role}.toSet()==products.map{it.role}.toSet() && lines.size in products.size..20)
         for(p in products){
-            val l=lines.single{it.role==p.role}
+            val group=lines.filter{it.role==p.role}
+            require(group.size==1 || p.role in setOf(WetRole.PIPE,WetRole.DRAIN))
+            val variants=group.filter{it.value.signum()>0}.map{it.variant.trim().lowercase(java.util.Locale.ROOT)}
+            require(variants.distinct().size==variants.size)
+            for(l in group){
             require(!p.areaRate || l.value.signum()>0)
             require(p.minimumRate==null || l.value>=p.minimumRate)
             require(p.sizes.isEmpty() || p.sizes.any{it.compareTo(l.pack)==0})
             if(p.unit==WetUnit.PIECE)require(l.value.stripTrailingZeros().scale()<=0 && l.pack.stripTrailingZeros().scale()<=0)
             if(p.variantRequired && l.value.signum()>0)require(l.variant.isNotBlank())
+            }
         }
         if(brand=="ARDEX")require(lines.single{it.role==WetRole.MEMBRANE}.value.compareTo(lines.single{it.role==WetRole.MEMBRANE_B}.value)==0)
     }
@@ -94,18 +99,26 @@ object WetEngine {
         require(squareMicrometres.isFinite() && squareMicrometres>=0)
         return BigDecimal.valueOf(squareMicrometres).movePointLeft(12).setScale(9,RoundingMode.HALF_UP)
     }
+    fun groutRate(widthUm:Long,heightUm:Long,jointUm:Long,depthMm:BigDecimal,factor:BigDecimal):BigDecimal {
+        require(widthUm>0 && heightUm>0 && jointUm>0 && jointUm<=minOf(widthUm,heightUm))
+        bounded(depthMm,"100");bounded(factor,"10");require(depthMm.signum()>0 && factor.signum()>0)
+        // Manufacturer-style theoretical grid estimate (not a measured cut-list volume).
+        val w=BigDecimal.valueOf(widthUm,3);val h=BigDecimal.valueOf(heightUm,3);val j=BigDecimal.valueOf(jointUm,3)
+        return (w+h).multiply(j).multiply(depthMm).multiply(factor).divide(w*h,6,RoundingMode.CEILING)
+    }
     fun validateSurface(plan:WetPlan,floor:Boolean?) {
         if(plan.brand=="Weber" && floor!=null)require(if(floor)plan.grout.brand=="Weber rapid grout" else plan.grout.brand=="Weber")
-        if(floor==false)require(plan.lines.single{it.role==WetRole.DRAIN}.value.signum()==0)
+        if(floor==false)require(plan.lines.filter{it.role==WetRole.DRAIN}.all{it.value.signum()==0})
     }
     fun calculate(plan:WetPlan,areaM2:BigDecimal,reserve:BigDecimal):List<WetNeed>{
         bounded(areaM2,"1000000000");bounded(reserve,"1000")
         val factor=BigDecimal.ONE+reserve.movePointLeft(2)
-        return WetCatalogue.products(plan.brand,plan.grout).map{p->
-            val l=plan.lines.single{it.role==p.role}
+        val products=WetCatalogue.products(plan.brand,plan.grout).associateBy{it.role}
+        return plan.lines.map{l->
+            val p=products.getValue(l.role)
             val quantity=when{
                 p.areaRate->areaM2*l.value
-                p.role==WetRole.SILICONE->l.value*plan.siliconeWidth*plan.siliconeDepth/BigDecimal("1000")
+                p.role==WetRole.SILICONE->(l.value*plan.siliconeWidth*plan.siliconeDepth).movePointLeft(3)
                 else->l.value
             }
             // Discrete fittings counted explicitly; reserve for bulk consumables only.
@@ -120,7 +133,7 @@ object WetCodec {
         v.lines.map{listOf(it.role.name,it.value.toPlainString(),it.pack.toPlainString(),it.price.toPlainString(),it.variant).joinToString(";")}).joinToString("|")
     fun decode(raw:String):WetPlan{
         require(raw.length<=3000)
-        val a=raw.split('|');require(a.size in 15..16)
+        val a=raw.split('|');require(a.size in 15..25)
         val lines=a.drop(5).map{v->val t=v.split(';');require(t.size==5);WetLine(WetRole.valueOf(t[0]),d(t[1]),d(t[2]),d(t[3]),t[4])}
         return WetPlan(a[0],GroutCatalogue.choice(a[1],a[2]),lines,d(a[3]),d(a[4]))
     }

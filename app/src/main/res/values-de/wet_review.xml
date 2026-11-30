@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Unterschiedliche Abdichtungssysteme im Raum. Ein System nutzen oder andere aktive Berechnungen vor Wechsel entfernen.</string>
+<string name="wet_grout_depth">Fugentiefe</string>
+<string name="wet_grout_factor">Bestätigter Herstellerfaktor</string>
+<string name="wet_grout_formula">Fugenverbrauch aus Fliesenmaßen schätzen</string>
+<string name="wet_add_variant">Weitere Größe hinzufügen</string>
+</resources>

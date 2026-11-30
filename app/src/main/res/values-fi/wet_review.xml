@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Huoneessa eri vedeneristysjärjestelmiä. Käytä yhtä järjestelmää tai poista muut aktiiviset laskelmat ennen vaihtoa.</string>
+<string name="wet_grout_depth">Sauman syvyys</string>
+<string name="wet_grout_factor">Vahvistettu valmistajan kerroin</string>
+<string name="wet_grout_formula">Arvioi menekki laattamitoista</string>
+<string name="wet_add_variant">Lisää toinen koko</string>
+</resources>

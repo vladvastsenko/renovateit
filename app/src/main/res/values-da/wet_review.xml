@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Forskellige membransystemer i rummet. Brug ét system eller fjern øvrige aktive beregninger før skift.</string>
+<string name="wet_grout_depth">Fugedybde</string>
+<string name="wet_grout_factor">Bekræftet producentfaktor</string>
+<string name="wet_grout_formula">Beregn forbrug ud fra flisemål</string>
+<string name="wet_add_variant">Tilføj anden størrelse</string>
+</resources>

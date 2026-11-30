@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Ruumis erinevad hüdroisolatsioonisüsteemid. Kasuta üht süsteemi või eemalda muud aktiivsed arvutused.</string>
+<string name="wet_grout_depth">Vuugi sügavus</string>
+<string name="wet_grout_factor">Kinnitatud tootja tegur</string>
+<string name="wet_grout_formula">Arvuta kulu plaadi mõõtudest</string>
+<string name="wet_add_variant">Lisa teine suurus</string>
+</resources>

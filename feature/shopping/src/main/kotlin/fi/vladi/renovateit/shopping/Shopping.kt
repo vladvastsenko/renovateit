@@ -11,7 +11,7 @@ import java.security.MessageDigest
 
 enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA, WET_COMPONENT }
 enum class Measure { PIECE, M2, KG, L, M }
-enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP }
+enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP, WET_MIX }
 data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
     val id get()="$roomId/$kind/$surface"
 }
@@ -54,6 +54,7 @@ object DemandEngine {
         for(room in rooms){
             if(room.calculations.isEmpty())warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
+            val wetBrands=mutableSetOf<String>()
             fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
@@ -78,10 +79,13 @@ object DemandEngine {
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
                                 v.wet?.let{wet->
                                     WetEngine.validateSurface(wet,c.surface==-1)
+                                    val seen=mutableMapOf<WetRole,Int>()
                                     for(n in WetEngine.calculate(wet,WetEngine.areaM2(g.area),s.reserve)){
+                                        val index=seen.getOrDefault(n.product.role,0);seen[n.product.role]=index+1
                                         val unit=when(n.product.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE}
-                                        add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,wet.brand+"/"+n.product.name+"/"+n.variant,n.name,"wet-"+n.product.role.name)
+                                        add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,wet.brand+"/"+n.product.name+"/"+n.variant,n.name,"wet-"+n.product.role.name+(if(index==0)"" else "-"+index))
                                     }
+                                    wetBrands.add(wet.brand)
                                 }
                                 register(listOf(if(c.surface==-1)-2 else c.surface))
                             }
@@ -125,6 +129,7 @@ object DemandEngine {
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
             if(overlap)warnings.add(Warning(room.id,Issue.OVERLAP))
+            if(wetBrands.size>1)warnings.add(Warning(room.id,Issue.WET_MIX))
         }
         return SourceResult(demands,warnings)
     }

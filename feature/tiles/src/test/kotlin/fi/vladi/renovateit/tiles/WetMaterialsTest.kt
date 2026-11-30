@@ -38,4 +38,15 @@ class WetMaterialsTest{
     @Test(expected=IllegalArgumentException::class) fun mismatchedArdexComponentsRejected(){
         val p=plan("ARDEX");p.copy(lines=p.lines.map{if(it.role==WetRole.MEMBRANE_B)it.copy(value=b("1"))else it})
     }
+    @Test fun multiplePipeSizesAndFormula(){
+        val p=plan("Mapei")
+        val lines=p.lines.map{if(it.role==WetRole.PIPE)it.copy(value=b("2"),variant="10-24 mm")else it}+
+            WetLine(WetRole.PIPE,b("3"),b("1"),b("4"),"32-55 mm")
+        val q=p.copy(lines=lines)
+        assertEquals(q,WetCodec.decode(WetCodec.encode(q)))
+        val pipes=WetEngine.calculate(q,b("10"),b("20")).filter{it.product.role==WetRole.PIPE}
+        assertEquals(listOf(2L,3L),pipes.map{it.count})
+        assertEquals(0,b("0.24").compareTo(WetEngine.groutRate(200000,200000,3000,b("5"),b("1.6"))))
+        try{q.copy(lines=lines+lines.last());fail("Duplicate fitting accepted")}catch(_:IllegalArgumentException){}
+    }
 }

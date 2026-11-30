@@ -76,6 +76,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var groutOpen by rememberSaveable { mutableStateOf(false) }
     var wetRaw by rememberSaveable { mutableStateOf("") }
     var wetOpen by rememberSaveable { mutableStateOf(false) }
+    var wetConflict by remember { mutableStateOf(false) }
     val wetPlan=remember(wetRaw){wetRaw.takeIf{it.isNotEmpty()}?.let(WetCodec::decode)}
     var netArea by remember { mutableStateOf(BigDecimal.ZERO) }
     val groutChoice=remember(groutKey){groutKey.takeIf{it.isNotEmpty()}?.let{runCatching{GroutCatalogue.decode(it)}.getOrNull()}}
@@ -182,9 +183,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         val id=roomId ?: return
         val current=room ?: return
         val surface=edge
-        busy=true;error=false;savedNotice=0
+        busy=true;error=false;savedNotice=0;wetConflict=false
         scope.launch {
             try {
+                if(wetPlan!=null && repository.currentCalculations(id).filter{it.kind=="tiles" && it.surface!=surface}.any{entry->TileSavedCodec.decode(entry.payload).wet?.brand?.let{it!=wetPlan.brand}==true}){wetConflict=true;return@launch}
                 val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan))
                 repository.saveTileCalculation(id,surface,payload);savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -219,6 +221,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     if(!loaded) { if(error) Text(stringResource(R.string.operation_failed)) else CircularProgressIndicator();return }
     if(roomId!=null && room==null) { Text(stringResource(R.string.no_plan));return }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
+        if(wetConflict)Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
         if(error) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
         if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if(savedNotice!=0) Text(stringResource(when(savedNotice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
@@ -296,7 +299,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     }
     if(groutOpen)GroutPicker({groutOpen=false}){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false}
-    if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,{wetOpen=false}){wetRaw=WetCodec.encode(it);wetOpen=false}
+    if(wetOpen && groutChoice!=null)WetMaterialDialog(groutChoice,wetPlan,if(roomId==null)null else edge<0,runCatching{Triple(length(tileW,units),length(tileH,units),length(joint,units))}.getOrNull(),{wetOpen=false}){wetRaw=WetCodec.encode(it);wetOpen=false}
     if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={TextButton(onClick={showWet=false}){Text(stringResource(R.string.back))}})
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {

@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Different waterproofing families in this room. Use one system or remove other active wet calculations before changing.</string>
+<string name="wet_grout_depth">Grout depth</string>
+<string name="wet_grout_factor">Confirmed manufacturer factor</string>
+<string name="wet_grout_formula">Estimate grout rate from tile dimensions</string>
+<string name="wet_add_variant">Add another size</string>
+</resources>

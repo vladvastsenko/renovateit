@@ -1,0 +1,7 @@
+<resources>
+<string name="wet_mix">Różne systemy izolacji w pomieszczeniu. Użyj jednego lub usuń inne aktywne obliczenia przed zmianą.</string>
+<string name="wet_grout_depth">Głębokość spoiny</string>
+<string name="wet_grout_factor">Potwierdzony współczynnik producenta</string>
+<string name="wet_grout_formula">Oblicz zużycie z wymiarów płytek</string>
+<string name="wet_add_variant">Dodaj inny rozmiar</string>
+</resources>
