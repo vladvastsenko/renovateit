@@ -1,0 +1,164 @@
+package fi.vladi.renovateit.backup
+
+import fi.vladi.renovateit.geometry.PlanCodec
+import fi.vladi.renovateit.tiles.TileSavedCodec
+import fi.vladi.renovateit.flooring.FloorSavedCodec
+import fi.vladi.renovateit.wallpaper.PaperSavedCodec
+import fi.vladi.renovateit.painting.PaintSavedCodec
+import fi.vladi.renovateit.shopping.ShoppingCodec
+import java.io.*
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.security.MessageDigest
+import java.util.zip.*
+
+data class BackupSettings(val language:String,val chosen:Boolean,val units:String){
+    init { require(language in setOf("en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv") && units in setOf("METRIC","IMPERIAL")) }
+}
+data class BackupCalculation(val kind:String,val surface:Int,val payload:String)
+data class BackupHistory(val calculation:BackupCalculation,val savedAt:Long)
+data class BackupRoom(val id:String,val name:String,val plan:String?,val calculations:List<BackupCalculation>,val history:List<BackupHistory>)
+data class BackupProject(val id:String,val name:String,val createdAt:Long,val updatedAt:Long,val template:Boolean,val rooms:List<BackupRoom>,val shopping:String?)
+data class BackupData(val settings:BackupSettings,val projects:List<BackupProject>)
+object BackupArchive {
+    const val VERSION=1
+    const val MAX_BYTES=32*1024*1024
+    private const val MAX_PROJECTS=500
+    private const val MAX_ROOMS=5000
+    private const val MAX_RECORDS=50000
+    private fun validId(s:String)=s.matches(Regex("[A-Za-z0-9_-]{1,120}"))
+    private fun name(s:String)=require(s.isNotBlank() && s.length<=120)
+    private fun validate(c:BackupCalculation){
+        require(c.surface in -1..127 && c.payload.length in 1..64000)
+        if(c.kind!="tiles")require(c.surface==-1)
+        when(c.kind){
+            "tiles"->TileSavedCodec.decode(c.payload)
+            "flooring"->FloorSavedCodec.decode(c.payload)
+            "wallpaper"->PaperSavedCodec.decode(c.payload)
+            "painting"->PaintSavedCodec.decode(c.payload)
+            else->error("Unsupported calculation")
+        }
+    }
+    fun validate(data:BackupData){
+        require(data.projects.size<=MAX_PROJECTS && data.projects.map{it.id}.distinct().size==data.projects.size)
+        val roomIds=mutableSetOf<String>();var records=0
+        for(p in data.projects){
+            require(validId(p.id) && p.createdAt>=0 && p.updatedAt>=0);name(p.name)
+            p.shopping?.let(ShoppingCodec::decode)
+            for(r in p.rooms){
+                require(validId(r.id) && roomIds.add(r.id) && roomIds.size<=MAX_ROOMS);name(r.name)
+                r.plan?.let(PlanCodec::decode)
+                require(r.calculations.size<=131 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
+                require(r.history.groupingBy{it.calculation.kind to it.calculation.surface}.eachCount().values.all{it<=20})
+                records+=r.calculations.size+r.history.size;require(records<=MAX_RECORDS)
+                r.calculations.forEach(::validate)
+                r.history.forEach{require(it.savedAt>=0);validate(it.calculation)}
+            }
+        }
+    }
+    private fun sha(b:ByteArray)=MessageDigest.getInstance("SHA-256").digest(b).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}
+    private class LimitedOutput:ByteArrayOutputStream(){
+        override fun write(b:Int){require(count<MAX_BYTES);super.write(b)}
+        override fun write(b:ByteArray,off:Int,len:Int){require(len<=MAX_BYTES-count);super.write(b,off,len)}
+    }
+    private fun DataOutputStream.str(v:String){val b=v.toByteArray(Charsets.UTF_8);require(b.size<=4_000_000);writeInt(b.size);write(b)}
+    private fun DataOutputStream.optional(v:String?){writeBoolean(v!=null);if(v!=null)str(v)}
+    private fun DataOutputStream.calc(c:BackupCalculation){str(c.kind);writeInt(c.surface);str(c.payload)}
+    private fun DataInputStream.str():String{
+        val n=readInt();require(n in 0..4_000_000 && n<=available())
+        val b=ByteArray(n);readFully(b)
+        return Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(b)).toString()
+    }
+    private fun DataInputStream.flag():Boolean=when(readUnsignedByte()){0->false;1->true;else->error("Invalid boolean")}
+    private fun DataInputStream.optional()=if(flag())str()else null
+    private fun DataInputStream.count(max:Int)=readInt().also{require(it in 0..max)}
+    private fun DataInputStream.calc()=BackupCalculation(str(),readInt(),str())
+    private fun encode(data:BackupData):ByteArray{
+        validate(data)
+        val out=LimitedOutput()
+        DataOutputStream(out).use{d->
+            d.writeInt(VERSION);d.str(data.settings.language);d.writeBoolean(data.settings.chosen);d.str(data.settings.units)
+            d.writeInt(data.projects.size)
+            for(p in data.projects){
+                d.str(p.id);d.str(p.name);d.writeLong(p.createdAt);d.writeLong(p.updatedAt);d.writeBoolean(p.template);d.optional(p.shopping)
+                d.writeInt(p.rooms.size)
+                for(r in p.rooms){
+                    d.str(r.id);d.str(r.name);d.optional(r.plan);d.writeInt(r.calculations.size);r.calculations.forEach{d.calc(it)}
+                    d.writeInt(r.history.size);r.history.forEach{d.calc(it.calculation);d.writeLong(it.savedAt)}
+                }
+            }
+        }
+        return out.toByteArray()
+    }
+    private fun decode(bytes:ByteArray):BackupData{
+        DataInputStream(ByteArrayInputStream(bytes)).use{d->
+            require(d.readInt()==VERSION)
+            val settings=BackupSettings(d.str(),d.flag(),d.str())
+            var rooms=0;var records=0
+            val projects=List(d.count(MAX_PROJECTS)){
+                val id=d.str();val name=d.str();val created=d.readLong();val updated=d.readLong();val template=d.flag();val shopping=d.optional()
+                val roomList=List(d.count(MAX_ROOMS-rooms).also{rooms+=it}){
+                    val rid=d.str();val rn=d.str();val plan=d.optional()
+                    val calcs=List(d.count(minOf(131,MAX_RECORDS-records)).also{records+=it}){d.calc()}
+                    val history=List(d.count(minOf(2620,MAX_RECORDS-records)).also{records+=it}){BackupHistory(d.calc(),d.readLong())}
+                    BackupRoom(rid,rn,plan,calcs,history)
+                }
+                BackupProject(id,name,created,updated,template,roomList,shopping)
+            }
+            require(d.available()==0);return BackupData(settings,projects).also(::validate)
+        }
+    }
+    // A strict two-entry ZIP. No filesystem extraction, symlinks or caller-provided paths.
+    // STORED entries permit exact bounds and reject data descriptors, compression bombs and trailing data.
+    fun write(data:BackupData,out:OutputStream){
+        val bytes=encode(data)
+        val manifest="RenovateIt\n$VERSION\n${bytes.size}\n${sha(bytes)}\n".toByteArray(Charsets.US_ASCII)
+        ZipOutputStream(out).use{z->
+            for((name,b) in listOf("manifest.txt" to manifest,"projects.bin" to bytes)){
+                val entry=ZipEntry(name);entry.method=ZipEntry.STORED;entry.size=b.size.toLong();entry.compressedSize=entry.size;entry.crc=CRC32().apply{update(b)}.value
+                z.putNextEntry(entry);z.write(b);z.closeEntry()
+            }
+        }
+    }
+    // Validate local headers AND central directory using ZipFile on a bounded temporary
+    // file supplied by the Android caller. This detects missing/truncated central records.
+    fun read(file:File):BackupData{
+        require(file.length() in 1..(MAX_BYTES+65536L))
+        ZipFile(file).use{z->
+            val entries=z.entries().toList()
+            require(entries.size==2 && entries.map{it.name}.toSet()==setOf("manifest.txt","projects.bin"))
+            fun readEntry(name:String,max:Int):ByteArray{
+                val e=requireNotNull(z.getEntry(name))
+                require(!e.isDirectory && e.method==ZipEntry.STORED && e.size in 1..max.toLong() && e.compressedSize==e.size)
+                val b=z.getInputStream(e).use{input->
+                    val out=ByteArrayOutputStream();val buffer=ByteArray(8192)
+                    while(true){if(Thread.currentThread().isInterrupted)throw InterruptedException();val n=input.read(buffer);if(n<0)break;require(n<=max-out.size());out.write(buffer,0,n)}
+                    out.toByteArray()
+                }
+                require(b.size.toLong()==e.size && CRC32().apply{update(b)}.value==e.crc);return b
+            }
+            val m=readEntry("manifest.txt",256).toString(Charsets.US_ASCII).split('\n')
+            require(m.size==5 && m[0]=="RenovateIt" && m[1]==VERSION.toString() && m[4].isEmpty())
+            val bytes=readEntry("projects.bin",MAX_BYTES)
+            require(m[2]==bytes.size.toString() && m[3]==sha(bytes))
+            // Independently check local entry names, data, CRC and order.
+            ZipInputStream(file.inputStream()).use{input->
+                for((name,b) in listOf("manifest.txt" to m.joinToString("\n").toByteArray(Charsets.US_ASCII),"projects.bin" to bytes)){
+                    val e=requireNotNull(input.nextEntry);require(e.name==name && e.method==ZipEntry.STORED && e.size==b.size.toLong())
+                    val buffer=ByteArray(8192);var offset=0
+                    while(true){val n=input.read(buffer);if(n<0)break;require(n<=b.size-offset);for(i in 0 until n)require(buffer[i]==b[offset+i]);offset+=n}
+                    require(offset==b.size);input.closeEntry()
+                }
+                require(input.nextEntry==null)
+            }
+            return decode(bytes)
+        }
+    }
+    fun stage(input:InputStream,file:File){
+        try{
+            file.outputStream().use{out->val b=ByteArray(8192);var total=0L
+                while(true){if(Thread.currentThread().isInterrupted)throw InterruptedException();val n=input.read(b);if(n<0)break;total+=n;require(total<=MAX_BYTES+65536L);out.write(b,0,n)}
+            }
+        }catch(e:Exception){file.delete();throw e}
+    }
+}
