@@ -83,7 +83,7 @@ class WetMaterialsTest{
     }
     @Test fun currentFinnishPacksPreserveLegacyDecode(){
         val s=plan("SCHÖNOX")
-        val old=s.copy(lines=s.lines.map{if(it.role==WetRole.TAPE)it.copy(value=b("10"),pack=b("15"))else it})
+        val old=s.copy(lines=s.lines.map{when(it.role){WetRole.TAPE->it.copy(value=b("10"),pack=b("15"));WetRole.GROUT->it.copy(pack=b("5"));else->it}})
         assertEquals(old,WetCodec.decode(WetCodec.encode(old)))
         try{WetAudit.validatePurchase(old,3000);fail("Unlisted current tape roll")}catch(_:IllegalArgumentException){}
         WetAudit.validatePurchase(old.copy(lines=old.lines.map{if(it.role==WetRole.TAPE)it.copy(pack=b("30"))else it}),3000)
@@ -96,7 +96,8 @@ class WetMaterialsTest{
         WetAudit.validatePurchase(m.copy(lines=m.lines.map{if(it.role==WetRole.ADHESIVE)it.copy(pack=b("20"))else it}),3000)
     }
     @Test fun ardexSiliconeWidthRequiresReview(){
-        val old=plan("ARDEX").copy(siliconeWidth=b("30"))
+        val p=plan("ARDEX")
+        val old=p.copy(siliconeWidth=b("30"),lines=p.lines.map{if(it.role==WetRole.GROUT)it.copy(pack=b("5"))else it})
         assertEquals(old,WetCodec.decode(WetCodec.encode(old)))
         try{WetAudit.validatePurchase(old,3000);fail("Silicone joint must be below 30 mm")}catch(_:IllegalArgumentException){}
         WetAudit.validatePurchase(old.copy(siliconeWidth=b("29.9")),3000)
