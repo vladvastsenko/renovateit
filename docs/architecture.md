@@ -6,4 +6,4 @@ Canonical length: integer micrometres. Area uses BigInteger/BigDecimal. Procurem
 
 Locale selection is stored locally, defaults to English on first start, and is applied to Compose resources. Unit preference is persisted; future calculator input/output must use the shared conversion functions. No networking, registration, advertising or APK artifacts at this stage. Feature navigation displays an explicit not-yet-implemented notice rather than pretending to calculate.
 
-Toolchain: AGP 9.1.1, Gradle 9.3.1, API 37/36/26, Java 17, Kotlin 2.4.20, KSP 2.3.12. Versions are pinned pending CI validation. CI provisions the exact Gradle version instead of committing an unverified binary wrapper. APK workflow intentionally deferred until explicit request.
+Toolchain: AGP 9.1.1, Gradle 9.3.1, API 36/36/26, Java 17, Kotlin 2.4.20, KSP 2.3.12. Versions are pinned pending CI validation. API 37 was not available via sdkmanager on the GitHub runner; use API 36 and conservative AndroidX releases until the toolchain is confirmed. CI provisions the exact Gradle version instead of committing an unverified binary wrapper. APK workflow intentionally deferred until explicit request.
