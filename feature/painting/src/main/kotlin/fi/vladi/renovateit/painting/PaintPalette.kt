@@ -91,7 +91,12 @@ object PaintPalette {
         PaletteShade(ShadeRef("Beckers","S 1002-R50B","S 1002-R50B",0xDDDDDF),"NCS","https://beckers.se/kulorer/s-1002-r50b"),
         PaletteShade(ShadeRef("Beckers","S 1510-R80B","S 1510-R80B",0xC0CBD5),"NCS","https://beckers.se/kulorer/s-1510-r80b"),
         PaletteShade(ShadeRef("Beckers","S 0530-Y90R","S 0530-Y90R",0xF3B5B2),"NCS","https://beckers.se/kulorer/s-0530-y90r"),
-        PaletteShade(ShadeRef("Beckers","S 2030-R50B","S 2030-R50B",0xB19EC1),"NCS","https://beckers.se/kulorer/s-2030-r50b")
+        PaletteShade(ShadeRef("Beckers","S 2030-R50B","S 2030-R50B",0xB19EC1),"NCS","https://beckers.se/kulorer/s-2030-r50b"),
+        PaletteShade(ShadeRef("Jotun","12182","Gentle Whisper",0xD3CBBF),"Our Most Beautiful Colours","https://www.jotun.com/contentassetsjot03/4879f9b44faf4984950fbe05a613348e/majestic-our-most-beautiful-colours-2026-indonesia.pdf#page=7"),
+        PaletteShade(ShadeRef("Beckers","501","Krita",0xF5F3F0),"Vita & Ljusa","https://beckers.se/kulorer/krita-501"),
+        PaletteShade(ShadeRef("Beckers","916","Slöjmoln",0xE3E4E2),"Vita & Ljusa","https://beckers.se/kulorer/slojmoln-916"),
+        PaletteShade(ShadeRef("Beckers","627","Näckros",0xEDEBED),"Vita & Ljusa","https://beckers.se/kulorer/nackros-627"),
+        PaletteShade(ShadeRef("Beckers","522","Mjölk",0xF0ECE1),"Vita & Ljusa","https://beckers.se/kulorer/mjolk-522")
     )
     fun catalogue(manufacturer:String):String=when(manufacturer){
         "Tikkurila"->"https://tikkurila.fi/varit/sisavarikartat"

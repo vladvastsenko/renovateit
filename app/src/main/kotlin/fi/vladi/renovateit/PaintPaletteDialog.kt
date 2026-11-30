@@ -2,6 +2,7 @@ package fi.vladi.renovateit
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,24 +20,27 @@ import fi.vladi.renovateit.painting.*
     var manufacturer by rememberSaveable{mutableStateOf(PaintPalette.manufacturers.first())}
     var query by rememberSaveable{mutableStateOf("")}
     val results=remember(manufacturer,query){PaintPalette.search(manufacturer,query)}
+    val counts=remember{PaintPalette.entries.groupingBy{it.shade.manufacturer}.eachCount()}
     val browser=LocalUriHandler.current
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.palette_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                for(brand in PaintPalette.manufacturers)FilterChip(selected=manufacturer==brand,onClick={manufacturer=brand;query=""},label={Text(brand)})
+            LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                items(PaintPalette.manufacturers,key={it}){brand->
+                    FilterChip(selected=manufacturer==brand,onClick={manufacturer=brand;query=""},label={Text("$brand (${counts.getValue(brand)})")})
+                }
             }
             OutlinedTextField(query,{query=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
             Text(stringResource(R.string.palette_note),style=MaterialTheme.typography.bodySmall)
             TextButton(onClick={runCatching{browser.openUri(PaintPalette.catalogue(manufacturer))}}){Text(stringResource(R.string.palette_catalogue))}
             if(results.isEmpty())Text(stringResource(R.string.shop_empty))
-            LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
+            LazyColumn(Modifier.heightIn(max=if(compactWindow())120.dp else 300.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
                 items(results,key={it.shade.identity}){entry->
                     ElevatedCard(onClick={select(entry.shade)},modifier=Modifier.fillMaxWidth()){
                         Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
                             Canvas(Modifier.size(44.dp)){drawRect(Color(0xff000000.toInt() or entry.shade.rgb))}
                             Column(Modifier.weight(1f).padding(start=8.dp)){
-                                Text(entry.shade.code+" · "+entry.shade.name)
-                                Text(entry.collection,style=MaterialTheme.typography.bodySmall)
+                                Text(if(entry.shade.code==entry.shade.name)entry.shade.code else entry.shade.code+" · "+entry.shade.name)
+                                Text(entry.collection+" · #"+String.format(java.util.Locale.ROOT,"%06X",entry.shade.rgb),style=MaterialTheme.typography.bodySmall)
                             }
                         }
                     }

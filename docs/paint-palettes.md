@@ -87,3 +87,13 @@ Full manufacturer collections can be opened in an external browser. Existing cus
 | Beckers | S 1510-R80B | S 1510-R80B | #C0CBD5 | https://beckers.se/kulorer/s-1510-r80b |
 | Beckers | S 0530-Y90R | S 0530-Y90R | #F3B5B2 | https://beckers.se/kulorer/s-0530-y90r |
 | Beckers | S 2030-R50B | S 2030-R50B | #B19EC1 | https://beckers.se/kulorer/s-2030-r50b |
+
+Additional five verified shades: 81 total; Jotun now has two explicitly published sRGB samples. Beckers whites belong to Vita & Ljusa. Manufacturer tabs show counts and scroll horizontally. Shade rows show their HEX preview values. No additional strings or schema changes.
+
+| Manufacturer | Code | Name | RGB | Source |
+|---|---|---|---|---|
+| Jotun | 12182 | Gentle Whisper | #D3CBBF | https://www.jotun.com/contentassetsjot03/4879f9b44faf4984950fbe05a613348e/majestic-our-most-beautiful-colours-2026-indonesia.pdf#page=7 |
+| Beckers | 501 | Krita | #F5F3F0 | https://beckers.se/kulorer/krita-501 |
+| Beckers | 916 | Slöjmoln | #E3E4E2 | https://beckers.se/kulorer/slojmoln-916 |
+| Beckers | 627 | Näckros | #EDEBED | https://beckers.se/kulorer/nackros-627 |
+| Beckers | 522 | Mjölk | #F0ECE1 | https://beckers.se/kulorer/mjolk-522 |
