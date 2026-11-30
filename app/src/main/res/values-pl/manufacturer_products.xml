@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Szablony produktów</string>
+    <string name="catalog_product_note">Wymiary z oficjalnych kart. Liczba desek wynika z zaokrąglonej powierzchni opakowania; sprawdź liczbę i wpisz rzeczywistą cenę przed zapisaniem.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Product templates</string>
+    <string name="catalog_product_note">Verified dimensions from the linked product pages. Board counts are calculated from rounded package areas; confirm the package count and enter the actual price before saving.</string>
+</resources>

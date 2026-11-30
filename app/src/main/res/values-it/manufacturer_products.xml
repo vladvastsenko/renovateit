@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Schede prodotto</string>
+    <string name="catalog_product_note">Misure dalle schede ufficiali. Il numero di tavole è calcolato dalla superficie arrotondata della confezione; verifica la quantità e inserisci il prezzo effettivo prima di salvare.</string>
+</resources>

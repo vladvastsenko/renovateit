@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Fiches produits</string>
+    <string name="catalog_product_note">Dimensions issues des fiches officielles. Le nombre de lames est calculé à partir de la surface arrondie du paquet ; vérifiez la quantité et saisissez le prix réel avant de sauvegarder.</string>
+</resources>

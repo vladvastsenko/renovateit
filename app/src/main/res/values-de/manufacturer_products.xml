@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Produktvorlagen</string>
+    <string name="catalog_product_note">Maße aus offiziellen Produktseiten. Dielenanzahl aus gerundeter Paketfläche berechnet; prüfen Sie die Anzahl und geben Sie den tatsächlichen Preis vor dem Speichern ein.</string>
+</resources>

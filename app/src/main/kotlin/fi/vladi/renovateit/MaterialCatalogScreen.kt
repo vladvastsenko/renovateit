@@ -211,6 +211,13 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             ManufacturerPicker(setOf(k),!busy){brand=it}
+            ManufacturerProductPicker(k,brand,!busy){v->
+                name=v.name;brand=v.brand;width=v.width;length=v.length
+                if(v.pack.isNotBlank())pack=v.pack
+                repeat=v.repeat;offset=v.offset
+                if(v.barcode.isNotBlank()&&code.isBlank())code=v.barcode
+                color="";price=""
+            }
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)

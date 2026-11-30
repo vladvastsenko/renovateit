@@ -19,6 +19,8 @@ import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.settings.UnitSystem
 
 internal data class Manufacturer(val name:String,val url:String)
+internal data class ProductTemplate(val brand:String,val name:String,val kind:CatalogKind,val url:String,val width:String,val length:String,
+    val pack:String="",val repeat:String="0",val offset:String="0",val barcode:String="",val packageArea:String="")
 internal object ManufacturerDirectory {
     // Official catalogs only. Brand choice is not a product specification.
     private val wallpaper=listOf(
@@ -33,6 +35,18 @@ internal object ManufacturerDirectory {
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
         Manufacturer("BOEN","https://boen.com/en")
+    )
+    // Technical data from the linked product pages, checked 2026-11-30.
+    // The two floor pack counts are inferred from the stated rounded pack area
+    // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
+    val products=listOf(
+        ProductTemplate("Boråstapeter","Porcelain 7563",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/porcelain-7563","530","10050"),
+        ProductTemplate("Boråstapeter","Herman 8730",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/herman-8730","530","10050",repeat="48.2"),
+        ProductTemplate("Boråstapeter","Haga 4168",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/haga-4168","530","10050",repeat="380",offset="190"),
+        ProductTemplate("Boråstapeter","Borosan 8633",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/borosan-8633-paper-wallpaper","530","11200"),
+        ProductTemplate("Sandberg","Huset i Solen S10159",CatalogKind.WALLPAPER,"https://sandbergwallpaper.com/uk/huset-i-solen-folklore-blue","530","10050",repeat="530",offset="265"),
+        ProductTemplate("Kährs","Tammi Clay 133N14EKHGKW240",CatalogKind.PARQUET,"https://www.kahrs.com/fi/b2b/tuote/tammi-clay","200","2423",pack="7",packageArea="3.4"),
+        ProductTemplate("Karelia","Tammi Helsinki Matt 3S 5G",CatalogKind.PARQUET,"https://www.kareliafloors.com/fi-FI/puulattiat/tammi-helsinki-vanilla-matt-3s","188","2266",pack="8",barcode="7393969304771",packageArea="3.41")
     )
     fun forKinds(kinds:Set<CatalogKind>)=(if(CatalogKind.WALLPAPER in kinds)wallpaper else emptyList())+
         (if(CatalogKind.PARQUET in kinds)parquet else emptyList())
@@ -92,4 +106,31 @@ internal object ManufacturerDirectory {
             apply(x.stripTrailingZeros().toPlainString(),y.stripTrailingZeros().toPlainString());open=false
         }catch(_:Exception){invalid=true}
     }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
+}
+
+@Composable internal fun ManufacturerProductPicker(kind:CatalogKind,brand:String,enabled:Boolean,select:(ProductTemplate)->Unit){
+    val products=ManufacturerDirectory.products.filter{it.kind==kind&&(brand.isBlank()||it.brand.equals(brand,true))}
+    if(products.isEmpty())return
+    val context=LocalContext.current
+    var open by rememberSaveable{mutableStateOf(false)}
+    var error by remember{mutableStateOf(false)}
+    OutlinedButton(enabled=enabled,onClick={open=true;error=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_products))}
+    if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_products))},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(stringResource(R.string.catalog_product_note),style=MaterialTheme.typography.bodySmall)
+            if(error)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+            LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                items(products,key={it.url}){v->OutlinedCard(Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(8.dp)){
+                        Text(v.brand+" · "+v.name,style=MaterialTheme.typography.titleMedium)
+                        Text(v.width+" × "+v.length+" mm")
+                        if(v.kind==CatalogKind.WALLPAPER)Text(stringResource(R.string.paper_repeat)+": "+v.repeat+" mm · "+stringResource(R.string.paper_drop)+": "+v.offset+" mm")
+                        if(v.packageArea.isNotBlank())Text(v.packageArea+" m² · "+v.pack+" ("+stringResource(R.string.tile_per_pack)+")")
+                        TextButton(onClick={try{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(v.url)))}catch(_:Exception){error=true}}){Text(stringResource(R.string.catalog_official))}
+                        Button(onClick={open=false;select(v)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_brand_select))}
+                    }
+                }}
+            }
+        }
+    },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
 }

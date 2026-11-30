@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Fichas de productos</string>
+    <string name="catalog_product_note">Medidas de las fichas oficiales. El número de tablas se calcula a partir de la superficie redondeada del paquete; confirme la cantidad e introduzca el precio real antes de guardar.</string>
+</resources>

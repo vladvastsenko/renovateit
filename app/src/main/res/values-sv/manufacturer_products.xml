@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Produktmallar</string>
+    <string name="catalog_product_note">Mått från officiella produktsidor. Antalet brädor är beräknat från avrundad förpackningsyta; kontrollera antalet och ange faktiskt pris före sparning.</string>
+</resources>

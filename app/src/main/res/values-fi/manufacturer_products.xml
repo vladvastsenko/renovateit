@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_products">Tuotemallit</string>
+    <string name="catalog_product_note">Mitat ovat virallisilta tuotesivuilta. Lautamäärä on laskettu pyöristetystä pakkausalasta; tarkista määrä ja syötä todellinen hinta ennen tallentamista.</string>
+</resources>
