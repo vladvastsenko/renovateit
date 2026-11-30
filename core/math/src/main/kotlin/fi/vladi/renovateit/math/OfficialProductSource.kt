@@ -12,7 +12,12 @@ enum class OfficialBrand(val display:String,val kind:CatalogKind,val hosts:Set<S
     SANDBERG("Sandberg",CatalogKind.WALLPAPER,setOf("sandbergwallpaper.com","www.sandbergwallpaper.com")),
     KAHRS("Kährs",CatalogKind.PARQUET,setOf("kahrs.com","www.kahrs.com")),
     KARELIA("Karelia",CatalogKind.PARQUET,setOf("kareliafloors.com","www.kareliafloors.com")),
-    TIMBERWISE("Timberwise",CatalogKind.PARQUET,setOf("timberwise.fi","www.timberwise.fi"))
+    TIMBERWISE("Timberwise",CatalogKind.PARQUET,setOf("timberwise.fi","www.timberwise.fi")),
+    COLE_SON("Cole & Son",CatalogKind.WALLPAPER,setOf("cole-and-son.com","www.cole-and-son.com")),
+    ATLAS_CONCORDE("Atlas Concorde",CatalogKind.TILE,setOf("atlasconcorde.com","www.atlasconcorde.com")),
+    QUICK_STEP_WOOD("Quick-Step",CatalogKind.PARQUET,setOf("int.quick-step.com")),
+    QUICK_STEP_LAMINATE("Quick-Step",CatalogKind.LAMINATE,setOf("int.quick-step.com")),
+    QUICK_STEP_VINYL("Quick-Step",CatalogKind.VINYL,setOf("int.quick-step.com"))
 }
 data class OfficialPage(val brand:OfficialBrand,val url:String)
 data class ImportedProduct(val page:OfficialPage,val name:String,val width:String,val length:String,
@@ -29,6 +34,9 @@ object OfficialProductSource {
             OfficialBrand.KAHRS->if(page==1)"https://www.kahrs.com/fi/b2b/lattiat/puulattiat"else null
             OfficialBrand.KARELIA->null
             OfficialBrand.TIMBERWISE->"https://timberwise.fi/tuote-osasto/tuoteryhma/"+if(page==1)""else "page/"+page+"/"
+            OfficialBrand.COLE_SON->"https://cole-and-son.com/en-eu/collections/wallpapers"+if(page==1)""else "?page="+page
+            OfficialBrand.ATLAS_CONCORDE->if(page==1)"https://www.atlasconcorde.com/en/floors-walls/floor-tiles"else null
+            OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->if(page==1)"https://int.quick-step.com/en/find-your-floor"else null
         }
     }
     fun links(brand:OfficialBrand,base:String,html:String):List<OnlineProductLink>{
@@ -67,6 +75,12 @@ object OfficialProductSource {
             OfficialBrand.KAHRS->path.matches(Regex("/fi/(?:b2b/)?tuote/[a-zA-Z0-9-]+/?"))
             OfficialBrand.KARELIA->path.matches(Regex("/fi-fi/puulattiat/[a-zA-Z0-9-]+/?",RegexOption.IGNORE_CASE))
             OfficialBrand.TIMBERWISE->path.matches(Regex("/tuote/[a-zA-Z0-9-]+/?"))
+            OfficialBrand.COLE_SON->path.matches(Regex("/(?:en-eu/|en-gb/|en-de/|en-fr/)?(?:collections/[a-zA-Z0-9-]+/)?products/[a-zA-Z0-9-]+-roll/?"))
+            OfficialBrand.ATLAS_CONCORDE->path.matches(Regex("/en/ac-collection/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+-[a-zA-Z0-9]{4,8}/?"))
+            OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->{
+                val section=when(brand){OfficialBrand.QUICK_STEP_WOOD->"hardwood";OfficialBrand.QUICK_STEP_LAMINATE->"laminate";else->"vinyl"}
+                path.matches(Regex("/en/"+section+"/[a-zA-Z0-9-]+/[a-zA-Z0-9]+_[a-zA-Z0-9-]+/?"))
+            }
         }
         require(product)
         return OfficialPage(brand,"https://"+host+path)
@@ -85,6 +99,21 @@ object OfficialProductSource {
             if(v.length in 1..120)found.add(v)
         }
         return found.singleOrNull()
+    }
+    /** Inline specifications such as Cole & Son's "Roll Length: 10 m".
+     * Only complete, short own-text fields; reject conflicting values. */
+    private fun inlineField(doc:Document,vararg names:String):String?{
+        val labels=names.map{it.lowercase(Locale.ROOT)}.toSet()
+        val values=doc.getAllElements().mapNotNull{el->
+            val v=clean(el.ownText());val i=v.indexOf(':')
+            if(i<0||v.substring(0,i).trim().lowercase(Locale.ROOT) !in labels)null
+            else v.substring(i+1).trim().takeIf{it.length in 1..120}
+        }.distinct()
+        return values.singleOrNull()
+    }
+    private fun exactField(doc:Document,vararg names:String):String?{
+        val values=listOfNotNull(field(doc,*names),inlineField(doc,*names)).distinct()
+        return values.singleOrNull()
     }
     private val measure=Regex("([0-9]+(?:[.,][0-9]+)?)\\s*(mm|cm|m)(?![a-zA-Z²0-9])",RegexOption.IGNORE_CASE)
     private fun decimal(s:String)=s.replace(',','.').toBigDecimalOrNull()
@@ -122,6 +151,26 @@ object OfficialProductSource {
                 w=mm(field(d,"Roll Width","Rullan leveys","Rullaleveys"));l=mm(field(d,"Roll Length","Rullan pituus","Rullapituus"))
                 r=mm(field(d,"Pattern Repeat","Kuviokohdistus","Kuvion toisto","Kuvion toistuminen","Kuviotoisto","Raportti"),zero=true);id=article(field(d,"SKU","Tuotenumero","Varastonimike"))
             }
+            OfficialBrand.COLE_SON->{
+                w=mm(exactField(d,"Roll Width"));l=mm(exactField(d,"Roll Length"))
+                r=mm(exactField(d,"Pattern Repeat"),zero=true)
+                // Product pages can contain multiple colour variants; don't assign a guessed SKU.
+                id=article(exactField(d,"SKU","Article number"))
+            }
+            OfficialBrand.ATLAS_CONCORDE->{
+                // Individual product pages carry a nominal format in the title.
+                // The exact work size and pack count must be confirmed on the package.
+                val dims=Regex("([0-9]+(?:[.,][0-9]+)?)\\s*[x×X]\\s*([0-9]+(?:[.,][0-9]+)?)").findAll(title).toList().singleOrNull()?:error("Ambiguous tile format")
+                w=mm(dims.groupValues[1],"cm");l=mm(dims.groupValues[2],"cm")
+                id=article(exactField(d,"Product code"))
+                count=integer(exactField(d,"Pieces per box","Pieces/box","Tiles per box"))
+            }
+            OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->{
+                w=mm(exactField(d,"Width"));l=mm(exactField(d,"Length"))
+                count=integer(exactField(d,"Planks/pack"))
+                area=exactField(d,"m²/pack")?.let(::decimal)?.takeIf{it.signum()>0}?.let(::fmt).orEmpty()
+                id=article(URI(page.url).path.trimEnd('/').substringAfterLast('/').substringBefore('_').uppercase(Locale.ROOT))
+            }
             OfficialBrand.KAHRS,OfficialBrand.KARELIA,OfficialBrand.TIMBERWISE->{
                 w=mm(field(d,"Leveys","Width"));l=mm(field(d,"Pituus","Length"))
                 // Never infer boards per package from rounded area or variants.
@@ -137,7 +186,7 @@ object OfficialProductSource {
             }
         }
         if(page.brand.kind==CatalogKind.WALLPAPER){
-            val match=field(d,"Pattern match","Kohdistus","Kuvion kohdistus","Kuvion sovitus")?.lowercase(Locale.ROOT)
+            val match=exactField(d,"Pattern match","Match","Kohdistus","Kuvion kohdistus","Kuvion sovitus")?.lowercase(Locale.ROOT)
             when(match){
                 "straight match","straight","tasakohdistus"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o="0" else r=""
                 "half drop","half-drop","half drop match","half-drop match","vuorokohdistus"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else r=""
@@ -147,7 +196,7 @@ object OfficialProductSource {
         }
         // A category, sample, accessory or blocked page must not be imported as a product.
         require(w.isNotBlank()&&l.isNotBlank())
-        if(page.brand.kind==CatalogKind.PARQUET){
+        if(page.brand.kind==CatalogKind.PARQUET&&page.brand!=OfficialBrand.QUICK_STEP_WOOD){
             val text=clean(d.body().text()).lowercase(Locale.ROOT)
             require(!title.lowercase(Locale.ROOT).contains("lista")&&!title.lowercase(Locale.ROOT).contains("sample"))
             require(text.contains("parketti")||text.contains("parquet")||text.contains("wood flooring"))

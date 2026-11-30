@@ -41,6 +41,23 @@ class OfficialProductSourceTest{
         val v=OfficialProductSource.parse(p,"""<h1>Raphael, Light Blue</h1><table><tr><th>Varastonimike</th><td>444-36</td></tr><tr><th>Kuvion toistuminen</th><td>21 tuumaa / 53 cm</td></tr><tr><th>Kuvion kohdistus</th><td>vuorokohdistus</td></tr><tr><th>Rullan pituus</th><td>33 jalkaa / 10,05 m</td></tr><tr><th>Rullan leveys</th><td>1 ft 9 in / 0,53 m</td></tr></table>""")
         assertEquals("444-36",v.article);assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("530",v.repeat);assertEquals("265",v.offset)
     }
+    @Test fun europeanColeSonInlineDimensions(){
+        val p=OfficialProductSource.normalize("https://cole-and-son.com/en-eu/products/pavo-parade-roll",CatalogKind.WALLPAPER)
+        val v=OfficialProductSource.parse(p,"""<h1>Pavo Parade</h1><p>Roll Length: 10 m</p><p>Roll Width: 0.52 m</p><p>Pattern Repeat: 76.2 cm</p><p>Match: Straight</p>""")
+        assertEquals("520",v.width);assertEquals("10000",v.length);assertEquals("762",v.repeat);assertEquals("0",v.offset)
+    }
+    @Test fun atlasNominalFormatWithoutInventedPackage(){
+        val p=OfficialProductSource.normalize("https://www.atlasconcorde.com/en/ac-collection/boost-stone/clay/matte-sensitech-60x120-9-a6q5",CatalogKind.TILE)
+        val v=OfficialProductSource.parse(p,"""<h1>Boost Stone Clay 60x120 Matte Sensitech</h1><dl><dt>Product code</dt><dd>a6q5</dd></dl>""")
+        assertEquals("600",v.width);assertEquals("1200",v.length);assertEquals("",v.pack);assertEquals("a6q5",v.article)
+    }
+    @Test fun quickStepCategoryAndPackaging(){
+        val url="https://int.quick-step.com/en/laminate/paluma/qspa925_luma"
+        val p=OfficialProductSource.normalize(url,CatalogKind.LAMINATE)
+        val v=OfficialProductSource.parse(p,"""<h1>Luma</h1><table><tr><th>Length</th><td>1200 mm</td></tr><tr><th>Width</th><td>215 mm</td></tr><tr><th>m²/pack</th><td>2.322</td></tr><tr><th>Planks/pack</th><td>9</td></tr></table>""")
+        assertEquals("215",v.width);assertEquals("1200",v.length);assertEquals("9",v.pack);assertEquals("QSPA925",v.article)
+        assertTrue(runCatching{OfficialProductSource.normalize(url,CatalogKind.VINYL)}.isFailure)
+    }
     @Test fun unknownMatchNeedsManualConfirmation(){
         val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/elmire-soft-blue",CatalogKind.WALLPAPER)
         val v=OfficialProductSource.parse(p,"""<h1>Elmire</h1><dl><dt>Roll Width</dt><dd>0.53 m</dd><dt>Roll Length</dt><dd>10.05 m</dd><dt>Pattern Repeat</dt><dd>53 cm</dd></dl>""")

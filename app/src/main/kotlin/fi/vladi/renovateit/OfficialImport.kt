@@ -31,7 +31,7 @@ private fun fetchHtml(start:String,redirect:(String)->String):Pair<String,String
         conn.connectTimeout=10000;conn.readTimeout=10000
         conn.setRequestProperty("User-Agent","RenovateIt/1.0 (user-requested product import)")
         conn.setRequestProperty("Accept","text/html")
-        conn.setRequestProperty("Accept-Language","en,fi;q=0.9")
+        conn.setRequestProperty("Accept-Language","en-GB,en;q=0.9")
         try{
             val code=conn.responseCode
             if(code in listOf(301,302,303,307,308)){

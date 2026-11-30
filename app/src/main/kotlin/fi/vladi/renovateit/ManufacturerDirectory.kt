@@ -27,19 +27,31 @@ internal object ManufacturerDirectory {
         Manufacturer("Pihlgren & Ritola","https://www.tapettitehdas.fi/"),
         Manufacturer("Boråstapeter","https://www.borastapeter.com/en/collections"),
         Manufacturer("Sandberg","https://sandbergwallpaper.com/fi"),
-        Manufacturer("Rasch","https://rasch.de/eu/Collections/")
+        Manufacturer("Rasch","https://rasch.de/eu/Collections/"),
+        Manufacturer("Cole & Son","https://cole-and-son.com/en-eu/collections")
     )
     private val parquet=listOf(
         Manufacturer("Kährs","https://www.kahrs.com/fi/b2b"),
         Manufacturer("Karelia","https://www.kareliafloors.com/fi-fi/"),
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
-        Manufacturer("BOEN","https://boen.com/en")
+        Manufacturer("BOEN","https://boen.com/en"),
+        Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor")
     )
+    private val tiles=listOf(
+        Manufacturer("Atlas Concorde","https://www.atlasconcorde.com/en/floors-walls/floor-tiles"),
+        Manufacturer("Marazzi","https://www.marazzigroup.com/collections/"),
+        Manufacturer("Ceramika Paradyż","https://www.paradyz.com/en/products")
+    )
+    private val resilient=listOf(Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"))
     // Technical data from the linked product pages, checked 2026-11-30.
     // The two floor pack counts are inferred from the stated rounded pack area
     // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
     val products=listOf(
+        ProductTemplate("Cole & Son","Pavo Parade",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/products/pavo-parade-roll","520","10000",repeat="762"),
+        ProductTemplate("Atlas Concorde","Boost Stone Clay A6Q5",CatalogKind.TILE,"https://www.atlasconcorde.com/en/ac-collection/boost-stone/clay/matte-sensitech-60x120-9-a6q5","600","1200"),
+        ProductTemplate("Quick-Step","Luma QSPA925",CatalogKind.LAMINATE,"https://int.quick-step.com/en/laminate/paluma/qspa925_luma","215","1200",pack="9",packageArea="2.322"),
+        ProductTemplate("Quick-Step","Pure valley oak AVMPBU41263",CatalogKind.VINYL,"https://int.quick-step.com/en/vinyl/alira/avmpbu41263_pure-valley-oak","228.5","1500",pack="5",packageArea="1.714"),
         ProductTemplate("Boråstapeter","Porcelain 7563",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/porcelain-7563","530","10050"),
         ProductTemplate("Boråstapeter","Herman 8730",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/herman-8730","530","10050",repeat="48.2"),
         ProductTemplate("Boråstapeter","Haga 4168",CatalogKind.WALLPAPER,"https://www.borastapeter.com/en/products/haga-4168","530","10050",repeat="380",offset="190"),
@@ -48,8 +60,10 @@ internal object ManufacturerDirectory {
         ProductTemplate("Kährs","Tammi Clay 133N14EKHGKW240",CatalogKind.PARQUET,"https://www.kahrs.com/fi/b2b/tuote/tammi-clay","200","2423",pack="7",packageArea="3.4"),
         ProductTemplate("Karelia","Tammi Helsinki Matt 3S 5G",CatalogKind.PARQUET,"https://www.kareliafloors.com/fi-FI/puulattiat/tammi-helsinki-vanilla-matt-3s","188","2266",pack="8",barcode="7393969304771",packageArea="3.41")
     )
-    fun forKinds(kinds:Set<CatalogKind>)=(if(CatalogKind.WALLPAPER in kinds)wallpaper else emptyList())+
-        (if(CatalogKind.PARQUET in kinds)parquet else emptyList())
+    fun forKinds(kinds:Set<CatalogKind>)=((if(CatalogKind.WALLPAPER in kinds)wallpaper else emptyList())+
+        (if(CatalogKind.PARQUET in kinds)parquet else emptyList())+
+        (if(CatalogKind.TILE in kinds)tiles else emptyList())+
+        (if(CatalogKind.LAMINATE in kinds||CatalogKind.VINYL in kinds)resilient else emptyList())).distinctBy{it.name}.sortedBy{it.name.lowercase(java.util.Locale.ROOT)}
 }
 @Composable internal fun ManufacturerPicker(kinds:Set<CatalogKind>,enabled:Boolean=true,select:(String)->Unit){
     val brands=ManufacturerDirectory.forKinds(kinds)
