@@ -4,3 +4,4 @@ rootProject.name = "RenovateIt"
 include(":app", ":core:math", ":core:database", ":core:settings")
 include(":core:geometry")
 include(":feature:tiles")
+include(":feature:flooring")
