@@ -70,4 +70,17 @@ class WallpaperTest {
         assertTrue(r.zipWithNext().all{it.first.purchasedRolls<=it.second.purchasedRolls})
     }
     private fun absDiff(a:Double,b:Double)=kotlin.math.abs(a-b)
+    @Test fun saveRestoreAndGeometryChange() {
+        val v=SavedPaper(s.copy(match=Match.OFFSET,repeat=640_000,offset=320_000),listOf(0,2),PaperSavedCodec.fingerprint(p))
+        assertEquals(v,PaperSavedCodec.decode(PaperSavedCodec.encode(v)))
+        assertNotEquals(v.hash,PaperSavedCodec.fingerprint(p.copy(wallHeight=3*m)))
+    }
+    @Test fun shortRemainderCanBeReusedWithMatchingPhase() {
+        val spec=s.copy(rollLength=3_000_000,match=Match.STRAIGHT,repeat=500_000,topTrim=0,bottomTrim=0)
+        fun piece(id:Int,length:Long,phase:Long)=PaperPiece(id,0,id,0,length,length,phase,false,emptyList(),0.0)
+        val r=RollPlanner.plan(listOf(piece(1,2_100_000,0),piece(2,500_000,250_000)),spec)
+        assertEquals(1,r.size)
+        assertEquals(2_250_000L,r.single().cuts[1].start)
+        assertEquals(250_000L,r.single().remaining)
+    }
 }
