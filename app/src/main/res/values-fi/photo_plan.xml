@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Pohjapiirros kuvasta</string>
+    <string name="photo_flat_note">Kuvaa tasomainen piirros suoraan edestä. Perspektiivikuvasta ei saa tarkkoja mittoja yhdellä viitemitalla.</string>
+    <string name="photo_replace_note">Uusi pohja korvaa ääriviivan, aukot ja esteet vasta muokatun mallin tallennuksen jälkeen.</string>
+    <string name="photo_capture">Ota kuva</string>
+    <string name="photo_gallery">Valitse kuva</string>
+    <string name="photo_reference">Mittakaava</string>
+    <string name="photo_outline">Ääriviiva</string>
+    <string name="photo_reference_note">Merkitse tunnetun mitan molemmat päät.</string>
+    <string name="photo_outline_note">Merkitse kulmat järjestyksessä. Ääriviiva sulkeutuu automaattisesti.</string>
+    <string name="photo_clear">Tyhjennä</string>
+    <string name="photo_known_length">Tunnettu mitta</string>
+</resources>

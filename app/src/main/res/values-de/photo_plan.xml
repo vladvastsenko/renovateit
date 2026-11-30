@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan aus Foto</string>
+    <string name="photo_flat_note">Fotografieren Sie einen ebenen Plan senkrecht. Perspektivische Raumfotos liefern mit einer Referenz keine genauen Maße.</string>
+    <string name="photo_replace_note">Der neue Plan ersetzt Umriss, Öffnungen und Hindernisse erst beim Speichern des Modells.</string>
+    <string name="photo_capture">Foto aufnehmen</string>
+    <string name="photo_gallery">Foto auswählen</string>
+    <string name="photo_reference">Referenz</string>
+    <string name="photo_outline">Umriss</string>
+    <string name="photo_reference_note">Markieren Sie beide Enden einer bekannten Strecke.</string>
+    <string name="photo_outline_note">Markieren Sie die Ecken der Reihe nach. Der Umriss schließt sich automatisch.</string>
+    <string name="photo_clear">Löschen</string>
+    <string name="photo_known_length">Bekannte Strecke</string>
+</resources>

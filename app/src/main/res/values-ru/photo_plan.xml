@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">План по фотографии</string>
+    <string name="photo_flat_note">Снимите плоский план прямо сверху. По перспективному фото комнаты один размер не даёт точных размеров.</string>
+    <string name="photo_replace_note">Новый план заменит контур, проёмы и препятствия только после сохранения отредактированной модели.</string>
+    <string name="photo_capture">Сфотографировать</string>
+    <string name="photo_gallery">Выбрать фото</string>
+    <string name="photo_reference">Масштаб</string>
+    <string name="photo_outline">Контур</string>
+    <string name="photo_reference_note">Отметьте два конца известного отрезка.</string>
+    <string name="photo_outline_note">Отметьте углы по порядку. Контур замкнётся автоматически.</string>
+    <string name="photo_clear">Очистить</string>
+    <string name="photo_known_length">Известный размер</string>
+</resources>

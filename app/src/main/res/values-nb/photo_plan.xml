@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan fra foto</string>
+    <string name="photo_flat_note">Fotografer en flat plantegning rett ovenfra. Perspektivbilder gir ikke nøyaktige mål med én referanse.</string>
+    <string name="photo_replace_note">Den nye planen erstatter omriss, åpninger og hindringer først når modellen lagres.</string>
+    <string name="photo_capture">Ta bilde</string>
+    <string name="photo_gallery">Velg bilde</string>
+    <string name="photo_reference">Referanse</string>
+    <string name="photo_outline">Omriss</string>
+    <string name="photo_reference_note">Merk begge ender av en kjent avstand.</string>
+    <string name="photo_outline_note">Merk hjørnene i rekkefølge. Omrisset lukkes automatisk.</string>
+    <string name="photo_clear">Tøm</string>
+    <string name="photo_known_length">Kjent avstand</string>
+</resources>

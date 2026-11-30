@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan fra foto</string>
+    <string name="photo_flat_note">Fotografér en flad plantegning lige ovenfra. Perspektivbilleder giver ikke præcise mål med én reference.</string>
+    <string name="photo_replace_note">Den nye plan erstatter kontur, åbninger og forhindringer, når modellen gemmes.</string>
+    <string name="photo_capture">Tag foto</string>
+    <string name="photo_gallery">Vælg foto</string>
+    <string name="photo_reference">Reference</string>
+    <string name="photo_outline">Kontur</string>
+    <string name="photo_reference_note">Markér begge ender af en kendt afstand.</string>
+    <string name="photo_outline_note">Markér hjørnerne i rækkefølge. Konturen lukkes automatisk.</string>
+    <string name="photo_clear">Ryd</string>
+    <string name="photo_known_length">Kendt afstand</string>
+</resources>

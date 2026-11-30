@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan från foto</string>
+    <string name="photo_flat_note">Fotografera en planritning rakt framifrån. Perspektivbilder ger inte exakta mått med en enda referens.</string>
+    <string name="photo_replace_note">Den nya planen ersätter kontur, öppningar och hinder först när modellen sparas.</string>
+    <string name="photo_capture">Ta foto</string>
+    <string name="photo_gallery">Välj foto</string>
+    <string name="photo_reference">Referens</string>
+    <string name="photo_outline">Kontur</string>
+    <string name="photo_reference_note">Markera båda ändarna av ett känt avstånd.</string>
+    <string name="photo_outline_note">Markera hörnen i ordning. Konturen sluts automatiskt.</string>
+    <string name="photo_clear">Rensa</string>
+    <string name="photo_known_length">Känt avstånd</string>
+</resources>

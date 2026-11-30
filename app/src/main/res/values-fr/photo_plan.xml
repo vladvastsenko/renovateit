@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan depuis une photo</string>
+    <string name="photo_flat_note">Photographiez un plan plat de face. Une photo en perspective ne donne pas de mesures précises avec une seule référence.</string>
+    <string name="photo_replace_note">Le nouveau plan remplace le contour, les ouvertures et les obstacles après enregistrement du modèle.</string>
+    <string name="photo_capture">Prendre une photo</string>
+    <string name="photo_gallery">Choisir une photo</string>
+    <string name="photo_reference">Référence</string>
+    <string name="photo_outline">Contour</string>
+    <string name="photo_reference_note">Marquez les deux extrémités d’une distance connue.</string>
+    <string name="photo_outline_note">Marquez les angles dans l’ordre. Le contour se ferme automatiquement.</string>
+    <string name="photo_clear">Effacer</string>
+    <string name="photo_known_length">Distance connue</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Planas iš nuotraukos</string>
+    <string name="photo_flat_note">Fotografuokite plokščią planą statmenai. Perspektyvinė nuotrauka su vienu atskaitos matmeniu nėra tiksli.</string>
+    <string name="photo_replace_note">Naujas planas pakeis kontūrą, angas ir kliūtis tik išsaugojus modelį.</string>
+    <string name="photo_capture">Fotografuoti</string>
+    <string name="photo_gallery">Pasirinkti nuotrauką</string>
+    <string name="photo_reference">Atskaita</string>
+    <string name="photo_outline">Kontūras</string>
+    <string name="photo_reference_note">Pažymėkite abu žinomo atstumo galus.</string>
+    <string name="photo_outline_note">Pažymėkite kampus eilės tvarka. Kontūras užsidaro automatiškai.</string>
+    <string name="photo_clear">Išvalyti</string>
+    <string name="photo_known_length">Žinomas atstumas</string>
+</resources>

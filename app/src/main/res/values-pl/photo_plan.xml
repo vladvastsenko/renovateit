@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan ze zdjęcia</string>
+    <string name="photo_flat_note">Fotografuj płaski plan prostopadle. Zdjęcie perspektywiczne nie daje dokładnych wymiarów przy jednym odniesieniu.</string>
+    <string name="photo_replace_note">Nowy plan zastąpi obrys, otwory i przeszkody po zapisaniu modelu.</string>
+    <string name="photo_capture">Zrób zdjęcie</string>
+    <string name="photo_gallery">Wybierz zdjęcie</string>
+    <string name="photo_reference">Odniesienie</string>
+    <string name="photo_outline">Obrys</string>
+    <string name="photo_reference_note">Zaznacz oba końce znanej odległości.</string>
+    <string name="photo_outline_note">Zaznacz narożniki po kolei. Obrys zamyka się automatycznie.</string>
+    <string name="photo_clear">Wyczyść</string>
+    <string name="photo_known_length">Znana odległość</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plāns no foto</string>
+    <string name="photo_flat_note">Fotografējiet plakanu plānu perpendikulāri. Perspektīvas foto ar vienu atskaites izmēru nav precīzs.</string>
+    <string name="photo_replace_note">Jaunais plāns aizstās kontūru, atveres un šķēršļus pēc modeļa saglabāšanas.</string>
+    <string name="photo_capture">Fotografēt</string>
+    <string name="photo_gallery">Izvēlēties foto</string>
+    <string name="photo_reference">Atskaite</string>
+    <string name="photo_outline">Kontūra</string>
+    <string name="photo_reference_note">Atzīmējiet abus zināma attāluma galus.</string>
+    <string name="photo_outline_note">Atzīmējiet stūrus secīgi. Kontūra aizveras automātiski.</string>
+    <string name="photo_clear">Notīrīt</string>
+    <string name="photo_known_length">Zināms attālums</string>
+</resources>

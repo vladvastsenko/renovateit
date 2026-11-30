@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plan from photo</string>
+    <string name="photo_flat_note">Use a straight-on photo of a flat plan. Perspective room photos cannot give accurate dimensions with one reference.</string>
+    <string name="photo_replace_note">The new plan replaces the outline, openings and obstacles only after you save the edited model.</string>
+    <string name="photo_capture">Take photo</string>
+    <string name="photo_gallery">Choose photo</string>
+    <string name="photo_reference">Reference</string>
+    <string name="photo_outline">Outline</string>
+    <string name="photo_reference_note">Tap two ends of a known distance.</string>
+    <string name="photo_outline_note">Tap the corners in order. The outline closes automatically.</string>
+    <string name="photo_clear">Clear</string>
+    <string name="photo_known_length">Known distance</string>
+</resources>

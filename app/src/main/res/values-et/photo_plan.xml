@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plaan fotolt</string>
+    <string name="photo_flat_note">Pildista tasapinnalist plaani otse ülalt. Perspektiivfotost ei saa ühe mõõduga täpseid mõõtmeid.</string>
+    <string name="photo_replace_note">Uus plaan asendab kontuuri, avad ja takistused alles muudetud mudeli salvestamisel.</string>
+    <string name="photo_capture">Pildista</string>
+    <string name="photo_gallery">Vali foto</string>
+    <string name="photo_reference">Mõõtkava</string>
+    <string name="photo_outline">Kontuur</string>
+    <string name="photo_reference_note">Märgi teadaoleva vahemaa mõlemad otsad.</string>
+    <string name="photo_outline_note">Märgi nurgad järjekorras. Kontuur sulgub automaatselt.</string>
+    <string name="photo_clear">Tühjenda</string>
+    <string name="photo_known_length">Teadaolev mõõt</string>
+</resources>

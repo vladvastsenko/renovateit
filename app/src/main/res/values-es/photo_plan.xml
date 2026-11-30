@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Plano desde una foto</string>
+    <string name="photo_flat_note">Fotografía un plano plano de frente. Una foto en perspectiva no da medidas precisas con una sola referencia.</string>
+    <string name="photo_replace_note">El nuevo plano sustituye el contorno, los huecos y los obstáculos al guardar el modelo.</string>
+    <string name="photo_capture">Tomar foto</string>
+    <string name="photo_gallery">Elegir foto</string>
+    <string name="photo_reference">Referencia</string>
+    <string name="photo_outline">Contorno</string>
+    <string name="photo_reference_note">Marca los dos extremos de una distancia conocida.</string>
+    <string name="photo_outline_note">Marca las esquinas en orden. El contorno se cierra automáticamente.</string>
+    <string name="photo_clear">Borrar</string>
+    <string name="photo_known_length">Distancia conocida</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="photo_plan">Pianta da foto</string>
+    <string name="photo_flat_note">Fotografa una pianta piana frontalmente. Una foto in prospettiva non fornisce misure precise con un solo riferimento.</string>
+    <string name="photo_replace_note">La nuova pianta sostituisce contorno, aperture e ostacoli dopo il salvataggio del modello.</string>
+    <string name="photo_capture">Scatta foto</string>
+    <string name="photo_gallery">Scegli foto</string>
+    <string name="photo_reference">Riferimento</string>
+    <string name="photo_outline">Contorno</string>
+    <string name="photo_reference_note">Segna le due estremità di una distanza nota.</string>
+    <string name="photo_outline_note">Segna gli angoli in ordine. Il contorno si chiude automaticamente.</string>
+    <string name="photo_clear">Cancella</string>
+    <string name="photo_known_length">Distanza nota</string>
+</resources>
