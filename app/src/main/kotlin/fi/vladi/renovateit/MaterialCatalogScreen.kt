@@ -45,6 +45,12 @@ private fun kindLabel(k:CatalogKind)=when(k){
 internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).divide(
     if(units==UnitSystem.METRIC)BigDecimal.ONE else BigDecimal("25.4"),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
+private fun ProductTemplate.card()=CatalogMaterial(
+    UUID.randomUUID().toString(),kind,name,brand,barcode,width=width,length=length,pack=pack,
+    repeat=repeat,offset=offset,sourceUrl=url)
+private fun ImportedProduct.card()=CatalogMaterial(
+    UUID.randomUUID().toString(),page.brand.kind,(name+if(article.isBlank())""else " · "+article).take(120),page.brand.display,barcode,
+    width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url)
 private fun scanOptions(prompt:String)=ScanOptions().apply{
     setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
     setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
@@ -100,12 +106,22 @@ private fun thumbnail(bitmap:Bitmap):String{
     var failure by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
+    var savedName by rememberSaveable{mutableStateOf("")}
     val k=category?.let(CatalogKind::valueOf)
+    fun saveSelected(v:CatalogMaterial){
+        busy=true;failure=false;savedName=""
+        scope.launch{try{
+            repo.saveMaterial(v)
+            // Confirm the same stored record is visible to every editor before showing success.
+            check(repo.catalogSnapshot().any{it==v})
+            query="";savedName=v.displayName
+        }catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+    }
     fun back():Boolean{
         if(busy)return true
         if(removeId!=null){removeId=null;return true}
         if(editId!=null){editId=null;failure=false;return true}
-        if(category!=null){category=null;query="";failure=false;return true}
+        if(category!=null){category=null;query="";savedName="";failure=false;return true}
         return false
     }
     SideEffect{onBackHandler(::back)}
@@ -126,7 +142,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         if(id.isEmpty()||initial!=null)key(id,k){
             CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} },fullPage=true){v->
                 busy=true;failure=false
-                scope.launch{try{repo.saveMaterial(v);query="";editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+                scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});query="";savedName=v.displayName;editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
             }
         }
     }else if(k==null){
@@ -142,17 +158,21 @@ private fun thumbnail(bitmap:Bitmap):String{
             }
         }
     }else{
-        Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
-            Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-            OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-            OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
-            if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                val filtered=values.filter{it.kind==k&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
-                if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
-                items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
+        LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            item{
+                Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
+                Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+                ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
+                if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
+                if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
             }
+            val filtered=values.filter{it.kind==k&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
+            if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
+            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
         }
     }
     removeId?.let{rid->AlertDialog(onDismissRequest={removeId=null},title={Text(stringResource(R.string.delete))},
@@ -180,6 +200,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
+            error=false
             val matches=values.filter{it.barcode==raw&&it.kind in allowed}
             val v=matches.singleOrNull()
             if(matches.size>1){query=raw;open=true}
@@ -192,16 +213,17 @@ private fun thumbnail(bitmap:Bitmap):String{
     if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
     if(error)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
-        Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+        Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
             OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            // All saved materials are accessible without network or manufacturer selection.
             ManufacturerPicker(allowed){brand->
                 editExisting=null;suggestedBrand=brand
                 suggestedKind=allowed.singleOrNull()?.name ?: allowed.first().name
                 code="";open=false
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
-            Column(Modifier.heightIn(max=260.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
                 val matches=values.filter{it.kind in allowed&&(it.displayName+" "+it.barcode).contains(query,true)}
                 if(matches.isEmpty())Text(stringResource(R.string.catalog_empty))
                 for(v in matches)CatalogRow(v){

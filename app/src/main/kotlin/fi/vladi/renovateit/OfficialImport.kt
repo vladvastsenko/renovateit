@@ -76,15 +76,25 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
     var pageNo by rememberSaveable{mutableIntStateOf(1)}
     var links by remember{mutableStateOf<List<OnlineProductLink>>(emptyList())}
     var query by rememberSaveable{mutableStateOf("")}
+    var manualTitle by rememberSaveable{mutableStateOf("")}
     val scope=rememberCoroutineScope()
     var job by remember{mutableStateOf<Job?>(null)}
     fun close(){job?.cancel();busy=false;open=false}
-    fun loadProduct(url:String){
-        link=url;busy=true;failed=false;product=null
+    fun loadProduct(url:String,title:String=""){
+        link=url;manualTitle=title;busy=true;failed=false;product=null
         job=scope.launch{try{
             val p=OfficialProductSource.normalize(url,kind)
             product=runInterruptible(Dispatchers.IO){fetchProduct(p)}
-        }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
+        }catch(e:CancellationException){throw e}catch(_:Exception){
+            failed=true
+            val p=runCatching{OfficialProductSource.normalize(url,kind)}.getOrNull()
+            if(p!=null){
+                // A failed live import must not prevent adding the chosen product to a local list.
+                val v=ManufacturerDirectory.products.firstOrNull{it.kind==kind&&runCatching{OfficialProductSource.normalize(it.url,kind).url==p.url}.getOrDefault(false)}
+                product=if(v!=null)ImportedProduct(p,v.name,v.width,v.length,v.repeat,v.offset,v.pack,v.packageArea,barcode=v.barcode)
+                else ImportedProduct(p,manualTitle.ifBlank{java.net.URI(p.url).path.trimEnd('/').substringAfterLast('/')}.take(120),"","")
+            }
+        }finally{busy=false}}
     }
     fun loadList(b:OfficialBrand,n:Int){
         brand=b.name;pageNo=n;busy=true;failed=false;product=null;links=emptyList();query=""
@@ -108,7 +118,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
                 // Bounded list inside the dialog's scrollable column.
                 Column(Modifier.heightIn(max=240.dp).verticalScroll(rememberScrollState())){
                     for(v in links.filter{it.title.contains(query,true)||it.page.url.contains(query,true)}){
-                        TextButton(enabled=!busy,onClick={loadProduct(v.page.url)},modifier=Modifier.fillMaxWidth()){Text(v.title)}
+                        TextButton(enabled=!busy,onClick={loadProduct(v.page.url,v.title)},modifier=Modifier.fillMaxWidth()){Text(v.title)}
                     }
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -125,11 +135,19 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
             OutlinedTextField(link,{link=it;product=null;failed=false},enabled=!busy,singleLine=true,label={Text(stringResource(R.string.catalog_product_link))})
             Button(enabled=!busy&&link.isNotBlank(),onClick={loadProduct(link)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
-            if(failed)Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
+            if(failed){
+                Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
+                ManufacturerProductPicker(kind,"",!busy){v->
+                    runCatching{OfficialProductSource.normalize(v.url,kind)}.onSuccess{p->
+                        product=ImportedProduct(p,v.name,v.width,v.length,v.repeat,v.offset,v.pack,v.packageArea,barcode=v.barcode)
+                    }
+                }
+            }
             product?.let{v->
                 Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)
                 if(v.article.isNotBlank())Text(v.article)
-                Text(v.width+" × "+v.length+" mm")
+                if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
+                else Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error)
                 if(v.page.brand==OfficialBrand.ATLAS_CONCORDE)Text(stringResource(R.string.catalog_nominal_size),style=MaterialTheme.typography.bodySmall)
                 if(kind==CatalogKind.WALLPAPER){
                     Text(stringResource(R.string.paper_repeat)+": "+v.repeat.ifBlank{"—"}+" mm")

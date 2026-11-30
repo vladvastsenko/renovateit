@@ -24,6 +24,7 @@ class MaterialCatalogTest{
         assertTrue(variants.all{it.readyForCalculation})
         assertFalse(incomplete.readyForCalculation);assertFalse(paint.readyForCalculation);assertFalse(paper.readyForCalculation)
         assertTrue(incomplete.copy(pack="8").readyForCalculation)
+        assertNotEquals(CatalogIdentity.from(variants[0]).compatibility,CatalogIdentity.from(variants[1]).compatibility)
     }
     @Test(expected=IllegalArgumentException::class) fun negativeDimensionRejected(){a.copy(width="-1")}
     @Test(expected=IllegalArgumentException::class) fun invalidWallpaperOffsetRejected(){CatalogMaterial("x",CatalogKind.WALLPAPER,"Paper",width="530",length="10050",repeat="640",offset="640")}

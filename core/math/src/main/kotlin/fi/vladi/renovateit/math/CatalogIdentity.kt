@@ -9,7 +9,8 @@ data class CatalogIdentity(val id:String,val name:String,val barcode:String=""){
         require(name.isNotBlank()&&name.length<=120&&name.none{it.isISOControl()})
         require(barcode.length<=120&&barcode.none{it.isISOControl()})
     }
-    val compatibility get()=if(barcode.isBlank())"catalog:"+id else "barcode:"+barcode
+    // A barcode can be shared by different user-defined colours, sizes or variants.
+    val compatibility get()="catalog:"+id+(if(barcode.isBlank())""else "/barcode:"+barcode)
     companion object{
         fun from(v:CatalogMaterial)=CatalogIdentity(v.id,v.displayName.map{if(it.isISOControl())' ' else it}.joinToString("").trim().take(120),v.barcode.takeIf{it.length<=120}.orEmpty())
     }
