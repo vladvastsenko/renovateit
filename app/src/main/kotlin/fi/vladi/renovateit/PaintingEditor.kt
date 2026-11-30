@@ -82,7 +82,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     val unassigned=stringResource(R.string.paint_unassigned)
     val rows=r?.materials?.map{m->
         val kind=stringResource(kindLabel(m.coating.kind))
-        val label=kind+" · "+m.coating.name+" · #"+hex(m.coating.rgb)
+        val label=kind+" · "+m.coating.displayName+" · #"+hex(m.coating.rgb)
         listOf(label,
             m.coating.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},
             stringResource(R.string.paint_surface_area)+": "+nf.format(m.areaM2.toDouble()/areaFactor)+" "+areaUnit+" · "+stringResource(R.string.paint_coats)+": "+m.coating.coats,
@@ -198,7 +198,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                         Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or c.rgb))}
                         Column(Modifier.weight(1f).padding(start=8.dp)){
-                            Text(stringResource(kindLabel(c.kind))+" · "+c.name)
+                            Text(stringResource(kindLabel(c.kind))+" · "+c.displayName)
                             Text(c.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},style=MaterialTheme.typography.bodySmall)
                         }
                         TextButton(onClick={editIndex=i},enabled=!busy){Text(stringResource(R.string.edit_plan))}
@@ -252,6 +252,10 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
 @Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,save:(Coating)->Unit){
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
+    var shadeBrand by rememberSaveable{mutableStateOf(initial?.shade?.manufacturer.orEmpty())}
+    var shadeCode by rememberSaveable{mutableStateOf(initial?.shade?.code.orEmpty())}
+    var shadeName by rememberSaveable{mutableStateOf(initial?.shade?.name.orEmpty())}
+    var paletteOpen by rememberSaveable{mutableStateOf(false)}
     var kind by rememberSaveable{mutableStateOf(initial?.kind?.name?:ProductKind.PAINT.name)}
     var selected by rememberSaveable{mutableStateOf<List<Int>>(ArrayList(initial?.surfaces?:available.filter{i->other.none{it.kind==ProductKind.PAINT&&i in it.surfaces}}))}
     var coats by rememberSaveable{mutableStateOf((initial?.coats?:2).toString())}
@@ -267,10 +271,12 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
-            OutlinedTextField(rgb,{rgb=it},label={Text(stringResource(R.string.paint_color))},singleLine=true)
+            OutlinedButton(onClick={paletteOpen=true}){Text(stringResource(R.string.palette_title))}
+            if(shadeBrand.isNotEmpty())Text("$shadeBrand · $shadeCode · $shadeName")
+            OutlinedTextField(rgb,{rgb=it;shadeBrand="";shadeCode="";shadeName=""},label={Text(stringResource(R.string.paint_color))},singleLine=true)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 for(c in listOf(0xffffff,0xeeeecc,0xd7e3ef,0x8ba98a,0xd7a597,0x999999,0x333333)){
-                    FilterChip(selected=rgb.equals(hex(c),true),onClick={rgb=hex(c)},label={Canvas(Modifier.size(22.dp)){drawRect(Color(0xff000000.toInt() or c))}})
+                    FilterChip(selected=rgb.equals(hex(c),true),onClick={rgb=hex(c);shadeBrand="";shadeCode="";shadeName=""},label={Canvas(Modifier.size(22.dp)){drawRect(Color(0xff000000.toInt() or c))}})
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())},enabled=i in selected || other.none{it.kind.name==kind && i in it.surfaces})}
@@ -305,9 +311,14 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             val packages=packageVolumes.indices.map{i->Can(pd(packageVolumes[i]).movePointRight(3).longValueExact(),pd(packagePrices[i]))}
             val k=ProductKind.valueOf(kind)
             require(selected.all{it in available} && other.filter{it.kind==k}.none{c->c.surfaces.any{it in selected}})
-            save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal)))
+            save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal),if(shadeBrand.isEmpty())null else ShadeRef(shadeBrand,shadeCode,shadeName,color.toInt(16))))
         }catch(_:Exception){invalid=true}
     }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
+    if(paletteOpen)PaintPaletteDialog({paletteOpen=false}){shade->
+        rgb=hex(shade.rgb);shadeBrand=shade.manufacturer;shadeCode=shade.code;shadeName=shade.name
+        if(name.isBlank())name=shade.manufacturer
+        paletteOpen=false
+    }
 }
 private data class PaintBounds(val x:Double,val y:Double,val w:Double,val h:Double)
 private fun paintBounds(s:PaintSurface):PaintBounds?{

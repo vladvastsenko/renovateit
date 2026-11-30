@@ -115,4 +115,24 @@ class PaintEngineTest {
         assertTrue(encoded.length>8192 && encoded.length<=64000)
         assertEquals(v,PaintSavedCodec.decode(encoded))
     }
+    @Test fun paletteSearchAndUniqueCodes(){
+        assertEquals(22,PaintPalette.entries.size)
+        assertEquals(22,PaintPalette.entries.map{it.shade.identity}.distinct().size)
+        assertEquals(0xF1F1EC,PaintPalette.search("Tikkurila","f497").single().shade.rgb)
+        assertEquals(0xF6F4EC,PaintPalette.search("Teknos","puddersnø").single().shade.rgb)
+        assertEquals(0xDCD4C3,PaintPalette.search("Flügger","FL0603").single().shade.rgb)
+    }
+    @Test fun shadeSurvivesSavingAndLegacyRemainsReadable(){
+        val shade=PaintPalette.search("Tikkurila","F497").single().shade
+        val withShade=c.copy(rgb=shade.rgb,shade=shade)
+        val v=SavedPaint(listOf(withShade,c.copy(surfaces=listOf(1))),false,PaintSavedCodec.fingerprint(plan))
+        assertEquals(v,PaintSavedCodec.decode(PaintSavedCodec.encode(v)))
+        val legacy=SavedPaint(listOf(c),false,PaintSavedCodec.fingerprint(plan))
+        assertTrue(PaintSavedCodec.encode(legacy).startsWith("1\n"))
+        assertEquals(legacy,PaintSavedCodec.decode(PaintSavedCodec.encode(legacy)))
+        assertTrue(withShade.displayName.contains("F497"))
+    }
+    @Test(expected=IllegalArgumentException::class) fun mismatchedShadeRejected(){
+        c.copy(shade=PaintPalette.entries.first().shade)
+    }
 }

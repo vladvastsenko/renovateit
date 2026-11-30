@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Tillverkarnas färgkartor</string>
+    <string name="palette_search">Sök kulörkod eller namn</string>
+    <string name="palette_note">Utvalda digitala kulörer. Kontrollera verklig färg med färgprov.</string>
+    <string name="palette_source">Officiell kulörsida</string>
+</resources>

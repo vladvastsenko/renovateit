@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Producenternes farvekort</string>
+    <string name="palette_search">Søg på farvekode eller navn</string>
+    <string name="palette_note">Udvalgte digitale farver. Kontrollér farven med en fysisk prøve.</string>
+    <string name="palette_source">Officiel farveside</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Ražotāju paletes</string>
+    <string name="palette_search">Meklēt pēc koda vai nosaukuma</string>
+    <string name="palette_note">Atlasīti digitāli toņi. Pārbaudiet īsto krāsu fiziskā paraugā.</string>
+    <string name="palette_source">Oficiālā toņa lapa</string>
+</resources>

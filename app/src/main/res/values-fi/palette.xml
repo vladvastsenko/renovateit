@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Valmistajien värikartat</string>
+    <string name="palette_search">Hae sävykoodilla tai nimellä</string>
+    <string name="palette_note">Valikoituja digitaalisia sävyjä. Tarkista todellinen väri värimallista.</string>
+    <string name="palette_source">Virallinen sävysivu</string>
+</resources>

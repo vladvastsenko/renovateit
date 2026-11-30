@@ -107,8 +107,8 @@ object DemandEngine {
                             r.materials.forEachIndexed{i,m->
                                 val a=m.coating
                                 val type=if(a.kind==ProductKind.PAINT)Material.PAINT else Material.PRIMER
-                                if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i/"+revision,revision,room.name,type,a.name,Measure.L,m.requiredL,
-                                    a.cans.map{Pack(BigDecimal.valueOf(it.ml,3),it.price)}.sortedBy{it.size},"${a.rgb}",a.goal))
+                                if(m.requiredL.signum()>0)demands.add(Demand(c.id+"/$i/"+revision,revision,room.name,type,a.displayName,Measure.L,m.requiredL,
+                                    a.cans.map{Pack(BigDecimal.valueOf(it.ml,3),it.price)}.sortedBy{it.size},"${a.rgb}/${a.shade?.identity.orEmpty()}",a.goal))
                             }
                             register(v.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{it.surfaces})
                         }

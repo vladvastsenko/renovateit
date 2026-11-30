@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Manufacturer palettes</string>
+    <string name="palette_search">Search by shade code or name</string>
+    <string name="palette_note">Selected digital shades only; confirm actual paint using a physical swatch.</string>
+    <string name="palette_source">Official shade page</string>
+</resources>

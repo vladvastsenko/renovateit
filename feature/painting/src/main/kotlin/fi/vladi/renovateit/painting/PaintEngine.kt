@@ -14,9 +14,11 @@ data class Can(val ml:Long,val price:BigDecimal) {
     init { require(ml in 1..100_000 && price.signum()>=0 && price<=BigDecimal("1000000") && price.scale() in -6..6) }
 }
 data class Coating(val name:String,val rgb:Int,val kind:ProductKind,val surfaces:List<Int>,val coats:Int,
-    val rate:BigDecimal,val unit:RateUnit,val reserve:BigDecimal,val cans:List<Can>,val goal:Goal) {
+    val rate:BigDecimal,val unit:RateUnit,val reserve:BigDecimal,val cans:List<Can>,val goal:Goal,val shade:ShadeRef?=null) {
+    val displayName get()=if(shade==null)name else "$name · ${shade.label}"
     init {
         require(name.isNotBlank() && name.length<=80 && rgb in 0..0xffffff)
+        require(shade==null || shade.rgb==rgb)
         require(surfaces.isNotEmpty() && surfaces.distinct().size==surfaces.size && surfaces.all{it in -1..127})
         require(coats in 1..20 && rate.signum()>0 && rate<=BigDecimal("10000") && rate.scale() in -6..6)
         require(reserve.signum()>=0 && reserve<=BigDecimal("1000") && reserve.scale() in -6..6)

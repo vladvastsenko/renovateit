@@ -10,20 +10,22 @@ data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boo
 object PaintSavedCodec {
     fun fingerprint(p:RoomPlan):String=MessageDigest.getInstance("SHA-256")
         .digest(PlanCodec.encode(p).toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}
-    fun encodeCoating(c:Coating):String=listOf(Base64.getUrlEncoder().withoutPadding().encodeToString(c.name.toByteArray(Charsets.UTF_8)),
+    private fun b64(s:String)=Base64.getUrlEncoder().withoutPadding().encodeToString(s.toByteArray(Charsets.UTF_8))
+    private fun un64(s:String)=String(Base64.getUrlDecoder().decode(s),Charsets.UTF_8)
+    fun encodeCoating(c:Coating):String=(listOf(Base64.getUrlEncoder().withoutPadding().encodeToString(c.name.toByteArray(Charsets.UTF_8)),
         c.rgb,c.kind.name,c.surfaces.joinToString(","),c.coats,c.rate.toPlainString(),c.unit.name,c.reserve.toPlainString(),
-        c.cans.joinToString(","){"${it.ml}:${it.price.toPlainString()}"},c.goal.name).joinToString("|")
+        c.cans.joinToString(","){"${it.ml}:${it.price.toPlainString()}"},c.goal.name)+(c.shade?.let{listOf(b64(it.manufacturer),b64(it.code),b64(it.name))}?:emptyList())).joinToString("|")
     fun decodeCoating(raw:String):Coating{
         require(raw.length<=64000)
-        val a=raw.split('|');require(a.size==10)
+        val a=raw.split('|');require(a.size==10 || a.size==13)
         return Coating(String(Base64.getUrlDecoder().decode(a[0]),Charsets.UTF_8),a[1].toInt(),ProductKind.valueOf(a[2]),
             a[3].split(',').map{it.toInt()},a[4].toInt(),BigDecimal(a[5]),RateUnit.valueOf(a[6]),BigDecimal(a[7]),
-            a[8].split(',').map{val v=it.split(':');require(v.size==2);Can(v[0].toLong(),BigDecimal(v[1]))},Goal.valueOf(a[9]))
+            a[8].split(',').map{val v=it.split(':');require(v.size==2);Can(v[0].toLong(),BigDecimal(v[1]))},Goal.valueOf(a[9]),if(a.size==13)ShadeRef(un64(a[10]),un64(a[11]),un64(a[12]),a[1].toInt())else null)
     }
-    fun encode(s:SavedPaint):String=(listOf("1",s.hash,s.excludeCeilingObstacles.toString())+s.coatings.map(::encodeCoating)).joinToString("\n").also{require(it.length<=64000)}
+    fun encode(s:SavedPaint):String=(listOf(if(s.coatings.any{it.shade!=null})"2" else "1",s.hash,s.excludeCeilingObstacles.toString())+s.coatings.map(::encodeCoating)).joinToString("\n").also{require(it.length<=64000)}
     fun decode(raw:String):SavedPaint{
         require(raw.length<=64000)
-        val a=raw.split('\n');require(a.size in 4..35 && a[0]=="1")
+        val a=raw.split('\n');require(a.size in 4..35 && a[0] in setOf("1","2"))
         return SavedPaint(a.drop(3).map(::decodeCoating),a[2].toBooleanStrict(),a[1])
     }
 }

@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Palette dei produttori</string>
+    <string name="palette_search">Cerca per codice o nome</string>
+    <string name="palette_note">Selezione digitale. Verificare il colore reale con un campione fisico.</string>
+    <string name="palette_source">Pagina ufficiale del colore</string>
+</resources>

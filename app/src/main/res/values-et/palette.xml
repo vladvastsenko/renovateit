@@ -1,0 +1,6 @@
+<resources>
+    <string name="palette_title">Tootjate värvikaardid</string>
+    <string name="palette_search">Otsi koodi või nime järgi</string>
+    <string name="palette_note">Valitud digitaalsed toonid. Kontrolli tegelikku värvi füüsiliselt näidiselt.</string>
+    <string name="palette_source">Ametlik toonileht</string>
+</resources>
