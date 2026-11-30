@@ -115,11 +115,12 @@ object OfficialProductSource {
             OfficialBrand.BORASTAPETER->{
                 w=mm(field(d,"Width (m)"),"m");l=mm(field(d,"Length (m)"),"m")
                 r=mm(field(d,"Pattern repeat (cm)"),"cm",true)
-                id=article(page.url.substringAfterLast('/').substringAfterLast('-'))
+                id=article(field(d,"Article number","SKU"))
+                if(id.isBlank())id=Regex("Article number:\\s*([A-Za-z0-9-]+)",RegexOption.IGNORE_CASE).find(clean(d.body().text()))?.groupValues?.get(1)?.let(::article).orEmpty()
             }
             OfficialBrand.SANDBERG->{
                 w=mm(field(d,"Roll Width","Rullan leveys","Rullaleveys"));l=mm(field(d,"Roll Length","Rullan pituus","Rullapituus"))
-                r=mm(field(d,"Pattern Repeat","Kuviokohdistus","Kuvion toisto","Kuviotoisto","Raportti"),zero=true);id=article(field(d,"SKU","Tuotenumero"))
+                r=mm(field(d,"Pattern Repeat","Kuviokohdistus","Kuvion toisto","Kuvion toistuminen","Kuviotoisto","Raportti"),zero=true);id=article(field(d,"SKU","Tuotenumero","Varastonimike"))
             }
             OfficialBrand.KAHRS,OfficialBrand.KARELIA,OfficialBrand.TIMBERWISE->{
                 w=mm(field(d,"Leveys","Width"));l=mm(field(d,"Pituus","Length"))
@@ -127,6 +128,7 @@ object OfficialProductSource {
                 count=integer(field(d,"Lautaa pakkauksessa","Kpl/pkt","Boards per pack","Pieces per pack"))
                 ean=barcode(field(d,"EAN","EAN-koodi","GTIN"))
                 id=article(field(d,"Tuotenro.","Tuotenumero","Article number"))
+                if(id.isBlank())id=Regex("Tuotenro\\.\\s*([A-Za-z0-9-]{4,80})").find(clean(d.body().text()))?.groupValues?.get(1)?.let(::article).orEmpty()
                 val raw=field(d,"Pakkauskoko","Pakkauksen koko","Package area")
                 val areaRegex=Regex("([0-9]+(?:[.,][0-9]+)?)\\s*m[²2]")
                 area=(raw?.let{areaRegex.find(it)}?:Regex("1\\s+pakkaus\\s*=\\s*([0-9]+(?:[.,][0-9]+)?)\\s*m[²2]",RegexOption.IGNORE_CASE).find(clean(d.body().text())))?.groupValues?.get(1)?.let(::decimal)?.takeIf{it.signum()>0}?.let(::fmt).orEmpty()

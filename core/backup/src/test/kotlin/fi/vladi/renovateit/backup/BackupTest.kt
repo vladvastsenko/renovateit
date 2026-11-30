@@ -44,6 +44,17 @@ class BackupTest{
         val copy=BackupRemap.copy(BackupArchive.read(f).projects.single())
         assertEquals(groups,PaperSavedCodec.decodeAll(copy.rooms.single().calculations.single().payload))
     }
+    @Test fun savedProductIdentitySurvivesZipAndCatalogueRemoval()=file{f->
+        val product=fi.vladi.renovateit.math.CatalogIdentity("catalog-1","Test brand · Article 100","0012345678905")
+        val item=TileSavedCodec.decode(tile.payload).copy(product=product)
+        val calc=tile.copy(payload=TileSavedCodec.encode(item))
+        val project=data.projects.single().let{p->p.copy(rooms=listOf(p.rooms.single().copy(calculations=listOf(calc))),shopping=null)}
+        val snapshot=data.copy(projects=listOf(project),catalog="")
+        BackupArchive.write(snapshot,f.outputStream())
+        val restored=BackupArchive.read(f)
+        assertEquals(snapshot,restored)
+        assertEquals(product,TileSavedCodec.decode(restored.projects.single().rooms.single().calculations.single().payload).product)
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))

@@ -36,6 +36,11 @@ class OfficialProductSourceTest{
         val saved=CatalogMaterial("x",CatalogKind.PARQUET,"Clay",width=v.width,length=v.length,pack="7",sourceUrl=v.page.url)
         assertEquals(saved,CatalogCodec.decode(CatalogCodec.encode(listOf(saved))).single())
     }
+    @Test fun finnishSandbergLabels(){
+        val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/fi/raphael-light-blue",CatalogKind.WALLPAPER)
+        val v=OfficialProductSource.parse(p,"""<h1>Raphael, Light Blue</h1><table><tr><th>Varastonimike</th><td>444-36</td></tr><tr><th>Kuvion toistuminen</th><td>21 tuumaa / 53 cm</td></tr><tr><th>Kuvion kohdistus</th><td>vuorokohdistus</td></tr><tr><th>Rullan pituus</th><td>33 jalkaa / 10,05 m</td></tr><tr><th>Rullan leveys</th><td>1 ft 9 in / 0,53 m</td></tr></table>""")
+        assertEquals("444-36",v.article);assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("530",v.repeat);assertEquals("265",v.offset)
+    }
     @Test fun unknownMatchNeedsManualConfirmation(){
         val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/elmire-soft-blue",CatalogKind.WALLPAPER)
         val v=OfficialProductSource.parse(p,"""<h1>Elmire</h1><dl><dt>Roll Width</dt><dd>0.53 m</dd><dt>Roll Length</dt><dd>10.05 m</dd><dt>Pattern Repeat</dt><dd>53 cm</dd></dl>""")
