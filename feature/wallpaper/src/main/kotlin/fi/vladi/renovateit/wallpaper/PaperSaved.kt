@@ -38,6 +38,13 @@ object PaperSavedCodec {
         val walls=group.walls.filter{it in selected}
         return if(walls.size==group.walls.size)group else group.copy(walls=walls,spec=group.spec.copy(existing=emptyList()))
     }
+    fun removeSurface(groups:List<SavedPaper>,surface:Int):List<SavedPaper>{
+        require(surface in 0..127)
+        return groups.mapNotNull{old->
+            val walls=old.walls.filterNot{it==surface}
+            if(walls.isEmpty())null else old.copy(walls=walls)
+        }
+    }
     /** A new assignment replaces only the selected walls, not other products. */
     fun assign(previous:List<SavedPaper>,next:SavedPaper):List<SavedPaper>{
         val retained=previous.mapNotNull{old->

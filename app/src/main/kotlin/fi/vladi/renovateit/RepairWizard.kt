@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
 import fi.vladi.renovateit.painting.PaintSavedCodec
+import fi.vladi.renovateit.painting.PaintAssignments
 import fi.vladi.renovateit.painting.ProductKind
 import fi.vladi.renovateit.flooring.FloorSavedCodec
 import fi.vladi.renovateit.flooring.FloorMaterial
@@ -129,6 +130,8 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
     val p=plan
+    var remove by remember(roomId){mutableStateOf<SurfaceFinish?>(null)}
+    var removing by remember{mutableStateOf(false)}
     val finishes=remember(p,recorded){if(p==null)emptyList()else surfaceFinishes(p,recorded)}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         Text(name,style=MaterialTheme.typography.titleLarge)
@@ -150,44 +153,71 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 for(i in p.vertices.indices)FilterChip(selected=selected==i,onClick={selected=i},label={Text(stringResource(R.string.tile_wall,i+1))})
                 FilterChip(selected=selected==-2,onClick={selected=-2},label={Text(stringResource(R.string.paint_ceiling))})
             }
-            for(f in finishes.filter{it.surface==selected||(selected==-3&&it.surface>=0)}.distinctBy{it.label to it.name}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            for(f in finishes.filter{it.surface==selected||(selected==-3&&it.surface>=0)}.distinctBy{it.label to it.name}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                 f.rgb?.let{rgb->Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or rgb))}}
-                Text(stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium)
+                Text(stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium,modifier=Modifier.weight(1f))
+                if(selected!=-3)TextButton(onClick={remove=f},enabled=!removing&&!typeBusy){Text(stringResource(R.string.delete))}
             }
+            if(removing)LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(stringResource(R.string.repair_choose_finish),style=MaterialTheme.typography.titleMedium)
             if(selected==-1){
-                Button(onClick={onFinish("tiles",-1,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                Button(enabled=!removing,onClick={onFinish("tiles",-1,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 for((id,label) in listOf("PARQUET" to R.string.floor_parquet,"LAMINATE" to R.string.floor_laminate,"VINYL" to R.string.floor_vinyl))
-                    OutlinedButton(onClick={onFinish("flooring",-1,id)},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
+                    OutlinedButton(enabled=!removing,onClick={onFinish("flooring",-1,id)},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
             }else if(roomKind==RoomKind.BATHROOM&&(selected>=0||selected==-3)){
-                Button(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
-                OutlinedButton(onClick={onFinish("painting",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
-                OutlinedButton(onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                Button(enabled=!removing,onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                OutlinedButton(enabled=!removing,onClick={onFinish("painting",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
             }else{
-                Button(onClick={onFinish("painting",if(selected==-2)-1 else selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                Button(enabled=!removing,onClick={onFinish("painting",if(selected==-2)-1 else selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
                 if(selected>=0||selected==-3){
-                    OutlinedButton(onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
-                    OutlinedButton(onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                    OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                    OutlinedButton(enabled=!removing,onClick={onFinish("tiles",selected,"LAMINATE")},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 }
             }
             Text(stringResource(R.string.repair_saved)+": "+recorded.count{it.kind!="room_type"})
-            Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
+            Button(enabled=!removing,onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
         }
-        OutlinedButton(onClick=editPlan,enabled=loaded,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
+        OutlinedButton(onClick=editPlan,enabled=loaded&&!removing,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
+    }
+    remove?.let{f->
+        val surfaceLabel=when(f.surface){-2->stringResource(R.string.paint_ceiling);-1->stringResource(R.string.tile_floor);else->stringResource(R.string.tile_wall,f.surface+1)}
+        AlertDialog(onDismissRequest={remove=null},title={Text(stringResource(R.string.delete))},text={
+            Text(surfaceLabel+" · "+stringResource(f.label)+(if(f.name.isBlank())""else " · "+f.name))
+        },confirmButton={TextButton(onClick={
+            remove=null;removing=true;failed=false
+            scope.launch{try{
+                when(f.kind){
+                    "tiles","flooring"->repo.archiveCalculation(roomId,f.kind,f.surface)
+                    "wallpaper"->repo.loadRoomCalculation(roomId,"wallpaper")?.let{raw->
+                        val groups=PaperSavedCodec.removeSurface(PaperSavedCodec.decodeAll(raw),f.surface)
+                        if(groups.isEmpty())repo.archiveCalculation(roomId,"wallpaper",-1)
+                        else repo.saveRoomCalculation(roomId,"wallpaper",PaperSavedCodec.encodeAll(groups))
+                    }
+                    "painting"->repo.loadRoomCalculation(roomId,"painting")?.let{raw->
+                        val saved=PaintSavedCodec.decode(raw)
+                        val groups=PaintAssignments.removeFinish(saved.coatings,if(f.surface==-2)-1 else f.surface)
+                        if(groups.isEmpty())repo.archiveCalculation(roomId,"painting",-1)
+                        else repo.saveRoomCalculation(roomId,"painting",PaintSavedCodec.encode(saved.copy(coatings=groups)))
+                    }
+                }
+                recorded=repo.currentCalculations(roomId)
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false}}
+        }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={remove=null}){Text(stringResource(R.string.cancel))}})
     }
 }
-private data class SurfaceFinish(val surface:Int,val label:Int,val name:String="",val rgb:Int?=null)
+private data class SurfaceFinish(val surface:Int,val label:Int,val name:String="",val rgb:Int?=null,val kind:String)
 private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.database.CalculationHistoryEntity>):List<SurfaceFinish>{
     val hash=PaintSavedCodec.fingerprint(plan)
     return records.flatMap{r->runCatching{
         when(r.kind){
-            "tiles"->TileSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(r.surface,R.string.tiles,s.product?.name?:s.grout?.colour.orEmpty()))}
+            "tiles"->TileSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(r.surface,R.string.tiles,s.product?.name?:s.grout?.colour.orEmpty(),kind=r.kind))}
             "flooring"->FloorSavedCodec.decode(r.payload).let{s->if(s.planHash!=hash)emptyList()else listOf(SurfaceFinish(-1,when(s.spec.material){
                 FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl
-            },s.product?.name.orEmpty()))}
-            "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper,s.product?.name.orEmpty())}}
+            },s.product?.name.orEmpty(),kind=r.kind))}
+            "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper,s.product?.name.orEmpty(),kind=r.kind)}}
             "painting"->PaintSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{c->
-                c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.product?.name?:c.displayName,c.rgb)}
+                c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.product?.name?:c.displayName,c.rgb,kind=r.kind)}
             }}
             else->emptyList()
         }

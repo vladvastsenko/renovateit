@@ -9,6 +9,14 @@ data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boo
     init { require(coatings.size in 1..258 && hash.matches(Regex("[a-f0-9]{64}"))) }
 }
 object PaintAssignments {
+    fun removeFinish(groups:List<Coating>,surface:Int):List<Coating>{
+        return groups.mapNotNull{old->
+            if(old.kind!=ProductKind.PAINT)old else {
+                val surfaces=old.surfaces.filterNot{it==surface}
+                if(surfaces.isEmpty())null else old.copy(surfaces=surfaces)
+            }
+        }
+    }
     /** Replace one surface of a shared coating while preserving all other
      * surfaces and the original product identity on the retained group. */
     fun replaceSurface(groups:List<Coating>,index:Int,surface:Int,replacement:Coating):List<Coating>{

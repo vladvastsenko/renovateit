@@ -65,6 +65,33 @@ class BackupTest{
         BackupArchive.write(snapshot,f.outputStream());assertEquals(snapshot,BackupArchive.read(f))
         assertEquals(product,PaintSavedCodec.decode(BackupArchive.read(f).projects.single().rooms.single().calculations.single().payload).coatings.single().product)
     }
+    @Test fun mixedSurfacesSurviveZipAndCopyWithoutOverlap()=file{f->
+        val hash=TileSavedCodec.fingerprint(plan)
+        fun identity(id:String)=fi.vladi.renovateit.math.CatalogIdentity(id,"Product "+id)
+        val floorTile=TileSavedCodec.decode(tile.payload).copy(product=identity("floor"))
+        val wallTile=floorTile.copy(spec=floorTile.spec.copy(width=300_000,height=600_000),product=identity("wall"))
+        val paper=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,BigDecimal.ZERO,BigDecimal.TEN,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO)
+        val paperGroups=listOf(SavedPaper(paper,listOf(1),hash,identity("paperA")),SavedPaper(paper.copy(width=530_000),listOf(2),hash,identity("paperB")))
+        val coating=Coating("Paint",0xffffff,ProductKind.PAINT,listOf(3,-1),2,BigDecimal.TEN,RateUnit.M2_PER_L,BigDecimal.ZERO,listOf(Can(9000,BigDecimal.TEN)),Goal.COST,product=identity("paint"))
+        val paint=SavedPaint(listOf(coating,coating.copy(kind=ProductKind.PRIMER,surfaces=listOf(1,2,3),product=identity("primer"))),false,hash)
+        val calcs=listOf(tile.copy(payload=TileSavedCodec.encode(floorTile)),BackupCalculation("tiles",0,TileSavedCodec.encode(wallTile)),
+            BackupCalculation("wallpaper",-1,PaperSavedCodec.encodeAll(paperGroups)),BackupCalculation("painting",-1,PaintSavedCodec.encode(paint)))
+        val board=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,BigDecimal.ZERO,BigDecimal.TEN)
+        val another=BackupRoom("room2","Bedroom",PlanCodec.encode(plan),listOf(BackupCalculation("flooring",-1,FloorSavedCodec.encode(SavedFloor(board,hash,identity("board"))))),emptyList())
+        val project=data.projects.single().let{p->p.copy(rooms=listOf(p.rooms.single().copy(calculations=calcs),another),shopping=null)}
+        val snapshot=data.copy(projects=listOf(project),catalog="")
+        BackupArchive.write(snapshot,f.outputStream());assertEquals(snapshot,BackupArchive.read(f))
+        val copied=BackupRemap.copy(BackupArchive.read(f).projects.single())
+        fun demands(v:BackupProject)=DemandEngine.collect(v.rooms.map{r->SourceRoom(r.id,r.name,r.plan,r.calculations.map{SavedCalculation(r.id,r.name,it.kind,it.surface,it.payload)})})
+        val before=demands(project);val after=demands(copied)
+        assertTrue(before.warnings.toString(),before.warnings.isEmpty());assertTrue(after.warnings.isEmpty())
+        assertEquals(7,after.demands.size)
+        assertEquals(before.demands.map{it.name to it.need},after.demands.map{it.name to it.need})
+        assertEquals(ShoppingEngine.calculate(before,ShoppingState()).total,ShoppingEngine.calculate(after,ShoppingState()).total)
+        assertEquals(listOf(paperGroups.last()),PaperSavedCodec.removeSurface(paperGroups,1))
+        val reduced=PaintAssignments.removeFinish(paint.coatings,3)
+        assertEquals(listOf(-1),reduced.first().surfaces);assertEquals(paint.coatings.last(),reduced.last())
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))
