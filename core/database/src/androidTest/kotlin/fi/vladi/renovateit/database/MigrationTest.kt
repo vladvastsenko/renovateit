@@ -65,4 +65,23 @@ class MigrationTest {
             close()
         }
     }
+    @Test fun preservesVersionFour(){
+        val name="renovateit-migration-4-5"
+        helper.createDatabase(name,4).apply{
+            execSQL("INSERT INTO projects (id,name,createdAt,updatedAt) VALUES ('p','Home',1,1)")
+            execSQL("INSERT INTO rooms (id,projectId,name) VALUES ('r','p','Kitchen')")
+            execSQL("INSERT INTO room_calculations (roomId,kind,payload) VALUES ('r','painting','old')")
+            close()
+        }
+        helper.runMigrationsAndValidate(name,5,true,ProjectDatabase.MIGRATION_4_5).apply{
+            query("SELECT template FROM projects").use{assertTrue(it.moveToFirst());assertEquals(0,it.getInt(0))}
+            query("SELECT payload FROM room_calculations").use{assertTrue(it.moveToFirst());assertEquals("old",it.getString(0))}
+            execSQL("INSERT INTO project_shopping (projectId,payload) VALUES ('p','test')")
+            execSQL("INSERT INTO calculation_history (id,roomId,kind,surface,payload,savedAt) VALUES ('h','r','painting',-1,'old',1)")
+            execSQL("DELETE FROM projects WHERE id='p'")
+            query("SELECT COUNT(*) FROM project_shopping").use{assertTrue(it.moveToFirst());assertEquals(0,it.getInt(0))}
+            query("SELECT COUNT(*) FROM calculation_history").use{assertTrue(it.moveToFirst());assertEquals(0,it.getInt(0))}
+            close()
+        }
+    }
 }

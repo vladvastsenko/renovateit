@@ -14,7 +14,8 @@ data class ProjectEntity(
     @PrimaryKey val id: String,
     val name: String,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    @ColumnInfo(defaultValue = "0") val template:Boolean=false
 )
 @Entity(tableName = "rooms", foreignKeys = [ForeignKey(entity = ProjectEntity::class,
     parentColumns = ["id"], childColumns = ["projectId"], onDelete = ForeignKey.CASCADE)],
@@ -33,11 +34,60 @@ data class TileCalculationEntity(val roomId:String,val surface:Int,val payload:S
     foreignKeys = [ForeignKey(entity = RoomEntity::class, parentColumns = ["id"], childColumns = ["roomId"], onDelete = ForeignKey.CASCADE)])
 data class RoomCalculationEntity(val roomId:String,val kind:String,val payload:String)
 
+@Entity(tableName="project_shopping",foreignKeys=[ForeignKey(entity=ProjectEntity::class,parentColumns=["id"],childColumns=["projectId"],onDelete=ForeignKey.CASCADE)])
+data class ProjectShoppingEntity(@PrimaryKey val projectId:String,val payload:String)
+@Entity(tableName="calculation_history",foreignKeys=[ForeignKey(entity=RoomEntity::class,parentColumns=["id"],childColumns=["roomId"],onDelete=ForeignKey.CASCADE)],
+    indices=[Index("roomId")])
+data class CalculationHistoryEntity(@PrimaryKey val id:String,val roomId:String,val kind:String,val surface:Int,val payload:String,val savedAt:Long)
+data class RoomSnapshot(val room:RoomEntity,val plan:String?,val tiles:List<TileCalculationEntity>,val calculations:List<RoomCalculationEntity>)
+data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot>,val shopping:String?)
+
 @Dao interface ProjectDao {
     @Query("SELECT * FROM projects ORDER BY updatedAt DESC, id") fun observe(): Flow<List<ProjectEntity>>
     @Insert suspend fun insert(project: ProjectEntity)
     @Query("UPDATE projects SET name = :name, updatedAt = :now WHERE id = :id")
     suspend fun rename(id: String, name: String, now: Long): Int
+    @Query("SELECT * FROM projects WHERE id=:id") suspend fun project(id:String):ProjectEntity?
+    @Query("SELECT * FROM rooms WHERE id=:id") suspend fun room(id:String):RoomEntity?
+    @Query("SELECT * FROM rooms WHERE projectId=:id ORDER BY name,id") suspend fun roomList(id:String):List<RoomEntity>
+    @Query("SELECT * FROM tile_calculations WHERE roomId=:id ORDER BY surface") suspend fun tileList(id:String):List<TileCalculationEntity>
+    @Query("SELECT * FROM room_calculations WHERE roomId=:id ORDER BY kind") suspend fun calculationList(id:String):List<RoomCalculationEntity>
+    @Query("SELECT payload FROM project_shopping WHERE projectId=:id") suspend fun shopping(id:String):String?
+    @Upsert suspend fun upsertShopping(value:ProjectShoppingEntity)
+    @Query("SELECT * FROM calculation_history WHERE roomId=:id ORDER BY savedAt DESC,id DESC") suspend fun history(id:String):List<CalculationHistoryEntity>
+    @Insert suspend fun insertHistory(value:CalculationHistoryEntity)
+    @Query("SELECT * FROM calculation_history WHERE id=:id") suspend fun historyEntry(id:String):CalculationHistoryEntity?
+    @Query("DELETE FROM calculation_history WHERE roomId=:roomId AND kind=:kind AND surface=:surface AND id NOT IN (SELECT id FROM calculation_history WHERE roomId=:roomId AND kind=:kind AND surface=:surface ORDER BY savedAt DESC,id DESC LIMIT 20)")
+    suspend fun pruneHistory(roomId:String,kind:String,surface:Int)
+    @Transaction suspend fun recordCalculation(roomId:String,kind:String,surface:Int,payload:String,now:Long){
+        val old=if(kind=="tiles")tileCalculation(roomId,surface)else roomCalculation(roomId,kind)
+        if(old==payload)return
+        if(old!=null)insertHistory(CalculationHistoryEntity(UUID.randomUUID().toString(),roomId,kind,surface,old,now))
+        if(kind=="tiles")saveTileCalculation(TileCalculationEntity(roomId,surface,payload))
+        else saveRoomCalculation(RoomCalculationEntity(roomId,kind,payload))
+        pruneHistory(roomId,kind,surface)
+    }
+    @Transaction suspend fun restoreHistory(id:String){
+        val entry=requireNotNull(historyEntry(id))
+        recordCalculation(entry.roomId,entry.kind,entry.surface,entry.payload,System.currentTimeMillis())
+    }
+    @Transaction suspend fun snapshot(id:String):ProjectSnapshot{
+        val project=requireNotNull(project(id))
+        return ProjectSnapshot(project,roomList(id).map{RoomSnapshot(it,plan(it.id),tileList(it.id),calculationList(it.id))},shopping(id))
+    }
+    @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String){
+        val original=requireNotNull(room(sourceId))
+        insertRoom(original.copy(id=newId,projectId=destProject,name=name))
+        plan(sourceId)?.let{savePlan(RoomPlanEntity(newId,it))}
+        for(v in tileList(sourceId))saveTileCalculation(v.copy(roomId=newId))
+        for(v in calculationList(sourceId))saveRoomCalculation(v.copy(roomId=newId))
+    }
+    @Transaction suspend fun copyProject(sourceId:String,newId:String,name:String,template:Boolean,now:Long){
+        requireNotNull(project(sourceId))
+        insert(ProjectEntity(newId,name,now,now,template))
+        for(r in roomList(sourceId))copyRoom(r.id,newId,UUID.randomUUID().toString(),r.name)
+    }
+    @Query("UPDATE rooms SET name=:name WHERE id=:id") suspend fun renameRoom(id:String,name:String):Int
     @Query("DELETE FROM projects WHERE id = :id") suspend fun delete(id: String): Int
     @Query("SELECT * FROM rooms WHERE projectId = :projectId ORDER BY name, id")
     fun observeRooms(projectId: String): Flow<List<RoomEntity>>
@@ -50,7 +100,7 @@ data class RoomCalculationEntity(val roomId:String,val kind:String,val payload:S
     @Insert suspend fun insertRoom(room: RoomEntity)
     @Query("DELETE FROM rooms WHERE id = :id") suspend fun deleteRoom(id: String): Int
 }
-@Database(entities = [ProjectEntity::class, RoomEntity::class, RoomPlanEntity::class, TileCalculationEntity::class, RoomCalculationEntity::class], version = 4, exportSchema = true)
+@Database(entities = [ProjectEntity::class, RoomEntity::class, RoomPlanEntity::class, TileCalculationEntity::class, RoomCalculationEntity::class, ProjectShoppingEntity::class, CalculationHistoryEntity::class], version = 5, exportSchema = true)
 abstract class ProjectDatabase : RoomDatabase() {
     abstract fun projects(): ProjectDao
     companion object {
@@ -69,8 +119,16 @@ abstract class ProjectDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS room_calculations (roomId TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(roomId,kind), FOREIGN KEY(roomId) REFERENCES rooms(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
             }
         }
+        val MIGRATION_4_5 = object : Migration(4,5){
+            override fun migrate(db:SupportSQLiteDatabase){
+                db.execSQL("ALTER TABLE projects ADD COLUMN template INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE TABLE IF NOT EXISTS project_shopping (projectId TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL, FOREIGN KEY(projectId) REFERENCES projects(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS calculation_history (id TEXT NOT NULL PRIMARY KEY, roomId TEXT NOT NULL, kind TEXT NOT NULL, surface INTEGER NOT NULL, payload TEXT NOT NULL, savedAt INTEGER NOT NULL, FOREIGN KEY(roomId) REFERENCES rooms(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calculation_history_roomId ON calculation_history(roomId)")
+            }
+        }
         fun open(context: Context): ProjectDatabase =
-            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4).build()
+            Room.databaseBuilder(context.applicationContext, ProjectDatabase::class.java, "renovateit.db").addMigrations(MIGRATION_1_2,MIGRATION_2_3,MIGRATION_3_4,MIGRATION_4_5).build()
     }
 }
 class ProjectRepository(private val dao: ProjectDao) {
@@ -98,7 +156,7 @@ class ProjectRepository(private val dao: ProjectDao) {
     }
     suspend fun saveTileCalculation(roomId:String,surface:Int,payload:String) {
         require(surface in -1..127 && payload.length in 1..4096)
-        dao.saveTileCalculation(TileCalculationEntity(roomId,surface,payload))
+        dao.recordCalculation(roomId,"tiles",surface,payload,System.currentTimeMillis())
     }
     suspend fun loadRoomCalculation(roomId:String,kind:String):String? {
         require(kind.matches(Regex("[a-z_]{1,32}")))
@@ -106,7 +164,25 @@ class ProjectRepository(private val dao: ProjectDao) {
     }
     suspend fun saveRoomCalculation(roomId:String,kind:String,payload:String) {
         require(kind.matches(Regex("[a-z_]{1,32}")) && payload.length in 1..64000)
-        dao.saveRoomCalculation(RoomCalculationEntity(roomId,kind,payload))
+        dao.recordCalculation(roomId,kind,-1,payload,System.currentTimeMillis())
     }
+    suspend fun snapshot(id:String)=dao.snapshot(id)
+    suspend fun saveShopping(id:String,payload:String){
+        require(payload.length in 1..1_000_000)
+        dao.upsertShopping(ProjectShoppingEntity(id,payload))
+    }
+    suspend fun history(roomId:String)=dao.history(roomId)
+    suspend fun restoreHistory(id:String)=dao.restoreHistory(id)
+    suspend fun duplicateProject(id:String,name:String,template:Boolean=false):String{
+        val newId=UUID.randomUUID().toString()
+        dao.copyProject(id,newId,clean(name),template,System.currentTimeMillis())
+        return newId
+    }
+    suspend fun duplicateRoom(id:String,projectId:String,name:String):String{
+        val newId=UUID.randomUUID().toString()
+        dao.copyRoom(id,projectId,newId,clean(name))
+        return newId
+    }
+    suspend fun renameRoom(id:String,name:String){check(dao.renameRoom(id,clean(name))==1)}
     suspend fun deleteRoom(id: String) { check(dao.deleteRoom(id) == 1) }
 }

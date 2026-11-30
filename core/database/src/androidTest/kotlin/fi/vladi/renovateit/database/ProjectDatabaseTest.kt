@@ -33,4 +33,26 @@ class ProjectDatabaseTest {
             assertNull(repo.loadTileCalculation(roomId,-1))
         } finally { db.close() }
     }
+    @Test fun snapshotCopyHistoryAndShopping()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val p=repo.create("Apartment");repo.addRoom(p,"Kitchen")
+            val r=repo.rooms(p).first().single().id
+            val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+            repo.savePlan(r,plan);repo.saveTileCalculation(r,-1,"first");repo.saveTileCalculation(r,-1,"second")
+            repo.saveRoomCalculation(r,"painting","paint")
+            val history=repo.history(r);assertEquals("first",history.single().payload)
+            repo.restoreHistory(history.single().id);assertEquals("first",repo.loadTileCalculation(r,-1))
+            repo.saveShopping(p,"state")
+            val snap=repo.snapshot(p);assertEquals("state",snap.shopping);assertEquals("first",snap.rooms.single().tiles.single().payload)
+            val copy=repo.duplicateProject(p,"Template",true);val copied=repo.snapshot(copy)
+            assertTrue(copied.project.template);assertNull(copied.shopping)
+            val cr=copied.rooms.single().room.id;assertNotEquals(r,cr)
+            assertEquals(plan,repo.loadPlan(cr));assertEquals("paint",repo.loadRoomCalculation(cr,"painting"));assertTrue(repo.history(cr).isEmpty())
+            repo.duplicateRoom(cr,copy,"Other");assertEquals(2,repo.snapshot(copy).rooms.size)
+            repo.delete(p);assertTrue(repo.history(r).isEmpty());assertEquals(2,repo.snapshot(copy).rooms.size)
+        }finally{db.close()}
+    }
 }

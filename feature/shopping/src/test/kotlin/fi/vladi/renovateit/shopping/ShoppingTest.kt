@@ -38,4 +38,8 @@ class ShoppingTest {
         assertEquals(0,b("16").compareTo(fresh.demands.single().need))
     }
     @Test fun csvEscapes(){assertEquals("\"'=2+2\";\"a\"\"b\"\r\n",ShoppingCsv.encode(listOf(listOf("=2+2","a\"b"))))}
+    @Test fun stateRoundTrip(){
+        val s=ShoppingState(mapOf("a" to ItemEdit("Плитка | 1","ABC")),mapOf("id" to RowEdit(b("1.25"),true)),listOf(Extra("x","Кисть",2,b("5.5"),true)))
+        assertEquals(s,ShoppingCodec.decode(ShoppingCodec.encode(s)))
+    }
 }
