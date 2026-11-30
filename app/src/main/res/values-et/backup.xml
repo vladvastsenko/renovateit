@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Varundamine</string>
+    <string name="backup_note">Kohalik ZIP sisaldab salvestatud projekte ja seadeid. Arhiiv pole krüpteeritud. Hoia turvaliselt.</string>
+    <string name="backup_export">Ekspordi ZIP</string>
+    <string name="backup_open">Ava ZIP</string>
+    <string name="backup_exported">Varukoopia eksporditud ja kontrollitud.</string>
+    <string name="backup_imported">Imporditud projekte: %1$d</string>
+    <string name="backup_invalid">Vigane, kahjustatud või toetamata arhiiv.</string>
+    <string name="backup_settings_failed">Imporditud %1$d projekti; seadeid ei taastatud.</string>
+    <string name="backup_preview">Arhiivi eelvaade</string>
+    <string name="backup_counts">Projektid: %1$d · Ruumid: %2$d</string>
+    <string name="backup_all">Vali kõik</string>
+    <string name="backup_none">Tühista valik</string>
+    <string name="backup_detail">Ruumid: %1$d · Arvutused: %2$d · Ajalugu: %3$d</string>
+    <string name="backup_settings">Taasta ka seaded</string>
+    <string name="backup_import">Impordi</string>
+    <string name="backup_confirm">Importida %1$d projekti uute koopiatena? Olemasolevaid projekte ei kirjutata üle.</string>
+</resources>

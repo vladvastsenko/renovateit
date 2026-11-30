@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Резервное копирование</string>
+    <string name="backup_note">Локальный ZIP содержит сохранённые проекты и настройки. Архив не зашифрован. Храните его в безопасном месте.</string>
+    <string name="backup_export">Экспорт ZIP</string>
+    <string name="backup_open">Открыть ZIP</string>
+    <string name="backup_exported">Резервная копия экспортирована и проверена.</string>
+    <string name="backup_imported">Импортировано проектов: %1$d</string>
+    <string name="backup_invalid">Недопустимый, повреждённый или неподдерживаемый архив.</string>
+    <string name="backup_settings_failed">Импортировано проектов: %1$d; настройки восстановить не удалось.</string>
+    <string name="backup_preview">Просмотр архива</string>
+    <string name="backup_counts">Проекты: %1$d · Помещения: %2$d</string>
+    <string name="backup_all">Выбрать всё</string>
+    <string name="backup_none">Снять выбор</string>
+    <string name="backup_detail">Помещения: %1$d · Расчёты: %2$d · История: %3$d</string>
+    <string name="backup_settings">Восстановить также настройки</string>
+    <string name="backup_import">Импорт</string>
+    <string name="backup_confirm">Импортировать %1$d проектов как новые копии? Существующие проекты не будут перезаписаны.</string>
+</resources>

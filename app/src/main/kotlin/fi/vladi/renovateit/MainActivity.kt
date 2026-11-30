@@ -59,7 +59,7 @@ private enum class Screen(val title: Int) {
     HOME(R.string.app_name), QUICK(R.string.quick), PROJECTS(R.string.projects),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
-    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping)
+    FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping), BACKUP(R.string.backup_title)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,7 +85,7 @@ private enum class Screen(val title: Int) {
     }
     fun open(target: Screen) { screen = target.name }
     fun back() {
-        if (page == Screen.ROOM_EDITOR && editorBusy) return
+        if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP) && editorBusy) return
         when (page) {
             Screen.ROOM_EDITOR -> open(Screen.ROOMS)
             Screen.ROOMS -> open(Screen.PROJECTS)
@@ -114,11 +114,12 @@ private enum class Screen(val title: Int) {
                 LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
             } else when (page) {
                 Screen.HOME -> Menu(listOf(Screen.QUICK, Screen.PROJECTS, Screen.LAYOUTS, Screen.CALCULATORS,
-                    Screen.SHOPPING, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
+                    Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { open(it) }
                 Screen.QUICK, Screen.CALCULATORS, Screen.LAYOUTS -> Menu(
                     if (page == Screen.LAYOUTS) listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER)
                     else listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT)
                 ) { origin = page.name; tileRoom=null; open(it) }
+                Screen.BACKUP -> BackupScreen(repository,preferences,settings) { editorBusy=it }
                 Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { Text(stringResource(R.string.choose_language), style = MaterialTheme.typography.titleLarge) }

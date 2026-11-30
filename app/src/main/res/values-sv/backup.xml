@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Säkerhetskopiering</string>
+    <string name="backup_note">Lokal ZIP innehåller sparade projekt och inställningar. Arkivet är inte krypterat. Förvara säkert.</string>
+    <string name="backup_export">Exportera ZIP</string>
+    <string name="backup_open">Öppna ZIP</string>
+    <string name="backup_exported">Säkerhetskopian exporterad och verifierad.</string>
+    <string name="backup_imported">Importerade projekt: %1$d</string>
+    <string name="backup_invalid">Ogiltigt, skadat eller okänt arkiv.</string>
+    <string name="backup_settings_failed">Importerade %1$d projekt; inställningar kunde inte återställas.</string>
+    <string name="backup_preview">Förhandsvisning</string>
+    <string name="backup_counts">Projekt: %1$d · Rum: %2$d</string>
+    <string name="backup_all">Välj alla</string>
+    <string name="backup_none">Avmarkera alla</string>
+    <string name="backup_detail">Rum: %1$d · Beräkningar: %2$d · Historik: %3$d</string>
+    <string name="backup_settings">Återställ även inställningar</string>
+    <string name="backup_import">Importera</string>
+    <string name="backup_confirm">Importera %1$d projekt som nya kopior? Befintliga projekt skrivs inte över.</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Sauvegarde</string>
+    <string name="backup_note">Le ZIP local contient les projets et paramètres enregistrés. Archive non chiffrée. Conserver en lieu sûr.</string>
+    <string name="backup_export">Exporter ZIP</string>
+    <string name="backup_open">Ouvrir ZIP</string>
+    <string name="backup_exported">Sauvegarde exportée et vérifiée.</string>
+    <string name="backup_imported">Projets importés : %1$d</string>
+    <string name="backup_invalid">Archive invalide, endommagée ou non prise en charge.</string>
+    <string name="backup_settings_failed">%1$d projets importés ; paramètres non restaurés.</string>
+    <string name="backup_preview">Aperçu de l’archive</string>
+    <string name="backup_counts">Projets : %1$d · Pièces : %2$d</string>
+    <string name="backup_all">Tout sélectionner</string>
+    <string name="backup_none">Tout désélectionner</string>
+    <string name="backup_detail">Pièces : %1$d · Calculs : %2$d · Historique : %3$d</string>
+    <string name="backup_settings">Restaurer aussi les paramètres</string>
+    <string name="backup_import">Importer</string>
+    <string name="backup_confirm">Importer %1$d projets comme nouvelles copies ? Les projets existants ne seront pas écrasés.</string>
+</resources>

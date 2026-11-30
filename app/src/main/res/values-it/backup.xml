@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Backup</string>
+    <string name="backup_note">ZIP locale con progetti e impostazioni salvati. Archivio non cifrato. Conservare al sicuro.</string>
+    <string name="backup_export">Esporta ZIP</string>
+    <string name="backup_open">Apri ZIP</string>
+    <string name="backup_exported">Backup esportato e verificato.</string>
+    <string name="backup_imported">Progetti importati: %1$d</string>
+    <string name="backup_invalid">Archivio non valido, danneggiato o non supportato.</string>
+    <string name="backup_settings_failed">%1$d progetti importati; impostazioni non ripristinate.</string>
+    <string name="backup_preview">Anteprima archivio</string>
+    <string name="backup_counts">Progetti: %1$d · Stanze: %2$d</string>
+    <string name="backup_all">Seleziona tutto</string>
+    <string name="backup_none">Deseleziona tutto</string>
+    <string name="backup_detail">Stanze: %1$d · Calcoli: %2$d · Cronologia: %3$d</string>
+    <string name="backup_settings">Ripristina anche impostazioni</string>
+    <string name="backup_import">Importa</string>
+    <string name="backup_confirm">Importare %1$d progetti come nuove copie? I progetti esistenti non saranno sovrascritti.</string>
+</resources>

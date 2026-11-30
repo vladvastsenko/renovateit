@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Sikkerhetskopi</string>
+    <string name="backup_note">Lokal ZIP inneholder lagrede prosjekter og innstillinger. Arkivet er ikke kryptert. Oppbevar trygt.</string>
+    <string name="backup_export">Eksporter ZIP</string>
+    <string name="backup_open">Åpne ZIP</string>
+    <string name="backup_exported">Sikkerhetskopi eksportert og verifisert.</string>
+    <string name="backup_imported">Importerte prosjekter: %1$d</string>
+    <string name="backup_invalid">Ugyldig, skadet eller ukjent arkiv.</string>
+    <string name="backup_settings_failed">Importerte %1$d prosjekter; innstillinger kunne ikke gjenopprettes.</string>
+    <string name="backup_preview">Forhåndsvisning</string>
+    <string name="backup_counts">Prosjekter: %1$d · Rom: %2$d</string>
+    <string name="backup_all">Velg alle</string>
+    <string name="backup_none">Fjern alle valg</string>
+    <string name="backup_detail">Rom: %1$d · Beregninger: %2$d · Historikk: %3$d</string>
+    <string name="backup_settings">Gjenopprett også innstillinger</string>
+    <string name="backup_import">Importer</string>
+    <string name="backup_confirm">Importere %1$d prosjekter som nye kopier? Eksisterende prosjekter overskrives ikke.</string>
+</resources>

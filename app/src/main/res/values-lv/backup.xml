@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Dublējums</string>
+    <string name="backup_note">Vietējais ZIP satur saglabātos projektus un iestatījumus. Arhīvs nav šifrēts. Glabājiet droši.</string>
+    <string name="backup_export">Eksportēt ZIP</string>
+    <string name="backup_open">Atvērt ZIP</string>
+    <string name="backup_exported">Dublējums eksportēts un pārbaudīts.</string>
+    <string name="backup_imported">Importētie projekti: %1$d</string>
+    <string name="backup_invalid">Nederīgs, bojāts vai neatbalstīts arhīvs.</string>
+    <string name="backup_settings_failed">Importēti %1$d projekti; iestatījumi nav atjaunoti.</string>
+    <string name="backup_preview">Arhīva priekšskatījums</string>
+    <string name="backup_counts">Projekti: %1$d · Telpas: %2$d</string>
+    <string name="backup_all">Atlasīt visu</string>
+    <string name="backup_none">Noņemt atlasi</string>
+    <string name="backup_detail">Telpas: %1$d · Aprēķini: %2$d · Vēsture: %3$d</string>
+    <string name="backup_settings">Atjaunot arī iestatījumus</string>
+    <string name="backup_import">Importēt</string>
+    <string name="backup_confirm">Importēt %1$d projektus kā jaunas kopijas? Esošie projekti netiks pārrakstīti.</string>
+</resources>

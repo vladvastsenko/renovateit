@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Kopia zapasowa</string>
+    <string name="backup_note">Lokalny ZIP zawiera zapisane projekty i ustawienia. Archiwum nie jest szyfrowane. Przechowuj bezpiecznie.</string>
+    <string name="backup_export">Eksportuj ZIP</string>
+    <string name="backup_open">Otwórz ZIP</string>
+    <string name="backup_exported">Kopia wyeksportowana i sprawdzona.</string>
+    <string name="backup_imported">Zaimportowane projekty: %1$d</string>
+    <string name="backup_invalid">Nieprawidłowe, uszkodzone lub nieobsługiwane archiwum.</string>
+    <string name="backup_settings_failed">Zaimportowano %1$d projektów; ustawienia nie zostały przywrócone.</string>
+    <string name="backup_preview">Podgląd archiwum</string>
+    <string name="backup_counts">Projekty: %1$d · Pomieszczenia: %2$d</string>
+    <string name="backup_all">Zaznacz wszystko</string>
+    <string name="backup_none">Odznacz wszystko</string>
+    <string name="backup_detail">Pomieszczenia: %1$d · Obliczenia: %2$d · Historia: %3$d</string>
+    <string name="backup_settings">Przywróć też ustawienia</string>
+    <string name="backup_import">Importuj</string>
+    <string name="backup_confirm">Zaimportować %1$d projektów jako nowe kopie? Istniejące projekty nie zostaną nadpisane.</string>
+</resources>

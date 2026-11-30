@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Varmuuskopiointi</string>
+    <string name="backup_note">Paikallinen ZIP sisältää tallennetut projektit ja asetukset. Arkistoa ei ole salattu. Säilytä turvallisesti.</string>
+    <string name="backup_export">Vie ZIP</string>
+    <string name="backup_open">Avaa ZIP</string>
+    <string name="backup_exported">Varmuuskopio viety ja tarkistettu.</string>
+    <string name="backup_imported">Tuotuja projekteja: %1$d</string>
+    <string name="backup_invalid">Virheellinen, vioittunut tai tuntematon arkisto.</string>
+    <string name="backup_settings_failed">Tuotu %1$d projektia; asetusten palautus epäonnistui.</string>
+    <string name="backup_preview">Arkiston esikatselu</string>
+    <string name="backup_counts">Projektit: %1$d · Huoneet: %2$d</string>
+    <string name="backup_all">Valitse kaikki</string>
+    <string name="backup_none">Poista valinnat</string>
+    <string name="backup_detail">Huoneet: %1$d · Laskelmat: %2$d · Historia: %3$d</string>
+    <string name="backup_settings">Palauta myös asetukset</string>
+    <string name="backup_import">Tuo</string>
+    <string name="backup_confirm">Tuodaanko %1$d projektia uusina kopioina? Nykyisiä projekteja ei korvata.</string>
+</resources>

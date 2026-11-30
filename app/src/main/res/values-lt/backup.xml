@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Atsarginė kopija</string>
+    <string name="backup_note">Vietinis ZIP su išsaugotais projektais ir nustatymais. Archyvas nešifruotas. Laikykite saugiai.</string>
+    <string name="backup_export">Eksportuoti ZIP</string>
+    <string name="backup_open">Atverti ZIP</string>
+    <string name="backup_exported">Kopija eksportuota ir patikrinta.</string>
+    <string name="backup_imported">Importuoti projektai: %1$d</string>
+    <string name="backup_invalid">Netinkamas, pažeistas arba nepalaikomas archyvas.</string>
+    <string name="backup_settings_failed">Importuota %1$d projektų; nustatymai neatkurti.</string>
+    <string name="backup_preview">Archyvo peržiūra</string>
+    <string name="backup_counts">Projektai: %1$d · Patalpos: %2$d</string>
+    <string name="backup_all">Pasirinkti viską</string>
+    <string name="backup_none">Atšaukti pasirinkimą</string>
+    <string name="backup_detail">Patalpos: %1$d · Skaičiavimai: %2$d · Istorija: %3$d</string>
+    <string name="backup_settings">Atkurti ir nustatymus</string>
+    <string name="backup_import">Importuoti</string>
+    <string name="backup_confirm">Importuoti %1$d projektų kaip naujas kopijas? Esami projektai nebus perrašyti.</string>
+</resources>

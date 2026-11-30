@@ -1,0 +1,18 @@
+<resources>
+    <string name="backup_title">Sicherung</string>
+    <string name="backup_note">Lokale ZIP enthält gespeicherte Projekte und Einstellungen. Das Archiv ist nicht verschlüsselt. Sicher aufbewahren.</string>
+    <string name="backup_export">ZIP exportieren</string>
+    <string name="backup_open">ZIP öffnen</string>
+    <string name="backup_exported">Sicherung exportiert und geprüft.</string>
+    <string name="backup_imported">Importierte Projekte: %1$d</string>
+    <string name="backup_invalid">Ungültiges, beschädigtes oder unbekanntes Archiv.</string>
+    <string name="backup_settings_failed">%1$d Projekte importiert; Einstellungen nicht wiederhergestellt.</string>
+    <string name="backup_preview">Archivvorschau</string>
+    <string name="backup_counts">Projekte: %1$d · Räume: %2$d</string>
+    <string name="backup_all">Alle auswählen</string>
+    <string name="backup_none">Auswahl aufheben</string>
+    <string name="backup_detail">Räume: %1$d · Berechnungen: %2$d · Verlauf: %3$d</string>
+    <string name="backup_settings">Auch Einstellungen wiederherstellen</string>
+    <string name="backup_import">Importieren</string>
+    <string name="backup_confirm">%1$d Projekte als neue Kopien importieren? Bestehende Projekte werden nicht überschrieben.</string>
+</resources>
