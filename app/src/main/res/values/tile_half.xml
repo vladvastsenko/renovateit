@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Centered layout aims for edge cuts of at least 50% of each tile dimension. Complex shapes may still require smaller cuts.</string>
+    <string name="tile_half_warning" formatted="false">Cuts below 50% — review layout</string>
+</resources>

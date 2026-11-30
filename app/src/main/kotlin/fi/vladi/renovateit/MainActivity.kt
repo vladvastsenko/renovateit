@@ -22,6 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -54,18 +56,38 @@ class MainActivity : ComponentActivity() {
                 LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,
                 LocalResources provides localized.resources) {
-                MaterialTheme(colorScheme = lightColorScheme()) {
+                MaterialTheme(colorScheme = RenovateBlue) {
                     Surface(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize()) {
+                            Image(painter = painterResource(R.drawable.background), contentDescription = null,
+                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.42f)
                         val current = settings
                         if (current == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
                         } else RenovateScreen(current, app.settings, app.projects)
+                        }
                     }
                 }
             }
         }
     }
 }
+
+// Explicit Material palette; do not inherit the default purple accents.
+private val RenovateBlue = lightColorScheme(
+    primary=Color(0xFF155DA1), onPrimary=Color.White,
+    primaryContainer=Color(0xFFD5E7FA), onPrimaryContainer=Color(0xFF073666),
+    secondary=Color(0xFF385F81), onSecondary=Color.White,
+    secondaryContainer=Color(0xFFDCEBF8), onSecondaryContainer=Color(0xFF173650),
+    tertiary=Color(0xFF326C88), onTertiary=Color.White,
+    tertiaryContainer=Color(0xFFD7EEF9), onTertiaryContainer=Color(0xFF153C50),
+    background=Color(0xFFF9FCFF), onBackground=Color(0xFF182A3A),
+    surface=Color(0xFFF9FCFF), onSurface=Color(0xFF182A3A),
+    surfaceVariant=Color(0xFFE0EAF3), onSurfaceVariant=Color(0xFF42586C),
+    surfaceTint=Color(0xFF155DA1), outline=Color(0xFF6D8599),
+    outlineVariant=Color(0xFFBECEDD), inverseSurface=Color(0xFF263747),
+    inverseOnSurface=Color(0xFFF0F7FF), inversePrimary=Color(0xFFA8CFFF)
+)
 
 private enum class Screen(val title: Int) {
     HOME(R.string.app_name), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
@@ -118,9 +140,11 @@ private enum class Screen(val title: Int) {
     }
     BackHandler(enabled = settings.chosen && page != Screen.HOME) { back() }
     Scaffold(
+        containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
+                colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
                 navigationIcon = {
                     if (settings.chosen && page != Screen.HOME) TextButton(onClick = { back() }) {
                         Text(stringResource(R.string.back))

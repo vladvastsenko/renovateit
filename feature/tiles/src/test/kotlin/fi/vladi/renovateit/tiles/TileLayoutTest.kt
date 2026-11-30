@@ -18,7 +18,26 @@ class TileLayoutTest {
     @Test fun symmetricEdges() {
         val r=TileEngine.layout(rect(1_000_000,600_000),s,Placement(centered=true))
         val cuts=r.pieces.filter{!it.full}
-        assertEquals(2,cuts.size);assertEquals(cuts[0].width,cuts[1].width)
+        assertEquals(2,cuts.size);assertEquals(500_000L,cuts[0].width);assertEquals(cuts[0].width,cuts[1].width);assertEquals(0,r.belowHalf)
+    }
+    @Test fun centeredExactFitUsesWholeTiles(){
+        val r=TileEngine.layout(rect(1_203_000,1_203_000),s.copy(joint=3000),Placement(centered=true))
+        assertEquals(4,r.full);assertEquals(0,r.belowHalf)
+    }
+    @Test fun centeredWithGroutAvoidsSmallCornersOnBothAxes(){
+        val r=TileEngine.layout(rect(1_900_000,1_000_000),s.copy(joint=3000),Placement(centered=true))
+        assertEquals(0,r.belowHalf)
+        assertTrue(r.pieces.all{it.width>=300_000&&it.height>=300_000})
+    }
+    @Test fun rectangularTilesUseTheirOwnHalfDimensions(){
+        val spec=s.copy(width=600_000,height=300_000)
+        val r=TileEngine.layout(rect(1_000_000,500_000),spec,Placement(centered=true))
+        assertEquals(0,r.belowHalf)
+        assertTrue(r.pieces.all{it.width>=300_000&&it.height>=150_000})
+    }
+    @Test fun unavoidableSmallSurfaceIsReported(){
+        val r=TileEngine.layout(rect(200_000,600_000),s,Placement(centered=true))
+        assertEquals(1,r.belowHalf);assertEquals(1,r.narrow)
     }
     @Test fun obstacles() {
         val plan=RoomPlan.rectangle(2*m,2*m,2*m).copy(obstacles=listOf(Obstacle(500_000,500_000,m,m)))

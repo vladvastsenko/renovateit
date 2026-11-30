@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Układ symetryczny dąży do docinek o co najmniej 50% każdego wymiaru płytki. Złożone kształty mogą wymagać mniejszych elementów.</string>
+    <string name="tile_half_warning" formatted="false">Docinki poniżej 50% — sprawdź układ</string>
+</resources>

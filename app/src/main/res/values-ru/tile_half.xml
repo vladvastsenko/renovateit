@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Симметричная раскладка стремится к подрезкам не менее 50% по каждой стороне плитки. Сложная геометрия может потребовать меньших деталей.</string>
+    <string name="tile_half_warning" formatted="false">Подрезки менее 50% — проверьте раскладку</string>
+</resources>

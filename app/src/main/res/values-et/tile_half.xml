@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Sümmeetriline paigutus eelistab vähemalt 50% plaadi kummastki mõõtmest. Keerukas kuju võib nõuda väiksemaid lõikeid.</string>
+    <string name="tile_half_warning" formatted="false">Alla 50% lõiked — kontrolli paigutust</string>
+</resources>

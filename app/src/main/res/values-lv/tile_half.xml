@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Centrēts izkārtojums tiecas nodrošināt vismaz 50% no katra flīzes izmēra malas gabaliem. Sarežģītām formām var būt vajadzīgi mazāki gabali.</string>
+    <string name="tile_half_warning" formatted="false">Griezumi zem 50% — pārbaudiet izkārtojumu</string>
+</resources>

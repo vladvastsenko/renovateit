@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">La colocación centrada busca recortes de al menos el 50% de cada dimensión de la baldosa. Las formas complejas pueden requerir piezas menores.</string>
+    <string name="tile_half_warning" formatted="false">Recortes inferiores al 50% — revisar la distribución</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Sentrert legging tilstreber kantbiter på minst 50% av flisens mål i hver retning. Komplekse former kan kreve mindre biter.</string>
+    <string name="tile_half_warning" formatted="false">Biter under 50% — kontroller oppsettet</string>
+</resources>

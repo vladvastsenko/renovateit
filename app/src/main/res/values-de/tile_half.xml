@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Die zentrierte Verlegung strebt Randstücke von mindestens 50% der jeweiligen Fliesenabmessung an. Komplexe Formen können kleinere Stücke erfordern.</string>
+    <string name="tile_half_warning" formatted="false">Zuschnitte unter 50% — Verlegung prüfen</string>
+</resources>

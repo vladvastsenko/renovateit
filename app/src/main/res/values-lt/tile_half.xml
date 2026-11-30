@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Centruotu klojimu siekiama bent 50% kiekvieno plytelės matmens kraštinių nuopjovų. Sudėtingoms formoms gali reikėti mažesnių dalių.</string>
+    <string name="tile_half_warning" formatted="false">Nuopjovos iki 50% — patikrinkite išdėstymą</string>
+</resources>

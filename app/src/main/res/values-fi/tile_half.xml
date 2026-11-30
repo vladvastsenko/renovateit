@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Keskitetty laatoitus pyrkii vähintään 50%:n reunapaloihin laatan kummassakin suunnassa. Monimutkainen muoto voi vaatia pienempiä paloja.</string>
+    <string name="tile_half_warning" formatted="false">Alle 50%:n palat — tarkista jako</string>
+</resources>

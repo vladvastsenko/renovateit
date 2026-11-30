@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Centrerad läggning eftersträvar kantbitar på minst 50% av plattans respektive mått. Komplexa former kan kräva mindre bitar.</string>
+    <string name="tile_half_warning" formatted="false">Bitar under 50% — kontrollera läggningen</string>
+</resources>

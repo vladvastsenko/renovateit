@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">Centreret lægning tilstræber kantstykker på mindst 50% af flisens mål i hver retning. Komplekse former kan kræve mindre stykker.</string>
+    <string name="tile_half_warning" formatted="false">Stykker under 50% — kontrollér lægningen</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">La pose centrée vise des coupes de rive d’au moins 50% de chaque dimension du carreau. Les formes complexes peuvent nécessiter des pièces plus petites.</string>
+    <string name="tile_half_warning" formatted="false">Coupes sous 50% — vérifier le calepinage</string>
+</resources>

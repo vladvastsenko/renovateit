@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_half_rule" formatted="false">La posa centrata mira a tagli perimetrali di almeno il 50% di ogni dimensione della piastrella. Forme complesse possono richiedere pezzi più piccoli.</string>
+    <string name="tile_half_warning" formatted="false">Tagli inferiori al 50% — controllare la posa</string>
+</resources>

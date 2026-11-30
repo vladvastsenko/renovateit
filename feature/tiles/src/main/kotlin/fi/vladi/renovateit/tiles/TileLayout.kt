@@ -34,6 +34,7 @@ data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pi
     val full get()=pieces.count { it.full }
     val trimmed get()=pieces.size-full
     val narrow get()=pieces.count { it.narrow }
+    val belowHalf get()=pieces.count { !it.full && (it.width*2<spec.width || it.height*2<spec.height) }
     val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil((installedM2 / tileAreaM2)-1e-9).toInt().coerceAtLeast(0)
 }
 object TileSurface {
@@ -72,9 +73,29 @@ object TileEngine {
         val near=round(value)
         return (if(abs(value-near)<EPS) near else ceil(value)).toLong().coerceIn(1,maximum)
     }
-    private fun phase(span: Double, dimension: Long): Double {
-        return (span-dimension)/2
+    /** Pick between a tile and a joint on the symmetry axis. Compare actual edge
+     * pieces (not merely the remainder of span / tile size), including grout joints. */
+    internal fun balancedPhase(span:Double,dimension:Long,joint:Long):Double {
+        val pitch=(dimension+joint).toDouble()
+        val d=dimension.toDouble()
+        val center=(span-d)/2
+        if(span<=d) return center
+        fun score(phase:Double):Pair<Double,Double>{
+            // first/last cells having a positive intersection with the span
+            val first=floor((-phase-d)/pitch).toLong()+1
+            val last=ceil((span-phase)/pitch).toLong()-1
+            if(last<first)return 0.0 to span
+            val left=phase+first*pitch;val right=phase+last*pitch
+            fun cut(x:Double)=(min(span,x+d)-max(0.0,x)).coerceAtLeast(0.0)
+            val gap=max(0.0,left)+max(0.0,span-right-d)
+            return min(cut(left),cut(right)) to gap
+        }
+        val candidates=listOf(center,center+pitch/2)
+        return candidates.maxWithOrNull(compareBy<Double>{if(score(it).second<=EPS)1 else 0}
+            .thenBy{score(it).first}.thenBy{-score(it).second})!!
     }
+    private fun phase(span:Double,dimension:Long,joint:Long,pattern:TilePattern):Double =
+        if(pattern==TilePattern.STRAIGHT)balancedPhase(span,dimension,joint)else (span-dimension)/2
     fun layout(surface: Geometry,spec: TileSpec,placement: Placement): LayoutResult {
         require(surface.isValid && surface.area>0 && surface.dimension==2)
         val a=placement.angle*PI/180
@@ -83,9 +104,9 @@ object TileEngine {
         val local=toGrid.transform(surface)
         val bounds=local.envelopeInternal
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
-        val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width) else 0.0)+Math.floorMod(placement.shiftX,px)
+        val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftX,px)
         val rowPeriod=when(placement.pattern){TilePattern.HALF->2L;TilePattern.THIRD->3L;else->1L}
-        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod)
+        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod)
         val pieces=ArrayList<TilePiece>()
         fun addCell(x:Double,y:Double,vertical:Boolean=false) {
             val width=if(vertical) spec.height else spec.width
@@ -100,7 +121,7 @@ object TileEngine {
                 val rect=p.isRectangle
                 val full=rect && abs(e.width-width)<EPS && abs(e.height-height)<EPS
                 pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
-                    !full && min(w,h)<spec.narrow,p.area/1e12))
+                    !full && (min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12))
             }
         }
         if(placement.pattern==TilePattern.HERRINGBONE) {
@@ -152,7 +173,7 @@ object TileEngine {
             base.copy(angle=(base.angle+90)%360,centered=true,shiftX=0,shiftY=0)).distinct()
         val valid=candidates.mapNotNull { try{layout(surface,spec,it)}catch(_:IllegalArgumentException){null} }
         require(valid.isNotEmpty()) { "No feasible tile layout" }
-        return valid.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
+        return valid.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.belowHalf}.thenBy{if(it.placement.centered&&it.placement.shiftX==0L&&it.placement.shiftY==0L)0 else 1}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
     }
 }
 object CutPlanner {
