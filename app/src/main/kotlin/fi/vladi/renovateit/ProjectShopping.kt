@@ -34,7 +34,7 @@ private fun num(v:BigDecimal)=v.stripTrailingZeros().toPlainString()
 private fun parse(v:String)=DecimalInput.parse(v)
 private fun issue(i:Issue)=when(i){
     Issue.STALE->R.string.shop_stale;Issue.INVALID->R.string.shop_invalid;Issue.LOCAL_REMNANTS->R.string.shop_remnants
-    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations;Issue.OVERLAP->R.string.shop_overlap;Issue.WET_MIX->R.string.wet_mix
+    Issue.UNKNOWN->R.string.shop_invalid;Issue.INCOMPATIBLE->R.string.shop_conflict;Issue.PURCHASE_LIMIT->R.string.shop_invalid;Issue.NO_CALCULATIONS->R.string.shop_no_calculations;Issue.OVERLAP->R.string.shop_overlap;Issue.WET_MIX->R.string.wet_mix;Issue.WET_REVIEW->R.string.wet_purchase_review
 }
 @Composable internal fun ShoppingProjects(repo:ProjectRepository,open:(String,String)->Unit){
     val projects by repo.projects.collectAsStateWithLifecycle(initialValue=emptyList())

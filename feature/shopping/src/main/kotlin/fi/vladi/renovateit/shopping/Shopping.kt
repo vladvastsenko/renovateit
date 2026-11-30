@@ -11,7 +11,7 @@ import java.security.MessageDigest
 
 enum class Material { TILE, BOARD, UNDERLAY, SKIRTING, PAPER, GLUE, PAINT, PRIMER, EXTRA, WET_COMPONENT }
 enum class Measure { PIECE, M2, KG, L, M }
-enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP, WET_MIX }
+enum class Issue { STALE, INVALID, LOCAL_REMNANTS, UNKNOWN, INCOMPATIBLE, PURCHASE_LIMIT, NO_CALCULATIONS, OVERLAP, WET_MIX, WET_REVIEW }
 data class SavedCalculation(val roomId:String,val roomName:String,val kind:String,val surface:Int,val payload:String){
     val id get()="$roomId/$kind/$surface"
 }
@@ -55,6 +55,7 @@ object DemandEngine {
             if(room.calculations.isEmpty())warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
             val wetBrands=mutableSetOf<String>()
+            val roomStart=demands.size
             fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
@@ -78,6 +79,9 @@ object DemandEngine {
                                 val r=TileEngine.layout(g,s,v.placement)
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}")
                                 v.wet?.let{wet->
+                                    wetBrands.add(wet.brand)
+                                    val wetStart=demands.size
+                                    try{
                                     WetEngine.validateSurface(wet,c.surface==-1)
                                     WetAudit.validatePurchase(wet,s.joint)
                                     val seen=mutableMapOf<WetRole,Int>()
@@ -86,7 +90,10 @@ object DemandEngine {
                                         val unit=when(n.product.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE}
                                         add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,wet.brand+"/"+n.product.name+"/"+n.variant,n.name,"wet-"+n.product.role.name+(if(index==0)"" else "-"+index))
                                     }
-                                    wetBrands.add(wet.brand)
+                                    }catch(e:InterruptedException){throw e}catch(_:Exception){
+                                        while(demands.size>wetStart)demands.removeAt(demands.lastIndex)
+                                        warnings.add(Warning(c.id,Issue.WET_REVIEW))
+                                    }
                                 }
                                 register(listOf(if(c.surface==-1)-2 else c.surface))
                             }
@@ -130,7 +137,12 @@ object DemandEngine {
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
             if(overlap)warnings.add(Warning(room.id,Issue.OVERLAP))
-            if(wetBrands.size>1)warnings.add(Warning(room.id,Issue.WET_MIX))
+            if(wetBrands.size>1){
+                // A restored project can contain mixed systems even if current editing blocks them.
+                // Retain tile counts, but do not recommend purchasing mixed waterproofing families.
+                demands.subList(roomStart,demands.size).removeAll{it.material==Material.WET_COMPONENT}
+                warnings.add(Warning(room.id,Issue.WET_MIX))
+            }
         }
         return SourceResult(demands,warnings)
     }

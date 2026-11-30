@@ -122,4 +122,24 @@ class ShoppingTest {
         assertEquals(1L,shopping.rows.single{it.name=="Kiilto KeraPro"}.orders.single().count)
         assertTrue(shopping.total.signum()>0)
     }
+    @Test fun invalidWetPurchaseRetainsTileAndMixedRoomExcludesWetComponents(){
+        val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000)
+        fun saved(brand:String,surface:Int,joint:Long):SavedCalculation{
+            val f=GroutCatalogue.families.first{it.brand==brand}
+            val g=GroutCatalogue.choice(f.key,f.colours.first())
+            val wet=WetPlan(brand,g,WetCatalogue.products(brand,g).map{v->
+                WetLine(v.role,v.suggestedRate?:if(v.areaRate)b("1")else b("0"),
+                    WetAudit.purchasePacks(g,v).firstOrNull()?:b("1"),b("10"))
+            },b("5"),b("5"))
+            val spec=TileSpec(500_000,500_000,joint,0,0,5,b("0"),b("20"))
+            return SavedCalculation("r","Bath","tiles",surface,TileSavedCodec.encode(SavedTile(spec,Placement(),TileSavedCodec.fingerprint(p),g,wet)))
+        }
+        fun collect(vararg c:SavedCalculation)=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(p),c.toList())))
+        val invalid=collect(saved("Kiilto",0,0))
+        assertEquals(listOf(Material.TILE),invalid.demands.map{it.material})
+        assertEquals(listOf(Issue.WET_REVIEW),invalid.warnings.map{it.issue})
+        val mixed=collect(saved("Kiilto",0,3000),saved("ARDEX",1,3000))
+        assertEquals(listOf(Material.TILE,Material.TILE),mixed.demands.map{it.material})
+        assertEquals(listOf(Issue.WET_MIX),mixed.warnings.map{it.issue})
+    }
 }
