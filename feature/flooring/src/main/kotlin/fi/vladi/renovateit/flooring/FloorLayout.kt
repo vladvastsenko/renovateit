@@ -35,9 +35,10 @@ data class FloorPoint(val x:Double,val y:Double)
 data class FloorShape(val shell:List<FloorPoint>,val holes:List<List<FloorPoint>>)
 data class BoardPiece(val id:Int,val row:Int,val shape:FloorShape,val length:Long,val width:Long,
     val startLock:Boolean,val endLock:Boolean,val fullWidth:Boolean,val rectangular:Boolean,
-    val vertical:Boolean,val short:Boolean,val narrow:Boolean,val areaM2:Double)
+    val vertical:Boolean,val short:Boolean,val narrow:Boolean,val areaM2:Double,
+    val originalFrom:Long=0,val originalAcross:Long=0)
 data class BoardCut(val pieceId:Int,val stock:Int,val from:Long,val length:Long,val reused:Boolean,
-    val startLock:Boolean,val endLock:Boolean)
+    val startLock:Boolean,val endLock:Boolean,val across:Long=0,val sideStartLock:Boolean=true,val sideEndLock:Boolean=true)
 data class FloorResult(val spec:FloorSpec,val outline:List<FloorShape>,val pieces:List<BoardPiece>,val cuts:List<BoardCut>,
     val staggerViolations:Int,val netM2:Double,val underlayM2:Double,val skirtingM:Double,
     val packs:Long,val purchasedBoards:Long,val underlayPacks:Long,val skirtingPieces:Long,val total:BigDecimal) {
@@ -60,8 +61,9 @@ object BoardCutPlanner {
         for(p in pieces.sortedWith(compareByDescending<BoardPiece>{it.startLock&&it.endLock}.thenByDescending{it.length}.thenBy{it.id})) {
             require(p.length in 1..spec.length && p.width in 1..spec.width)
             if(!p.rectangular || !p.fullWidth || spec.pattern==FloorPattern.HERRINGBONE) {
-                val x=if(p.endLock && !p.startLock) spec.length-p.length else 0L
-                used.add(BoardCut(p.id,++stock,x,p.length,false,p.startLock,p.endLock));continue
+                val x=if(p.startLock)0L else if(p.endLock)spec.length-p.length else p.originalFrom.coerceIn(0,spec.length-p.length)
+                val y=p.originalAcross.coerceIn(0,spec.width-p.width)
+                used.add(BoardCut(p.id,++stock,x,p.length,false,x==0L,x+p.length==spec.length,y,y==0L,y+p.width==spec.width));continue
             }
             fun position(f:Free):Long? {
                 val left=spec.connection==Connection.CLICK && p.startLock
@@ -141,7 +143,9 @@ object FloorEngine {
                 }
                 val world=toWorld.transform(p) as Polygon
                 pieces.add(BoardPiece(pieces.size+1,row.toInt(),shape(world),l,d,start,end,fullWidth,p.isRectangle,vertical,
-                    l<spec.minEnd,d<spec.minWidth,p.area/1e12))
+                    l<spec.minEnd,d<spec.minWidth,p.area/1e12,
+                    floor((if(vertical)e.minY-y else e.minX-x)+EPS).toLong().coerceIn(0,spec.length-l),
+                    floor((if(vertical)e.minX-x else e.minY-y)+EPS).toLong().coerceIn(0,spec.width-d)))
             }
         }
         if(spec.pattern==FloorPattern.ROWS) {
@@ -176,6 +180,8 @@ object FloorEngine {
             }
         }
         require(pieces.isNotEmpty())
+        // Area check protects against accidentally missing cells or duplicating a complete board.
+        require(abs(pieces.sumOf{it.areaM2}-buffered.area/1e12)<=maxOf(0.000001,buffered.area/1e12*1e-8)) { "Layout area mismatch" }
         val minRow=pieces.minOf{it.row}
         val numbered=pieces.map{it.copy(row=it.row-minRow+1)}
         var violations=0

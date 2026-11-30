@@ -60,4 +60,28 @@ class FloorLayoutTest {
         assertEquals(value,FloorSavedCodec.decode(FloorSavedCodec.encode(value)))
         assertNotEquals(value.planHash,FloorSavedCodec.fingerprint(p.copy(wallHeight=3*m)))
     }
+    @Test fun rippedBoardRetainsCorrectLongEdge() {
+        val p=piece(1,600_000,true,false).copy(width=120_000,fullWidth=false,originalAcross=80_000)
+        val c=BoardCutPlanner.plan(listOf(p),s).single()
+        assertEquals(80_000L,c.across)
+        assertFalse(c.sideStartLock);assertTrue(c.sideEndLock)
+    }
+    @Test fun randomizedStockNeverOverlapsAndLocksArePreserved() {
+        val rng=java.util.Random(37)
+        for(i in 0 until 24) {
+            val r=FloorEngine.quick(1_000_000L+rng.nextInt(2_000_000),800_000L+rng.nextInt(1_200_000),
+                s.copy(phase=rng.nextInt(1_000_000).toLong(),crossPhase=rng.nextInt(200_000).toLong(),angle=if(i%2==0)0.0 else 45.0))
+            assertEquals(r.netM2,r.pieces.sumOf{it.areaM2},1e-6)
+            assertEquals(r.pieces.size,r.cuts.map{it.pieceId}.distinct().size)
+            for(group in r.cuts.groupBy{it.stock}.values)for(a in group){
+                val p=r.pieces[a.pieceId-1]
+                assertTrue(a.from>=0 && a.from+a.length<=s.length && a.across>=0 && a.across+p.width<=s.width)
+                if(p.rectangular && p.fullWidth) {
+                    if(p.startLock)assertTrue(a.startLock)
+                    if(p.endLock)assertTrue(a.endLock)
+                }
+                for(b in group.filter{it.pieceId>a.pieceId})assertTrue(a.from+a.length+s.kerf<=b.from || b.from+b.length+s.kerf<=a.from)
+            }
+        }
+    }
 }

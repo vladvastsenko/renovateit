@@ -70,6 +70,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     val stockLabel=stringResource(R.string.floor_stock)
     val cutLabel=stringResource(R.string.tile_cut_list)
     val warning=stringResource(R.string.floor_warning)
+    val cutNote=stringResource(R.string.floor_cut_note)
     val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
     val areaLabel=if(units==UnitSystem.METRIC)"m²" else "ft²"
     val lengthLabel=if(units==UnitSystem.METRIC)"m" else "ft"
@@ -109,11 +110,12 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                                 val p=doc.startPage(PdfDocument.PageInfo.Builder(w,h,i+2).create())
                                 val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=14f}
                                 p.canvas.drawText(cutLabel+" · "+unitLabel+" · "+(i+2),24f,28f,paint)
+                                paint.textSize=9f;p.canvas.drawText(cutNote,24f,41f,paint)
                                 paint.textSize=10f
                                 for((j,c) in group.withIndex()){
                                     val piece=result.pieces[c.pieceId-1]
-                                    val line=rowLabel+" "+piece.row+" · #"+piece.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(piece.width,units)+" @ "+dim(c.from,units)+" · "+(if(c.startLock)"L" else "-")+"/"+(if(c.endLock)"R" else "-")+(if(!piece.rectangular)" *" else "")
-                                    p.canvas.drawText(line,24f,49f+j*16f,paint)
+                                    val line=rowLabel+" "+piece.row+" · #"+piece.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(piece.width,units)+" @ "+dim(c.from,units)+", "+dim(c.across,units)+" · "+(if(c.startLock)"L" else "-")+"/"+(if(c.endLock)"R" else "-")+(if(!piece.rectangular)" *" else "")
+                                    p.canvas.drawText(line,24f,58f+j*16f,paint)
                                 }
                                 doc.finishPage(p)
                             }
@@ -153,7 +155,10 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         scope.launch{
             try{
                 val s=formSpec()
-                val p=if(roomId==null)RoomPlan.rectangle(len(values[0],units),len(values[1],units),2_500_000) else requireNotNull(room)
+                val p=if(roomId==null) {
+                    val w=len(values[0],units);val h=len(values[1],units);require(w>0 && h>0)
+                    RoomPlan.rectangle(w,h,2_500_000)
+                } else requireNotNull(room)
                 variants=runInterruptible(Dispatchers.Default){if(compare)FloorEngine.compare(p,s) else listOf(FloorEngine.layout(p,s))}
                 index=0;params=false
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
@@ -232,8 +237,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         }
     }
     if(cutsOpen&&r!=null)AlertDialog(onDismissRequest={cutsOpen=false},title={Text(cutLabel)},text={
-        LazyColumn{items(r.cuts.size){i->val c=r.cuts[i];val p=r.pieces[c.pieceId-1]
-            Text(rowLabel+" "+p.row+" · #"+p.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(p.width,units)+" "+unitLabel+" @ "+dim(c.from,units)+(if(c.reused)" ↺" else ""))
+        LazyColumn{item{Text(cutNote,style=MaterialTheme.typography.bodySmall)};items(r.cuts.size){i->val c=r.cuts[i];val p=r.pieces[c.pieceId-1]
+            Text(rowLabel+" "+p.row+" · #"+p.id+" → "+stockLabel+" #"+c.stock+" · "+dim(c.length,units)+" × "+dim(p.width,units)+" "+unitLabel+" @ "+dim(c.from,units)+", "+dim(c.across,units)+(if(c.reused)" ↺" else ""))
         }}
     },confirmButton={TextButton(onClick={cutsOpen=false}){Text(stringResource(R.string.back))}})
 }
