@@ -39,7 +39,7 @@ data class ProjectShoppingEntity(@PrimaryKey val projectId:String,val payload:St
 @Entity(tableName="calculation_history",foreignKeys=[ForeignKey(entity=RoomEntity::class,parentColumns=["id"],childColumns=["roomId"],onDelete=ForeignKey.CASCADE)],
     indices=[Index("roomId")])
 data class CalculationHistoryEntity(@PrimaryKey val id:String,val roomId:String,val kind:String,val surface:Int,val payload:String,val savedAt:Long)
-data class RoomSnapshot(val room:RoomEntity,val plan:String?,val tiles:List<TileCalculationEntity>,val calculations:List<RoomCalculationEntity>)
+data class RoomSnapshot(val room:RoomEntity,val plan:String?,val tiles:List<TileCalculationEntity>,val calculations:List<RoomCalculationEntity>,val history:List<CalculationHistoryEntity> = emptyList())
 data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot>,val shopping:String?)
 
 @Dao interface ProjectDao {
@@ -86,7 +86,23 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Transaction suspend fun snapshot(id:String):ProjectSnapshot{
         val project=requireNotNull(project(id))
-        return ProjectSnapshot(project,roomList(id).map{RoomSnapshot(it,plan(it.id),tileList(it.id),calculationList(it.id))},shopping(id))
+        return ProjectSnapshot(project,roomList(id).map{RoomSnapshot(it,plan(it.id),tileList(it.id),calculationList(it.id),history(it.id))},shopping(id))
+    }
+    @Query("SELECT * FROM projects ORDER BY id") suspend fun projectList():List<ProjectEntity>
+    @Transaction suspend fun backupSnapshots():List<ProjectSnapshot> = projectList().map{snapshot(it.id)}
+    @Transaction suspend fun importSnapshots(values:List<ProjectSnapshot>){
+        for(p in values){
+            insert(p.project)
+            for(r in p.rooms){
+                require(r.room.projectId==p.project.id)
+                insertRoom(r.room)
+                r.plan?.let{savePlan(RoomPlanEntity(r.room.id,it))}
+                for(v in r.tiles){require(v.roomId==r.room.id);saveTileCalculation(v)}
+                for(v in r.calculations){require(v.roomId==r.room.id);saveRoomCalculation(v)}
+                for(v in r.history){require(v.roomId==r.room.id);insertHistory(v)}
+            }
+            p.shopping?.let{upsertShopping(ProjectShoppingEntity(p.project.id,it))}
+        }
     }
     @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String){
         val original=requireNotNull(room(sourceId))
@@ -180,6 +196,8 @@ class ProjectRepository(private val dao: ProjectDao) {
         dao.recordCalculation(roomId,kind,-1,payload,System.currentTimeMillis())
     }
     suspend fun snapshot(id:String)=dao.snapshot(id)
+    suspend fun backupSnapshots()=dao.backupSnapshots()
+    suspend fun importSnapshots(values:List<ProjectSnapshot>)=dao.importSnapshots(values)
     suspend fun saveShopping(id:String,payload:String){
         require(payload.length in 1..1_000_000)
         dao.upsertShopping(ProjectShoppingEntity(id,payload))

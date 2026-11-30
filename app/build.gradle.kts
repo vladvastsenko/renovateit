@@ -6,8 +6,8 @@ android {
         applicationId = "fi.vladi.renovateit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
@@ -19,6 +19,7 @@ dependencies {
     implementation(project(":feature:wallpaper"))
     implementation(project(":feature:painting"))
     implementation(project(":feature:shopping"))
+    implementation(project(":core:backup"))
     implementation("org.locationtech.jts:jts-core:1.20.0")
     implementation(project(":core:geometry"))
     implementation(project(":core:database"))

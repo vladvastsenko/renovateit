@@ -6,6 +6,7 @@ import java.util.zip.*
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.tiles.*
 import java.math.BigDecimal
+import fi.vladi.renovateit.shopping.*
 class BackupTest{
     private val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
     private val tile=BackupCalculation("tiles",-1,TileSavedCodec.encode(SavedTile(TileSpec(500_000,500_000,0,0,0,5,BigDecimal.ZERO,BigDecimal.TEN),Placement(),TileSavedCodec.fingerprint(plan))))
@@ -22,4 +23,17 @@ class BackupTest{
     @Test fun duplicateIds()=file{f->rejected{BackupArchive.write(data.copy(projects=data.projects+data.projects),f.outputStream())}}
     @Test fun oversizedInput()=file{f->val stream=object:InputStream(){var remaining=BackupArchive.MAX_BYTES+65537;override fun read():Int=if(remaining-- >0)0 else -1;override fun read(b:ByteArray,off:Int,len:Int):Int{if(remaining<=0)return -1;val n=minOf(remaining,len);remaining-=n;return n}}
         rejected{BackupArchive.stage(stream,f)};assertFalse(f.exists())}
+    @Test fun remapPreservesShoppingInventoryAndMarks(){
+        val p=data.projects.single()
+        fun src(v:BackupProject)=DemandEngine.collect(v.rooms.map{r->SourceRoom(r.id,r.name,r.plan,r.calculations.map{SavedCalculation(r.id,r.name,it.kind,it.surface,it.payload)})})
+        val source=src(p);val d=source.demands.single()
+        val state=ShoppingState(edits=mapOf(d.id to ItemEdit("Tile","SKU")))
+        val row=ShoppingEngine.calculate(source,state).rows.single()
+        val withStock=state.copy(rows=mapOf(row.id to RowEdit(BigDecimal.TEN,true)))
+        val copy=BackupRemap.copy(p.copy(shopping=ShoppingCodec.encode(withStock)))
+        assertNotEquals(p.id,copy.id);assertNotEquals(p.rooms.single().id,copy.rooms.single().id)
+        val restored=ShoppingEngine.calculate(src(copy),ShoppingCodec.decode(copy.shopping!!)).rows.single()
+        assertEquals("SKU",restored.sku);assertEquals(BigDecimal.TEN,restored.inventory);assertTrue(restored.acquired)
+        assertEquals(p.rooms.single().history,copy.rooms.single().history)
+    }
 }

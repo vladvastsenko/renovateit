@@ -26,5 +26,9 @@ class SettingsRepository(context: Context) {
         require(tag in languages)
         store.edit { it[LANG] = tag; it[CHOSEN] = true }
     }
+    suspend fun restore(value:UserSettings){
+        require(value.language in languages)
+        store.edit{it[LANG]=value.language;it[CHOSEN]=value.chosen;it[UNITS]=value.units.name}
+    }
     suspend fun setUnits(units: UnitSystem) { store.edit { it[UNITS] = units.name } }
 }
