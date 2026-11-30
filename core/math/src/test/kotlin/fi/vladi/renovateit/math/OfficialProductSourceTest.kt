@@ -70,6 +70,25 @@ class OfficialProductSourceTest{
         assertEquals("151NDSEK03KW240",v.article)
         assertEquals(OfficialBrand.KAHRS,OfficialProductSource.normalize("https://www.kahrs.com/fi/b2b/tuote/tammi-clay",CatalogKind.PARQUET).brand)
     }
+    @Test fun pergoReadsExplicitUnitsAndChecksVariant(){
+        val p=OfficialProductSource.normalize("https://int.pergo.com/en/laminate/visby-uc/l0371-08301_sand-drift-oak",CatalogKind.LAMINATE)
+        val html="""<h1>Sand Drift Oak</h1><table><tr><th>Length</th><td>1380 mm</td></tr><tr><th>Width</th><td>190 mm</td></tr><tr><th>Planks/pack</th><td>7 planks</td></tr><tr><th>m²/pack</th><td>1.835 m²</td></tr><tr><th>Floor type</th><td>Laminate</td></tr><tr><th>Commercial code</th><td>L0371-08301</td></tr></table>"""
+        val v=OfficialProductSource.parse(p,html)
+        assertEquals("190",v.width);assertEquals("1380",v.length);assertEquals("7",v.pack);assertEquals("1.835",v.packageArea)
+        assertEquals("L0371-08301",v.article)
+        assertTrue(runCatching{OfficialProductSource.parse(p,html.replace("L0371-08301","L0371-08474"))}.isFailure)
+        assertTrue(runCatching{OfficialProductSource.parse(p,html.replace(">Laminate<",">Vinyl<"))}.isFailure)
+    }
+    @Test fun boenThicknessIsNotBoardWidth(){
+        val p=OfficialProductSource.normalize("https://boen.com/en/parquet/10156640",CatalogKind.PARQUET)
+        val v=OfficialProductSource.parse(p,"""<h1>Plank 181 Oak Transparent</h1><dl><dt>Product category</dt><dd>3-layer parquet</dd><dt>Dimensions</dt><dd>13.2 x 181 x 2200 mm</dd><dt>Article number</dt><dd>10156640</dd></dl>""")
+        assertEquals("181",v.width);assertEquals("2200",v.length);assertEquals("",v.pack)
+    }
+    @Test fun raschGermanDecimalAndHalfDrop(){
+        val p=OfficialProductSource.normalize("https://rasch.de/Vliestapete-Ornamente-Blau-Weiss-570533/10-570533/",CatalogKind.WALLPAPER)
+        val v=OfficialProductSource.parse(p,"""<h1>Vliestapete Ornamente Blau-Weiß 570533</h1><table><tr><th>Länge:</th><td>10,05 m</td></tr><tr><th>Breite:</th><td>0,53 m</td></tr><tr><th>Material:</th><td>Vlies</td></tr><tr><th>Rapport:</th><td>15,0 cm</td></tr><tr><th>Versatzart:</th><td>versetzter Ansatz</td></tr><tr><th>Produktnummer:</th><td>10-570533</td></tr></table>""")
+        assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("150",v.repeat);assertEquals("75",v.offset)
+    }
     @Test fun unknownMatchNeedsManualConfirmation(){
         val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/elmire-soft-blue",CatalogKind.WALLPAPER)
         val v=OfficialProductSource.parse(p,"""<h1>Elmire</h1><dl><dt>Roll Width</dt><dd>0.53 m</dd><dt>Roll Length</dt><dd>10.05 m</dd><dt>Pattern Repeat</dt><dd>53 cm</dd></dl>""")

@@ -38,7 +38,8 @@ internal object ManufacturerDirectory {
         Manufacturer("Karelia","https://www.kareliafloors.com/fi-fi/"),
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
-        Manufacturer("BOEN","https://boen.com/en"),
+        Manufacturer("BOEN","https://boen.com/en/parquet"),
+        Manufacturer("Pergo","https://int.pergo.com/en/hardwood"),
         Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"),
         Manufacturer("HARO","https://www.haro.com/en/products/parquet/assortment/")
     )
@@ -47,14 +48,24 @@ internal object ManufacturerDirectory {
         Manufacturer("Marazzi","https://www.marazzigroup.com/collections/"),
         Manufacturer("Ceramika Paradyż","https://www.paradyz.com/en/products"),
         Manufacturer("RAKO","https://www.rako.cz/en/products"),
-        Manufacturer("Porcelanosa","https://store.porcelanosa.com/uk/catalogues")
+        Manufacturer("Porcelanosa","https://store.porcelanosa.com/uk/catalogues"),
+        Manufacturer("Flaviker","https://www.flavikerpisa.it/en/collection/midi")
     )
-    private val resilient=listOf(Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"))
-    private val laminate=listOf(Manufacturer("HARO","https://www.haro.com/en/products/laminate/assortment/"))
+    private val resilient=listOf(Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"),Manufacturer("Pergo","https://int.pergo.com/en"))
+    private val vinyl=listOf(Manufacturer("Forbo","https://www.forbo.com/flooring/en-gl/products/pfrv6u"))
+    private val laminate=listOf(Manufacturer("HARO","https://www.haro.com/en/products/laminate/assortment/"),Manufacturer("EGGER","https://www.egger.com/en/flooring/flooring-collection-25"))
     // Technical data from the linked product pages, checked 2026-11-30.
     // The two floor pack counts are inferred from the stated rounded pack area
     // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
     val products=listOf(
+        ProductTemplate("RAKO","System WAKVK000",CatalogKind.TILE,"https://www.rako.cz/en/wakvk000","598","298",pack="8"),
+        ProductTemplate("RAKO","System WAKVN000",CatalogKind.TILE,"https://www.rako.cz/en/wakvn000","898","298",pack="5"),
+        ProductTemplate("RAKO","Block DAP62780",CatalogKind.TILE,"https://www.rako.cz/en/dap62780","598","598",pack="4"),
+        ProductTemplate("Rasch","Ornamente Blau-Weiß 10-570533",CatalogKind.WALLPAPER,"https://rasch.de/Vliestapete-Ornamente-Blau-Weiss-570533/10-570533/","530","10050",repeat="150",offset="75"),
+        ProductTemplate("BOEN","Plank 181 Oak Transparent 10156640",CatalogKind.PARQUET,"https://boen.com/en/parquet/10156640","181","2200"),
+        ProductTemplate("BOEN","Chaletino Oak White 10126733",CatalogKind.PARQUET,"https://boen.com/en/parquet/10126733","300","2750"),
+        ProductTemplate("Pergo","Sand Drift Oak L0371-08301",CatalogKind.LAMINATE,"https://int.pergo.com/en/laminate/visby-uc/l0371-08301_sand-drift-oak","190","1380",pack="7",packageArea="1.835"),
+        ProductTemplate("Pergo","Beige Norwegian Oak V4307-40215",CatalogKind.VINYL,"https://int.pergo.com/en/vinyl/namsen-pad-pro/v4307-40215_beige-norwegian-oak","189","1251",pack="9",packageArea="2.128"),
         ProductTemplate("RAKO","Rave DAK92900",CatalogKind.TILE,"https://www.rako.cz/en/dak92900","1198","1198",pack="2",packageArea="2.88"),
         ProductTemplate("Cole & Son","Pavo Parade",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/products/pavo-parade-roll","520","10000",repeat="762"),
         ProductTemplate("Atlas Concorde","Boost Stone Clay A6Q5",CatalogKind.TILE,"https://www.atlasconcorde.com/en/ac-collection/boost-stone/clay/matte-sensitech-60x120-9-a6q5","600","1200"),
@@ -72,7 +83,8 @@ internal object ManufacturerDirectory {
         (if(CatalogKind.PARQUET in kinds)parquet else emptyList())+
         (if(CatalogKind.TILE in kinds)tiles else emptyList())+
         (if(CatalogKind.LAMINATE in kinds||CatalogKind.VINYL in kinds)resilient else emptyList())+
-        (if(CatalogKind.LAMINATE in kinds)laminate else emptyList())).distinctBy{it.name}.sortedBy{it.name.lowercase(java.util.Locale.ROOT)}
+        (if(CatalogKind.LAMINATE in kinds)laminate else emptyList())+
+        (if(CatalogKind.VINYL in kinds)vinyl else emptyList())).distinctBy{it.name}.sortedBy{it.name.lowercase(java.util.Locale.ROOT)}
 }
 @Composable internal fun ManufacturerPicker(kinds:Set<CatalogKind>,enabled:Boolean=true,select:(String)->Unit){
     val brands=ManufacturerDirectory.forKinds(kinds)
