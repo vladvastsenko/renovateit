@@ -7,6 +7,32 @@ class TileLayoutTest {
     private val m=1_000_000L
     private val s=TileSpec(600_000,600_000,0,3000,100_000,5,BigDecimal.ZERO,BigDecimal("20"))
     private fun rect(w:Long,h:Long)=TileSurface.rectangle(w.toDouble(),h.toDouble())
+    @Test fun wholeTileAtFloorAndSymmetricSides(){
+        val spec=s.copy(joint=3000)
+        val height=2_500_000L
+        val r=TileEngine.layout(rect(1_900_000,height),spec,Placement(centered=true,floorAnchor=height))
+        fun top(p:TilePiece)=p.shapes.flatMap{it.shell.points}.minOf{it.y}
+        fun bottom(p:TilePiece)=p.shapes.flatMap{it.shell.points}.maxOf{it.y}
+        val row=r.pieces.filter{kotlin.math.abs(bottom(it)-height)<0.001}.sortedBy{it.shapes.first().shell.points.minOf{p->p.x}}
+        assertTrue(row.isNotEmpty())
+        assertTrue(row.all{it.height==spec.height})
+        assertEquals(row.first().width,row.last().width)
+        assertTrue(row.first().width>=spec.width/2)
+        assertTrue(r.pieces.filter{top(it)<0.001}.all{it.height<spec.height/2})
+        assertEquals(0,r.belowHalf)
+        assertEquals(0,r.narrow)
+        assertEquals(r.placement,TileEngine.compare(rect(1_900_000,height),spec,r.placement).single().placement)
+    }
+    @Test fun floorDatumSurvivesOpeningsAndBackup(){
+        val plan=RoomPlan.rectangle(2*m,3*m,2_500_000).copy(openings=listOf(Opening(0,0,2*m,0,m,OpeningKind.DOOR)))
+        val value=SavedTile(s,Placement(centered=true,floorAnchor=plan.wallHeight),TileSavedCodec.fingerprint(plan))
+        val decoded=TileSavedCodec.decode(TileSavedCodec.encode(value))
+        assertEquals(value,decoded)
+        val r=TileEngine.layout(TileSurface.wall(plan,0),s,decoded.placement)
+        assertTrue(r.pieces.any{it.height==200_000L})
+        assertEquals(0,r.belowHalf)
+        assertEquals(1_500_000.0,r.pieces.flatMap{it.shapes}.flatMap{it.shell.points}.maxOf{it.y},0.001)
+    }
     @Test fun exactFit() {
         val r=TileEngine.layout(rect(1_200_000,1_200_000),s,Placement())
         assertEquals(4,r.full);assertEquals(4,r.stock);assertEquals(1L,r.packs);assertEquals(BigDecimal("20"),r.price)

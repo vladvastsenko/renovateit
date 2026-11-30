@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_from_floor">Cała płytka od podłogi</string>
+    <string name="tile_from_floor_note">Układ prosty: dolny rząd pełnej wysokości, symetryczne docinki boczne. Górna docinka nie podlega zasadzie 50&#37;.</string>
+</resources>

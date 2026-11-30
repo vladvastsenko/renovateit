@@ -122,9 +122,8 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
     LaunchedEffect(roomId){try{
         plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId);roomKind=repo.roomKind(roomId)
-        if(selected==-4)selected=if(roomKind==RoomKind.BATHROOM)-3 else -1
+        if(selected==-4)selected=-3
         if(selected>=0 && selected !in (plan?.vertices?.indices?:IntRange.EMPTY))selected=-1
-        if(selected==-3&&roomKind!=RoomKind.BATHROOM)selected=-1
         loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
     val p=plan
@@ -136,7 +135,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         if(loaded)RoomKindDropdown(roomKind,!typeBusy){kind,_->
             typeBusy=true
             scope.launch{try{repo.setRoomKind(roomId,kind);roomKind=kind
-                if(kind==RoomKind.BATHROOM)selected=-3 else if(selected==-3)selected=-1
+                if(kind==RoomKind.BATHROOM)selected=-3
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{typeBusy=false}}
         }
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
@@ -145,7 +144,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             PlanPick(p,selected,Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){selected=it}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={selected=-1},label={Text(stringResource(R.string.tile_floor))})
-                if(roomKind==RoomKind.BATHROOM)FilterChip(selected=selected==-3,onClick={selected=-3},label={Text(stringResource(R.string.room_all_walls))})
+                FilterChip(selected=selected==-3,onClick={selected=-3},label={Text(stringResource(R.string.room_all_walls))})
                 for(i in p.vertices.indices)FilterChip(selected=selected==i,onClick={selected=i},label={Text(stringResource(R.string.tile_wall,i+1))})
                 FilterChip(selected=selected==-2,onClick={selected=-2},label={Text(stringResource(R.string.paint_ceiling))})
             }

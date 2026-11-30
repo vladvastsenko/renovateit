@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_from_floor">Carreau entier depuis le sol</string>
+    <string name="tile_from_floor_note">Pose droite : rangée inférieure entière en hauteur, coupes latérales symétriques. La coupe haute est exclue de la règle des 50 &#37;.</string>
+</resources>

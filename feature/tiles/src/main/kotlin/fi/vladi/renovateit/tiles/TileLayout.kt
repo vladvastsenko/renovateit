@@ -19,8 +19,12 @@ data class TileSpec(val width: Long, val height: Long, val joint: Long, val kerf
     }
 }
 data class Placement(val pattern: TilePattern=TilePattern.STRAIGHT, val angle: Double=0.0,
-    val shiftX: Long=0, val shiftY: Long=0, val centered: Boolean=false) {
-    init { require(angle.isFinite() && angle in -360.0..360.0 && shiftX in -MAX_COORD..MAX_COORD && shiftY in -MAX_COORD..MAX_COORD) }
+    val shiftX: Long=0, val shiftY: Long=0, val centered: Boolean=false, val floorAnchor: Long?=null) {
+    init {
+        require(angle.isFinite() && angle in -360.0..360.0 && shiftX in -MAX_COORD..MAX_COORD && shiftY in -MAX_COORD..MAX_COORD)
+        // True floor datum in the top-left wall coordinate system, including openings.
+        require(floorAnchor==null || (floorAnchor in 1..MAX_COORD && pattern==TilePattern.STRAIGHT && angle==0.0 && centered && shiftX==0L && shiftY==0L))
+    }
 }
 data class XY(val x: Double,val y: Double)
 data class Ring(val points: List<XY>)
@@ -34,7 +38,7 @@ data class LayoutResult(val placement: Placement,val outline: List<Shape>,val pi
     val full get()=pieces.count { it.full }
     val trimmed get()=pieces.size-full
     val narrow get()=pieces.count { it.narrow }
-    val belowHalf get()=pieces.count { !it.full && (it.width*2<spec.width || it.height*2<spec.height) }
+    val belowHalf get()=pieces.count { !it.full && (it.width*2<spec.width || (placement.floorAnchor==null && it.height*2<spec.height)) }
     val theoreticalMinimum get()=if(pieces.isEmpty()) 0 else ceil((installedM2 / tileAreaM2)-1e-9).toInt().coerceAtLeast(0)
 }
 object TileSurface {
@@ -106,7 +110,10 @@ object TileEngine {
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
         val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftX,px)
         val rowPeriod=when(placement.pattern){TilePattern.HALF->2L;TilePattern.THIRD->3L;else->1L}
-        val sy=bounds.minY+(if(placement.centered) phase(bounds.height,spec.height,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod)
+        val sy=placement.floorAnchor?.let{floor->
+            require(bounds.minY>=-EPS && bounds.maxY<=floor+EPS)
+            floor.toDouble()-spec.height
+        } ?: (bounds.minY+(if(placement.centered) phase(bounds.height,spec.height,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod))
         val pieces=ArrayList<TilePiece>()
         fun addCell(x:Double,y:Double,vertical:Boolean=false) {
             val width=if(vertical) spec.height else spec.width
@@ -121,7 +128,7 @@ object TileEngine {
                 val rect=p.isRectangle
                 val full=rect && abs(e.width-width)<EPS && abs(e.height-height)<EPS
                 pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
-                    !full && (min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12))
+                    !full && (if(placement.floorAnchor!=null) w<spec.narrow || w*2<spec.width else min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12))
             }
         }
         if(placement.pattern==TilePattern.HERRINGBONE) {
@@ -166,6 +173,7 @@ object TileEngine {
     }
     // Finite candidate search, not proof of optimality.
     fun compare(surface: Geometry,spec: TileSpec,base: Placement): List<LayoutResult> {
+        if(base.floorAnchor!=null)return listOf(layout(surface,spec,base))
         val candidates=listOf(base,base.copy(centered=true,shiftX=0,shiftY=0),
             base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=0),
             base.copy(centered=true,shiftX=0,shiftY=(spec.height+spec.joint)/2),

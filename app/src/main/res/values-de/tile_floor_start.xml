@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_from_floor">Ganze Fliese ab Boden</string>
+    <string name="tile_from_floor_note">Gerade Verlegung: volle Höhe unten, symmetrische Seitenzuschnitte. Obere Zuschnitte sind von der 50-&#37;-Regel ausgenommen.</string>
+</resources>

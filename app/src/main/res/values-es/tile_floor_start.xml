@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_from_floor">Baldosa entera desde el suelo</string>
+    <string name="tile_from_floor_note">Colocación recta: fila inferior de altura completa, cortes laterales simétricos. El corte superior queda fuera de la regla del 50 &#37;.</string>
+</resources>

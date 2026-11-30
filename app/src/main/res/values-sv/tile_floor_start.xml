@@ -1,0 +1,4 @@
+<resources>
+    <string name="tile_from_floor">Hel platta från golvet</string>
+    <string name="tile_from_floor_note">Rak läggning: hel höjd nedtill, symmetriska sidokapningar. Överkantens kapning omfattas inte av 50 &#37;-regeln.</string>
+</resources>
