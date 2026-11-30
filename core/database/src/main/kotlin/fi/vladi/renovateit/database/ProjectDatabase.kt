@@ -81,7 +81,7 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Transaction suspend fun currentCalculations(roomId:String):List<CalculationHistoryEntity>{
         return tileList(roomId).map{CalculationHistoryEntity("",roomId,"tiles",it.surface,it.payload,0)}+
-            calculationList(roomId).map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
+            calculationList(roomId).filter{it.kind!="room_type"}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
     }
     @Transaction suspend fun restoreHistory(id:String){
         val entry=requireNotNull(historyEntry(id))

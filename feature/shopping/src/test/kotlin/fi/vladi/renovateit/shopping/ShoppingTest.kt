@@ -142,4 +142,19 @@ class ShoppingTest {
         assertEquals(listOf(Material.TILE,Material.TILE),mixed.demands.map{it.material})
         assertEquals(listOf(Issue.WET_MIX),mixed.warnings.map{it.issue})
     }
+    @Test fun standaloneWaterproofingEntersPurchasesWithoutTileOrGrout(){
+        val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+        val v=WaterproofPlan("Kiilto",listOf(-1),WaterproofEngine.products("Kiilto").map{p->
+            val variant=if(p.role==WetRole.TAPE)"100 mm" else ""
+            WetLine(p.role,p.suggestedRate?:if(p.areaRate)BigDecimal("0.1")else BigDecimal.ZERO,
+                WetAudit.waterproofPacks("Kiilto",p,variant).firstOrNull()?:BigDecimal.ONE,BigDecimal.ZERO,variant)
+        },BigDecimal.ZERO,TileSavedCodec.fingerprint(plan))
+        val records=listOf(SavedCalculation("r","Bath","room_type",-1,"BATHROOM"),SavedCalculation("r","Bath","waterproofing",-1,WaterproofCodec.encode(v)))
+        val result=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(plan),records)))
+        assertTrue(result.warnings.isEmpty());assertEquals(2,result.demands.size)
+        assertTrue(result.demands.all{it.material==Material.WET_COMPONENT})
+        assertEquals(0,BigDecimal("4.5").compareTo(result.demands.single{it.name=="Kiilto KeraPro"}.need))
+        val stale=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(plan.copy(wallHeight=3_000_000)),records)))
+        assertTrue(stale.demands.isEmpty());assertEquals(Issue.STALE,stale.warnings.single().issue)
+    }
 }

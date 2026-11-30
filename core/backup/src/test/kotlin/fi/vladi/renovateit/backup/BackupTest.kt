@@ -118,4 +118,17 @@ class BackupTest{
             assertEquals(wet,TileSavedCodec.decode(restored.rooms.single().calculations.single().payload).wet)
         }
     }
+    @Test fun bathroomTypeAndWaterproofingSurviveZipAndCopy()=file{f->
+        val v=WaterproofPlan("Kiilto",listOf(-1),WaterproofEngine.products("Kiilto").map{p->
+            val variant=if(p.role==WetRole.TAPE)"100 mm" else ""
+            WetLine(p.role,p.suggestedRate?:if(p.areaRate)BigDecimal("0.1")else BigDecimal.ZERO,
+                WetAudit.waterproofPacks("Kiilto",p,variant).firstOrNull()?:BigDecimal.ONE,BigDecimal.ZERO,variant)
+        },BigDecimal.ZERO,TileSavedCodec.fingerprint(plan))
+        val records=listOf(BackupCalculation("room_type",-1,"BATHROOM"),BackupCalculation("waterproofing",-1,WaterproofCodec.encode(v)))
+        val p=data.projects.single()
+        val full=data.copy(projects=listOf(p.copy(rooms=listOf(p.rooms.single().copy(calculations=records,history=emptyList())),shopping=null)))
+        BackupArchive.write(full,f.outputStream())
+        val restored=BackupArchive.read(f);assertEquals(full,restored)
+        assertEquals(records,BackupRemap.copy(restored.projects.single()).rooms.single().calculations)
+    }
 }

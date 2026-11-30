@@ -78,4 +78,20 @@ class ProjectDatabaseTest {
             assertEquals(original,repo.snapshot(p))
         }finally{db.close()}
     }
+    @Test fun roomTypesPersistAcrossCopyAndDuplicateNames()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+            val (p,r)=repo.createWithPlan("Apartment","Bath",plan,fi.vladi.renovateit.geometry.RoomKind.BATHROOM)
+            repeat(12){repo.addRoom(p,"Other",fi.vladi.renovateit.geometry.RoomKind.OTHER)}
+            assertEquals(13,repo.rooms(p).first().size)
+            assertEquals(fi.vladi.renovateit.geometry.RoomKind.BATHROOM,repo.roomKind(r))
+            val copy=repo.duplicateRoom(r,p,"Bath 2")
+            assertEquals(repo.roomKind(r),repo.roomKind(copy))
+            assertTrue(repo.currentCalculations(copy).isEmpty())
+            assertEquals(plan,repo.loadPlan(copy))
+        }finally{db.close()}
+    }
 }

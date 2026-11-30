@@ -36,7 +36,7 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun WaterproofDialog(plan:RoomPlan,initial:WaterproofPlan?,close:()->Unit,save:(WaterproofPlan)->Unit){
     var brand by remember{mutableStateOf(initial?.brand.orEmpty())}
-    var faces by remember{mutableStateOf(initial?.surfaces?:listOf(-1)+plan.vertices.indices.toList())}
+    var faces by remember{mutableStateOf(initial?.surfaces?.filter{it==-1||it in plan.vertices.indices}?:listOf(-1)+plan.vertices.indices.toList())}
     var reserve by remember{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
     var entries by remember{mutableStateOf(initial?.lines?.map{WaterproofInput(it.role,it.value.toPlainString(),it.pack.toPlainString(),it.price.toPlainString(),it.variant)}?:emptyList())}
     var error by remember{mutableStateOf(false)}
