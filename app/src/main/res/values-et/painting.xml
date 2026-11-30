@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Värv</string>
+    <string name="paint_primer">Krunt</string>
+    <string name="paint_ceiling">Lagi</string>
+    <string name="paint_materials">Materjalide loend</string>
+    <string name="paint_coats">Kihid</string>
+    <string name="paint_rate">Katvus / kulu</string>
+    <string name="paint_required">Vajadus koos varuga</string>
+    <string name="paint_bought">Ostumaht</string>
+    <string name="paint_leftover">Jääk</string>
+    <string name="paint_depth">Ruumi sügavus</string>
+    <string name="paint_openings">Avad: seina number x laius alumine kõrgus kõrgus, üks real</string>
+    <string name="paint_ceiling_exclude">Lahuta takistused laest</string>
+    <string name="paint_assumptions">Kasuta tegelikku kulu ja pakendihindu. Kulu on meetermõõdustikus. Eri tooteid ja värve ei segata.</string>
+    <string name="paint_remove">Eemalda</string>
+    <string name="paint_add">Lisa materjalirühm</string>
+    <string name="paint_product">Toote / värvi nimi</string>
+    <string name="paint_color">Värv (RGB hex)</string>
+    <string name="paint_cans">Pakendid: liitrid hind, üks real</string>
+    <string name="paint_min_cost">Vähim hind</string>
+    <string name="paint_min_leftover">Vähim jääk</string>
+    <string name="paint_unassigned">Määramata</string>
+</resources>

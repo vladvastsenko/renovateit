@@ -74,4 +74,14 @@ class PaintEngineTest {
         }
     }
     @Test(expected=IllegalArgumentException::class) fun limit(){CanOptimizer.optimize(d("100000"),listOf(Can(1,d("1"))),Goal.COST)}
+    @Test fun codecRoundTrip(){
+        val v=SavedPaint(listOf(c.copy(name="Белая | maali")),true,PaintSavedCodec.fingerprint(plan))
+        assertEquals(v,PaintSavedCodec.decode(PaintSavedCodec.encode(v)))
+        assertNotEquals(v.hash,PaintSavedCodec.fingerprint(plan.copy(wallHeight=3_000_000)))
+    }
+    @Test fun noPoolingDistinctColors(){
+        val r=PaintEngine.calculate(plan,listOf(c.copy(surfaces=listOf(0),coats=1,rate=d("20")),c.copy(name="Blue",surfaces=listOf(1),coats=1,rate=d("20"))))
+        assertEquals(2,r.materials.size)
+        assertEquals(d("20"),r.total)
+    }
 }

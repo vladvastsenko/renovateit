@@ -92,7 +92,7 @@ private enum class Screen(val title: Int) {
             Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.FLOORING -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             Screen.WALLPAPER -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
-            Screen.PAINT -> open(Screen.valueOf(origin))
+            Screen.PAINT -> if(tileRoom != null) { tileRoom=null; open(Screen.ROOM_EDITOR) } else open(Screen.valueOf(origin))
             else -> open(Screen.HOME)
         }
     }
@@ -145,12 +145,13 @@ private enum class Screen(val title: Int) {
                 }
                 Screen.ROOM_EDITOR -> {
                     val id = selectedRoom
-                    if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it }, { tileRoom=id; open(Screen.TILES) }, { tileRoom=id; open(Screen.FLOORING) }, { tileRoom=id; open(Screen.WALLPAPER) })
+                    if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it }, { tileRoom=id; open(Screen.TILES) }, { tileRoom=id; open(Screen.FLOORING) }, { tileRoom=id; open(Screen.WALLPAPER) }, { tileRoom=id; open(Screen.PAINT) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.TILES -> TileEditor(repository,tileRoom,settings.units)
                 Screen.FLOORING -> FlooringEditor(repository,tileRoom,settings.units)
                 Screen.WALLPAPER -> WallpaperEditor(repository,tileRoom,settings.units)
+                Screen.PAINT -> PaintingEditor(repository,tileRoom,settings.units)
                 Screen.MANUAL -> Text(stringResource(R.string.manual_body), Modifier.padding(24.dp))
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }

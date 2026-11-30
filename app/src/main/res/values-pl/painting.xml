@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Farba</string>
+    <string name="paint_primer">Grunt</string>
+    <string name="paint_ceiling">Sufit</string>
+    <string name="paint_materials">Lista materiałów</string>
+    <string name="paint_coats">Warstwy</string>
+    <string name="paint_rate">Wydajność / zużycie</string>
+    <string name="paint_required">Zapotrzebowanie z zapasem</string>
+    <string name="paint_bought">Kupowana objętość</string>
+    <string name="paint_leftover">Pozostałość</string>
+    <string name="paint_depth">Głębokość pomieszczenia</string>
+    <string name="paint_openings">Otwory: numer ściany x szerokość wysokość dolna wysokość, jeden na wiersz</string>
+    <string name="paint_ceiling_exclude">Odejmij przeszkody od sufitu</string>
+    <string name="paint_assumptions">Użyj rzeczywistej wydajności i cen opakowań. Zużycie w jednostkach metrycznych. Nie mieszaj różnych produktów i kolorów.</string>
+    <string name="paint_remove">Usuń</string>
+    <string name="paint_add">Dodaj grupę materiałów</string>
+    <string name="paint_product">Nazwa produktu / koloru</string>
+    <string name="paint_color">Kolor (RGB hex)</string>
+    <string name="paint_cans">Opakowania: litry cena, jedno na wiersz</string>
+    <string name="paint_min_cost">Minimalny koszt</string>
+    <string name="paint_min_leftover">Minimalna pozostałość</string>
+    <string name="paint_unassigned">Nieprzypisane</string>
+</resources>

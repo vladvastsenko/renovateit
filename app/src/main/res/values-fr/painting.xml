@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Peinture</string>
+    <string name="paint_primer">Primaire</string>
+    <string name="paint_ceiling">Plafond</string>
+    <string name="paint_materials">Liste de matériaux</string>
+    <string name="paint_coats">Couches</string>
+    <string name="paint_rate">Rendement / consommation</string>
+    <string name="paint_required">Besoin avec réserve</string>
+    <string name="paint_bought">Volume acheté</string>
+    <string name="paint_leftover">Reste</string>
+    <string name="paint_depth">Profondeur de pièce</string>
+    <string name="paint_openings">Ouvertures : numéro de mur x largeur allège hauteur, une par ligne</string>
+    <string name="paint_ceiling_exclude">Déduire les obstacles du plafond</string>
+    <string name="paint_assumptions">Utiliser le rendement réel et les prix des pots. Consommation en unités métriques. Ne pas mélanger produits et couleurs différents.</string>
+    <string name="paint_remove">Supprimer</string>
+    <string name="paint_add">Ajouter un groupe de matériaux</string>
+    <string name="paint_product">Nom du produit / de la couleur</string>
+    <string name="paint_color">Couleur (RGB hex)</string>
+    <string name="paint_cans">Pots : litres prix, un par ligne</string>
+    <string name="paint_min_cost">Coût minimal</string>
+    <string name="paint_min_leftover">Reste minimal</string>
+    <string name="paint_unassigned">Non attribué</string>
+</resources>

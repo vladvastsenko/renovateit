@@ -36,7 +36,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     BigDecimal.valueOf(value).divide(BigDecimal.valueOf(factor(units)), 7, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit, onFlooring: () -> Unit, onWallpaper: () -> Unit) {
+@Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit, onFlooring: () -> Unit, onWallpaper: () -> Unit, onPaint: () -> Unit) {
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
@@ -125,6 +125,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                 Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
                 Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
                 Button(enabled=!busy,onClick=onWallpaper) { Text(stringResource(R.string.wallpaper)) }
+                Button(enabled=!busy,onClick=onPaint) { Text(stringResource(R.string.paint)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=1}) { Text(stringResource(R.string.room_add_door)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }

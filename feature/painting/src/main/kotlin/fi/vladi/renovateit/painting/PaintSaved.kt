@@ -1,0 +1,29 @@
+package fi.vladi.renovateit.painting
+import fi.vladi.renovateit.geometry.*
+import java.math.BigDecimal
+import java.security.MessageDigest
+import java.util.Base64
+
+data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boolean,val hash:String){
+    init { require(coatings.size in 1..32 && hash.matches(Regex("[a-f0-9]{64}"))) }
+}
+object PaintSavedCodec {
+    fun fingerprint(p:RoomPlan):String=MessageDigest.getInstance("SHA-256")
+        .digest(PlanCodec.encode(p).toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(java.util.Locale.ROOT,it.toInt() and 255)}
+    fun encodeCoating(c:Coating):String=listOf(Base64.getUrlEncoder().withoutPadding().encodeToString(c.name.toByteArray(Charsets.UTF_8)),
+        c.rgb,c.kind.name,c.surfaces.joinToString(","),c.coats,c.rate.toPlainString(),c.unit.name,c.reserve.toPlainString(),
+        c.cans.joinToString(","){"${it.ml}:${it.price.toPlainString()}"},c.goal.name).joinToString("|")
+    fun decodeCoating(raw:String):Coating{
+        require(raw.length<=8192)
+        val a=raw.split('|');require(a.size==10)
+        return Coating(String(Base64.getUrlDecoder().decode(a[0]),Charsets.UTF_8),a[1].toInt(),ProductKind.valueOf(a[2]),
+            a[3].split(',').map{it.toInt()},a[4].toInt(),BigDecimal(a[5]),RateUnit.valueOf(a[6]),BigDecimal(a[7]),
+            a[8].split(',').map{val v=it.split(':');require(v.size==2);Can(v[0].toLong(),BigDecimal(v[1]))},Goal.valueOf(a[9]))
+    }
+    fun encode(s:SavedPaint):String=(listOf("1",s.hash,s.excludeCeilingObstacles.toString())+s.coatings.map(::encodeCoating)).joinToString("\n").also{require(it.length<=8192)}
+    fun decode(raw:String):SavedPaint{
+        require(raw.length<=8192)
+        val a=raw.split('\n');require(a.size in 4..35 && a[0]=="1")
+        return SavedPaint(a.drop(3).map(::decodeCoating),a[2].toBooleanStrict(),a[1])
+    }
+}

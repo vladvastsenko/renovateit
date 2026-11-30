@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Krāsa</string>
+    <string name="paint_primer">Grunts</string>
+    <string name="paint_ceiling">Griesti</string>
+    <string name="paint_materials">Materiālu saraksts</string>
+    <string name="paint_coats">Kārtas</string>
+    <string name="paint_rate">Segtspēja / patēriņš</string>
+    <string name="paint_required">Nepieciešams ar rezervi</string>
+    <string name="paint_bought">Iegādātais tilpums</string>
+    <string name="paint_leftover">Atlikums</string>
+    <string name="paint_depth">Telpas dziļums</string>
+    <string name="paint_openings">Atveres: sienas numurs x platums apakšas augstums augstums, viena rindā</string>
+    <string name="paint_ceiling_exclude">Atņemt šķēršļus no griestiem</string>
+    <string name="paint_assumptions">Izmantojiet faktisko patēriņu un iepakojumu cenas. Patēriņš metriskajās vienībās. Nejauciet dažādus produktus un krāsas.</string>
+    <string name="paint_remove">Noņemt</string>
+    <string name="paint_add">Pievienot materiālu grupu</string>
+    <string name="paint_product">Produkta / krāsas nosaukums</string>
+    <string name="paint_color">Krāsa (RGB hex)</string>
+    <string name="paint_cans">Iepakojumi: litri cena, viens rindā</string>
+    <string name="paint_min_cost">Mazākās izmaksas</string>
+    <string name="paint_min_leftover">Mazākais atlikums</string>
+    <string name="paint_unassigned">Nav piešķirts</string>
+</resources>

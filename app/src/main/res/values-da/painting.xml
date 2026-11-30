@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Maling</string>
+    <string name="paint_primer">Grunder</string>
+    <string name="paint_ceiling">Loft</string>
+    <string name="paint_materials">Materialeliste</string>
+    <string name="paint_coats">Lag</string>
+    <string name="paint_rate">Dækning / forbrug</string>
+    <string name="paint_required">Behov med reserve</string>
+    <string name="paint_bought">Indkøbt volumen</string>
+    <string name="paint_leftover">Rest</string>
+    <string name="paint_depth">Rumdybde</string>
+    <string name="paint_openings">Åbninger: vægnummer x bredde underkant højde, én pr. linje</string>
+    <string name="paint_ceiling_exclude">Fratræk forhindringer fra loftet</string>
+    <string name="paint_assumptions">Brug produktets faktiske forbrug og pakkepriser. Forbrug angives metrisk. Forskellige produkter og farver blandes ikke.</string>
+    <string name="paint_remove">Fjern</string>
+    <string name="paint_add">Tilføj materialegruppe</string>
+    <string name="paint_product">Produkt- / farvenavn</string>
+    <string name="paint_color">Farve (RGB hex)</string>
+    <string name="paint_cans">Pakker: liter pris, én pr. linje</string>
+    <string name="paint_min_cost">Laveste pris</string>
+    <string name="paint_min_leftover">Mindste rest</string>
+    <string name="paint_unassigned">Ikke tildelt</string>
+</resources>

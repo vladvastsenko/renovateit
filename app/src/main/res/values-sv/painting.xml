@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Färg</string>
+    <string name="paint_primer">Grundfärg</string>
+    <string name="paint_ceiling">Tak</string>
+    <string name="paint_materials">Materiallista</string>
+    <string name="paint_coats">Strykningar</string>
+    <string name="paint_rate">Täckning / åtgång</string>
+    <string name="paint_required">Behov inklusive reserv</string>
+    <string name="paint_bought">Inköpt volym</string>
+    <string name="paint_leftover">Rest</string>
+    <string name="paint_depth">Rumsdjup</string>
+    <string name="paint_openings">Öppningar: väggnummer x bredd underkant höjd, en per rad</string>
+    <string name="paint_ceiling_exclude">Dra av hinder från taket</string>
+    <string name="paint_assumptions">Använd produktens faktiska åtgång och förpackningspriser. Åtgång anges i metriska enheter. Olika produkter och kulörer blandas inte.</string>
+    <string name="paint_remove">Ta bort</string>
+    <string name="paint_add">Lägg till materialgrupp</string>
+    <string name="paint_product">Produkt- / kulörnamn</string>
+    <string name="paint_color">Kulör (RGB hex)</string>
+    <string name="paint_cans">Förpackningar: liter pris, en per rad</string>
+    <string name="paint_min_cost">Lägsta kostnad</string>
+    <string name="paint_min_leftover">Minsta rest</string>
+    <string name="paint_unassigned">Inte tilldelad</string>
+</resources>

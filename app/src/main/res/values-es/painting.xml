@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Pintura</string>
+    <string name="paint_primer">Imprimación</string>
+    <string name="paint_ceiling">Techo</string>
+    <string name="paint_materials">Lista de materiales</string>
+    <string name="paint_coats">Capas</string>
+    <string name="paint_rate">Cobertura / consumo</string>
+    <string name="paint_required">Necesidad con reserva</string>
+    <string name="paint_bought">Volumen comprado</string>
+    <string name="paint_leftover">Sobrante</string>
+    <string name="paint_depth">Fondo de habitación</string>
+    <string name="paint_openings">Huecos: número de pared x ancho altura inferior altura, uno por línea</string>
+    <string name="paint_ceiling_exclude">Restar obstáculos del techo</string>
+    <string name="paint_assumptions">Usa el consumo real y los precios de envases. Consumo en unidades métricas. No mezcles productos ni colores diferentes.</string>
+    <string name="paint_remove">Eliminar</string>
+    <string name="paint_add">Añadir grupo de materiales</string>
+    <string name="paint_product">Nombre de producto / color</string>
+    <string name="paint_color">Color (RGB hex)</string>
+    <string name="paint_cans">Envases: litros precio, uno por línea</string>
+    <string name="paint_min_cost">Coste mínimo</string>
+    <string name="paint_min_leftover">Sobrante mínimo</string>
+    <string name="paint_unassigned">Sin asignar</string>
+</resources>

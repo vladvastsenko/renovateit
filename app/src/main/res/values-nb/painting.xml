@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Maling</string>
+    <string name="paint_primer">Grunning</string>
+    <string name="paint_ceiling">Tak</string>
+    <string name="paint_materials">Materialliste</string>
+    <string name="paint_coats">Strøk</string>
+    <string name="paint_rate">Dekning / forbruk</string>
+    <string name="paint_required">Behov med reserve</string>
+    <string name="paint_bought">Innkjøpt volum</string>
+    <string name="paint_leftover">Rest</string>
+    <string name="paint_depth">Romdybde</string>
+    <string name="paint_openings">Åpninger: veggnummer x bredde underkant høyde, én per linje</string>
+    <string name="paint_ceiling_exclude">Trekk fra hindringer i taket</string>
+    <string name="paint_assumptions">Bruk faktisk produktforbruk og pakkepriser. Forbruk oppgis metrisk. Ulike produkter og farger blandes ikke.</string>
+    <string name="paint_remove">Fjern</string>
+    <string name="paint_add">Legg til materialgruppe</string>
+    <string name="paint_product">Produkt- / fargenavn</string>
+    <string name="paint_color">Farge (RGB hex)</string>
+    <string name="paint_cans">Pakker: liter pris, én per linje</string>
+    <string name="paint_min_cost">Laveste kostnad</string>
+    <string name="paint_min_leftover">Minste rest</string>
+    <string name="paint_unassigned">Ikke tildelt</string>
+</resources>

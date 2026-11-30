@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Pittura</string>
+    <string name="paint_primer">Primer</string>
+    <string name="paint_ceiling">Soffitto</string>
+    <string name="paint_materials">Elenco materiali</string>
+    <string name="paint_coats">Mani</string>
+    <string name="paint_rate">Resa / consumo</string>
+    <string name="paint_required">Fabbisogno con riserva</string>
+    <string name="paint_bought">Volume acquistato</string>
+    <string name="paint_leftover">Residuo</string>
+    <string name="paint_depth">Profondità stanza</string>
+    <string name="paint_openings">Aperture: numero parete x larghezza quota inferiore altezza, una per riga</string>
+    <string name="paint_ceiling_exclude">Sottrai ostacoli dal soffitto</string>
+    <string name="paint_assumptions">Usare resa effettiva e prezzi delle confezioni. Consumo in unità metriche. Non mescolare prodotti e colori diversi.</string>
+    <string name="paint_remove">Rimuovi</string>
+    <string name="paint_add">Aggiungi gruppo materiali</string>
+    <string name="paint_product">Nome prodotto / colore</string>
+    <string name="paint_color">Colore (RGB hex)</string>
+    <string name="paint_cans">Confezioni: litri prezzo, una per riga</string>
+    <string name="paint_min_cost">Costo minimo</string>
+    <string name="paint_min_leftover">Residuo minimo</string>
+    <string name="paint_unassigned">Non assegnato</string>
+</resources>

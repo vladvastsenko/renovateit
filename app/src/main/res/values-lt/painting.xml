@@ -1,0 +1,23 @@
+<resources>
+    <string name="paint_finish">Dažai</string>
+    <string name="paint_primer">Gruntas</string>
+    <string name="paint_ceiling">Lubos</string>
+    <string name="paint_materials">Medžiagų sąrašas</string>
+    <string name="paint_coats">Sluoksniai</string>
+    <string name="paint_rate">Dengiamumas / sąnaudos</string>
+    <string name="paint_required">Poreikis su atsarga</string>
+    <string name="paint_bought">Perkamas tūris</string>
+    <string name="paint_leftover">Likutis</string>
+    <string name="paint_depth">Patalpos gylis</string>
+    <string name="paint_openings">Angos: sienos numeris x plotis apačios aukštis aukštis, po vieną eilutėje</string>
+    <string name="paint_ceiling_exclude">Atimti kliūtis iš lubų</string>
+    <string name="paint_assumptions">Naudokite tikrąsias sąnaudas ir pakuočių kainas. Sąnaudos metriniais vienetais. Skirtingų produktų ir spalvų nemaišykite.</string>
+    <string name="paint_remove">Pašalinti</string>
+    <string name="paint_add">Pridėti medžiagų grupę</string>
+    <string name="paint_product">Produkto / spalvos pavadinimas</string>
+    <string name="paint_color">Spalva (RGB hex)</string>
+    <string name="paint_cans">Pakuotės: litrai kaina, po vieną eilutėje</string>
+    <string name="paint_min_cost">Mažiausia kaina</string>
+    <string name="paint_min_leftover">Mažiausias likutis</string>
+    <string name="paint_unassigned">Nepriskirta</string>
+</resources>
