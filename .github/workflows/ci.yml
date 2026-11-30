@@ -19,12 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-      - name: Set up Android command-line tools
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
       - name: Validate translations
         run: python3 tools/check_translations.py
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37 build-tools;36.0.0'
       - name: Compile and unit test
         run: gradle --no-daemon :core:math:test :app:compileDebugKotlin :app:compileDebugJavaWithJavac :core:database:compileDebugAndroidTestKotlin
       - name: Lint
