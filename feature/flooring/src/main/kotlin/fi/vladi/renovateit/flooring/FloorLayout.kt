@@ -60,6 +60,7 @@ object BoardCutPlanner {
         val available=mutableListOf<Free>()
         val used=mutableListOf<BoardCut>()
         for(p in pieces.sortedWith(compareByDescending<BoardPiece>{it.startLock&&it.endLock}.thenByDescending{it.length}.thenBy{it.id})) {
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
             require(p.length in 1..spec.length && p.width in 1..spec.width)
             if(!p.rectangular || !p.fullWidth || spec.pattern==FloorPattern.HERRINGBONE) {
                 val x=if(p.startLock)0L else if(p.endLock)spec.length-p.length else p.originalFrom.coerceIn(0,spec.length-p.length)
@@ -75,7 +76,7 @@ object BoardCutPlanner {
                 if(x>f.start && x-f.start<spec.kerf || x+p.length<f.end && f.end-x-p.length<spec.kerf) return null
                 return x
             }
-            val i=available.indices.filter{position(available[it])!=null}.minByOrNull{available[it].end-available[it].start}
+            val i=available.indices.asSequence().filter{position(available[it])!=null}.minByOrNull{available[it].end-available[it].start}
             val f=if(i!=null) available.removeAt(i) else Free(++stock,0,spec.length)
             // A fresh blank can sacrifice edge waste shorter than kerf; no reusable interval is produced there.
             val x=position(f) ?: if(spec.connection==Connection.CLICK && p.endLock) spec.length-p.length else 0L
@@ -187,8 +188,15 @@ object FloorEngine {
         val numbered=pieces.map{it.copy(row=it.row-minRow+1)}
         var violations=0
         if(spec.pattern==FloorPattern.ROWS && spec.minStagger>0) for((row,positions) in seams) {
-            val next=seams[row+1]?:continue
-            for(x in positions.distinct()) if(next.any{abs(it-x)+EPS<spec.minStagger}) violations++
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            val next=seams[row+1]?.sorted()?:continue
+            for(x in positions.distinct()) {
+                // Nearest sorted seam suffices; avoid a quadratic adjacent-row scan.
+                val found=next.binarySearch(x)
+                val pos=if(found>=0)found else -found-1
+                if((pos<next.size && abs(next[pos]-x)+EPS<spec.minStagger) ||
+                    (pos>0 && abs(next[pos-1]-x)+EPS<spec.minStagger))violations++
+            }
         }
         val cuts=BoardCutPlanner.plan(numbered,spec);val stock=cuts.maxOf{it.stock}
         val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
@@ -206,6 +214,8 @@ object FloorEngine {
         val candidates=listOf(spec,spec.copy(phase=spec.length/4),spec.copy(phase=spec.length/2),
             spec.copy(crossPhase=spec.width/2),spec.copy(phase=spec.length/2,crossPhase=spec.width/2),
             spec.copy(angle=(spec.angle+90)%360)).distinct()
-        return candidates.map{layout(plan,it)}.sortedWith(compareBy<FloorResult>{it.short+it.narrow+it.staggerViolations}.thenBy{it.total}.thenBy{it.stock})
+        val valid=candidates.mapNotNull{try{layout(plan,it)}catch(_:IllegalArgumentException){null}}
+        require(valid.isNotEmpty()) { "No feasible floor layout" }
+        return valid.sortedWith(compareBy<FloorResult>{it.short+it.narrow+it.staggerViolations}.thenBy{it.total}.thenBy{it.stock})
     }
 }

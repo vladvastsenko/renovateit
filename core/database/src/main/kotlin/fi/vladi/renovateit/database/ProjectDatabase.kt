@@ -7,6 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import fi.vladi.renovateit.geometry.PlanCodec
 import fi.vladi.renovateit.geometry.RoomPlan
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 @Entity(tableName = "projects")
@@ -175,9 +177,13 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun addRoom(projectId: String, name: String) {
         dao.insertRoom(RoomEntity(UUID.randomUUID().toString(), projectId, clean(name)))
     }
-    suspend fun loadPlan(roomId: String): RoomPlan? = dao.plan(roomId)?.let(PlanCodec::decode)
+    suspend fun loadPlan(roomId: String): RoomPlan? {
+        val raw=dao.plan(roomId)?:return null
+        return withContext(Dispatchers.Default){PlanCodec.decode(raw)}
+    }
     suspend fun savePlan(roomId: String, plan: RoomPlan) {
-        dao.savePlan(RoomPlanEntity(roomId, PlanCodec.encode(plan)))
+        val payload=withContext(Dispatchers.Default){PlanCodec.encode(plan)}
+        dao.savePlan(RoomPlanEntity(roomId,payload))
     }
     suspend fun loadTileCalculation(roomId:String,surface:Int):String? {
         require(surface in -1..127)

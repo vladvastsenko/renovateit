@@ -138,6 +138,7 @@ object ShoppingEngine {
         }
         val rows=mutableListOf<ShoppingRow>()
         for((key,group)in groups){
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
             try{
                 val first=group.first()
                 val id=hash(key+"|"+group.sortedBy{it.id}.joinToString(";"){it.id+":"+it.revision})

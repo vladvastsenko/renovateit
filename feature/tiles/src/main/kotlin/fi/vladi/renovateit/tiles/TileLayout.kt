@@ -150,7 +150,9 @@ object TileEngine {
             base.copy(centered=true,shiftX=0,shiftY=(spec.height+spec.joint)/2),
             base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=(spec.height+spec.joint)/2),
             base.copy(angle=(base.angle+90)%360,centered=true,shiftX=0,shiftY=0)).distinct()
-        return candidates.map { layout(surface,spec,it) }.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
+        val valid=candidates.mapNotNull { try{layout(surface,spec,it)}catch(_:IllegalArgumentException){null} }
+        require(valid.isNotEmpty()) { "No feasible tile layout" }
+        return valid.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
     }
 }
 object CutPlanner {
@@ -160,11 +162,12 @@ object CutPlanner {
     fun plan(pieces: List<TilePiece>,spec: TileSpec): List<CutAssignment> {
         val free=mutableListOf<Free>();val out=mutableListOf<CutAssignment>();var count=0
         for(p in pieces.sortedWith(compareByDescending<TilePiece>{it.full}.thenByDescending{it.width.toDouble()*it.height}.thenBy{it.id})) {
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
             require(p.width in 1..spec.width && p.height in 1..spec.height)
             if(p.full || !p.reusableRectangle) {
                 out.add(CutAssignment(p.id,++count,0,0,p.width,p.height));continue
             }
-            val index=free.indices.filter { free[it].w>=p.width && free[it].h>=p.height &&
+            val index=free.indices.asSequence().filter { free[it].w>=p.width && free[it].h>=p.height &&
                 (free[it].w==p.width || free[it].w-p.width>=spec.kerf) &&
                 (free[it].h==p.height || free[it].h-p.height>=spec.kerf) }
                 .minByOrNull { free[it].w.toDouble()*free[it].h }

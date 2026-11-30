@@ -84,4 +84,11 @@ class FloorLayoutTest {
             }
         }
     }
+    @Test fun interruptedBoardPlannerStops(){
+        Thread.currentThread().interrupt()
+        try{
+            BoardCutPlanner.plan(listOf(piece(1,400_000,true,false)),s)
+            fail("Interrupted planner continued")
+        }catch(_:InterruptedException){}finally{Thread.interrupted()}
+    }
 }

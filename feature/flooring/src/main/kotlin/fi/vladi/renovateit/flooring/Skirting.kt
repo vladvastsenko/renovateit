@@ -35,7 +35,8 @@ object SkirtingEngine {
         data class Free(val stock:Int,val from:Long,val length:Long)
         var stock=0;val free=mutableListOf<Free>();val cuts=mutableListOf<SkirtingCut>()
         for(p in parts.sortedByDescending{it.length}){
-            val i=free.indices.filter{free[it].length>=p.length}.minByOrNull{free[it].length}
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            val i=free.indices.asSequence().filter{free[it].length>=p.length}.minByOrNull{free[it].length}
             val f=if(i!=null)free.removeAt(i) else Free(++stock,0,stockLength)
             cuts.add(SkirtingCut(p.wall,p.offset,p.length,f.stock,f.from))
             val left=f.length-p.length-kerf

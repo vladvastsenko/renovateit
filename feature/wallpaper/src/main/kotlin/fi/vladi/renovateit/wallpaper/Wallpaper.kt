@@ -58,7 +58,7 @@ object RollPlanner {
         for(p in pieces) {
             if(Thread.currentThread().isInterrupted) throw InterruptedException()
             require(p.cutLength in 1..s.rollLength && p.phase in 0 until s.period)
-            val chosen=stocks.filter{it.end+skip(p,it)+p.cutLength<=it.capacity}
+            val chosen=stocks.asSequence().filter{it.end+skip(p,it)+p.cutLength<=it.capacity}
                 .minWithOrNull(compareBy<Stock>{!it.existing}.thenBy{it.capacity-it.end-skip(p,it)-p.cutLength}.thenBy{skip(p,it)}.thenBy{it.id})
                 ?:Stock(stocks.size+1,s.rollLength,Math.floorMod(s.rollPhase,s.period),false).also{stocks.add(it)}
             val waste=skip(p,chosen)

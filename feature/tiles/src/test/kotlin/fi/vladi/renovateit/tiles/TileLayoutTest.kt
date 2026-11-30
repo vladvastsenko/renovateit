@@ -114,4 +114,11 @@ class TileLayoutTest {
     @Test(expected=IllegalArgumentException::class) fun limits() {
         TileEngine.layout(rect(100*m,100*m),s.copy(width=1000,height=1000),Placement())
     }
+    @Test fun interruptedCutPlannerStops(){
+        Thread.currentThread().interrupt()
+        try{
+            CutPlanner.plan(listOf(piece(1,350_000)),s)
+            fail("Interrupted planner continued")
+        }catch(_:InterruptedException){}finally{Thread.interrupted()}
+    }
 }
