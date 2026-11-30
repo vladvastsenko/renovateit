@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parquet</string>
+    <string name="floor_laminate">Stratifié</string>
+    <string name="floor_vinyl">Vinyle</string>
+    <string name="floor_click">Clipsage</string>
+    <string name="floor_glue">Pose collée</string>
+    <string name="floor_compatibility">Respecter les limites du fabricant. Les chevrons exigent un produit collé compatible et un rapport entier. Sous-couche et plinthes sont estimées; zéro désactive les achats.</string>
+    <string name="floor_board_length">Longueur de lame</string>
+    <string name="floor_gap">Jeu de dilatation</string>
+    <string name="floor_min_end">Longueur minimale</string>
+    <string name="floor_min_width">Largeur minimale</string>
+    <string name="floor_min_stagger">Décalage minimal des joints</string>
+    <string name="floor_offset">Décalage de rangée</string>
+    <string name="floor_per_pack">Lames par paquet</string>
+    <string name="floor_underlay_pack">Surface de sous-couche par paquet</string>
+    <string name="floor_underlay_price">Prix du paquet de sous-couche</string>
+    <string name="floor_skirting_length">Longueur de plinthe</string>
+    <string name="floor_skirting_price">Prix de plinthe</string>
+    <string name="floor_row">Rangée</string>
+    <string name="floor_stock">Lames brutes</string>
+    <string name="floor_purchased">Lames à acheter</string>
+    <string name="floor_reused">Chutes réutilisées</string>
+    <string name="floor_underlay">Sous-couche</string>
+    <string name="floor_skirting">Plinthes</string>
+    <string name="floor_short">Pièces courtes</string>
+    <string name="floor_stagger_warning">Décalages non conformes</string>
+    <string name="floor_warning">Vérifier dimensions, joints et coupes complexes avant la pose.</string>
+</resources>

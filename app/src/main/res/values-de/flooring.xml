@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkett</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Klickverschluss</string>
+    <string name="floor_glue">Verkleben</string>
+    <string name="floor_compatibility">Herstellervorgaben beachten. Fischgrät erfordert kompatibles Klebematerial mit ganzzahligem Seitenverhältnis. Unterlage und Sockelleisten sind Schätzungen; null deaktiviert den Einkauf.</string>
+    <string name="floor_board_length">Dielenlänge</string>
+    <string name="floor_gap">Dehnungsfuge</string>
+    <string name="floor_min_end">Mindeststücklänge</string>
+    <string name="floor_min_width">Mindeststückbreite</string>
+    <string name="floor_min_stagger">Mindestfugenversatz</string>
+    <string name="floor_offset">Reihenversatz</string>
+    <string name="floor_per_pack">Dielen pro Paket</string>
+    <string name="floor_underlay_pack">Unterlagenfläche pro Paket</string>
+    <string name="floor_underlay_price">Paketpreis Unterlage</string>
+    <string name="floor_skirting_length">Sockelleistenlänge</string>
+    <string name="floor_skirting_price">Preis pro Leiste</string>
+    <string name="floor_row">Reihe</string>
+    <string name="floor_stock">Rohdielen</string>
+    <string name="floor_purchased">Zu kaufende Dielen</string>
+    <string name="floor_reused">Wiederverwendete Reststücke</string>
+    <string name="floor_underlay">Unterlage</string>
+    <string name="floor_skirting">Sockelleiste</string>
+    <string name="floor_short">Kurze Stücke</string>
+    <string name="floor_stagger_warning">Versatzverstöße</string>
+    <string name="floor_warning">Maße, Fugen und komplexe Schnitte vor der Verlegung prüfen.</string>
+</resources>

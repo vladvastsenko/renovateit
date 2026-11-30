@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkett</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Klikklås</string>
+    <string name="floor_glue">Liming</string>
+    <string name="floor_compatibility">Følg produsentens krav. Fiskebein krever kompatibelt limt materiale med heltallsforhold. Underlag og lister er estimater; null deaktiverer innkjøpsberegning.</string>
+    <string name="floor_board_length">Bordlengde</string>
+    <string name="floor_gap">Ekspansjonsfuge</string>
+    <string name="floor_min_end">Minste bitlengde</string>
+    <string name="floor_min_width">Minste bitbredde</string>
+    <string name="floor_min_stagger">Minste skjøteforskyvning</string>
+    <string name="floor_offset">Radforskyvning</string>
+    <string name="floor_per_pack">Bord per pakke</string>
+    <string name="floor_underlay_pack">Underlagsareal per pakke</string>
+    <string name="floor_underlay_price">Underlagets pakkepris</string>
+    <string name="floor_skirting_length">Listelengde</string>
+    <string name="floor_skirting_price">Listpris</string>
+    <string name="floor_row">Rad</string>
+    <string name="floor_stock">Råbord</string>
+    <string name="floor_purchased">Bord å kjøpe</string>
+    <string name="floor_reused">Gjenbrukte kapp</string>
+    <string name="floor_underlay">Underlag</string>
+    <string name="floor_skirting">Gulvlist</string>
+    <string name="floor_short">Korte biter</string>
+    <string name="floor_stagger_warning">Forskyvningsbrudd</string>
+    <string name="floor_warning">Kontroller mål, skjøter og komplekse kutt før legging.</string>
+</resources>

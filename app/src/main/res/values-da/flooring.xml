@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parket</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Kliklås</string>
+    <string name="floor_glue">Limning</string>
+    <string name="floor_compatibility">Følg producentens krav. Sildeben kræver kompatibelt limet materiale med heltalsforhold. Underlag og lister er estimater; nul deaktiverer indkøbsberegning.</string>
+    <string name="floor_board_length">Brætlængde</string>
+    <string name="floor_gap">Ekspansionsfuge</string>
+    <string name="floor_min_end">Mindste stykkelængde</string>
+    <string name="floor_min_width">Mindste stykkebredde</string>
+    <string name="floor_min_stagger">Mindste fugeforskydning</string>
+    <string name="floor_offset">Rækkeforskydning</string>
+    <string name="floor_per_pack">Brædder pr. pakke</string>
+    <string name="floor_underlay_pack">Underlagsareal pr. pakke</string>
+    <string name="floor_underlay_price">Underlagets pakkepris</string>
+    <string name="floor_skirting_length">Listelængde</string>
+    <string name="floor_skirting_price">Listepris</string>
+    <string name="floor_row">Række</string>
+    <string name="floor_stock">Råbrædder</string>
+    <string name="floor_purchased">Brædder til køb</string>
+    <string name="floor_reused">Genbrugte afskær</string>
+    <string name="floor_underlay">Underlag</string>
+    <string name="floor_skirting">Fodliste</string>
+    <string name="floor_short">Korte stykker</string>
+    <string name="floor_stagger_warning">Forskydningsfejl</string>
+    <string name="floor_warning">Kontroller mål, samlinger og komplekse snit før lægning.</string>
+</resources>

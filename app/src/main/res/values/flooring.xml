@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parquet</string>
+    <string name="floor_laminate">Laminate</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Click locks</string>
+    <string name="floor_glue">Glue down</string>
+    <string name="floor_compatibility">Use manufacturer limits. Herringbone requires a compatible glue-down product and integral board ratio. Underlay and skirting are quantity estimates; zero disables purchase calculation.</string>
+    <string name="floor_board_length">Board length</string>
+    <string name="floor_gap">Expansion gap</string>
+    <string name="floor_min_end">Minimum end length</string>
+    <string name="floor_min_width">Minimum board width</string>
+    <string name="floor_min_stagger">Minimum joint stagger</string>
+    <string name="floor_offset">Row offset</string>
+    <string name="floor_per_pack">Boards per pack</string>
+    <string name="floor_underlay_pack">Underlay area per pack</string>
+    <string name="floor_underlay_price">Underlay pack price</string>
+    <string name="floor_skirting_length">Skirting piece length</string>
+    <string name="floor_skirting_price">Skirting piece price</string>
+    <string name="floor_row">Row</string>
+    <string name="floor_stock">Stock boards</string>
+    <string name="floor_purchased">Boards to buy</string>
+    <string name="floor_reused">Reused offcuts</string>
+    <string name="floor_underlay">Underlay</string>
+    <string name="floor_skirting">Skirting</string>
+    <string name="floor_short">Short pieces</string>
+    <string name="floor_stagger_warning">Stagger violations</string>
+    <string name="floor_warning">Review warning: check dimensions, joints and complex cuts before installation.</string>
+</resources>

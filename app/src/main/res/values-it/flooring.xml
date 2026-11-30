@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parquet</string>
+    <string name="floor_laminate">Laminato</string>
+    <string name="floor_vinyl">Vinile</string>
+    <string name="floor_click">Incastro click</string>
+    <string name="floor_glue">Incollaggio</string>
+    <string name="floor_compatibility">Rispettare i limiti del produttore. La spina richiede materiale incollato compatibile e rapporto intero. Sottostrato e battiscopa sono stime; zero disattiva gli acquisti.</string>
+    <string name="floor_board_length">Lunghezza doga</string>
+    <string name="floor_gap">Giunto di dilatazione</string>
+    <string name="floor_min_end">Lunghezza minima</string>
+    <string name="floor_min_width">Larghezza minima</string>
+    <string name="floor_min_stagger">Sfalsamento minimo giunti</string>
+    <string name="floor_offset">Sfalsamento fila</string>
+    <string name="floor_per_pack">Doghe per confezione</string>
+    <string name="floor_underlay_pack">Area sottostrato per confezione</string>
+    <string name="floor_underlay_price">Prezzo confezione sottostrato</string>
+    <string name="floor_skirting_length">Lunghezza battiscopa</string>
+    <string name="floor_skirting_price">Prezzo battiscopa</string>
+    <string name="floor_row">Fila</string>
+    <string name="floor_stock">Doghe di origine</string>
+    <string name="floor_purchased">Doghe da acquistare</string>
+    <string name="floor_reused">Ritagli riutilizzati</string>
+    <string name="floor_underlay">Sottostrato</string>
+    <string name="floor_skirting">Battiscopa</string>
+    <string name="floor_short">Pezzi corti</string>
+    <string name="floor_stagger_warning">Sfalsamenti non conformi</string>
+    <string name="floor_warning">Verificare misure, giunti e tagli complessi prima della posa.</string>
+</resources>

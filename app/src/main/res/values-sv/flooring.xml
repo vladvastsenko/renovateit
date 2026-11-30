@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkett</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Klicklås</string>
+    <string name="floor_glue">Limning</string>
+    <string name="floor_compatibility">Följ tillverkarens krav. Fiskben kräver kompatibelt limmat material med heltalsförhållande. Underlag och socklar är uppskattningar; noll stänger av inköpsberäkningen.</string>
+    <string name="floor_board_length">Brädlängd</string>
+    <string name="floor_gap">Expansionsfog</string>
+    <string name="floor_min_end">Minsta bitlängd</string>
+    <string name="floor_min_width">Minsta bitbredd</string>
+    <string name="floor_min_stagger">Minsta fogförskjutning</string>
+    <string name="floor_offset">Radförskjutning</string>
+    <string name="floor_per_pack">Brädor per paket</string>
+    <string name="floor_underlay_pack">Underlagsyta per paket</string>
+    <string name="floor_underlay_price">Underlagets paketpris</string>
+    <string name="floor_skirting_length">Sockellängd</string>
+    <string name="floor_skirting_price">Sockelpris</string>
+    <string name="floor_row">Rad</string>
+    <string name="floor_stock">Råbrädor</string>
+    <string name="floor_purchased">Brädor att köpa</string>
+    <string name="floor_reused">Återanvända spillbitar</string>
+    <string name="floor_underlay">Underlag</string>
+    <string name="floor_skirting">Sockel</string>
+    <string name="floor_short">Korta bitar</string>
+    <string name="floor_stagger_warning">Förskjutningsfel</string>
+    <string name="floor_warning">Kontrollera mått, fogar och komplexa snitt före läggning.</string>
+</resources>

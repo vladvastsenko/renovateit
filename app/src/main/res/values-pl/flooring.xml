@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkiet</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Winyl</string>
+    <string name="floor_click">Zamek klik</string>
+    <string name="floor_glue">Klejenie</string>
+    <string name="floor_compatibility">Stosuj wymagania producenta. Jodełka wymaga zgodnego materiału klejonego i całkowitego stosunku boków. Podkład i listwy to szacunki; zero wyłącza zakup.</string>
+    <string name="floor_board_length">Długość deski</string>
+    <string name="floor_gap">Szczelina dylatacyjna</string>
+    <string name="floor_min_end">Minimalna długość</string>
+    <string name="floor_min_width">Minimalna szerokość</string>
+    <string name="floor_min_stagger">Minimalne przesunięcie styków</string>
+    <string name="floor_offset">Przesunięcie rzędu</string>
+    <string name="floor_per_pack">Deski w opakowaniu</string>
+    <string name="floor_underlay_pack">Powierzchnia podkładu w opakowaniu</string>
+    <string name="floor_underlay_price">Cena opakowania podkładu</string>
+    <string name="floor_skirting_length">Długość listwy</string>
+    <string name="floor_skirting_price">Cena listwy</string>
+    <string name="floor_row">Rząd</string>
+    <string name="floor_stock">Deski wyjściowe</string>
+    <string name="floor_purchased">Deski do zakupu</string>
+    <string name="floor_reused">Wykorzystane odcinki</string>
+    <string name="floor_underlay">Podkład</string>
+    <string name="floor_skirting">Listwa przypodłogowa</string>
+    <string name="floor_short">Krótkie części</string>
+    <string name="floor_stagger_warning">Naruszenia przesunięcia</string>
+    <string name="floor_warning">Sprawdź wymiary, styki i złożone cięcia przed montażem.</string>
+</resources>

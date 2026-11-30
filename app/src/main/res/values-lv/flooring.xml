@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkets</string>
+    <string name="floor_laminate">Lamināts</string>
+    <string name="floor_vinyl">Vinils</string>
+    <string name="floor_click">Klikšķa savienojums</string>
+    <string name="floor_glue">Līmēšana</string>
+    <string name="floor_compatibility">Ievērojiet ražotāja prasības. Skujiņai vajadzīgs saderīgs līmējams materiāls ar veselu malu attiecību. Apakšklājs un līstes ir aplēses; nulle izslēdz pirkumu.</string>
+    <string name="floor_board_length">Dēļa garums</string>
+    <string name="floor_gap">Izplešanās sprauga</string>
+    <string name="floor_min_end">Minimālais garums</string>
+    <string name="floor_min_width">Minimālais platums</string>
+    <string name="floor_min_stagger">Minimālā šuvju nobīde</string>
+    <string name="floor_offset">Rindas nobīde</string>
+    <string name="floor_per_pack">Dēļi iepakojumā</string>
+    <string name="floor_underlay_pack">Apakšklāja laukums iepakojumā</string>
+    <string name="floor_underlay_price">Apakšklāja iepakojuma cena</string>
+    <string name="floor_skirting_length">Līstes garums</string>
+    <string name="floor_skirting_price">Līstes cena</string>
+    <string name="floor_row">Rinda</string>
+    <string name="floor_stock">Sākotnējie dēļi</string>
+    <string name="floor_purchased">Pērkamie dēļi</string>
+    <string name="floor_reused">Atkārtoti izmantoti atgriezumi</string>
+    <string name="floor_underlay">Apakšklājs</string>
+    <string name="floor_skirting">Grīdlīste</string>
+    <string name="floor_short">Īsas daļas</string>
+    <string name="floor_stagger_warning">Nobīdes pārkāpumi</string>
+    <string name="floor_warning">Pirms ieklāšanas pārbaudiet izmērus, šuves un sarežģītus griezumus.</string>
+</resources>

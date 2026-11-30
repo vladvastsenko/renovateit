@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parketas</string>
+    <string name="floor_laminate">Laminatas</string>
+    <string name="floor_vinyl">Vinilas</string>
+    <string name="floor_click">Spragtuko jungtis</string>
+    <string name="floor_glue">Klijavimas</string>
+    <string name="floor_compatibility">Laikykitės gamintojo reikalavimų. Eglutei reikia tinkamos klijuojamos dangos ir sveikojo kraštinių santykio. Paklotas ir grindjuostės yra įverčiai; nulis išjungia pirkimą.</string>
+    <string name="floor_board_length">Lentos ilgis</string>
+    <string name="floor_gap">Plėtimosi tarpas</string>
+    <string name="floor_min_end">Mažiausias ilgis</string>
+    <string name="floor_min_width">Mažiausias plotis</string>
+    <string name="floor_min_stagger">Mažiausias siūlių poslinkis</string>
+    <string name="floor_offset">Eilės poslinkis</string>
+    <string name="floor_per_pack">Lentų pakuotėje</string>
+    <string name="floor_underlay_pack">Pakloto plotas pakuotėje</string>
+    <string name="floor_underlay_price">Pakloto pakuotės kaina</string>
+    <string name="floor_skirting_length">Grindjuostės ilgis</string>
+    <string name="floor_skirting_price">Grindjuostės kaina</string>
+    <string name="floor_row">Eilė</string>
+    <string name="floor_stock">Pradinės lentos</string>
+    <string name="floor_purchased">Perkamos lentos</string>
+    <string name="floor_reused">Panaudotos atraižos</string>
+    <string name="floor_underlay">Paklotas</string>
+    <string name="floor_skirting">Grindjuostės</string>
+    <string name="floor_short">Trumpos dalys</string>
+    <string name="floor_stagger_warning">Poslinkio pažeidimai</string>
+    <string name="floor_warning">Prieš klojimą patikrinkite matmenis, siūles ir sudėtingus pjūvius.</string>
+</resources>

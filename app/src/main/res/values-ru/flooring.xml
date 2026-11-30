@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Паркет</string>
+    <string name="floor_laminate">Ламинат</string>
+    <string name="floor_vinyl">Винил</string>
+    <string name="floor_click">Замковое соединение</string>
+    <string name="floor_glue">Клеевой монтаж</string>
+    <string name="floor_compatibility">Укажите требования производителя. Для ёлочки нужен совместимый клеевой материал с целым отношением сторон. Подложка и плинтус рассчитываются ориентировочно; ноль отключает закупку.</string>
+    <string name="floor_board_length">Длина доски</string>
+    <string name="floor_gap">Компенсационный зазор</string>
+    <string name="floor_min_end">Минимальная длина детали</string>
+    <string name="floor_min_width">Минимальная ширина детали</string>
+    <string name="floor_min_stagger">Минимальное смещение стыков</string>
+    <string name="floor_offset">Смещение ряда</string>
+    <string name="floor_per_pack">Досок в упаковке</string>
+    <string name="floor_underlay_pack">Площадь подложки в упаковке</string>
+    <string name="floor_underlay_price">Цена упаковки подложки</string>
+    <string name="floor_skirting_length">Длина плинтуса</string>
+    <string name="floor_skirting_price">Цена одного плинтуса</string>
+    <string name="floor_row">Ряд</string>
+    <string name="floor_stock">Исходные доски</string>
+    <string name="floor_purchased">Досок к покупке</string>
+    <string name="floor_reused">Повторно использованные обрезки</string>
+    <string name="floor_underlay">Подложка</string>
+    <string name="floor_skirting">Плинтус</string>
+    <string name="floor_short">Короткие детали</string>
+    <string name="floor_stagger_warning">Нарушения смещения</string>
+    <string name="floor_warning">Требуется проверка размеров, стыков и сложных резов перед монтажом.</string>
+</resources>

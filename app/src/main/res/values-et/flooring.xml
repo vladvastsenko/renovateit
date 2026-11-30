@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parkett</string>
+    <string name="floor_laminate">Laminaat</string>
+    <string name="floor_vinyl">Vinüül</string>
+    <string name="floor_click">Lukuliide</string>
+    <string name="floor_glue">Liimimine</string>
+    <string name="floor_compatibility">Järgi tootja piiranguid. Kalasaba nõuab sobivat liimitavat toodet ja täisarvulist küljesuhet. Aluskate ja liistud on hinnangud; null keelab ostuarvutuse.</string>
+    <string name="floor_board_length">Laua pikkus</string>
+    <string name="floor_gap">Paisumisvahe</string>
+    <string name="floor_min_end">Tüki vähim pikkus</string>
+    <string name="floor_min_width">Tüki vähim laius</string>
+    <string name="floor_min_stagger">Vuukide vähim nihe</string>
+    <string name="floor_offset">Rea nihe</string>
+    <string name="floor_per_pack">Laudu pakis</string>
+    <string name="floor_underlay_pack">Aluskatte pind pakis</string>
+    <string name="floor_underlay_price">Aluskatte paki hind</string>
+    <string name="floor_skirting_length">Liistu pikkus</string>
+    <string name="floor_skirting_price">Liistu hind</string>
+    <string name="floor_row">Rida</string>
+    <string name="floor_stock">Tooriklauad</string>
+    <string name="floor_purchased">Ostetavad lauad</string>
+    <string name="floor_reused">Taaskasutatud jäägid</string>
+    <string name="floor_underlay">Aluskate</string>
+    <string name="floor_skirting">Põrandaliist</string>
+    <string name="floor_short">Lühikesed tükid</string>
+    <string name="floor_stagger_warning">Nihke rikkumised</string>
+    <string name="floor_warning">Kontrolli mõõte, vuuke ja keerukaid lõikeid enne paigaldust.</string>
+</resources>

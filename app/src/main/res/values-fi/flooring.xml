@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parketti</string>
+    <string name="floor_laminate">Laminaatti</string>
+    <string name="floor_vinyl">Vinyyli</string>
+    <string name="floor_click">Lukkopontti</string>
+    <string name="floor_glue">Liimaus</string>
+    <string name="floor_compatibility">Noudata valmistajan rajoja. Kalanruoto vaatii yhteensopivan liimattavan tuotteen ja kokonaislukuisen sivusuhteen. Alusmateriaali ja listat ovat arvioita; nolla poistaa ostolaskennan.</string>
+    <string name="floor_board_length">Laudan pituus</string>
+    <string name="floor_gap">Liikuntavara</string>
+    <string name="floor_min_end">Palan vähimmäispituus</string>
+    <string name="floor_min_width">Palan vähimmäisleveys</string>
+    <string name="floor_min_stagger">Saumojen vähimmäissiirtymä</string>
+    <string name="floor_offset">Rivin siirtymä</string>
+    <string name="floor_per_pack">Lautoja pakkauksessa</string>
+    <string name="floor_underlay_pack">Alusmateriaalin pakkausala</string>
+    <string name="floor_underlay_price">Alusmateriaalin pakkaushinta</string>
+    <string name="floor_skirting_length">Listan pituus</string>
+    <string name="floor_skirting_price">Listan kappalehinta</string>
+    <string name="floor_row">Rivi</string>
+    <string name="floor_stock">Aihiolaudat</string>
+    <string name="floor_purchased">Ostettavat laudat</string>
+    <string name="floor_reused">Uudelleen käytetyt palat</string>
+    <string name="floor_underlay">Alusmateriaali</string>
+    <string name="floor_skirting">Jalkalista</string>
+    <string name="floor_short">Lyhyet palat</string>
+    <string name="floor_stagger_warning">Saumasiirtymän poikkeamat</string>
+    <string name="floor_warning">Tarkista mitat, saumat ja vaikeat leikkaukset ennen asennusta.</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="floor_parquet">Parqué</string>
+    <string name="floor_laminate">Laminado</string>
+    <string name="floor_vinyl">Vinilo</string>
+    <string name="floor_click">Clic</string>
+    <string name="floor_glue">Encolado</string>
+    <string name="floor_compatibility">Respeta los límites del fabricante. La espiga requiere producto encolado compatible y relación entera. Base y rodapiés son estimaciones; cero desactiva la compra.</string>
+    <string name="floor_board_length">Longitud de tabla</string>
+    <string name="floor_gap">Junta de dilatación</string>
+    <string name="floor_min_end">Longitud mínima</string>
+    <string name="floor_min_width">Anchura mínima</string>
+    <string name="floor_min_stagger">Desfase mínimo de juntas</string>
+    <string name="floor_offset">Desfase de fila</string>
+    <string name="floor_per_pack">Tablas por paquete</string>
+    <string name="floor_underlay_pack">Área de base por paquete</string>
+    <string name="floor_underlay_price">Precio de paquete de base</string>
+    <string name="floor_skirting_length">Longitud de rodapié</string>
+    <string name="floor_skirting_price">Precio de rodapié</string>
+    <string name="floor_row">Fila</string>
+    <string name="floor_stock">Tablas de origen</string>
+    <string name="floor_purchased">Tablas a comprar</string>
+    <string name="floor_reused">Recortes reutilizados</string>
+    <string name="floor_underlay">Base</string>
+    <string name="floor_skirting">Rodapié</string>
+    <string name="floor_short">Piezas cortas</string>
+    <string name="floor_stagger_warning">Desfases incorrectos</string>
+    <string name="floor_warning">Revisar medidas, juntas y cortes complejos antes de instalar.</string>
+</resources>
