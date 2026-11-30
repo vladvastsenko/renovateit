@@ -8,5 +8,6 @@ dependencies {
     implementation(project(":feature:wallpaper"))
     implementation(project(":feature:painting"))
     implementation(project(":feature:shopping"))
+    testImplementation("org.locationtech.jts:jts-core:1.20.0")
     testImplementation("junit:junit:4.13.2")
 }
