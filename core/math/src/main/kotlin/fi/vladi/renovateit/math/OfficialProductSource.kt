@@ -16,6 +16,7 @@ enum class OfficialBrand(val display:String,val kind:CatalogKind,val hosts:Set<S
     COLE_SON("Cole & Son",CatalogKind.WALLPAPER,setOf("cole-and-son.com","www.cole-and-son.com")),
     ATLAS_CONCORDE("Atlas Concorde",CatalogKind.TILE,setOf("atlasconcorde.com","www.atlasconcorde.com")),
     RAKO("RAKO",CatalogKind.TILE,setOf("rako.cz","www.rako.cz")),
+    PARADYZ("Ceramika Paradyż",CatalogKind.TILE,setOf("paradyz.com","www.paradyz.com")),
     QUICK_STEP_WOOD("Quick-Step",CatalogKind.PARQUET,setOf("int.quick-step.com")),
     QUICK_STEP_LAMINATE("Quick-Step",CatalogKind.LAMINATE,setOf("int.quick-step.com")),
     QUICK_STEP_VINYL("Quick-Step",CatalogKind.VINYL,setOf("int.quick-step.com")),
@@ -43,8 +44,9 @@ object OfficialProductSource {
             OfficialBrand.COLE_SON->"https://cole-and-son.com/en-eu/collections/wallpapers"+if(page==1)""else "?page="+page
             OfficialBrand.ATLAS_CONCORDE->if(page==1)"https://www.atlasconcorde.com/en/floors-walls/floor-tiles"else null
             OfficialBrand.RAKO->"https://www.rako.cz/en/floor-tiles?productListing.page="+page
+            OfficialBrand.PARADYZ->if(page==1)"https://www.paradyz.com/en/products"else null
             OfficialBrand.QUICK_STEP_WOOD,OfficialBrand.QUICK_STEP_LAMINATE,OfficialBrand.QUICK_STEP_VINYL->if(page==1)"https://int.quick-step.com/en/find-your-floor"else null
-            OfficialBrand.PERGO_WOOD->if(page==1)"https://int.pergo.com/en/hardwood"else null
+            OfficialBrand.PERGO_WOOD->if(page==1)"https://int.pergo.com/en/wood"else null
             OfficialBrand.PERGO_LAMINATE->"https://int.pergo.com/en/laminate?page="+page
             OfficialBrand.PERGO_VINYL->if(page==1)"https://int.pergo.com/en/vinyl"else null
             OfficialBrand.BOEN->null
@@ -90,6 +92,7 @@ object OfficialProductSource {
             OfficialBrand.COLE_SON->path.matches(Regex("/(?:en-eu/|en-gb/|en-de/|en-fr/)?(?:collections/[a-zA-Z0-9-]+/)?products/[a-zA-Z0-9-]+-roll/?"))
             OfficialBrand.ATLAS_CONCORDE->path.matches(Regex("/en/ac-collection/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+/[a-zA-Z0-9-]+-[a-zA-Z0-9]{4,8}/?"))
             OfficialBrand.RAKO->path.matches(Regex("/en/[a-zA-Z]{2}[a-zA-Z0-9]{6}/?"))
+            OfficialBrand.PARADYZ->path.matches(Regex("/en/products/p[0-9]+-[a-zA-Z0-9-]+-g[0-9]+/?"))
             OfficialBrand.BOEN->path.matches(Regex("/en/(?:parquet/)?[0-9]{8}/?"))
             OfficialBrand.RASCH->path.matches(Regex("/(?:eu/|de/|fr/|nl/)?[a-zA-Z0-9-]+/[0-9]{2}-[0-9]{6}/?"))
             OfficialBrand.PERGO_WOOD,OfficialBrand.PERGO_LAMINATE,OfficialBrand.PERGO_VINYL->{
@@ -205,6 +208,17 @@ object OfficialProductSource {
                 // Product pages can contain multiple colour variants; don't assign a guessed SKU.
                 id=article(exactField(d,"SKU","Article number"))
             }
+            OfficialBrand.PARADYZ->{
+                val purpose=exactField(d,"Purpose").orEmpty().lowercase(Locale.ROOT).split(',').map{it.trim()}
+                require(purpose.any{it=="floor"||it=="wall"})
+                require(purpose.none{it=="decorations"}&&!Regex("mozaika|cok[oó]ł|kszta[łl]tka|stopnica|mosaic|skirting|trim",RegexOption.IGNORE_CASE).containsMatchIn(title))
+                val n="([0-9]+(?:[.,][0-9]+)?)"
+                val v=Regex("^"+n+"\\s*[x×X]\\s*"+n+"\\s*cm$",RegexOption.IGNORE_CASE).matchEntire(exactField(d,"Size").orEmpty())?:error("Missing rectangular tile size")
+                w=mm(v.groupValues[1],"cm");l=mm(v.groupValues[2],"cm")
+                count=integer(exactField(d,"Number of products in the packaging"))
+                area=packArea(exactField(d,"m2 in a packaging","m² in a packaging"))
+                id=article(URI(page.url).path.substringAfterLast('/').substringBefore('-').uppercase(Locale.ROOT))
+            }
             OfficialBrand.RAKO->{
                 require(exactField(d,"Product type")?.lowercase(Locale.ROOT) in setOf("fully sintered tile","wall tile","compact tile"))
                 // English-language RAKO work dimensions use comma thousands and dot decimals.
@@ -257,8 +271,15 @@ object OfficialProductSource {
             val match=exactField(d,"Pattern match","Match","Kohdistus","Kuvion kohdistus","Kuvion sovitus","Versatzart")?.lowercase(Locale.ROOT)
             when(match){
                 "straight match","straight","tasakohdistus","gerader ansatz"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o="0" else r=""
-                "half drop","half-drop","half drop match","half-drop match","vuorokohdistus","versetzter ansatz"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else r=""
-                "free match","free","random match","no match","vapaa kohdistus","vapaakohdistus","ansatzfrei"->{r="0";o="0"}
+                "half drop","half-drop","half drop match","half-drop match"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else r=""
+                "quarter drop","quarter-drop","quarter drop match"->if(r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("4")))else r=""
+                "vuorokohdistus"->if(page.brand==OfficialBrand.SANDBERG&&r.isNotEmpty()&&r.toBigDecimal().signum()>0)o=fmt(r.toBigDecimal().divide(BigDecimal("2")))else {r="";o=""}
+                "versetzter ansatz"->{
+                    val shift=mm(exactField(d,"Versatz","Pattern offset","Kuvion siirtymä"),zero=false)
+                    // Generic offset matching does not imply a half repeat.
+                    if(shift.isNotBlank()&&r.isNotBlank()&&shift.toBigDecimal()<r.toBigDecimal())o=shift else {r="";o=""}
+                }
+                "free match","free","random","random match","no match","vapaa kohdistus","vapaakohdistus","ansatzfrei"->{r="0";o="0"}
                 else->{r="";o=""}
             }
         }

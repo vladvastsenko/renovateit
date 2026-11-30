@@ -86,8 +86,30 @@ class OfficialProductSourceTest{
     }
     @Test fun raschGermanDecimalAndHalfDrop(){
         val p=OfficialProductSource.normalize("https://rasch.de/Vliestapete-Ornamente-Blau-Weiss-570533/10-570533/",CatalogKind.WALLPAPER)
-        val v=OfficialProductSource.parse(p,"""<h1>Vliestapete Ornamente Blau-Weiß 570533</h1><table><tr><th>Länge:</th><td>10,05 m</td></tr><tr><th>Breite:</th><td>0,53 m</td></tr><tr><th>Material:</th><td>Vlies</td></tr><tr><th>Rapport:</th><td>15,0 cm</td></tr><tr><th>Versatzart:</th><td>versetzter Ansatz</td></tr><tr><th>Produktnummer:</th><td>10-570533</td></tr></table>""")
+        val v=OfficialProductSource.parse(p,"""<h1>Vliestapete Ornamente Blau-Weiß 570533</h1><table><tr><th>Länge:</th><td>10,05 m</td></tr><tr><th>Breite:</th><td>0,53 m</td></tr><tr><th>Material:</th><td>Vlies</td></tr><tr><th>Rapport:</th><td>15,0 cm</td></tr><tr><th>Versatzart:</th><td>versetzter Ansatz</td></tr><tr><th>Versatz:</th><td>7,5 cm</td></tr><tr><th>Produktnummer:</th><td>10-570533</td></tr></table>""")
         assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("150",v.repeat);assertEquals("75",v.offset)
+    }
+    @Test fun paradyzSingleTileDimensionsAndPackage(){
+        val p=OfficialProductSource.normalize("https://www.paradyz.com/en/products/p108162-invisible-white-gres-szkl-rekt-mat-598x1198-g1",CatalogKind.TILE)
+        val html="""<h1>Invisible white gres szkl. rekt. mat</h1><dl><dt>Size</dt><dd>119,8 x 59,8 cm</dd><dt>Purpose</dt><dd>hall, kitchen, bathroom, living room, terrace, floor</dd><dt>Number of products in the packaging</dt><dd>2</dd><dt>m2 in a packaging</dt><dd>1,43</dd></dl>"""
+        val v=OfficialProductSource.parse(p,html)
+        assertEquals("1198",v.width);assertEquals("598",v.length);assertEquals("2",v.pack);assertEquals("1.43",v.packageArea)
+        assertEquals("P108162",v.article)
+        assertTrue(runCatching{OfficialProductSource.parse(p,html.replace("terrace, floor","decorations, wall"))}.isFailure)
+        assertTrue(runCatching{OfficialProductSource.parse(p,html.replace("119,8 x 59,8 cm","119,8 x 59,8 x 0,9 cm"))}.isFailure)
+    }
+    @Test fun coleSonQuarterDropAndRandomMatch(){
+        val p=OfficialProductSource.normalize("https://cole-and-son.com/en-eu/collections/plain-and-textured-wallpaper/products/moire-roll",CatalogKind.WALLPAPER)
+        val html="""<h1>Moire</h1><p>Roll Length: 10.05 m</p><p>Roll Width: 0.53 m</p><p>Pattern Repeat: 53 cm</p><p>Match: Quarter drop</p>"""
+        val v=OfficialProductSource.parse(p,html)
+        assertEquals("530",v.repeat);assertEquals("132.5",v.offset)
+        val random=OfficialProductSource.parse(p,html.replace("Quarter drop","Random"))
+        assertEquals("0",random.repeat);assertEquals("0",random.offset)
+    }
+    @Test fun unspecifiedGermanOffsetIsNotAssumedHalf(){
+        val p=OfficialProductSource.normalize("https://rasch.de/Vliestapete-Ornamente-Blau-Weiss-570533/10-570533/",CatalogKind.WALLPAPER)
+        val v=OfficialProductSource.parse(p,"""<h1>Vliestapete</h1><dl><dt>Länge</dt><dd>10,05 m</dd><dt>Breite</dt><dd>0,53 m</dd><dt>Material</dt><dd>Vlies</dd><dt>Rapport</dt><dd>15 cm</dd><dt>Versatzart</dt><dd>versetzter Ansatz</dd></dl>""")
+        assertEquals("",v.repeat);assertEquals("",v.offset)
     }
     @Test fun unknownMatchNeedsManualConfirmation(){
         val p=OfficialProductSource.normalize("https://sandbergwallpaper.com/elmire-soft-blue",CatalogKind.WALLPAPER)

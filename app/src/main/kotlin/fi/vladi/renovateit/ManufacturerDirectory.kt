@@ -39,7 +39,7 @@ internal object ManufacturerDirectory {
         Manufacturer("Timberwise","https://timberwise.fi/"),
         Manufacturer("Tarkett","https://tarkett.fi/c/tuotteet/parketti-ja-parkettilattia"),
         Manufacturer("BOEN","https://boen.com/en/parquet"),
-        Manufacturer("Pergo","https://int.pergo.com/en/hardwood"),
+        Manufacturer("Pergo","https://int.pergo.com/en/wood"),
         Manufacturer("Quick-Step","https://int.quick-step.com/en/find-your-floor"),
         Manufacturer("HARO","https://www.haro.com/en/products/parquet/assortment/")
     )
@@ -58,6 +58,16 @@ internal object ManufacturerDirectory {
     // The two original Kährs/Karelia floor pack counts are inferred from the stated rounded pack area
     // and board dimensions (3.4 / .4846 = 7; 3.41 / .426008 = 8).
     val products=listOf(
+        ProductTemplate("Ceramika Paradyż","Invisible White P108162",CatalogKind.TILE,"https://www.paradyz.com/en/products/p108162-invisible-white-gres-szkl-rekt-mat-598x1198-g1","1198","598",pack="2",packageArea="1.43"),
+        ProductTemplate("Ceramika Paradyż","Pure Art Sand P38876",CatalogKind.TILE,"https://www.paradyz.com/en/products/p38876-pure-art-sand-gres-szkl-mat-30x60-g1","600","300",pack="8",packageArea="1.44"),
+        ProductTemplate("Ceramika Paradyż","Scratch Grys P39064",CatalogKind.TILE,"https://www.paradyz.com/en/products/p39064-scratch-grys-gres-szkl-rekt-mat-598x598-g1","598","598",pack="4",packageArea="1.43"),
+        ProductTemplate("RAKO","System WAAMB000",CatalogKind.TILE,"https://www.rako.cz/en/waamb000","398","198",pack="20"),
+        ProductTemplate("Pergo","Lofoten Natural Oak W1216-04003-3",CatalogKind.PARQUET,"https://int.pergo.com/en/wood/lofoten/w1216-04003-3_natural-oak","190","1820",pack="6",packageArea="2.075"),
+        ProductTemplate("Pergo","Odense Clear Oak L0363-06795",CatalogKind.LAMINATE,"https://int.pergo.com/en/laminate/odense/l0363-06795_clear-oak","240","2050",pack="6"),
+        ProductTemplate("Quick-Step","Oro Black Slate AVSTU40035",CatalogKind.VINYL,"https://int.quick-step.com/en/vinyl/oro/avstu40035_black-slate","303","610",pack="10",packageArea="1.848"),
+        ProductTemplate("Cole & Son","Clandon",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/collections/traditional-wallpaper-patterns/products/clandon-roll","530","10050",repeat="140"),
+        ProductTemplate("Cole & Son","Moire",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/collections/plain-and-textured-wallpaper/products/moire-roll","530","10050",repeat="530",offset="132.5"),
+        ProductTemplate("Cole & Son","Croquet Stripe",CatalogKind.WALLPAPER,"https://cole-and-son.com/en-eu/collections/striped-wallpaper/products/croquet-stripe-roll","520","10050"),
         ProductTemplate("RAKO","System WAKVK000",CatalogKind.TILE,"https://www.rako.cz/en/wakvk000","598","298",pack="8"),
         ProductTemplate("RAKO","System WAKVN000",CatalogKind.TILE,"https://www.rako.cz/en/wakvn000","898","298",pack="5"),
         ProductTemplate("RAKO","Block DAP62780",CatalogKind.TILE,"https://www.rako.cz/en/dap62780","598","598",pack="4"),
