@@ -5,6 +5,7 @@ import org.locationtech.jts.geom.*
 import org.locationtech.jts.operation.overlayng.OverlayNG
 import org.locationtech.jts.operation.overlayng.OverlayNGRobust
 import java.math.BigDecimal
+import fi.vladi.renovateit.math.CatalogIdentity
 import java.math.RoundingMode
 
 enum class ProductKind { PAINT, PRIMER }
@@ -14,11 +15,12 @@ data class Can(val ml:Long,val price:BigDecimal) {
     init { require(ml in 1..100_000 && price.signum()>=0 && price<=BigDecimal("1000000") && price.scale() in -6..6) }
 }
 data class Coating(val name:String,val rgb:Int,val kind:ProductKind,val surfaces:List<Int>,val coats:Int,
-    val rate:BigDecimal,val unit:RateUnit,val reserve:BigDecimal,val cans:List<Can>,val goal:Goal,val shade:ShadeRef?=null) {
+    val rate:BigDecimal,val unit:RateUnit,val reserve:BigDecimal,val cans:List<Can>,val goal:Goal,val shade:ShadeRef?=null,val product:CatalogIdentity?=null) {
     val displayName get()=if(shade==null)name else "$name · ${shade.label}"
     init {
         require(name.isNotBlank() && name.length<=80 && rgb in 0..0xffffff)
         require(shade==null || shade.rgb==rgb)
+        require(product==null || product.barcode.isBlank() || cans.size==1)
         require(surfaces.isNotEmpty() && surfaces.distinct().size==surfaces.size && surfaces.all{it in -1..127})
         require(coats in 1..20 && rate.signum()>0 && rate<=BigDecimal("10000") && rate.scale() in -6..6)
         require(reserve.signum()>=0 && reserve<=BigDecimal("1000") && reserve.scale() in -6..6)

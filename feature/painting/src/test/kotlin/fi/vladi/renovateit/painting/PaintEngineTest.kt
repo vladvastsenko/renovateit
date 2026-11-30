@@ -74,6 +74,13 @@ class PaintEngineTest {
         }
     }
     @Test(expected=IllegalArgumentException::class) fun limit(){CanOptimizer.optimize(d("100000"),listOf(Can(1,d("1"))),Goal.COST)}
+    @Test fun paintProductIdentityRoundTrip(){
+        val product=fi.vladi.renovateit.math.CatalogIdentity("paint-1","Brand · Interior paint","0012345678905")
+        val item=c.copy(cans=listOf(Can(9000,d("45"))),product=product)
+        val v=SavedPaint(listOf(item,c.copy(surfaces=listOf(1))),true,PaintSavedCodec.fingerprint(plan))
+        assertEquals(v,PaintSavedCodec.decode(PaintSavedCodec.encode(v)))
+        assertNull(PaintSavedCodec.decodeCoating(PaintSavedCodec.encodeCoating(c)).product)
+    }
     @Test fun codecRoundTrip(){
         val v=SavedPaint(listOf(c.copy(name="Белая | maali")),true,PaintSavedCodec.fingerprint(plan))
         assertEquals(v,PaintSavedCodec.decode(PaintSavedCodec.encode(v)))

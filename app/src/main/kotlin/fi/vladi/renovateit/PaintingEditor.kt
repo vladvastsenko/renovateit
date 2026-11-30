@@ -31,6 +31,8 @@ import fi.vladi.renovateit.painting.Surface as PaintSurface
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.math.CatalogKind
+import fi.vladi.renovateit.math.CatalogIdentity
+import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -263,6 +265,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun CoatingDialog(initial:Coating?,available:List<Int>,names:Map<Int,String>,other:List<Coating>,close:()->Unit,initialSurface:Int?,save:(Coating)->Unit){
+    var productIdentity by rememberSaveable{mutableStateOf(initial?.product?.let(CatalogIdentityCodec::encode).orEmpty())}
     var name by rememberSaveable{mutableStateOf(initial?.name?:"")}
     var rgb by rememberSaveable{mutableStateOf(hex(initial?.rgb?:0xffffff))}
     var shadeBrand by rememberSaveable{mutableStateOf(initial?.shade?.manufacturer.orEmpty())}
@@ -282,20 +285,21 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,onClick={if(kind!=k.name)productIdentity="";kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
             CatalogPicker(setOf(if(kind==ProductKind.PAINT.name)CatalogKind.PAINT else CatalogKind.PRIMER)){v->
-                name=v.displayName.take(120);rgb=v.color.removePrefix("#").ifBlank{"FFFFFF"}
+                name=v.displayName.take(80);rgb=v.color.removePrefix("#").ifBlank{"FFFFFF"}
+                productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v).let{if(v.color.isBlank())it.copy(barcode="")else it})
                 shadeBrand="";shadeCode="";shadeName=""
                 rate=v.rate;rateUnit=RateUnit.M2_PER_L.name
                 packageVolumes=arrayListOf(v.volume);packagePrices=arrayListOf(v.price)
             }
-            OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
+            OutlinedTextField(name,{if(name!=it)productIdentity="";name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
             OutlinedButton(onClick={paletteOpen=true}){Text(stringResource(R.string.palette_title))}
             if(shadeBrand.isNotEmpty())Text("$shadeBrand · $shadeCode · $shadeName")
-            OutlinedTextField(rgb,{rgb=it;shadeBrand="";shadeCode="";shadeName=""},label={Text(stringResource(R.string.paint_color))},singleLine=true)
+            OutlinedTextField(rgb,{if(!rgb.equals(it,true))productIdentity="";rgb=it;shadeBrand="";shadeCode="";shadeName=""},label={Text(stringResource(R.string.paint_color))},singleLine=true)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 for(c in listOf(0xffffff,0xeeeecc,0xd7e3ef,0x8ba98a,0xd7a597,0x999999,0x333333)){
-                    FilterChip(selected=rgb.equals(hex(c),true),onClick={rgb=hex(c);shadeBrand="";shadeCode="";shadeName=""},label={Canvas(Modifier.size(22.dp)){drawRect(Color(0xff000000.toInt() or c))}})
+                    FilterChip(selected=rgb.equals(hex(c),true),onClick={if(!rgb.equals(hex(c),true))productIdentity="";rgb=hex(c);shadeBrand="";shadeCode="";shadeName=""},label={Canvas(Modifier.size(22.dp)){drawRect(Color(0xff000000.toInt() or c))}})
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())},enabled=i in selected || other.none{it.kind.name==kind && i in it.surfaces})}
@@ -307,17 +311,19 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             Text(stringResource(R.string.paint_packages),style=MaterialTheme.typography.titleSmall)
             for(i in packageVolumes.indices){
                 Row(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                    OutlinedTextField(packageVolumes[i],{v->packageVolumes=ArrayList(packageVolumes).also{it[i]=v}},
+                    OutlinedTextField(packageVolumes[i],{v->if(packageVolumes[i]!=v)productIdentity="";packageVolumes=ArrayList(packageVolumes).also{it[i]=v}},
                         label={Text(stringResource(R.string.paint_package_volume))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.weight(1f))
                     OutlinedTextField(packagePrices[i],{v->packagePrices=ArrayList(packagePrices).also{it[i]=v}},
                         label={Text(stringResource(R.string.tile_price))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.weight(1f))
                     TextButton(enabled=packageVolumes.size>1,onClick={
+                        productIdentity=""
                         packageVolumes=ArrayList(packageVolumes.filterIndexed{j,_->j!=i})
                         packagePrices=ArrayList(packagePrices.filterIndexed{j,_->j!=i})
                     }){Text("−")}
                 }
             }
             OutlinedButton(enabled=packageVolumes.size<12,onClick={
+                productIdentity=""
                 packageVolumes=ArrayList(packageVolumes+"")
                 packagePrices=ArrayList(packagePrices+"0")
             }){Text(stringResource(R.string.paint_add_package))}
@@ -330,11 +336,11 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             val packages=packageVolumes.indices.map{i->Can(pd(packageVolumes[i]).movePointRight(3).longValueExact(),pd(packagePrices[i]))}
             val k=ProductKind.valueOf(kind)
             require(selected.all{it in available} && other.filter{it.kind==k}.none{c->c.surfaces.any{it in selected}})
-            save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal),if(shadeBrand.isEmpty())null else ShadeRef(shadeBrand,shadeCode,shadeName,color.toInt(16))))
+            save(Coating(name.trim(),color.toInt(16),k,selected.sorted(),coats.toInt(),pd(rate),RateUnit.valueOf(rateUnit),pd(reserve),packages,Goal.valueOf(goal),if(shadeBrand.isEmpty())null else ShadeRef(shadeBrand,shadeCode,shadeName,color.toInt(16)),productIdentity.takeIf{it.isNotBlank()}?.let(CatalogIdentityCodec::decode)))
         }catch(_:Exception){invalid=true}
     }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
     if(paletteOpen)PaintPaletteDialog({paletteOpen=false}){shade->
-        rgb=hex(shade.rgb);shadeBrand=shade.manufacturer;shadeCode=shade.code;shadeName=shade.name
+        productIdentity="";rgb=hex(shade.rgb);shadeBrand=shade.manufacturer;shadeCode=shade.code;shadeName=shade.name
         if(name.isBlank())name=shade.manufacturer
         paletteOpen=false
     }

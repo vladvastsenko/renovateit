@@ -55,6 +55,16 @@ class BackupTest{
         assertEquals(snapshot,restored)
         assertEquals(product,TileSavedCodec.decode(restored.projects.single().rooms.single().calculations.single().payload).product)
     }
+    @Test fun paintIdentitySurvivesZip()=file{f->
+        val product=fi.vladi.renovateit.math.CatalogIdentity("paint-1","Brand · Paint","0012345678905")
+        val coating=Coating("Brand · Paint",0xffffff,ProductKind.PAINT,listOf(0),2,BigDecimal.TEN,RateUnit.M2_PER_L,BigDecimal.ZERO,listOf(Can(9000,BigDecimal.TEN)),Goal.COST,product=product)
+        val saved=SavedPaint(listOf(coating),false,PaintSavedCodec.fingerprint(plan))
+        val calc=BackupCalculation("painting",-1,PaintSavedCodec.encode(saved))
+        val project=data.projects.single().let{p->p.copy(rooms=listOf(p.rooms.single().copy(calculations=listOf(calc))),shopping=null)}
+        val snapshot=data.copy(projects=listOf(project),catalog="")
+        BackupArchive.write(snapshot,f.outputStream());assertEquals(snapshot,BackupArchive.read(f))
+        assertEquals(product,PaintSavedCodec.decode(BackupArchive.read(f).projects.single().rooms.single().calculations.single().payload).coatings.single().product)
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))

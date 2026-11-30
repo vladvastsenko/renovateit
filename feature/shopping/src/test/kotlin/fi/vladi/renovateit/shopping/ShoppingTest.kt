@@ -36,6 +36,18 @@ class ShoppingTest {
         val row=ShoppingEngine.calculate(r,ShoppingState()).rows.single()
         assertEquals(identity.name,row.name);assertEquals(identity.barcode,row.sku)
     }
+    @Test fun paintBarcodeAndColourRemainIndependent(){
+        val plan=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000)
+        val product=fi.vladi.renovateit.math.CatalogIdentity("paint-1","Brand · Paint","0012345678905")
+        val c=Coating("Brand · Paint",0xffffff,ProductKind.PAINT,listOf(0),2,b("10"),RateUnit.M2_PER_L,b("0"),listOf(Can(9000,b("45"))),Goal.COST,product=product)
+        val saved=SavedPaint(listOf(c,c.copy(rgb=0x0000ff,surfaces=listOf(1))),false,PaintSavedCodec.fingerprint(plan))
+        val r=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan),listOf(SavedCalculation("r","Room","painting",-1,PaintSavedCodec.encode(saved))))))
+        assertEquals(2,r.demands.size)
+        assertTrue(r.demands.all{it.sku==product.barcode})
+        assertEquals(2,r.demands.map{it.compatibility}.distinct().size)
+        val rows=ShoppingEngine.calculate(r,ShoppingState()).rows
+        assertEquals(2,rows.size);assertTrue(rows.all{it.sku==product.barcode})
+    }
     @Test fun noImplicitMerge(){assertEquals(b("40"),ShoppingEngine.calculate(source,ShoppingState()).total)}
     @Test fun confirmedMergeBeforeRounding(){
         val s=ShoppingState(edits=mapOf("a" to ItemEdit("","sku"),"b" to ItemEdit("","sku")))
