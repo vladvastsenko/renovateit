@@ -263,8 +263,8 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,onAdd:(RoomPlan)->Unit) {
-    var edge by rememberSaveable { mutableIntStateOf(0) }
+@Composable internal fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,initialEdge:Int=0,onAdd:(RoomPlan)->Unit) {
+    var edge by rememberSaveable { mutableIntStateOf(initialEdge.coerceIn(plan.vertices.indices)) }
     var a by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 100_000,units)) }
     var b by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 500_000 else 900_000,units)) }
     var c by rememberSaveable { mutableStateOf(writeLength(if(kind==3) 300_000 else if(kind==1) 0 else 900_000,units)) }

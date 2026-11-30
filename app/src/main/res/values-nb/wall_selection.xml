@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Valgte vegger: %1$d</string>
+    <string name="room_clear_walls">Fjern veggvalg</string>
+    <string name="room_select_walls">Velg én eller flere vegger</string>
+</resources>

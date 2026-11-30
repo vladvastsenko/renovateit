@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Valda väggar: %1$d</string>
+    <string name="room_clear_walls">Rensa väggval</string>
+    <string name="room_select_walls">Välj en eller flera väggar</string>
+</resources>

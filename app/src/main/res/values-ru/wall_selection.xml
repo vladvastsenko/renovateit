@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Выбрано стен: %1$d</string>
+    <string name="room_clear_walls">Снять выделение стен</string>
+    <string name="room_select_walls">Выберите одну или несколько стен</string>
+</resources>

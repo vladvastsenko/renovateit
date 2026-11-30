@@ -48,7 +48,7 @@ private fun length(s:String,u:UnitSystem)=decimal(s).multiply(BigDecimal.valueOf
 private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide(BigDecimal.valueOf(unitFactor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem,initialSurface:Int = -1) {
+@Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem,initialSurface:Int = -1,initialWalls:List<Int> = emptyList()) {
     var room by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(roomId==null) }
     var savedNotice by remember { mutableIntStateOf(0) }
@@ -75,6 +75,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var fromFloor by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
     var pattern by rememberSaveable { mutableStateOf(TilePattern.STRAIGHT.name) }
     var edge by rememberSaveable(roomId,initialSurface) { mutableIntStateOf(initialSurface) }
+    var groupWalls by rememberSaveable(roomId,initialSurface){mutableStateOf<List<Int>>(ArrayList(initialWalls))}
     var variants by remember { mutableStateOf<List<LayoutResult>>(emptyList()) }
     var chosen by remember { mutableIntStateOf(0) }
     var wallVariants by remember { mutableStateOf<List<List<Pair<Int,LayoutResult>>>>(emptyList()) }
@@ -101,7 +102,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val floorStart=wallMode&&fromFloor
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
-    val allWallsLabel=stringResource(R.string.room_all_walls)
+    val targetWalls=if(allWalls)groupWalls.ifEmpty{room?.vertices?.indices?.toList().orEmpty()} else if(edge>=0)listOf(edge)else emptyList()
+    val allWallsLabel=if(targetWalls.size==room?.vertices?.size)stringResource(R.string.room_all_walls)else targetWalls.joinToString(", "){(it+1).toString()}.let{stringResource(R.string.room_selected_walls,targetWalls.size)+" · "+it}
     val floorStartLabel=stringResource(R.string.tile_from_floor)
     val wetNeeds=remember(result,wetPlan,netArea){if(result!=null && wetPlan!=null)WetEngine.calculate(wetPlan,netArea,result.spec.reserve)else emptyList()}
     val wetCost=wetNeeds.fold(BigDecimal.ZERO){sum,n->sum+n.cost}
@@ -192,7 +194,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0
         scope.launch {
             try {
-                val stored=repository.loadTileCalculation(id,if(allWalls)0 else surface)
+                val stored=repository.loadTileCalculation(id,if(allWalls)targetWalls.first() else surface)
                 if(stored==null) { savedNotice=2;return@launch }
                 val saved=TileSavedCodec.decode(stored)
                 productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec)
@@ -221,7 +223,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 if(allWalls){
                     require(wallGroup.isNotEmpty())
                     // Do not silently overwrite an existing waterproofing system.
-                    if(repository.currentCalculations(id).any{it.kind=="tiles"&&it.surface>=0&&TileSavedCodec.decode(it.payload).wet!=null}){wetConflict=true;return@launch}
+                    if(repository.currentCalculations(id).any{it.kind=="tiles"&&it.surface in targetWalls&&TileSavedCodec.decode(it.payload).wet!=null}){wetConflict=true;return@launch}
                     val values=wallGroup.associate{(i,r)->i to TileSavedCodec.encode(SavedTile(r.spec,r.placement,TileSavedCodec.fingerprint(current),groutChoice,null,identityFor(r.spec)))}
                     repository.saveWallTiles(id,values);savedNotice=4;return@launch
                 }
@@ -248,7 +250,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     require(wetPlan==null)
                     val plan=requireNotNull(p)
                     val computed=runInterruptible(Dispatchers.Default){
-                        val surfaces=plan.vertices.indices.map{it to TileSurface.wall(plan,it)}.filter{it.second.area>0}
+                        val surfaces=targetWalls.map{it to TileSurface.wall(plan,it)}.filter{it.second.area>0}
                         require(surfaces.isNotEmpty())
                         val placements=if(compare)TileEngine.compare(surfaces.first().second,spec,placement).map{it.placement}else listOf(placement)
                         placements.map{pos->surfaces.map{(i,g)->i to TileEngine.layout(g,spec,pos)}}.sortedWith(compareBy<List<Pair<Int,LayoutResult>>>{it.sumOf{v->v.second.narrow}}.thenBy{it.sumOf{v->v.second.stock}})
@@ -285,8 +287,14 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={if(edge!=-1 && wetPlan!=null)wetReview=true;edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
-                        FilterChip(selected=allWalls,onClick={edge=-3;wetRaw="";wetReview=false;savedNotice=0},label={Text(allWallsLabel)},enabled=!busy)
-                        for(i in room!!.vertices.indices) FilterChip(selected=edge==i,onClick={if(edge!=i && wetPlan!=null)wetReview=true;edge=i;savedNotice=0},label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
+                        FilterChip(selected=allWalls&&targetWalls.size==room!!.vertices.size,onClick={groupWalls=arrayListOf();edge=-3;wetRaw="";wetReview=false;savedNotice=0},label={Text(allWallsLabel)},enabled=!busy)
+                        for(i in room!!.vertices.indices) FilterChip(selected=i in targetWalls,onClick={
+                            val next=if(i in targetWalls)targetWalls.filter{it!=i}else (targetWalls+i).sorted()
+                            if(next.isNotEmpty()){
+                                if(next.size>1){edge=-3;groupWalls=ArrayList(next);wetRaw="";wetReview=false}else{edge=next.single();groupWalls=arrayListOf();if(wetPlan!=null)wetReview=true}
+                                savedNotice=0
+                            }
+                        },label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }

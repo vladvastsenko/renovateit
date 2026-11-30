@@ -111,6 +111,7 @@ private enum class Screen(val title: Int) {
     var editorReturn by rememberSaveable { mutableStateOf(Screen.ROOM_EDITOR.name) }
     var roomEditReturn by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     var guidedSurface by rememberSaveable { mutableIntStateOf(-1) }
+    var guidedWalls by rememberSaveable { mutableStateOf<List<Int>>(arrayListOf()) }
     var guidedFloor by rememberSaveable { mutableStateOf("LAMINATE") }
     var selectedName by rememberSaveable { mutableStateOf("") }
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
@@ -147,7 +148,7 @@ private enum class Screen(val title: Int) {
     fun back() {
         if(pdfBusy)return
         if(page==Screen.MATERIALS&&catalogBack[0]?.invoke()==true)return
-        if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR) && editorBusy) return
+        if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR || page == Screen.FINISH_ROOM) && editorBusy) return
         when (page) {
             Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS -> open(Screen.ADVANCED)
             Screen.MANUAL -> open(Screen.valueOf(guideReturn))
@@ -163,7 +164,7 @@ private enum class Screen(val title: Int) {
         }
     }
     val showBack=settings.chosen && page!=Screen.HOME
-    val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR))
+    val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
     BackHandler(enabled = showBack) { back() }
     if(settings.chosen&&page==Screen.HOME&&!settings.guideDismissed&&!guideSkipped){
@@ -216,10 +217,10 @@ private enum class Screen(val title: Int) {
                 Screen.FINISH_ROOM -> selectedRoom?.let { id ->
                     FinishRoom(repository,id,selectedRoomName,settings.units,
                         editPlan={roomEditReturn=Screen.FINISH_ROOM.name;open(Screen.ROOM_EDITOR)},
-                        onFinish={kind,surface,material->
-                            tileRoom=id;editorReturn=Screen.FINISH_ROOM.name;guidedSurface=surface;guidedFloor=material
+                        onFinish={kind,surface,material,walls->
+                            tileRoom=id;editorReturn=Screen.FINISH_ROOM.name;guidedSurface=surface;guidedFloor=material;guidedWalls=ArrayList(walls)
                             open(when(kind){"tiles"->Screen.TILES;"flooring"->Screen.FLOORING;"wallpaper"->Screen.WALLPAPER;else->Screen.PAINT})
-                        },onShopping={shoppingOrigin=Screen.FINISH_ROOM.name;open(Screen.PROJECT_SHOPPING)})
+                        },onShopping={shoppingOrigin=Screen.FINISH_ROOM.name;open(Screen.PROJECT_SHOPPING)},onBusy={editorBusy=it})
                 }
                 Screen.QUICK, Screen.CALCULATORS, Screen.LAYOUTS -> Menu(
                     if (page == Screen.LAYOUTS) listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER)
@@ -252,10 +253,10 @@ private enum class Screen(val title: Int) {
                     if (id != null) RoomEditor(repository, id, selectedRoomName, settings.units, { editorBusy = it }, { tileRoom=id;editorReturn=Screen.ROOM_EDITOR.name;guidedSurface=-1;open(Screen.TILES) }, { tileRoom=id;editorReturn=Screen.ROOM_EDITOR.name;guidedFloor="LAMINATE";open(Screen.FLOORING) }, { tileRoom=id;editorReturn=Screen.ROOM_EDITOR.name;guidedSurface=-1;open(Screen.WALLPAPER) }, { tileRoom=id;editorReturn=Screen.ROOM_EDITOR.name;guidedSurface=-1;open(Screen.PAINT) })
                     else Text(stringResource(R.string.operation_failed))
                 }
-                Screen.TILES -> TileEditor(repository,tileRoom,settings.units,if(editorReturn==Screen.FINISH_ROOM.name)guidedSurface else -1)
+                Screen.TILES -> TileEditor(repository,tileRoom,settings.units,if(editorReturn==Screen.FINISH_ROOM.name)guidedSurface else -1,if(editorReturn==Screen.FINISH_ROOM.name)guidedWalls else emptyList())
                 Screen.FLOORING -> FlooringEditor(repository,tileRoom,settings.units,guidedFloor)
-                Screen.WALLPAPER -> WallpaperEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else -1)
-                Screen.PAINT -> PaintingEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else null)
+                Screen.WALLPAPER -> WallpaperEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else -1,if(editorReturn==Screen.FINISH_ROOM.name)guidedWalls else emptyList())
+                Screen.PAINT -> PaintingEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else null,if(editorReturn==Screen.FINISH_ROOM.name)guidedWalls else emptyList())
                 Screen.MANUAL -> UserGuide()
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }

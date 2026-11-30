@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Selected walls: %1$d</string>
+    <string name="room_clear_walls">Clear wall selection</string>
+    <string name="room_select_walls">Select one or more walls</string>
+</resources>

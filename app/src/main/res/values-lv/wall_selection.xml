@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Atlasītās sienas: %1$d</string>
+    <string name="room_clear_walls">Notīrīt sienu atlasi</string>
+    <string name="room_select_walls">Atlasiet vienu vai vairākas sienas</string>
+</resources>

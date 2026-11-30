@@ -48,7 +48,7 @@ private fun len(s:String,u:UnitSystem)=d(s).multiply(BigDecimal.valueOf(factor(u
 private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.STRAIGHT->R.string.paper_straight;Match.OFFSET->R.string.paper_offset}
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun WallpaperEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int = -1) {
+@Composable internal fun WallpaperEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int = -1,initialWalls:List<Int> = emptyList()) {
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -162,7 +162,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")){export(it,"PNG")}
     val jpg=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")){export(it,"JPG")}
     LaunchedEffect(roomId){if(roomId!=null)try{
-        room=repository.loadPlan(roomId);if(selected.isEmpty())selected=ArrayList(if(initialSurface>=0 && initialSurface in (room?.vertices?.indices?:IntRange.EMPTY))listOf(initialSurface)else room?.vertices?.indices?.toList()?:emptyList());loaded=true
+        room=repository.loadPlan(roomId);if(selected.isEmpty())selected=ArrayList(if(initialWalls.isNotEmpty())initialWalls.filter{it in (room?.vertices?.indices?:IntRange.EMPTY)}else if(initialSurface>=0 && initialSurface in (room?.vertices?.indices?:IntRange.EMPTY))listOf(initialSurface)else room?.vertices?.indices?.toList()?:emptyList());loaded=true
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
     fun spec():PaperSpec{
         fun n(i:Int)=len(values[i],units)

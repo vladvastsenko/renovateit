@@ -9,6 +9,15 @@ data class SavedPaint(val coatings:List<Coating>,val excludeCeilingObstacles:Boo
     init { require(coatings.size in 1..258 && hash.matches(Regex("[a-f0-9]{64}"))) }
 }
 object PaintAssignments {
+    /** Replace the chosen surfaces only, in the chosen coating layer. */
+    fun assign(groups:List<Coating>,next:Coating):List<Coating>{
+        return groups.mapNotNull{old->
+            if(old.kind!=next.kind)old else {
+                val rest=old.surfaces.filterNot{it in next.surfaces}
+                if(rest.isEmpty())null else old.copy(surfaces=rest)
+            }
+        }+next
+    }
     fun removeFinish(groups:List<Coating>,surface:Int):List<Coating>{
         return groups.mapNotNull{old->
             if(old.kind!=ProductKind.PAINT)old else {

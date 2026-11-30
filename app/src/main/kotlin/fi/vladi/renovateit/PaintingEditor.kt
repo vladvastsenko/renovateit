@@ -46,7 +46,7 @@ private fun hex(rgb:Int)=String.format(java.util.Locale.ROOT,"%06X",rgb)
 private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun PaintingEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int?=null){
+@Composable internal fun PaintingEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int?=null,initialWalls:List<Int> = emptyList()){
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -61,6 +61,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var initialLoaded by rememberSaveable(roomId){mutableStateOf(false)}
     var editIndex by rememberSaveable{mutableIntStateOf(-2)}
     var editSingle by rememberSaveable{mutableStateOf(false)}
+    var editGuided by rememberSaveable{mutableStateOf(false)}
     var result by remember{mutableStateOf<PaintResult?>(null)}
     var resultPlan by remember{mutableStateOf<RoomPlan?>(null)}
     var resultExclude by remember{mutableStateOf(false)}
@@ -217,15 +218,18 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                             Text(stringResource(kindLabel(c.kind))+" · "+c.displayName)
                             Text(c.surfaces.joinToString(", "){surfaceNames[it]?:it.toString()},style=MaterialTheme.typography.bodySmall)
                         }
-                        TextButton(onClick={editSingle=false;editIndex=i},enabled=!busy){Text(stringResource(R.string.edit_plan))}
+                        TextButton(onClick={editGuided=false;editSingle=false;editIndex=i},enabled=!busy){Text(stringResource(R.string.edit_plan))}
                         TextButton(onClick={records=ArrayList(records.filterIndexed{j,_->j!=i})},enabled=!busy){Text(stringResource(R.string.paint_remove))}
                     }
                     val target=initialSurface?.takeIf{it in c.surfaces&&c.surfaces.size>1}
-                    if(target!=null)OutlinedButton(onClick={editSingle=true;editIndex=i},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                    if(target!=null)OutlinedButton(onClick={editGuided=false;editSingle=true;editIndex=i},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                         Text(stringResource(R.string.edit_plan)+" · "+(surfaceNames[target]?:target.toString()))
                     }
                 }
-                OutlinedButton(onClick={editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
+                if(initialWalls.isNotEmpty())Button(onClick={editSingle=false;editGuided=true;editIndex=-1},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                    Text(stringResource(R.string.paint_add)+" · "+initialWalls.joinToString(", "){(it+1).toString()})
+                }
+                OutlinedButton(onClick={editGuided=false;editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
             }
             Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
         }else{
@@ -261,11 +265,14 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     if(editIndex>=-1){
         val target=initialSurface?.takeIf{editSingle}
         val initial=groupList.getOrNull(editIndex)?.let{if(target==null)it else it.copy(surfaces=listOf(target))}
-        key(editIndex,editSingle){
-            CoatingDialog(initial,if(target==null)available else listOf(target),surfaceNames,groupList.filterIndexed{i,_->i!=editIndex},{editIndex=-2;editSingle=false},initialSurface,editSingle){c->
-                records=if(target!=null)ArrayList(PaintAssignments.replaceSurface(groupList,editIndex,target,c).map(PaintSavedCodec::encodeCoating))
+        key(editIndex,editSingle,editGuided){
+            val allowed=if(editGuided)initialWalls.filter{it in available}else if(target==null)available else listOf(target)
+            val others=if(editGuided)emptyList()else groupList.filterIndexed{i,_->i!=editIndex}
+            CoatingDialog(initial,allowed,surfaceNames,others,{editIndex=-2;editSingle=false;editGuided=false},if(editGuided)null else initialSurface,editSingle){c->
+                records=if(editGuided)ArrayList(PaintAssignments.assign(groupList,c).map(PaintSavedCodec::encodeCoating))
+                else if(target!=null)ArrayList(PaintAssignments.replaceSurface(groupList,editIndex,target,c).map(PaintSavedCodec::encodeCoating))
                 else ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
-                editIndex=-2;editSingle=false
+                editIndex=-2;editSingle=false;editGuided=false
             }
         }
     }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Valgte vægge: %1$d</string>
+    <string name="room_clear_walls">Ryd vægvalg</string>
+    <string name="room_select_walls">Vælg en eller flere vægge</string>
+</resources>

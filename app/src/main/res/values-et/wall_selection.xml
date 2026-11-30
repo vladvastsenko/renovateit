@@ -1,0 +1,5 @@
+<resources>
+    <string name="room_selected_walls">Valitud seinu: %1$d</string>
+    <string name="room_clear_walls">Tühjenda seinte valik</string>
+    <string name="room_select_walls">Vali üks või mitu seina</string>
+</resources>
