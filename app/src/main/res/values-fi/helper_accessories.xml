@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Lisämateriaalit</string>
+    <string name="helper_accessories_note">Ehdotukset tallennettujen pintojen mukaan. Anna vahvistettu menekki ja pakkauskoko. Ostot tallennetaan lisäriveinä; tarkista muutosten jälkeen.</string>
+    <string name="helper_tile_adhesive">Laattaliima</string>
+    <string name="helper_silicone">Silikoni</string>
+    <string name="helper_threshold">Kynnykset</string>
+    <string name="helper_tape">Maalarinteippi</string>
+    <string name="helper_film">Suojakalvo</string>
+    <string name="helper_basis">Laskentaperuste</string>
+    <string name="helper_rate">Menekki yksikköä kohti</string>
+    <string name="helper_balanced">Vähän kapeita paloja</string>
+    <string name="helper_economical">Taloudellinen</string>
+    <string name="helper_fewer_cuts">Vähemmän leikkauksia</string>
+</resources>

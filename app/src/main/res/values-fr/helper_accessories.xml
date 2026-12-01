@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Matériaux complémentaires</string>
+    <string name="helper_accessories_note">Suggestions selon les revêtements enregistrés. Indiquez la consommation et le conditionnement confirmés. Les achats sont ajoutés comme lignes supplémentaires ; vérifiez après modification.</string>
+    <string name="helper_tile_adhesive">Colle à carrelage</string>
+    <string name="helper_silicone">Silicone</string>
+    <string name="helper_threshold">Seuils</string>
+    <string name="helper_tape">Ruban de masquage</string>
+    <string name="helper_film">Film de protection</string>
+    <string name="helper_basis">Base de calcul</string>
+    <string name="helper_rate">Consommation par unité</string>
+    <string name="helper_balanced">Peu de coupes étroites</string>
+    <string name="helper_economical">Économique</string>
+    <string name="helper_fewer_cuts">Moins de coupes</string>
+</resources>

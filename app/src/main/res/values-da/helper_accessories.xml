@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Ekstra materialer</string>
+    <string name="helper_accessories_note">Forslag ud fra gemte belægninger. Angiv bekræftet forbrug og pakkestørrelse. Køb gemmes som ekstra linjer; kontrollér efter ændringer.</string>
+    <string name="helper_tile_adhesive">Fliseklæb</string>
+    <string name="helper_silicone">Silikone</string>
+    <string name="helper_threshold">Dørtrin</string>
+    <string name="helper_tape">Malertape</string>
+    <string name="helper_film">Beskyttelsesfilm</string>
+    <string name="helper_basis">Beregningsgrundlag</string>
+    <string name="helper_rate">Forbrug pr. enhed</string>
+    <string name="helper_balanced">Få smalle stykker</string>
+    <string name="helper_economical">Økonomisk</string>
+    <string name="helper_fewer_cuts">Færre snit</string>
+</resources>

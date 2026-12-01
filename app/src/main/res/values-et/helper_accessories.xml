@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Lisamaterjalid</string>
+    <string name="helper_accessories_note">Soovitused salvestatud katete põhjal. Sisesta kinnitatud kulu ja pakendi suurus. Ostud lisatakse eraldi ridadena; kontrolli pärast muudatusi.</string>
+    <string name="helper_tile_adhesive">Plaadiliim</string>
+    <string name="helper_silicone">Silikoon</string>
+    <string name="helper_threshold">Lävepakud</string>
+    <string name="helper_tape">Maalriteip</string>
+    <string name="helper_film">Kaitsekile</string>
+    <string name="helper_basis">Arvutusalus</string>
+    <string name="helper_rate">Kulu ühiku kohta</string>
+    <string name="helper_balanced">Vähe kitsaid lõikeid</string>
+    <string name="helper_economical">Säästlik</string>
+    <string name="helper_fewer_cuts">Vähem lõikeid</string>
+</resources>

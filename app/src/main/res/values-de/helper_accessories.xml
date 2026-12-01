@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Zusatzmaterialien</string>
+    <string name="helper_accessories_note">Vorschläge aus gespeicherten Belägen. Bestätigten Verbrauch und Packungsgröße eingeben. Einkäufe werden als Zusatzpositionen gespeichert; nach Änderungen prüfen.</string>
+    <string name="helper_tile_adhesive">Fliesenkleber</string>
+    <string name="helper_silicone">Silikon</string>
+    <string name="helper_threshold">Schwellen</string>
+    <string name="helper_tape">Malerkrepp</string>
+    <string name="helper_film">Schutzfolie</string>
+    <string name="helper_basis">Berechnungsbasis</string>
+    <string name="helper_rate">Verbrauch pro Einheit</string>
+    <string name="helper_balanced">Wenige schmale Zuschnitte</string>
+    <string name="helper_economical">Sparsam</string>
+    <string name="helper_fewer_cuts">Weniger Schnitte</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Papildu materiāli</string>
+    <string name="helper_accessories_note">Ieteikumi pēc saglabātajiem segumiem. Ievadiet apstiprinātu patēriņu un iepakojuma izmēru. Pirkumi tiek saglabāti kā papildu rindas; pārbaudiet pēc izmaiņām.</string>
+    <string name="helper_tile_adhesive">Flīžu līme</string>
+    <string name="helper_silicone">Silikons</string>
+    <string name="helper_threshold">Sliekšņi</string>
+    <string name="helper_tape">Krāsotāju lente</string>
+    <string name="helper_film">Aizsargplēve</string>
+    <string name="helper_basis">Aprēķina pamats</string>
+    <string name="helper_rate">Patēriņš uz vienību</string>
+    <string name="helper_balanced">Maz šauru gabalu</string>
+    <string name="helper_economical">Ekonomisks</string>
+    <string name="helper_fewer_cuts">Mazāk griezumu</string>
+</resources>

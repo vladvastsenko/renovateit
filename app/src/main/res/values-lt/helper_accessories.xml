@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Papildomos medžiagos</string>
+    <string name="helper_accessories_note">Pasiūlymai pagal išsaugotas dangas. Įveskite patvirtintas sąnaudas ir pakuotės dydį. Pirkiniai išsaugomi kaip papildomos eilutės; patikrinkite po pakeitimų.</string>
+    <string name="helper_tile_adhesive">Plytelių klijai</string>
+    <string name="helper_silicone">Silikonas</string>
+    <string name="helper_threshold">Slenksčiai</string>
+    <string name="helper_tape">Dažymo juosta</string>
+    <string name="helper_film">Apsauginė plėvelė</string>
+    <string name="helper_basis">Skaičiavimo pagrindas</string>
+    <string name="helper_rate">Sąnaudos vienetui</string>
+    <string name="helper_balanced">Mažai siaurų dalių</string>
+    <string name="helper_economical">Ekonomiškas</string>
+    <string name="helper_fewer_cuts">Mažiau pjūvių</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Tilleggsmaterialer</string>
+    <string name="helper_accessories_note">Forslag fra lagrede overflater. Oppgi bekreftet forbruk og pakkestørrelse. Kjøp lagres som ekstra linjer; sjekk etter endringer.</string>
+    <string name="helper_tile_adhesive">Flislim</string>
+    <string name="helper_silicone">Silikon</string>
+    <string name="helper_threshold">Terskler</string>
+    <string name="helper_tape">Maskeringstape</string>
+    <string name="helper_film">Beskyttelsesfolie</string>
+    <string name="helper_basis">Beregningsgrunnlag</string>
+    <string name="helper_rate">Forbruk per enhet</string>
+    <string name="helper_balanced">Få smale kapp</string>
+    <string name="helper_economical">Økonomisk</string>
+    <string name="helper_fewer_cuts">Færre kutt</string>
+</resources>

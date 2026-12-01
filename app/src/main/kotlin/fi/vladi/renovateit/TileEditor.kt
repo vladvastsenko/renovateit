@@ -349,6 +349,15 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
             if(variants.size>1) {
                 Text(stringResource(R.string.tile_best))
+                val options=variants.indices.toList()
+                fun layouts(i:Int)=if(allWalls)wallVariants[i].map{it.second}else listOf(variants[i])
+                val balanced=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.belowHalf}}.thenBy{i->layouts(i).count{!it.placement.centered}})?:0
+                val economical=options.minWithOrNull(compareBy<Int>{i->layouts(i).fold(BigDecimal.ZERO){a,b->a+b.price}}.thenBy{i->layouts(i).sumOf{it.packs}}.thenBy{i->layouts(i).sumOf{it.stock}})?:0
+                val fewerCuts=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.trimmed}}.thenBy{i->layouts(i).sumOf{it.narrow}})?:0
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))
+                        FilterChip(selected=chosen==id,onClick={chosen=id;wallView=0},label={Text(stringResource(label))})
+                }
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow))}) }
                 }

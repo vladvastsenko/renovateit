@@ -277,6 +277,11 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
             }
         }else{
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
+                if(variants.size>1){
+                    val economical=variants.indices.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].purchasedRolls}.thenBy{variants[it].phaseWaste})?:0
+                    val fewerCuts=variants.indices.minByOrNull{variants[it].pieces.size}?:0
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id;wallIndex=0},label={Text(stringResource(label))},enabled=!busy)}
+                }
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i;wallIndex=0},label={Text("#"+(i+1)+" · "+variants[i].purchasedRolls)},enabled=!busy)}
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in r.walls.indices)FilterChip(selected=i==wallIndex,onClick={wallIndex=i},label={Text(stringResource(R.string.tile_wall,r.walls[i].index+1))})}
                 summary.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

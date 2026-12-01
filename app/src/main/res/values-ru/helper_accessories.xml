@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Сопутствующие материалы</string>
+    <string name="helper_accessories_note">Рекомендации по сохранённым покрытиям. Укажите подтверждённый расход и размер упаковки. Покупки добавляются как дополнительные позиции; после изменений проверьте их.</string>
+    <string name="helper_tile_adhesive">Плиточный клей</string>
+    <string name="helper_silicone">Силикон</string>
+    <string name="helper_threshold">Пороги</string>
+    <string name="helper_tape">Малярная лента</string>
+    <string name="helper_film">Защитная плёнка</string>
+    <string name="helper_basis">Расчётная величина</string>
+    <string name="helper_rate">Расход на единицу</string>
+    <string name="helper_balanced">Меньше узких подрезок</string>
+    <string name="helper_economical">Экономичный</string>
+    <string name="helper_fewer_cuts">Меньше резов</string>
+</resources>

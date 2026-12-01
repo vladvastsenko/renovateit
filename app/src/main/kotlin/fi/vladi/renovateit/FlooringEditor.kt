@@ -263,6 +263,14 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
             }
         }else{
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
+                if(variants.size>1){
+                    val options=variants.indices.toList()
+                    val valid=options.filter{variants[it].valid}.ifEmpty{options}
+                    val balanced=options.minByOrNull{variants[it].short+variants[it].narrow+variants[it].staggerViolations}?:0
+                    val economical=valid.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].packs}.thenBy{variants[it].stock})?:0
+                    val fewerCuts=valid.minByOrNull{i->variants[i].pieces.count{it.length<variants[i].spec.length||it.width<variants[i].spec.width||!it.rectangular}}?:0
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id},label={Text(stringResource(label))},enabled=!busy)}
+                }
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i},label={Text("#"+(i+1)+" · "+variants[i].stock)},enabled=!busy)
                 }

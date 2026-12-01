@@ -100,6 +100,7 @@ private fun issue(i:Issue)=when(i){
     var extraDialog by remember{mutableStateOf(false)}
     var editExtra by remember{mutableStateOf<Extra?>(null)}
     var showSources by remember{mutableStateOf(false)}
+    var accessories by remember(projectId){mutableStateOf<List<RoomAccessory>>(emptyList())}
     fun refresh(){
         if(busy)return
         busy=true;error=false
@@ -110,10 +111,15 @@ private fun issue(i:Issue)=when(i){
                 SourceRoom(r.room.id,r.room.name,r.plan,r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+
                     r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})
             })}
+            val suggested=runInterruptible(Dispatchers.Default){p.rooms.flatMap{r->
+                val plan=r.plan?.let(fi.vladi.renovateit.geometry.PlanCodec::decode)?:return@flatMap emptyList()
+                val records=r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)}
+                AccessoryEngine.suggest(plan,records).map{RoomAccessory(r.room.id,r.room.name,it)}
+            }}
             val next=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(collected,s)}
             val clean=ShoppingEngine.prune(collected,next,s)
             if(clean!=s)repo.saveShopping(projectId,ShoppingCodec.encode(clean))
-            snapshot=p;source=collected;state=clean;result=next
+            snapshot=p;source=collected;state=clean;result=next;accessories=suggested
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true;result=null}finally{busy=false}}
     }
     fun update(next:ShoppingState){
@@ -170,6 +176,7 @@ private fun issue(i:Issue)=when(i){
             if(r!=null){
                 item{Text(totalLabel+": "+num(r.total),style=MaterialTheme.typography.titleLarge);Text(remainingLabel+": "+num(r.remainingCost))}
                 if(warnings.isNotEmpty())item{Text(warningLabel,color=MaterialTheme.colorScheme.error);warnings.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}}
+                if(!showSources&&accessories.isNotEmpty())item{AccessorySuggestions(accessories,state.extras,!busy){v->update(state.copy(extras=state.extras.filterNot{it.id==v.id}+v))}}
                 if(showSources){
                     item{Text(stringResource(R.string.shop_merge_note))}
                     items(source?.demands?:emptyList(),key={it.id}){d->

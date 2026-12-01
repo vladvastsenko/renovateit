@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Materiales complementarios</string>
+    <string name="helper_accessories_note">Sugerencias según los revestimientos guardados. Introduzca el consumo y envase confirmados. Las compras se guardan como extras; revise tras los cambios.</string>
+    <string name="helper_tile_adhesive">Adhesivo para baldosas</string>
+    <string name="helper_silicone">Silicona</string>
+    <string name="helper_threshold">Umbrales</string>
+    <string name="helper_tape">Cinta de pintor</string>
+    <string name="helper_film">Película protectora</string>
+    <string name="helper_basis">Base de cálculo</string>
+    <string name="helper_rate">Consumo por unidad</string>
+    <string name="helper_balanced">Pocos cortes estrechos</string>
+    <string name="helper_economical">Económico</string>
+    <string name="helper_fewer_cuts">Menos cortes</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="helper_accessories">Tillbehör</string>
+    <string name="helper_accessories_note">Förslag utifrån sparade ytskikt. Ange bekräftad åtgång och förpackningsstorlek. Inköp sparas som extra rader; granska efter ändringar.</string>
+    <string name="helper_tile_adhesive">Fästmassa</string>
+    <string name="helper_silicone">Silikon</string>
+    <string name="helper_threshold">Trösklar</string>
+    <string name="helper_tape">Maskeringstejp</string>
+    <string name="helper_film">Skyddsfilm</string>
+    <string name="helper_basis">Beräkningsunderlag</string>
+    <string name="helper_rate">Åtgång per enhet</string>
+    <string name="helper_balanced">Få smala bitar</string>
+    <string name="helper_economical">Ekonomisk</string>
+    <string name="helper_fewer_cuts">Färre snitt</string>
+</resources>
