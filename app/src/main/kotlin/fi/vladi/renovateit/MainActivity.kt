@@ -182,7 +182,7 @@ private enum class Screen(val title: Int) {
         }
         AlertDialog(onDismissRequest={finishGuide(false)},title={Text(stringResource(R.string.guide_welcome))},text={
             Column{Text(stringResource(R.string.guide_reminder));Row(verticalAlignment=Alignment.CenterVertically){Checkbox(hide,{hide=it});Text(stringResource(R.string.guide_hide))}}
-        },confirmButton={TextButton(onClick={finishGuide(true)}){Text(stringResource(R.string.guide_read))}},dismissButton={TextButton(onClick={finishGuide(false)}){Text(stringResource(R.string.guide_continue))}})
+        },confirmButton={Button(onClick={finishGuide(true)}){Text(stringResource(R.string.guide_read))}},dismissButton={TextButton(onClick={finishGuide(false)}){Text(stringResource(R.string.guide_continue))}})
     }
     Scaffold(
         containerColor=Color.Transparent,
@@ -205,7 +205,7 @@ private enum class Screen(val title: Int) {
         topBar = {
             TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
                 colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
-                actions={if(settings.chosen){if(monetization.privacyRequired)TextButton(onClick={monetization.privacyOptions()},enabled=!backBlocked){Text(stringResource(R.string.ad_privacy))};CrownButton(monetization.premium,!backBlocked){premiumOpen=true}}},
+                actions={if(settings.chosen){CrownButton(monetization.premium,!backBlocked){premiumOpen=true}}},
                 navigationIcon = {
                     if (showBack) RenovateBackButton(enabled=!backBlocked,onClick=::back)
                 })
@@ -245,6 +245,22 @@ private enum class Screen(val title: Int) {
                         }
                     }
                     item { HorizontalDivider(); Text(stringResource(R.string.choose_language)); LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}} }
+                    item {
+                        HorizontalDivider()
+                        Button(onClick={premiumOpen=true},modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(if(monetization.premium)R.string.premium_active else R.string.premium_buy))
+                        }
+                        if(monetization.privacyRequired)OutlinedButton(onClick={monetization.privacyOptions()},modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(R.string.ad_privacy))
+                        }
+                        val uri=androidx.compose.ui.platform.LocalUriHandler.current
+                        OutlinedButton(onClick={uri.openUri("https://vladi.fi/renovateit/privacy/")},modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(R.string.privacy_policy_link))
+                        }
+                        OutlinedButton(onClick={guideReturn=Screen.SETTINGS.name;open(Screen.MANUAL)},modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(R.string.guide_read))
+                        }
+                    }
                 }
                 Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)

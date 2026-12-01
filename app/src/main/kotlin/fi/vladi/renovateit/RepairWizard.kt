@@ -45,7 +45,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
         OutlinedButton(onClick=materials,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_title))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
-        TextButton(onClick=manual,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.guide_read))}
+        OutlinedButton(onClick=manual,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.guide_read))}
     }
 }
 @Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
