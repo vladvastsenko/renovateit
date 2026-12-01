@@ -1,0 +1,63 @@
+name: Build signed RenovateIt test APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - name: Validate translations
+        run: python3 tools/check_translations.py
+      - name: Build with permanent signing key (test ads, checkout disabled)
+        env:
+          RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
+          RENOVATE_KEYSTORE_PASSWORD: ${{ secrets.RENOVATE_KEYSTORE_PASSWORD }}
+          RENOVATE_KEY_PASSWORD: ${{ secrets.RENOVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export RENOVATE_KEYSTORE_PATH="$RUNNER_TEMP/renovateit.jks"
+          trap 'rm -f "$RENOVATE_KEYSTORE_PATH"' EXIT
+          test -n "$RENOVATE_KEYSTORE_BASE64"
+          test -n "$RENOVATE_KEYSTORE_PASSWORD"
+          test -n "$RENOVATE_KEY_PASSWORD"
+          printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$RENOVATE_KEYSTORE_PATH"
+          unset RENOVATE_KEYSTORE_BASE64
+          gradle --no-daemon -PrenovateSigned=true -PpremiumCheckout=false :app:assembleDebug
+      - name: Verify registered certificate and package
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          cert=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk")
+          printf '%s\n' "$cert"
+          grep -Fi 'Signer #1 certificate SHA-256 digest: 3ed49a44b05c3054c6c529d9cded399cbb505912abc7c0f430a1cead3cb65e12' <<< "$cert"
+          grep -Fi 'Signer #1 certificate SHA-1 digest: 23d203e56e5061730592805cb19b32b8841b6e5b' <<< "$cert"
+          badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
+          grep -F "package: name='fi.vladi.renovateit'" <<< "$badging"
+          if grep -q '^native-code:' <<< "$badging"; then
+            grep '^native-code:' <<< "$badging" | grep -q "'arm64-v8a'"
+          fi
+          mkdir -p dist
+          cp "$apk" dist/RenovateIt-signed-test.apk
+          cd dist
+          sha256sum RenovateIt-signed-test.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RenovateIt-signed-test-APK
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

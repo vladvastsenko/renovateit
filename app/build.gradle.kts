@@ -8,10 +8,17 @@ val interstitialId = providers.gradleProperty("renovateInterstitialId").orElse("
 require(!adsEnabled || (!developerTest && adAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && listOf(bannerId,interstitialId).all{it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))} && bannerId!=interstitialId && listOf(bannerId,interstitialId).all{it.substringBefore("/") == adAppId.substringBefore("~")})) {"Configure all three RenovateIt ad IDs before enabling production ads"}
 // Firebase parameters are public client configuration, never server credentials.
 val checkout = providers.gradleProperty("premiumCheckout").orNull == "true"
-val firebaseAppId = providers.gradleProperty("renovateFirebaseAppId").orNull.orEmpty()
-val firebaseProject = providers.gradleProperty("renovateFirebaseProject").orNull.orEmpty()
-val firebaseApiKey = providers.gradleProperty("renovateFirebaseApiKey").orNull.orEmpty()
-val googleWebClientId = providers.gradleProperty("renovateGoogleWebClientId").orNull.orEmpty()
+// The existing named FirebaseApp is initialized only when checkout is enabled.
+val firebaseAppId = providers.gradleProperty("renovateFirebaseAppId").orElse("1:165551610871:android:035aa75d597240d38f6cf2").get()
+val firebaseProject = providers.gradleProperty("renovateFirebaseProject").orElse("renovateit-f66ff").get()
+val firebaseApiKey = providers.gradleProperty("renovateFirebaseApiKey").orElse("AIzaSyDxgz1Y-fVISms6zdAnMl6_EiqV7hU9Xwc").get()
+val googleWebClientId = providers.gradleProperty("renovateGoogleWebClientId").orElse("165551610871-uu12tvg2gs2bv42ptsab2mluacio5c8h.apps.googleusercontent.com").get()
+val signedBuild = providers.gradleProperty("renovateSigned").orNull == "true"
+val signingFile = providers.environmentVariable("RENOVATE_KEYSTORE_PATH").orNull
+val storePass = providers.environmentVariable("RENOVATE_KEYSTORE_PASSWORD").orNull
+val keyPass = providers.environmentVariable("RENOVATE_KEY_PASSWORD").orNull
+require(!signedBuild || (!developerTest && !signingFile.isNullOrBlank() && file(signingFile).isFile && !storePass.isNullOrEmpty() && !keyPass.isNullOrEmpty())) {"Signed RenovateIt build requires the original keystore and both passwords"}
+require(!checkout || signedBuild) {"Checkout builds require the registered signing certificate; do not enable checkout before backend deployment"}
 require(!checkout || (!developerTest && firebaseAppId.matches(Regex("1:[0-9]+:android:[a-f0-9]+")) && firebaseProject.matches(Regex("[a-z][a-z0-9-]{4,29}")) && firebaseApiKey.matches(Regex("[A-Za-z0-9_-]{20,100}")) && googleWebClientId.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))) {"Configure the RenovateIt Firebase project and OAuth client before enabling checkout"}
 fun quoted(value:String)="\""+value+"\""
 android {
@@ -36,8 +43,15 @@ android {
         buildConfigField("String","GOOGLE_WEB_CLIENT_ID",quoted(googleWebClientId))
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    signingConfigs {
+        if(signedBuild)create("renovatePermanent"){
+            storeFile=file(requireNotNull(signingFile));storePassword=storePass
+            keyAlias="renovateit";keyPassword=keyPass;storeType="JKS"
+        }
+    }
     buildTypes {
         getByName("debug"){
+            if(signedBuild)signingConfig=signingConfigs.getByName("renovatePermanent")
             buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString())
             // Debug uses test ad units even with the real app ID for UMP configuration.
             // Production ad units are reserved for release builds.
@@ -46,6 +60,7 @@ android {
             if(developerTest)applicationIdSuffix=".dev"
         }
         getByName("release"){
+            if(signedBuild)signingConfig=signingConfigs.getByName("renovatePermanent")
             buildConfigField("boolean","DEVELOPER_TEST","false")
         }
     }

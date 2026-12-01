@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "165551610871",
+    "project_id": "renovateit-f66ff",
+    "storage_bucket": "renovateit-f66ff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:165551610871:android:035aa75d597240d38f6cf2",
+        "android_client_info": {
+          "package_name": "fi.vladi.renovateit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "165551610871-fdakm4dpi42dce5imdfnvnqlmuhmvau6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "fi.vladi.renovateit",
+            "certificate_hash": "23d203e56e5061730592805cb19b32b8841b6e5b"
+          }
+        },
+        {
+          "client_id": "165551610871-uu12tvg2gs2bv42ptsab2mluacio5c8h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxgz1Y-fVISms6zdAnMl6_EiqV7hU9Xwc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "165551610871-uu12tvg2gs2bv42ptsab2mluacio5c8h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

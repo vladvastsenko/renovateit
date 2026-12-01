@@ -5,3 +5,8 @@ local.properties
 *.iml
 *.jks
 *.keystore
+
+# Local signing credentials; never commit them.
+*.jks.b64
+*.keystore.b64
+keystore.properties
