@@ -27,6 +27,7 @@ jobs:
           RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
           RENOVATE_KEYSTORE_PASSWORD: ${{ secrets.RENOVATE_KEYSTORE_PASSWORD }}
           RENOVATE_KEY_PASSWORD: ${{ secrets.RENOVATE_KEY_PASSWORD }}
+          RENOVATE_KEY_ALIAS: ${{ secrets.RENOVATE_KEY_ALIAS }}
         run: |
           set -euo pipefail
           umask 077
@@ -35,6 +36,7 @@ jobs:
           test -n "$RENOVATE_KEYSTORE_BASE64"
           test -n "$RENOVATE_KEYSTORE_PASSWORD"
           test -n "$RENOVATE_KEY_PASSWORD"
+          test "$RENOVATE_KEY_ALIAS" = renovateit
           printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$RENOVATE_KEYSTORE_PATH"
           unset RENOVATE_KEYSTORE_BASE64
           gradle --no-daemon -PrenovateSigned=true -PpremiumCheckout=false :app:assembleDebug

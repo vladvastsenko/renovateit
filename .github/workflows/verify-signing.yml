@@ -1,0 +1,52 @@
+name: Verify RenovateIt signing credentials
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-signing.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify four secrets and registered signing certificate
+        shell: bash
+        env:
+          RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
+          RENOVATE_KEYSTORE_PASSWORD: ${{ secrets.RENOVATE_KEYSTORE_PASSWORD }}
+          RENOVATE_KEY_PASSWORD: ${{ secrets.RENOVATE_KEY_PASSWORD }}
+          RENOVATE_KEY_ALIAS: ${{ secrets.RENOVATE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in RENOVATE_KEYSTORE_BASE64 RENOVATE_KEYSTORE_PASSWORD RENOVATE_KEY_PASSWORD RENOVATE_KEY_ALIAS; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required secret: $name"
+              exit 1
+            fi
+            echo "Present: $name"
+          done
+          if [[ "$RENOVATE_KEY_ALIAS" != renovateit ]]; then
+            echo "::error::Unexpected key alias"
+            exit 1
+          fi
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$tmp/key.jks"
+          unset RENOVATE_KEYSTORE_BASE64
+          # Never log keystore contents, passwords, private key or CSR.
+          keytool -exportcert -alias "$RENOVATE_KEY_ALIAS" -keystore "$tmp/key.jks" -storetype JKS -storepass:env RENOVATE_KEYSTORE_PASSWORD -file "$tmp/cert.der"
+          sha1=$(sha1sum "$tmp/cert.der" | cut -d ' ' -f1)
+          sha256=$(sha256sum "$tmp/cert.der" | cut -d ' ' -f1)
+          [[ "$sha1" == 23d203e56e5061730592805cb19b32b8841b6e5b ]] || { echo "::error::SHA-1 mismatch"; exit 1; }
+          [[ "$sha256" == 3ed49a44b05c3054c6c529d9cded399cbb505912abc7c0f430a1cead3cb65e12 ]] || { echo "::error::SHA-256 mismatch"; exit 1; }
+          keytool -certreq -alias "$RENOVATE_KEY_ALIAS" -keystore "$tmp/key.jks" -storetype JKS -storepass:env RENOVATE_KEYSTORE_PASSWORD -keypass:env RENOVATE_KEY_PASSWORD -file "$tmp/request.csr"
+          echo "All four secrets verified; certificate fingerprints match; private key password accepted."
