@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Flisens bruksområde</string>
+    <string name="catalog_tile_walls">Vegger</string>
+    <string name="catalog_tile_both">Gulv og vegger</string>
+    <string name="catalog_tile_all">Alle</string>
+    <string name="catalog_tile_wrong_surface">Flisen er tilordnet en annen flate. Velg en egnet flis eller fjern valget.</string>
+</resources>

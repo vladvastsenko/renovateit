@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Laatan käyttökohde</string>
+    <string name="catalog_tile_walls">Seinät</string>
+    <string name="catalog_tile_both">Lattia ja seinät</string>
+    <string name="catalog_tile_all">Kaikki</string>
+    <string name="catalog_tile_wrong_surface">Laatta on määritetty toiselle pinnalle. Valitse sopiva laatta tai poista valinta.</string>
+</resources>

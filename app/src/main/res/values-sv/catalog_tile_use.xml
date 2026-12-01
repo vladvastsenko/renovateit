@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Plattans användning</string>
+    <string name="catalog_tile_walls">Väggar</string>
+    <string name="catalog_tile_both">Golv och väggar</string>
+    <string name="catalog_tile_all">Alla</string>
+    <string name="catalog_tile_wrong_surface">Plattan är avsedd för en annan yta. Välj en lämplig platta eller rensa valet.</string>
+</resources>

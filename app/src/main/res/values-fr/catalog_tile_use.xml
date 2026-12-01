@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Destination du carrelage</string>
+    <string name="catalog_tile_walls">Murs</string>
+    <string name="catalog_tile_both">Sol et murs</string>
+    <string name="catalog_tile_all">Tous</string>
+    <string name="catalog_tile_wrong_surface">Ce carreau est destiné à une autre surface. Choisissez un carreau adapté ou effacez la sélection.</string>
+</resources>

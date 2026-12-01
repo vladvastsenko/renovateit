@@ -26,6 +26,14 @@ class MaterialCatalogTest{
         assertTrue(incomplete.copy(pack="8").readyForCalculation)
         assertNotEquals(CatalogIdentity.from(variants[0]).compatibility,CatalogIdentity.from(variants[1]).compatibility)
     }
+    @Test fun tileUseRoundTripAndLegacyDefaults(){
+        val floor=a.copy(id="floor",tileUse=TileUse.FLOOR);val wall=a.copy(id="wall",tileUse=TileUse.WALL)
+        assertEquals(listOf(a,floor,wall),CatalogCodec.decode(CatalogCodec.encode(listOf(a,floor,wall))))
+        assertTrue(a.tileUse.allows(true)&&a.tileUse.allows(false))
+        assertTrue(floor.tileUse.allows(true));assertFalse(floor.tileUse.allows(false))
+        assertFalse(wall.tileUse.allows(true));assertTrue(wall.tileUse.allows(false))
+        assertEquals(16,CatalogCodec.encode(listOf(a)).split('|').size)
+    }
     @Test fun waterproofingRoundTrip(){
         val membrane=CatalogMaterial("wet-1",CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="15",rate="0.75",wetUnit="L",price="90")
         val silicone=CatalogMaterial("wet-2",CatalogKind.WATERPROOFING,"Silicone","ARDEX",pack="0.310",wetUnit="L")

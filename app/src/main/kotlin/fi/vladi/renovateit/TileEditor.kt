@@ -35,6 +35,7 @@ import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.math.CatalogKind
+import fi.vladi.renovateit.math.TileUse
 import fi.vladi.renovateit.math.CatalogIdentity
 import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
@@ -55,6 +56,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var error by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var productIdentity by rememberSaveable{mutableStateOf("")}
+    var productUse by rememberSaveable{mutableStateOf(TileUse.BOTH.name)}
+    var quickFloor by rememberSaveable{mutableStateOf(true)}
     var productKey by rememberSaveable{mutableStateOf("")}
     fun productKeyOf(s:TileSpec)="${s.width}/${s.height}/${s.perPack}"
     fun identityFor(s:TileSpec)=productIdentity.takeIf{it.isNotBlank()&&productKey==productKeyOf(s)}?.let(CatalogIdentityCodec::decode)
@@ -99,6 +102,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val nf=remember(locale){NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits=3 }}
     val allWalls=edge==-3 && roomId!=null
     val wallMode=roomId!=null&&(edge>=0||allWalls)
+    val tileFloor=if(roomId==null)quickFloor else !wallMode
+    val unsuitable=productIdentity.isNotBlank()&&!TileUse.valueOf(productUse).allows(tileFloor)
+    fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW=inputLength(600,units);tileH=inputLength(600,units);pack="4";price="0";variants=emptyList();wallVariants=emptyList();if(wetPlan!=null)wetReview=true}
     val floorStart=wallMode&&fromFloor
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
@@ -197,7 +203,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val stored=repository.loadTileCalculation(id,if(allWalls)targetWalls.first() else surface)
                 if(stored==null) { savedNotice=2;return@launch }
                 val saved=TileSavedCodec.decode(stored)
-                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec)
+                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec);productUse=TileUse.BOTH.name
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
@@ -234,7 +240,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
-        if(busy || (wetPlan!=null && wetReview)) return
+        if(busy || unsuitable || (wetPlan!=null && wetReview)) return
         busy=true;error=false;savedNotice=0;variants=emptyList();wallVariants=emptyList()
         scope.launch {
             try {
@@ -282,6 +288,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
                 if(roomId==null) {
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        FilterChip(selected=quickFloor,onClick={quickFloor=true},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
+                        FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
+                    }
                     Field(surfaceW,{if(surfaceW!=it && wetPlan!=null)wetReview=true;surfaceW=it},R.string.tile_surface_w,!busy)
                     Field(surfaceH,{if(surfaceH!=it && wetPlan!=null)wetReview=true;surfaceH=it},R.string.tile_surface_h,!busy)
                 } else {
@@ -298,12 +308,16 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     }
                 }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
-                CatalogPicker(setOf(CatalogKind.TILE),!busy,false){v->
+                if(unsuitable){
+                    Text(stringResource(R.string.catalog_tile_wrong_surface),color=MaterialTheme.colorScheme.error)
+                    TextButton(onClick={clearProduct()},enabled=!busy){Text(stringResource(R.string.grout_clear))}
+                }
+                key(tileFloor){CatalogPicker(setOf(CatalogKind.TILE),!busy,false,tileFloor=tileFloor){v->
                     tileW=catalogDimension(v.width,units);tileH=catalogDimension(v.length,units)
                     pack=v.pack;price=v.price
-                    productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"
+                    productUse=v.tileUse.name;productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"
                     if(wetPlan!=null)wetReview=true
-                }
+                }}
                 if(productIdentity.isNotBlank()&&runCatching{productKey=="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
                     tileW=a;tileH=b;if(wetPlan!=null)wetReview=true
@@ -338,8 +352,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Button(enabled=!busy && (wetPlan==null || !wetReview),onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
-                OutlinedButton(enabled=!busy && !floorStart && (wetPlan==null || !wetReview),onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
+                Button(enabled=!busy && !unsuitable && (wetPlan==null || !wetReview),onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
+                OutlinedButton(enabled=!busy && !unsuitable && !floorStart && (wetPlan==null || !wetReview),onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {

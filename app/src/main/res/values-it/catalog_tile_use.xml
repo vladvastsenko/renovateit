@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Destinazione della piastrella</string>
+    <string name="catalog_tile_walls">Pareti</string>
+    <string name="catalog_tile_both">Pavimento e pareti</string>
+    <string name="catalog_tile_all">Tutte</string>
+    <string name="catalog_tile_wrong_surface">La piastrella è assegnata a un’altra superficie. Scegliere una piastrella adatta o annullare la selezione.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Plytelės paskirtis</string>
+    <string name="catalog_tile_walls">Sienos</string>
+    <string name="catalog_tile_both">Grindys ir sienos</string>
+    <string name="catalog_tile_all">Visos</string>
+    <string name="catalog_tile_wrong_surface">Plytelė priskirta kitam paviršiui. Pasirinkite tinkamą plytelę arba panaikinkite pasirinkimą.</string>
+</resources>

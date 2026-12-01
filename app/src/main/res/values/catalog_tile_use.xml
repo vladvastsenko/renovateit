@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Tile use</string>
+    <string name="catalog_tile_walls">Walls</string>
+    <string name="catalog_tile_both">Floor and walls</string>
+    <string name="catalog_tile_all">All</string>
+    <string name="catalog_tile_wrong_surface">This tile is assigned to another surface. Choose a suitable tile or clear the selection.</string>
+</resources>

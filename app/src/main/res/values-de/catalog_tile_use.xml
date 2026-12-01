@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Verwendungsbereich der Fliese</string>
+    <string name="catalog_tile_walls">Wände</string>
+    <string name="catalog_tile_both">Boden und Wände</string>
+    <string name="catalog_tile_all">Alle</string>
+    <string name="catalog_tile_wrong_surface">Die Fliese ist einer anderen Fläche zugeordnet. Wählen Sie eine geeignete Fliese oder löschen Sie die Auswahl.</string>
+</resources>

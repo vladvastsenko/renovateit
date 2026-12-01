@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Uso de la baldosa</string>
+    <string name="catalog_tile_walls">Paredes</string>
+    <string name="catalog_tile_both">Suelo y paredes</string>
+    <string name="catalog_tile_all">Todos</string>
+    <string name="catalog_tile_wrong_surface">Esta baldosa está asignada a otra superficie. Elija una baldosa adecuada o borre la selección.</string>
+</resources>

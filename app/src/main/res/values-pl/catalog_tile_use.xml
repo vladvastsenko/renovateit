@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Przeznaczenie płytki</string>
+    <string name="catalog_tile_walls">Ściany</string>
+    <string name="catalog_tile_both">Podłoga i ściany</string>
+    <string name="catalog_tile_all">Wszystkie</string>
+    <string name="catalog_tile_wrong_surface">Płytka jest przypisana do innej powierzchni. Wybierz odpowiednią płytkę lub usuń wybór.</string>
+</resources>

@@ -5,13 +5,18 @@ import java.util.Base64
 
 enum class CatalogKind { TILE, PARQUET, LAMINATE, VINYL, WALLPAPER, PAINT, PRIMER, WATERPROOFING }
 
+/** User-declared intended surface, not a manufacturer's slip-resistance or suitability approval. */
+enum class TileUse { FLOOR, WALL, BOTH;
+    fun allows(floor:Boolean)=this==BOTH||this==(if(floor)FLOOR else WALL)
+}
+
 /** Dimensions are millimetres, volume litres, coverage m²/L, price per package.
  * Records are independent from saved calculations. No remote lookup is implied. */
 data class CatalogMaterial(
     val id:String, val kind:CatalogKind, val name:String, val brand:String="",val barcode:String="",
     val color:String="",val width:String="",val length:String="",val pack:String="",
     val price:String="0",val volume:String="",val rate:String="",val repeat:String="0",
-    val offset:String="0",val photo:String="",val sourceUrl:String="",val wetUnit:String=""
+    val offset:String="0",val photo:String="",val sourceUrl:String="",val wetUnit:String="",val tileUse:TileUse=TileUse.BOTH
 ){
     init {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,80}")))
@@ -52,6 +57,7 @@ data class CatalogMaterial(
             }
         }
         require(kind==CatalogKind.WATERPROOFING || wetUnit.isEmpty())
+        require(kind==CatalogKind.TILE || tileUse==TileUse.BOTH)
         // Stored provenance must remain readable even when a manufacturer changes its routes.
         // Network requests still go through the stricter OfficialProductSource allowlist.
         if(sourceUrl.isNotEmpty()){
@@ -79,14 +85,16 @@ object CatalogCodec {
     private fun d(s:String)=String(Base64.getUrlDecoder().decode(s),Charsets.UTF_8)
     fun encode(values:List<CatalogMaterial>):String{
         require(values.size<=MAX&&values.map{it.id}.distinct().size==values.size)
-        return values.joinToString("\n"){v->(listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo,v.sourceUrl)+if(v.kind==CatalogKind.WATERPROOFING)listOf(v.wetUnit)else emptyList()).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
+        return values.joinToString("\n"){v->(listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo,v.sourceUrl)+when{v.kind==CatalogKind.WATERPROOFING->listOf(v.wetUnit);v.kind==CatalogKind.TILE&&v.tileUse!=TileUse.BOTH->listOf(v.tileUse.name);else->emptyList()}).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
     }
     fun decode(raw:String):List<CatalogMaterial>{
         require(raw.length<=MAX_LENGTH)
         if(raw.isEmpty())return emptyList()
         return raw.lines().also{require(it.size<=MAX)}.map{line->
             val a=line.split('|').also{require(it.size in 15..17)}.map(::d)
-            CatalogMaterial(a[0],CatalogKind.valueOf(a[1]),a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a.getOrElse(15){""},a.getOrElse(16){""})
+            val kind=CatalogKind.valueOf(a[1]);val extra=a.getOrElse(16){""}
+            require(a.size!=17||kind in setOf(CatalogKind.TILE,CatalogKind.WATERPROOFING))
+            CatalogMaterial(a[0],kind,a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a.getOrElse(15){""},if(kind==CatalogKind.WATERPROOFING)extra else "",if(kind==CatalogKind.TILE&&extra.isNotEmpty())TileUse.valueOf(extra)else TileUse.BOTH)
         }.also{encode(it)}
     }
     /** Local records win; never overwrite a local product during a restore. */

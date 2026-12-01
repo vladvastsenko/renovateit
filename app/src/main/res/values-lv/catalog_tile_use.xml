@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Flīzes lietojums</string>
+    <string name="catalog_tile_walls">Sienas</string>
+    <string name="catalog_tile_both">Grīda un sienas</string>
+    <string name="catalog_tile_all">Visas</string>
+    <string name="catalog_tile_wrong_surface">Flīze ir piešķirta citai virsmai. Izvēlieties piemērotu flīzi vai atceliet izvēli.</string>
+</resources>

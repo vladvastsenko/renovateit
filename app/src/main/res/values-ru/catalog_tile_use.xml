@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Назначение плитки</string>
+    <string name="catalog_tile_walls">Стены</string>
+    <string name="catalog_tile_both">Пол и стены</string>
+    <string name="catalog_tile_all">Все</string>
+    <string name="catalog_tile_wrong_surface">Эта плитка предназначена для другой поверхности. Выберите подходящую плитку или отмените выбор.</string>
+</resources>

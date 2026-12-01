@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Flisens anvendelse</string>
+    <string name="catalog_tile_walls">Vægge</string>
+    <string name="catalog_tile_both">Gulv og vægge</string>
+    <string name="catalog_tile_all">Alle</string>
+    <string name="catalog_tile_wrong_surface">Flisen er tilknyttet en anden flade. Vælg en egnet flise eller fjern valget.</string>
+</resources>

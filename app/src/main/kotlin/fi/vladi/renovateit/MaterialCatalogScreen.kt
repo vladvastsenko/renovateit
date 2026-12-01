@@ -43,6 +43,7 @@ private fun kindLabel(k:CatalogKind)=when(k){
     CatalogKind.PRIMER->R.string.paint_primer
     CatalogKind.WATERPROOFING->R.string.catalog_waterproofing
 }
+internal fun tileUseLabel(use:TileUse)=when(use){TileUse.FLOOR->R.string.tile_floor;TileUse.WALL->R.string.catalog_tile_walls;TileUse.BOTH->R.string.catalog_tile_both}
 internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).divide(
     if(units==UnitSystem.METRIC)BigDecimal.ONE else BigDecimal("25.4"),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
@@ -86,7 +87,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             Column(Modifier.weight(1f)){
                 Text(v.displayName,style=MaterialTheme.typography.titleMedium)
                 if(!v.readyForCalculation)Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
-                Text(stringResource(kindLabel(v.kind)),style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(kindLabel(v.kind))+(if(v.kind==CatalogKind.TILE)" · "+stringResource(tileUseLabel(v.tileUse))else ""),style=MaterialTheme.typography.bodySmall)
                 if(v.barcode.isNotBlank())Text(v.barcode,style=MaterialTheme.typography.bodySmall)
                 Text(when(v.kind){
                     CatalogKind.PAINT,CatalogKind.PRIMER->v.volume+" L · "+v.rate+" m²/L"
@@ -102,6 +103,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     val values by repo.materials.collectAsState(initial=emptyList())
     val scope=rememberCoroutineScope()
     var category by rememberSaveable{mutableStateOf<String?>(null)}
+    var tileFilter by rememberSaveable{mutableStateOf("ALL")}
     var query by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf<String?>(null)}
     var newCode by rememberSaveable{mutableStateOf("")}
@@ -150,7 +152,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     }else if(k==null){
         LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             items(CatalogKind.entries){kind->
-                OutlinedCard(onClick={category=kind.name;query="";failure=false},modifier=Modifier.fillMaxWidth()){
+                OutlinedCard(onClick={category=kind.name;query="";tileFilter="ALL";failure=false},modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
                         Text(stringResource(kindLabel(kind)),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
                         Text(values.count{it.kind==kind}.toString(),style=MaterialTheme.typography.titleMedium)
@@ -163,6 +165,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             item{
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
+                if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
                 Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -173,7 +176,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
                 if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
             }
-            val filtered=values.filter{it.kind==k&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
+            val filtered=values.filter{it.kind==k&&(k!=CatalogKind.TILE||tileFilter=="ALL"||it.tileUse==TileUse.valueOf(tileFilter))&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
             if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
             items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
         }
@@ -186,7 +189,7 @@ private fun thumbnail(bitmap:Bitmap):String{
 }
 
 /** Shared picker: manual selection, or camera scan and create a missing product. */
-@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,apply:(CatalogMaterial)->Unit){
+@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,tileFloor:Boolean?=null,apply:(CatalogMaterial)->Unit){
     val context=LocalContext.current
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val values by repo.materials.collectAsState(initial=emptyList())
@@ -201,12 +204,15 @@ private fun thumbnail(bitmap:Bitmap):String{
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
+    fun accepts(v:CatalogMaterial)=v.kind in allowed&&(v.kind!=CatalogKind.TILE||tileFloor==null||v.tileUse.allows(tileFloor))
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
             error=false
-            val matches=values.filter{it.barcode==raw&&it.kind in allowed}
+            val known=values.filter{it.barcode==raw&&it.kind in allowed}
+            val matches=known.filter(::accepts)
             val v=matches.singleOrNull()
             if(matches.size>1){query=raw;open=true}
+            else if(v==null&&known.isNotEmpty()){error=true;open=false}
             else if(v==null){editExisting=null;suggestedBrand="";suggestedKind=null;code=raw;open=false}
             else if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
             else{editExisting=v;code="";open=false}
@@ -227,7 +233,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                val matches=values.filter{it.kind in allowed&&(it.displayName+" "+it.barcode).contains(query,true)}
+                val matches=values.filter{accepts(it)&&(it.displayName+" "+it.barcode).contains(query,true)}
                 if(matches.isEmpty())Text(stringResource(R.string.catalog_empty))
                 for(v in matches)CatalogRow(v){
                     if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
@@ -237,20 +243,21 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
     code?.let{raw->key(editExisting?.id){
-        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind){v->
+        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind,defaultTileUse=tileFloor?.let{if(it)TileUse.FLOOR else TileUse.WALL}?:TileUse.BOTH){v->
             busy=true;error=false
             scope.launch{try{
                 repo.saveMaterial(v)
-                if(v.readyForCalculation){apply(v);chosen=v.displayName;code=null;editExisting=null}
+                if(v.readyForCalculation&&accepts(v)){apply(v);chosen=v.displayName;code=null;editExisting=null}
                 else{editExisting=v;error=true}
             }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
         }
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,save:(CatalogMaterial)->Unit){
+@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,defaultTileUse:TileUse=TileUse.BOTH,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf((initial?.kind?:suggestedKind?.let(CatalogKind::valueOf)?.takeIf{it in allowed}?:allowed.first()).name)}
+    var tileUse by rememberSaveable{mutableStateOf((initial?.tileUse?:defaultTileUse).name)}
     var name by rememberSaveable{mutableStateOf(initial?.name.orEmpty())}
     var brand by rememberSaveable{mutableStateOf(initial?.brand?:suggestedBrand)}
     var code by rememberSaveable{mutableStateOf(initial?.barcode?:barcode)}
@@ -284,6 +291,10 @@ private fun thumbnail(bitmap:Bitmap):String{
             if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.catalog_draft_note),style=MaterialTheme.typography.bodySmall)
             if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
+            if(k==CatalogKind.TILE){
+                Text(stringResource(R.string.catalog_tile_use))
+                TileUseFilter(tileUse,includeAll=false,enabled=!busy){tileUse=it}
+            }
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
@@ -347,7 +358,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 if(liquid||wet)"" else decimal(width),if(liquid||wet)"" else decimal(length),
                 if(wet)decimal(pack)else if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
                 if(liquid)decimal(volume)else"",if(liquid||(wet&&wetUnit in setOf("KG","L")))decimal(rate)else"",
-                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "")
+                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH)
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }
@@ -361,4 +372,12 @@ private fun thumbnail(bitmap:Bitmap):String{
     }else AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text=fields,
         confirmButton={TextButton(enabled=!busy,onClick=::submit){Text(stringResource(R.string.save))}},
         dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun TileUseFilter(value:String,includeAll:Boolean=true,enabled:Boolean=true,select:(String)->Unit){
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+        if(includeAll)FilterChip(selected=value=="ALL",onClick={select("ALL")},enabled=enabled,label={Text(stringResource(R.string.catalog_tile_all))})
+        for(use in TileUse.entries)FilterChip(selected=value==use.name,onClick={select(use.name)},enabled=enabled,label={Text(stringResource(tileUseLabel(use)))})
+    }
 }

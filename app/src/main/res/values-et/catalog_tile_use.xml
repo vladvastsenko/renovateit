@@ -1,0 +1,7 @@
+<resources>
+    <string name="catalog_tile_use">Plaadi kasutuskoht</string>
+    <string name="catalog_tile_walls">Seinad</string>
+    <string name="catalog_tile_both">Põrand ja seinad</string>
+    <string name="catalog_tile_all">Kõik</string>
+    <string name="catalog_tile_wrong_surface">Plaat on määratud teisele pinnale. Valige sobiv plaat või tühistage valik.</string>
+</resources>
