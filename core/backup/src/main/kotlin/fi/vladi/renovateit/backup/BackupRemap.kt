@@ -19,10 +19,18 @@ object BackupRemap {
             return next+key.substring(prefix.length)
         }
         val edits=old.edits.mapNotNull{(k,v)->remap(k)?.let{it to v}}.toMap()
-        if(old.rows.isEmpty())return copied.copy(shopping=ShoppingCodec.encode(ShoppingState(edits,emptyMap(),old.extras)))
+        if(old.rows.isEmpty()&&old.extras.isEmpty())return copied.copy(shopping=ShoppingCodec.encode(ShoppingState(edits,emptyMap(),old.extras)))
         val oldSource=source(p);val newSource=source(copied)
+        // Current confirmed extras follow the copied room. Stale/manual extras stay intact;
+        // never turn a stale purchase into a newly verified one on restore.
+        val extras=old.extras.map{extra->
+            val previous=oldSource.accessories.orEmpty().singleOrNull{it.key==extra.id}
+            val next=previous?.let{v->newSource.accessories.orEmpty().singleOrNull{it.roomId==mapping[v.roomId]&&it.suggestion==v.suggestion}}
+            if(next==null)extra else extra.copy(id=next.key)
+        }
+        if(old.rows.isEmpty())return copied.copy(shopping=ShoppingCodec.encode(ShoppingState(edits,emptyMap(),extras)))
         val oldRows=ShoppingEngine.calculate(oldSource,old).rows
-        val newState=ShoppingState(edits,emptyMap(),old.extras)
+        val newState=ShoppingState(edits,emptyMap(),extras)
         val newRows=ShoppingEngine.calculate(newSource,newState).rows
         val newByMembers=newRows.filter{it.sourceIds.isNotEmpty()}.associateBy{it.sourceIds.sorted()}
         val mapped=mutableMapOf<String,RowEdit>()

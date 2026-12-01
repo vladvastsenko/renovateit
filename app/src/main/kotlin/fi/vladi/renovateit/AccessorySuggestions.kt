@@ -15,9 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import java.math.BigDecimal
 import java.util.UUID
 
-internal data class RoomAccessory(val roomId:String,val room:String,val suggestion:AccessorySuggestion,val key:String){
-    fun matches(id:String)=AccessoryIdentity.sameItem(id,roomId,suggestion)
-}
+private typealias RoomAccessory=RoomAccessoryRef
 private fun accessoryLabel(kind:AccessoryKind)=when(kind){
     AccessoryKind.TILE_ADHESIVE->R.string.helper_tile_adhesive;AccessoryKind.GROUT->R.string.grout_title;AccessoryKind.SILICONE->R.string.helper_silicone
     AccessoryKind.UNDERLAY->R.string.floor_underlay;AccessoryKind.SKIRTING->R.string.floor_skirting;AccessoryKind.THRESHOLD->R.string.helper_threshold

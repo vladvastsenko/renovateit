@@ -25,7 +25,10 @@ data class Demand(val id:String,val revision:String,val room:String,val material
     val need:BigDecimal,val packs:List<Pack>,val compatibility:String,val goal:Goal=Goal.COST,val surface:Int?=null,val sku:String=""){
     init { require(need.signum()>=0 && packs.isNotEmpty()) }
 }
-data class SourceResult(val demands:List<Demand>,val warnings:List<Warning>)
+data class RoomAccessoryRef(val roomId:String,val room:String,val suggestion:AccessorySuggestion,val key:String){
+    fun matches(id:String)=AccessoryIdentity.sameItem(id,roomId,suggestion)
+}
+data class SourceResult(val demands:List<Demand>,val warnings:List<Warning>,val accessories:List<RoomAccessoryRef>?=null)
 data class ItemEdit(val name:String="",val sku:String="") { init { require(name.length<=120 && sku.length<=120) } }
 data class RowEdit(val inventory:BigDecimal=BigDecimal.ZERO,val acquired:Boolean=false){
     init { require(inventory.signum()>=0 && inventory<=BigDecimal("1000000000")) }
@@ -51,7 +54,7 @@ private fun reserved(v:BigDecimal,r:BigDecimal)=v.multiply(BigDecimal.ONE+r.move
 private fun bd(n:Number)=BigDecimal(n.toString())
 object DemandEngine {
     fun collect(rooms:List<SourceRoom>):SourceResult {
-        val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>()
+        val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>();val accessories=mutableListOf<RoomAccessoryRef>()
         for(room in rooms){
             if(room.calculations.none{it.kind !in setOf("room_type","waterproofing")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
@@ -123,8 +126,12 @@ object DemandEngine {
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
             if(overlap)warnings.add(Warning(room.id,Issue.OVERLAP))
+            // Use one accessory snapshot for shopping UI, exports and backup remapping.
+            try{room.plan?.let(PlanCodec::decode)?.let{plan->
+                accessories.addAll(AccessoryEngine.suggest(plan,room.calculations).map{v->RoomAccessoryRef(room.id,room.name,v,AccessoryIdentity.key(room.id,v,plan,room.calculations))})
+            }}catch(e:InterruptedException){throw e}catch(_:Exception){}
         }
-        return SourceResult(demands,warnings)
+        return SourceResult(demands,warnings,accessories)
     }
 }
 object ShoppingEngine {
@@ -163,7 +170,9 @@ object ShoppingEngine {
                     group.map{it.room}.distinct(),need,edit.inventory,orders,cost,edit.acquired))
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(key,Issue.PURCHASE_LIMIT))}
         }
+        val accessoryKeys=source.accessories?.map{it.key}?.toSet()
         for(e in state.extras){
+            if(accessoryKeys!=null&&(AccessoryIdentity.outdated(e.id,accessoryKeys)||source.accessories.any{it.matches(e.id)&&it.key!=e.id}))warnings.add(Warning(e.name,Issue.STALE))
             val p=Pack(BigDecimal.ONE,e.price)
             rows.add(ShoppingRow("extra:"+e.id,Material.EXTRA,Measure.PIECE,e.name,"",emptyList(),emptyList(),bd(e.count),BigDecimal.ZERO,listOf(Order(p,e.count)),p.price*bd(e.count),e.acquired))
         }

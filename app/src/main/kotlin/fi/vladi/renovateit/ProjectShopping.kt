@@ -100,7 +100,7 @@ private fun issue(i:Issue)=when(i){
     var extraDialog by remember{mutableStateOf(false)}
     var editExtra by remember{mutableStateOf<Extra?>(null)}
     var showSources by remember{mutableStateOf(false)}
-    var accessories by remember(projectId){mutableStateOf<List<RoomAccessory>>(emptyList())}
+    val accessories=source?.accessories.orEmpty()
     fun refresh(){
         if(busy)return
         busy=true;error=false
@@ -111,15 +111,10 @@ private fun issue(i:Issue)=when(i){
                 SourceRoom(r.room.id,r.room.name,r.plan,r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+
                     r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})
             })}
-            val suggested=runInterruptible(Dispatchers.Default){p.rooms.flatMap{r->
-                val plan=r.plan?.let{raw->runCatching{fi.vladi.renovateit.geometry.PlanCodec.decode(raw)}.getOrNull()}?:return@flatMap emptyList()
-                val records=r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)}
-                AccessoryEngine.suggest(plan,records).map{RoomAccessory(r.room.id,r.room.name,it,AccessoryIdentity.key(r.room.id,it,plan,records))}
-            }}
             val next=runInterruptible(Dispatchers.Default){ShoppingEngine.calculate(collected,s)}
             val clean=ShoppingEngine.prune(collected,next,s)
             if(clean!=s)repo.saveShopping(projectId,ShoppingCodec.encode(clean))
-            snapshot=p;source=collected;state=clean;result=next;accessories=suggested
+            snapshot=p;source=collected;state=clean;result=next
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true;result=null}finally{busy=false}}
     }
     fun update(next:ShoppingState){
@@ -147,9 +142,8 @@ private fun issue(i:Issue)=when(i){
     val r=result
     val p=snapshot
     val names=r?.rows?.associate{it.id to (it.name.ifBlank{stringResource(mat(it.material))})}?:emptyMap()
-    val activeAccessoryKeys=accessories.map{it.key}.toSet()
-    val staleAccessories=state.extras.filter{e->AccessoryIdentity.outdated(e.id,activeAccessoryKeys)||accessories.any{it.matches(e.id)&&it.key!=e.id}}
-    val warnings=(r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList())+staleAccessories.map{stringResource(R.string.tile_stale)+" · "+it.name}
+    val warnings=(r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList())+
+        (r?.rows?.filter{row->row.orders.any{it.pack.price.signum()==0}}?.map{row->stringResource(R.string.helper_price_unknown)+" · "+names.getValue(row.id)}?:emptyList())
     val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price),totalLabel,acquiredLabel,stringResource(R.string.rooms))
     val lines=r?.rows?.flatMap{row->listOf(names.getValue(row.id)+"  "+row.sku+" · "+row.rooms.joinToString(", "),
         needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),

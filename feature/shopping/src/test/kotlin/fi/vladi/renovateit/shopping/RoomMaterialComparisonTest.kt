@@ -77,6 +77,20 @@ class RoomMaterialComparisonTest{
         val e=Extra(key,"Glue",2,BigDecimal.TEN)
         assertEquals(e,ShoppingCodec.decode(ShoppingCodec.encode(ShoppingState(extras=listOf(e)))).extras.single())
     }
+    @Test fun staleAccessoryIsFlaggedInSharedShoppingEngineNotDeleted(){
+        val card=CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4")
+        val c=RoomMaterialComparison.calculate(plan,listOf(-1),card,CompareSettings()).assignments.single()
+        val record=SavedCalculation("r","Room",c.kind,c.surface,c.payload!!)
+        val source=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan),listOf(record))))
+        val ref=source.accessories!!.single{it.suggestion.kind==AccessoryKind.TILE_ADHESIVE}
+        val extra=Extra(ref.key,"Glue",2,BigDecimal.TEN,true)
+        val state=ShoppingState(extras=listOf(extra))
+        assertTrue(ShoppingEngine.calculate(source,state).warnings.none{it.source=="Glue"})
+        val changed=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan.copy(wallHeight=2_600_000)),listOf(record))))
+        val result=ShoppingEngine.calculate(changed,state)
+        assertTrue(result.warnings.any{it.source=="Glue"&&it.issue==Issue.STALE})
+        assertTrue(result.rows.single{it.material==Material.EXTRA}.acquired)
+    }
     @Test fun accessoriesExcludeConfiguredUnderlayAndDeductDoor(){
         val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,BigDecimal.ZERO,BigDecimal.ZERO,underlayPackM2=BigDecimal("6"))
         val record=SavedCalculation("r","Room","flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,FloorSavedCodec.fingerprint(plan))))
