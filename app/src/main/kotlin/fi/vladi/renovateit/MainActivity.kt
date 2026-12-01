@@ -282,10 +282,6 @@ private enum class Screen(val title: Int) {
                         if(monetization.privacyRequired)OutlinedButton(onClick={monetization.privacyOptions()},modifier=Modifier.fillMaxWidth()){
                             Text(stringResource(R.string.ad_privacy))
                         }
-                        val uri=androidx.compose.ui.platform.LocalUriHandler.current
-                        OutlinedButton(onClick={uri.openUri("https://vladi.fi/renovateit/privacy/")},modifier=Modifier.fillMaxWidth()){
-                            Text(stringResource(R.string.privacy_policy_link))
-                        }
                         OutlinedButton(onClick={guideReturn=Screen.SETTINGS.name;open(Screen.MANUAL)},modifier=Modifier.fillMaxWidth()){
                             Text(stringResource(R.string.guide_read))
                         }
