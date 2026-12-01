@@ -1,10 +1,11 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
 val developerTest = providers.gradleProperty("developerTest").orNull == "true"
-val adsEnabled = providers.gradleProperty("renovateAds").orNull == "true"
-val adAppId = providers.gradleProperty("renovateAdAppId").orNull.orEmpty()
-val bannerId = providers.gradleProperty("renovateBannerId").orNull.orEmpty()
-val interstitialId = providers.gradleProperty("renovateInterstitialId").orNull.orEmpty()
-require(!adsEnabled || (!developerTest && adAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && listOf(bannerId,interstitialId).all{it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))} && bannerId!=interstitialId)) {"Configure all three RenovateIt ad IDs before enabling production ads"}
+// Public AdMob identifiers for RenovateIt only. Never reuse another app's ad units.
+val adsEnabled = !developerTest && providers.gradleProperty("renovateAds").orNull != "false"
+val adAppId = providers.gradleProperty("renovateAdAppId").orElse("ca-app-pub-5274592019802045~4784373952").get()
+val bannerId = providers.gradleProperty("renovateBannerId").orElse("ca-app-pub-5274592019802045/6825368883").get()
+val interstitialId = providers.gradleProperty("renovateInterstitialId").orElse("ca-app-pub-5274592019802045/3267278159").get()
+require(!adsEnabled || (!developerTest && adAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && listOf(bannerId,interstitialId).all{it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))} && bannerId!=interstitialId && listOf(bannerId,interstitialId).all{it.substringBefore("/") == adAppId.substringBefore("~")})) {"Configure all three RenovateIt ad IDs before enabling production ads"}
 // Firebase parameters are public client configuration, never server credentials.
 val checkout = providers.gradleProperty("premiumCheckout").orNull == "true"
 val firebaseAppId = providers.gradleProperty("renovateFirebaseAppId").orNull.orEmpty()
@@ -35,7 +36,19 @@ android {
         buildConfigField("String","GOOGLE_WEB_CLIENT_ID",quoted(googleWebClientId))
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    buildTypes { getByName("debug"){ buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString());if(developerTest)applicationIdSuffix=".dev" } }
+    buildTypes {
+        getByName("debug"){
+            buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString())
+            // Debug uses test ad units even with the real app ID for UMP configuration.
+            // Production ad units are reserved for release builds.
+            buildConfigField("String","BANNER_ID",quoted("ca-app-pub-3940256099942544/6300978111"))
+            buildConfigField("String","INTERSTITIAL_ID",quoted("ca-app-pub-3940256099942544/1033173712"))
+            if(developerTest)applicationIdSuffix=".dev"
+        }
+        getByName("release"){
+            buildConfigField("boolean","DEVELOPER_TEST","false")
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     bundle { language { enableSplit = false } }
 }
