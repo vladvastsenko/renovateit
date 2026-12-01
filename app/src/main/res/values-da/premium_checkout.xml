@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · alle funktioner tilgængelige</string>
+    <string name="premium_pending">Betaling afventer</string>
+    <string name="premium_register">Betaling bekræftet. Fuldfør registrering eller bekræft e-mail.</string>
+    <string name="premium_checking">Kontrollerer køb…</string>
+    <string name="premium_error">Købet eller login kunne ikke bekræftes. Gendan købet eller prøv igen.</string>
+    <string name="premium_verify_email">Send bekræftelsesmail igen</string>
+    <string name="premium_signout">Log ud</string>
+    <string name="premium_buy">Bliv Premium</string>
+    <string name="premium_month">måned</string>
+    <string name="premium_restore">Gendan køb</string>
+    <string name="premium_register_google">Registrer med Google</string>
+    <string name="premium_signin_google">Log ind med Google</string>
+    <string name="premium_register_email">Registrer med e-mail</string>
+    <string name="premium_signin_email">Log ind med e-mail</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Adgangskode</string>
+    <string name="premium_reset_password">Nulstil adgangskode</string>
+</resources>

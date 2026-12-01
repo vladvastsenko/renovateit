@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · toutes les fonctions disponibles</string>
+    <string name="premium_pending">Paiement en attente</string>
+    <string name="premium_register">Paiement vérifié. Terminez votre inscription ou confirmez votre e-mail.</string>
+    <string name="premium_checking">Vérification de l’achat…</string>
+    <string name="premium_error">Impossible de vérifier l’achat ou la connexion. Restaurez l’achat ou réessayez.</string>
+    <string name="premium_verify_email">Renvoyer le message de confirmation</string>
+    <string name="premium_signout">Se déconnecter</string>
+    <string name="premium_buy">Passer à Premium</string>
+    <string name="premium_month">mois</string>
+    <string name="premium_restore">Restaurer l’achat</string>
+    <string name="premium_register_google">Inscription avec Google</string>
+    <string name="premium_signin_google">Connexion avec Google</string>
+    <string name="premium_register_email">Inscription par e-mail</string>
+    <string name="premium_signin_email">Connexion par e-mail</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Mot de passe</string>
+    <string name="premium_reset_password">Réinitialiser le mot de passe</string>
+</resources>

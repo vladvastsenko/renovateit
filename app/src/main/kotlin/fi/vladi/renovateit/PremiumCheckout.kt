@@ -87,7 +87,7 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
     }
     fun buy(){
         val client=billing?:return;val d=product?:return;val o=offer?:return
-        if(closed||busy||stage!=PurchaseStage.FREE||auth?.currentUser!=null)return
+        if(closed||busy||stage!=PurchaseStage.FREE)return
         val param=BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).setOfferToken(o.offerToken).build()
         if(client.launchBillingFlow(activity,BillingFlowParams.newBuilder().setObfuscatedAccountId(sha(session)).setProductDetailsParamsList(listOf(param)).build()).responseCode!=BillingClient.BillingResponseCode.OK)error()
     }
@@ -118,7 +118,13 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
                             val remaining=(data?.get("expiresAt") as? Number)?.toLong()?.minus(System.currentTimeMillis())?:0
                             val active=data?.get("eligible")==true&&data["uid"]==user.uid&&auth?.currentUser?.uid==user.uid&&remaining>0
                             if(active){deadline=SystemClock.elapsedRealtime()+remaining.coerceAtMost(300_000);setActive(true);stage=PurchaseStage.ACTIVE;busy=false}
-                            else{setActive(false);error()}
+                            else if(p.accountIdentifiers?.obfuscatedAccountId==sha(session)){
+                                call("attachPremiumPurchase",mapOf("purchaseToken" to p.purchaseToken,"session" to session)){attached->
+                                    if(closed||token!=generation)return@call
+                                    val duration=(attached?.get("expiresAt") as? Number)?.toLong()?.minus(System.currentTimeMillis())?:0
+                                    if(attached?.get("attached")==true&&duration>0&&auth?.currentUser?.uid==user.uid){deadline=SystemClock.elapsedRealtime()+duration.coerceAtMost(300_000);setActive(true);stage=PurchaseStage.ACTIVE;busy=false}else{setActive(false);error()}
+                                }
+                            }else{setActive(false);error()}
                         }
                     }
                 }

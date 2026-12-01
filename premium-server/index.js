@@ -162,3 +162,24 @@ exports.completePremiumGoogleRegistration = onCall({region:"europe-west1",maxIns
     throw new HttpsError("failed-precondition","Google registration could not be completed");
   }
 });
+
+// Renewals/new purchase for an already verified account: no new Firebase user.
+exports.attachPremiumPurchase = onCall({region:"europe-west1",maxInstances:5,enforceAppCheck:true},async request=>{
+  const uid=request.auth?.uid,{purchaseToken,session}=request.data||{};
+  if(!uid||request.auth.token.email_verified!==true)throw new HttpsError("unauthenticated","Verified account required");
+  if(typeof purchaseToken!=="string"||purchaseToken.length<8||purchaseToken.length>4096||typeof session!=="string"||!/^[a-f0-9]{64}$/.test(session))throw new HttpsError("invalid-argument","Invalid purchase");
+  try{
+    const client=await auth.getClient();
+    const {data}=await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken),timeout:15000});
+    const result=assertPurchase(data,session);
+    const db=getFirestore(),ref=db.collection("premiumRegistrationClaims").doc(hash(purchaseToken));
+    await db.runTransaction(async tx=>{
+      const claim=(await tx.get(ref)).data();
+      if(claim){if(claim.uid!==uid||claim.sessionHash!==hash(session))throw new Error("purchase already claimed");}
+      else tx.create(ref,{uid,sessionHash:hash(session),boundAt:Date.now(),createdAt:Date.now()});
+    });
+    if(data.acknowledgementState==="ACKNOWLEDGEMENT_STATE_PENDING")await client.request({method:"POST",url:base+"/subscriptions/"+product+"/tokens/"+encodeURIComponent(purchaseToken)+":acknowledge",data:{},timeout:15000});
+    else if(data.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED")throw new Error("unknown acknowledgement");
+    return {attached:true,expiresAt:Math.min(result.expiresAt,Date.now()+300000)};
+  }catch(_){throw new HttpsError("failed-precondition","Purchase could not be attached");}
+});

@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · kõik funktsioonid saadaval</string>
+    <string name="premium_pending">Makse ootel</string>
+    <string name="premium_register">Makse kinnitatud. Lõpetage registreerimine või kinnitage e-post.</string>
+    <string name="premium_checking">Ostu kontrollimine…</string>
+    <string name="premium_error">Ostu või sisselogimist ei saanud kinnitada. Taastage ost või proovige uuesti.</string>
+    <string name="premium_verify_email">Saada kinnituskiri uuesti</string>
+    <string name="premium_signout">Logi välja</string>
+    <string name="premium_buy">Hakka Premium-kasutajaks</string>
+    <string name="premium_month">kuu</string>
+    <string name="premium_restore">Taasta ost</string>
+    <string name="premium_register_google">Registreeru Google’iga</string>
+    <string name="premium_signin_google">Logi sisse Google’iga</string>
+    <string name="premium_register_email">Registreeru e-postiga</string>
+    <string name="premium_signin_email">Logi sisse e-postiga</string>
+    <string name="premium_email">E-post</string>
+    <string name="premium_password">Parool</string>
+    <string name="premium_reset_password">Lähtesta parool</string>
+</resources>

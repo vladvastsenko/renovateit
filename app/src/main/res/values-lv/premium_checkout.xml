@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · visas funkcijas pieejamas</string>
+    <string name="premium_pending">Maksājums gaida apstiprinājumu</string>
+    <string name="premium_register">Maksājums apstiprināts. Pabeidziet reģistrāciju vai apstipriniet e-pastu.</string>
+    <string name="premium_checking">Pirkuma pārbaude…</string>
+    <string name="premium_error">Neizdevās pārbaudīt pirkumu vai pierakstīšanos. Atjaunojiet pirkumu vai mēģiniet vēlreiz.</string>
+    <string name="premium_verify_email">Nosūtīt apstiprinājuma e-pastu atkārtoti</string>
+    <string name="premium_signout">Izrakstīties</string>
+    <string name="premium_buy">Kļūt par Premium</string>
+    <string name="premium_month">mēnesis</string>
+    <string name="premium_restore">Atjaunot pirkumu</string>
+    <string name="premium_register_google">Reģistrēties ar Google</string>
+    <string name="premium_signin_google">Pierakstīties ar Google</string>
+    <string name="premium_register_email">Reģistrēties ar e-pastu</string>
+    <string name="premium_signin_email">Pierakstīties ar e-pastu</string>
+    <string name="premium_email">E-pasts</string>
+    <string name="premium_password">Parole</string>
+    <string name="premium_reset_password">Atiestatīt paroli</string>
+</resources>

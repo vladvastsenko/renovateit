@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · alla funktioner tillgängliga</string>
+    <string name="premium_pending">Betalning väntar</string>
+    <string name="premium_register">Betalningen är verifierad. Slutför registreringen eller verifiera e-posten.</string>
+    <string name="premium_checking">Kontrollerar köp…</string>
+    <string name="premium_error">Köpet eller inloggningen kunde inte verifieras. Återställ köpet eller försök igen.</string>
+    <string name="premium_verify_email">Skicka verifieringsmejl igen</string>
+    <string name="premium_signout">Logga ut</string>
+    <string name="premium_buy">Bli Premium</string>
+    <string name="premium_month">månad</string>
+    <string name="premium_restore">Återställ köp</string>
+    <string name="premium_register_google">Registrera med Google</string>
+    <string name="premium_signin_google">Logga in med Google</string>
+    <string name="premium_register_email">Registrera med e-post</string>
+    <string name="premium_signin_email">Logga in med e-post</string>
+    <string name="premium_email">E-post</string>
+    <string name="premium_password">Lösenord</string>
+    <string name="premium_reset_password">Återställ lösenord</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · all features available</string>
+    <string name="premium_pending">Payment pending</string>
+    <string name="premium_register">Payment verified. Complete registration or verify your email.</string>
+    <string name="premium_checking">Checking purchase…</string>
+    <string name="premium_error">Purchase or sign-in could not be verified. Restore or try again.</string>
+    <string name="premium_verify_email">Resend verification email</string>
+    <string name="premium_signout">Sign out</string>
+    <string name="premium_buy">Become Premium</string>
+    <string name="premium_month">month</string>
+    <string name="premium_restore">Restore purchase</string>
+    <string name="premium_register_google">Register with Google</string>
+    <string name="premium_signin_google">Sign in with Google</string>
+    <string name="premium_register_email">Register by email</string>
+    <string name="premium_signin_email">Sign in by email</string>
+    <string name="premium_email">Email</string>
+    <string name="premium_password">Password</string>
+    <string name="premium_reset_password">Reset password</string>
+</resources>

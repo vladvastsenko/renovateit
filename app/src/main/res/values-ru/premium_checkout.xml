@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · доступны все функции</string>
+    <string name="premium_pending">Платёж ожидает подтверждения</string>
+    <string name="premium_register">Оплата подтверждена. Завершите регистрацию или подтвердите почту.</string>
+    <string name="premium_checking">Проверяем покупку…</string>
+    <string name="premium_error">Не удалось проверить покупку или вход. Восстановите покупку или повторите попытку.</string>
+    <string name="premium_verify_email">Отправить письмо подтверждения повторно</string>
+    <string name="premium_signout">Выйти</string>
+    <string name="premium_buy">Стать Premium</string>
+    <string name="premium_month">месяц</string>
+    <string name="premium_restore">Восстановить покупку</string>
+    <string name="premium_register_google">Регистрация через Google</string>
+    <string name="premium_signin_google">Войти через Google</string>
+    <string name="premium_register_email">Регистрация по почте</string>
+    <string name="premium_signin_email">Войти по почте</string>
+    <string name="premium_email">Электронная почта</string>
+    <string name="premium_password">Пароль</string>
+    <string name="premium_reset_password">Сбросить пароль</string>
+</resources>

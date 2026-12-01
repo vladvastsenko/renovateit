@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · kaikki ominaisuudet käytettävissä</string>
+    <string name="premium_pending">Maksu odottaa vahvistusta</string>
+    <string name="premium_register">Maksu vahvistettu. Viimeistele rekisteröinti tai vahvista sähköposti.</string>
+    <string name="premium_checking">Tarkistetaan ostosta…</string>
+    <string name="premium_error">Ostosta tai kirjautumista ei voitu vahvistaa. Palauta ostos tai yritä uudelleen.</string>
+    <string name="premium_verify_email">Lähetä vahvistusviesti uudelleen</string>
+    <string name="premium_signout">Kirjaudu ulos</string>
+    <string name="premium_buy">Ryhdy Premium-käyttäjäksi</string>
+    <string name="premium_month">kuukausi</string>
+    <string name="premium_restore">Palauta ostos</string>
+    <string name="premium_register_google">Rekisteröidy Googlella</string>
+    <string name="premium_signin_google">Kirjaudu Googlella</string>
+    <string name="premium_register_email">Rekisteröidy sähköpostilla</string>
+    <string name="premium_signin_email">Kirjaudu sähköpostilla</string>
+    <string name="premium_email">Sähköposti</string>
+    <string name="premium_password">Salasana</string>
+    <string name="premium_reset_password">Palauta salasana</string>
+</resources>

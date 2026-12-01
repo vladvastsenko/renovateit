@@ -1,0 +1,19 @@
+<resources>
+    <string name="premium_free">Free · alle funksjoner tilgjengelige</string>
+    <string name="premium_pending">Betaling venter</string>
+    <string name="premium_register">Betalingen er bekreftet. Fullfør registreringen eller bekreft e-posten.</string>
+    <string name="premium_checking">Kontrollerer kjøp…</string>
+    <string name="premium_error">Kjøpet eller innloggingen kunne ikke bekreftes. Gjenopprett kjøpet eller prøv igjen.</string>
+    <string name="premium_verify_email">Send bekreftelsesmail på nytt</string>
+    <string name="premium_signout">Logg ut</string>
+    <string name="premium_buy">Bli Premium</string>
+    <string name="premium_month">måned</string>
+    <string name="premium_restore">Gjenopprett kjøp</string>
+    <string name="premium_register_google">Registrer med Google</string>
+    <string name="premium_signin_google">Logg inn med Google</string>
+    <string name="premium_register_email">Registrer med e-post</string>
+    <string name="premium_signin_email">Logg inn med e-post</string>
+    <string name="premium_email">E-post</string>
+    <string name="premium_password">Passord</string>
+    <string name="premium_reset_password">Tilbakestill passord</string>
+</resources>
