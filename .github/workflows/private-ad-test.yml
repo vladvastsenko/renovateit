@@ -69,8 +69,8 @@ jobs:
           grep -Fi 'Signer #1 certificate SHA-1 digest: 23d203e56e5061730592805cb19b32b8841b6e5b' <<< "$cert"
           badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
           grep -F "package: name='fi.vladi.renovateit.dev'" <<< "$badging"
-          grep -F "versionCode='21'" <<< "$badging"
-          grep -F "versionName='0.10.2-ad-test'" <<< "$badging"
+          grep -F "versionCode='22'" <<< "$badging"
+          grep -F "versionName='0.10.3-ad-test'" <<< "$badging"
           resources=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump resources "$apk")
           grep -F 'mipmap/renovateiticon' <<< "$resources"
           grep -F 'drawable/renovateitwelcome' <<< "$resources"
