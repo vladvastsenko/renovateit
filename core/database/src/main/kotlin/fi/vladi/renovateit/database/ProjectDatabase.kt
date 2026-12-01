@@ -94,6 +94,15 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
         savePlan(RoomPlanEntity(roomId,newPlan))
         for(v in updates)recordCalculation(roomId,v.kind,v.surface,v.payload,now)
     }
+    @Transaction suspend fun applyFinishAssignments(roomId:String,expectedPlan:String,expected:List<CalculationHistoryEntity>,updates:List<CalculationHistoryEntity>,removals:List<CalculationHistoryEntity>,now:Long){
+        check(plan(roomId)==expectedPlan&&currentCalculations(roomId)==expected){"Room changed during comparison"}
+        require((updates+removals).all{it.roomId==roomId&&it.kind in setOf("tiles","flooring","wallpaper","painting")&&(if(it.kind=="tiles")it.surface in -1..127 else it.surface==-1)})
+        require((updates+removals).map{it.kind to it.surface}.distinct().size==updates.size+removals.size)
+        require(updates.all{it.payload.length in 1..(if(it.kind=="tiles")4096 else 64000)})
+        require(removals.all{it in expected})
+        for(v in removals)archiveCalculation(roomId,v.kind,v.surface,now)
+        for(v in updates)recordCalculation(roomId,v.kind,v.surface,v.payload,now)
+    }
     @Transaction suspend fun restoreHistory(id:String){
         val entry=requireNotNull(historyEntry(id))
         recordCalculation(entry.roomId,entry.kind,entry.surface,entry.payload,System.currentTimeMillis())
@@ -215,6 +224,10 @@ class ProjectRepository(private val dao: ProjectDao) {
         val raw=requireNotNull(dao.plan(roomId))
         val encoded=withContext(Dispatchers.Default){check(PlanCodec.decode(raw)==expectedPlan){"Room changed during recalculation"};PlanCodec.encode(next)}
         dao.replacePlanAndCalculations(roomId,raw,expected,encoded,updates,System.currentTimeMillis())
+    }
+    suspend fun applyFinishAssignments(roomId:String,plan:RoomPlan,expected:List<CalculationHistoryEntity>,updates:List<CalculationHistoryEntity>,removals:List<CalculationHistoryEntity>){
+        val raw=withContext(Dispatchers.Default){PlanCodec.encode(plan)}
+        dao.applyFinishAssignments(roomId,raw,expected,updates,removals,System.currentTimeMillis())
     }
     suspend fun loadTileCalculation(roomId:String,surface:Int):String? {
         require(surface in -1..127)

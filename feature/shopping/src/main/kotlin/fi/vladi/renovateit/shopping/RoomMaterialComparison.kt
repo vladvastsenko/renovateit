@@ -19,7 +19,8 @@ data class CompareSettings(val reserve:BigDecimal=BigDecimal.TEN,val jointMm:Big
 data class PreviewPolygon(val shell:List<Pair<Double,Double>>,val holes:List<List<Pair<Double,Double>>> = emptyList())
 data class LayoutPreview(val surface:Int,val polygons:List<PreviewPolygon>,val rgb:Int?=null)
 data class ComparedMaterial(val card:CatalogMaterial,val area:BigDecimal,val packages:Long,val cost:BigDecimal?,
-    val unused:BigDecimal,val unit:Measure,val layouts:List<LayoutPreview>,val review:Boolean=false)
+    val unused:BigDecimal,val unit:Measure,val layouts:List<LayoutPreview>,val review:Boolean=false,val assignments:List<FinishAssignment> = emptyList())
+data class FinishAssignment(val kind:String,val surface:Int,val payload:String?)
 private fun mm(v:String)=BigDecimal(v).movePointRight(3).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun bd(v:Double)=BigDecimal.valueOf(v)
 private fun tilePreview(surface:Int,r:LayoutResult)=LayoutPreview(surface,r.pieces.take(3000).flatMap{p->p.shapes.map{s->
@@ -49,8 +50,9 @@ object RoomMaterialComparison{
     fun calculate(plan:RoomPlan,surfaces:List<Int>,card:CatalogMaterial,settings:CompareSettings):ComparedMaterial{
         require(card.readyForCalculation&&supports(card,surfaces)&&surfaces.distinct().size==surfaces.size&&surfaces.all{it<0||it in plan.vertices.indices})
         val price=BigDecimal(card.price);val reserve=settings.reserve
-        fun result(area:BigDecimal,count:Long,unused:BigDecimal,unit:Measure,layouts:List<LayoutPreview>,review:Boolean=false)=
-            ComparedMaterial(card,area,count,price.takeIf{it.signum()>0}?.multiply(BigDecimal.valueOf(count)),unused.max(BigDecimal.ZERO),unit,layouts,review)
+        val hash=TileSavedCodec.fingerprint(plan)
+        fun result(area:BigDecimal,count:Long,unused:BigDecimal,unit:Measure,layouts:List<LayoutPreview>,review:Boolean=false,assignments:List<FinishAssignment> = emptyList())=
+            ComparedMaterial(card,area,count,price.takeIf{it.signum()>0}?.multiply(BigDecimal.valueOf(count)),unused.max(BigDecimal.ZERO),unit,layouts,review,assignments)
         return when(card.kind){
             CatalogKind.TILE->{
                 val w=mm(card.width);val h=mm(card.length);val joint=settings.jointMm.movePointRight(3).longValueExact()
@@ -59,21 +61,22 @@ object RoomMaterialComparison{
                 val packs=rs.sumOf{it.second.packs}
                 val area=bd(rs.sumOf{it.second.installedM2})
                 result(area,packs,bd(rs.sumOf{it.second.purchasedTiles*it.second.tileAreaM2-it.second.installedM2}),Measure.M2,
-                    rs.map{tilePreview(it.first,it.second)},rs.any{it.second.narrow>0||it.second.reviewPieces>0})
+                    rs.map{tilePreview(it.first,it.second)},rs.any{it.second.narrow>0||it.second.reviewPieces>0},
+                    rs.map{(id,r)->FinishAssignment("tiles",id,TileSavedCodec.encode(SavedTile(r.spec,r.placement,hash,product=CatalogIdentity.from(card))))})
             }
             CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->{
                 val l=mm(card.length);val w=mm(card.width)
                 val spec=FloorSpec(l,w,10000,minOf(l,3000),minOf(l,300000),minOf(w,50000),minOf(l,300000),l/3,
                     card.pack.toInt(),reserve,price,FloorMaterial.valueOf(card.kind.name),if(settings.glueFloor)Connection.GLUE else Connection.CLICK,settings.floorPattern,settings.angle)
                 val r=FloorEngine.layout(plan,spec)
-                result(bd(r.netM2),r.packs,bd(r.purchasedBoards*l.toDouble()*w/1e12-r.netM2),Measure.M2,listOf(floorPreview(r)),!r.valid||r.review>0)
+                result(bd(r.netM2),r.packs,bd(r.purchasedBoards*l.toDouble()*w/1e12-r.netM2),Measure.M2,listOf(floorPreview(r)),!r.valid||r.review>0,listOf(FinishAssignment("flooring",-1,FloorSavedCodec.encode(SavedFloor(spec,hash,CatalogIdentity.from(card))))))
             }
             CatalogKind.WALLPAPER->{
                 val repeat=mm(card.repeat);val offset=mm(card.offset)
                 val spec=PaperSpec(mm(card.width),mm(card.length),repeat,offset,if(repeat==0L)Match.FREE else if(offset==0L)Match.STRAIGHT else Match.OFFSET,
                     false,50000,50000,0,0,0,reserve,price,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO)
                 val r=WallpaperEngine.calculate(plan,spec,surfaces)
-                result(bd(r.netM2),r.purchasedRolls,bd((r.remaining+(r.purchasedRolls-r.newRolls)*spec.rollLength)/1e6),Measure.M,paperPreview(r))
+                result(bd(r.netM2),r.purchasedRolls,bd((r.remaining+(r.purchasedRolls-r.newRolls)*spec.rollLength)/1e6),Measure.M,paperPreview(r),assignments=listOf(FinishAssignment("wallpaper",-1,PaperSavedCodec.encode(SavedPaper(spec,surfaces,hash,CatalogIdentity.from(card))))))
             }
             CatalogKind.PAINT,CatalogKind.PRIMER->{
                 val rgb=card.color.removePrefix("#").toIntOrNull(16)?:0xffffff
@@ -82,10 +85,48 @@ object RoomMaterialComparison{
                     if(card.kind==CatalogKind.PRIMER)1 else settings.coats,BigDecimal(card.rate),RateUnit.M2_PER_L,reserve,
                     listOf(Can(BigDecimal(card.volume).movePointRight(3).setScale(0,RoundingMode.HALF_UP).longValueExact(),price)),Goal.REMAINDER,product=CatalogIdentity.from(card))
                 val r=PaintEngine.calculate(plan,listOf(c));val m=r.materials.single()
-                result(m.areaM2,m.purchase.counts.sumOf{it.count},m.purchase.leftoverL,Measure.L,paintPreview(r,ids,rgb))
+                result(m.areaM2,m.purchase.counts.sumOf{it.count},m.purchase.leftoverL,Measure.L,paintPreview(r,ids,rgb),assignments=listOf(FinishAssignment("painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(c),false,hash)))))
             }
             else->error("Unsupported comparison")
         }
+    }
+    /** Replace the selected finish only. Preserve unselected surfaces and primer layers.
+     * Explicit confirmation is required by the UI before these edits are persisted. */
+    fun assignmentChanges(plan:RoomPlan,records:List<SavedCalculation>,candidate:ComparedMaterial):List<FinishAssignment>{
+        val targets=candidate.layouts.map{it.surface}.distinct();require(targets.isNotEmpty())
+        val hash=TileSavedCodec.fingerprint(plan)
+        val chosen=candidate.assignments;require(chosen.isNotEmpty())
+        val kind=chosen.first().kind
+        val primerOnly=candidate.card.kind==CatalogKind.PRIMER
+        val out=mutableListOf<FinishAssignment>()
+        for(old in records){
+            when(old.kind){
+                "tiles"->if(!primerOnly&&old.surface in targets&&kind!="tiles")out.add(FinishAssignment(old.kind,old.surface,null))
+                "flooring"->if(-1 in targets&&kind!="flooring")out.add(FinishAssignment(old.kind,-1,null))
+                "wallpaper"->if(!primerOnly&&targets.any{it>=0}){
+                    val original=PaperSavedCodec.decodeAll(old.payload)
+                    val remaining=original.mapNotNull{g->val walls=g.walls.filterNot{it in targets};if(walls.isEmpty())null else g.copy(walls=walls)}
+                    if(kind=="wallpaper"){
+                        val next=PaperSavedCodec.decode(chosen.single().payload!!);require(next.hash==hash)
+                        out.add(FinishAssignment("wallpaper",-1,PaperSavedCodec.encodeAll(PaperSavedCodec.assign(remaining,next))))
+                    }else if(remaining!=original)out.add(FinishAssignment("wallpaper",-1,remaining.takeIf{it.isNotEmpty()}?.let(PaperSavedCodec::encodeAll)))
+                }
+                "painting"->if(targets.any{it!=-1}){
+                    val oldPaint=PaintSavedCodec.decode(old.payload)
+                    val ids=targets.filter{it!=-1}.map{if(it==-2)-1 else it}
+                    if(kind=="painting"){
+                        val next=PaintSavedCodec.decode(chosen.single().payload!!);require(next.hash==hash&&oldPaint.hash==hash)
+                        val c=next.coatings.single()
+                        out.add(FinishAssignment("painting",-1,PaintSavedCodec.encode(oldPaint.copy(coatings=PaintAssignments.assign(oldPaint.coatings,c)))))
+                    }else if(!primerOnly){
+                        val remaining=oldPaint.coatings.mapNotNull{c->if(c.kind!=ProductKind.PAINT)c else c.surfaces.filterNot{it in ids}.takeIf{it.isNotEmpty()}?.let{c.copy(surfaces=it)}}
+                        if(remaining!=oldPaint.coatings)out.add(FinishAssignment("painting",-1,remaining.takeIf{it.isNotEmpty()}?.let{PaintSavedCodec.encode(oldPaint.copy(coatings=it))}))
+                    }
+                }
+            }
+        }
+        for(v in chosen)if(out.none{it.kind==v.kind&&it.surface==v.surface})out.add(v)
+        return out
     }
     /** Saved calculations drive display, never guessed textures. Stale records
      * remain excluded, just as in the shopping list and PDF. */
