@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">¡Sé el rey de tu reforma!</string>
+    <string name="premium_features">Todas las funciones son gratuitas. Premium elimina los anuncios.</string>
+    <string name="premium_active">Premium está activo</string>
+    <string name="premium_unavailable">Las compras no están disponibles en esta versión.</string>
+    <string name="premium_developer">Modo de prueba del desarrollador</string>
+    <string name="ad_privacy">Opciones de privacidad</string>
+    <string name="premium_terms">Condiciones de uso</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Будь королём своего ремонта!</string>
+    <string name="premium_features">Все функции бесплатны. Premium отключает рекламу.</string>
+    <string name="premium_active">Premium активен</string>
+    <string name="premium_unavailable">Покупки недоступны в этой сборке.</string>
+    <string name="premium_developer">Тестовый режим разработчика</string>
+    <string name="ad_privacy">Настройки конфиденциальности</string>
+    <string name="premium_terms">Условия использования</string>
+</resources>

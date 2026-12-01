@@ -1,4 +1,10 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
+val developerTest = providers.gradleProperty("developerTest").orNull == "true"
+val adsEnabled = providers.gradleProperty("renovateAds").orNull == "true"
+val adAppId = providers.gradleProperty("renovateAdAppId").orNull.orEmpty()
+val bannerId = providers.gradleProperty("renovateBannerId").orNull.orEmpty()
+val interstitialId = providers.gradleProperty("renovateInterstitialId").orNull.orEmpty()
+require(!adsEnabled || (!developerTest && adAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && listOf(bannerId,interstitialId).all{it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))} && bannerId!=interstitialId)) {"Configure all three RenovateIt ad IDs before enabling production ads"}
 android {
     namespace = "fi.vladi.renovateit"
     compileSdk = 36
@@ -8,9 +14,16 @@ android {
         targetSdk = 36
         versionCode = 18
         versionName = "0.9.9"
+        manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField("boolean","PRODUCTION_ADS",adsEnabled.toString())
+        buildConfigField("String","AD_APP_ID","\""+(if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713")+"\"")
+        buildConfigField("String","BANNER_ID","\""+(if(adsEnabled)bannerId else "ca-app-pub-3940256099942544/6300978111")+"\"")
+        buildConfigField("String","INTERSTITIAL_ID","\""+(if(adsEnabled)interstitialId else "ca-app-pub-3940256099942544/1033173712")+"\"")
+        buildConfigField("boolean","DEVELOPER_TEST","false")
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    buildFeatures { compose = true }
+    buildTypes { getByName("debug"){ buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString()) } }
+    buildFeatures { compose = true; buildConfig = true }
     bundle { language { enableSplit = false } }
 }
 dependencies {
@@ -23,6 +36,8 @@ dependencies {
     implementation(project(":feature:shopping"))
     implementation(project(":core:backup"))
     implementation(project(":core:ads"))
+    implementation("com.google.android.gms:play-services-ads:24.7.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("org.locationtech.jts:jts-core:1.20.0")
     implementation(project(":core:geometry"))
     implementation(project(":core:database"))

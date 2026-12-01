@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Būk savo remonto karalius!</string>
+    <string name="premium_features">Visos funkcijos nemokamos. Premium pašalina reklamas.</string>
+    <string name="premium_active">Premium aktyvus</string>
+    <string name="premium_unavailable">Šioje versijoje pirkimai negalimi.</string>
+    <string name="premium_developer">Kūrėjo testavimo režimas</string>
+    <string name="ad_privacy">Privatumo parinktys</string>
+    <string name="premium_terms">Naudojimo sąlygos</string>
+</resources>

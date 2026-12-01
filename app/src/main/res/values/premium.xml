@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Be the king of your renovation!</string>
+    <string name="premium_features">All features are free. Premium removes advertising.</string>
+    <string name="premium_active">Premium is active</string>
+    <string name="premium_unavailable">Purchases are not available in this build.</string>
+    <string name="premium_developer">Developer test mode</string>
+    <string name="ad_privacy">Privacy options</string>
+    <string name="premium_terms">Terms of use</string>
+</resources>

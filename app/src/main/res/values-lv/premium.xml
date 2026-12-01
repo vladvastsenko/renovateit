@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Esi sava remonta karalis!</string>
+    <string name="premium_features">Visas funkcijas ir bez maksas. Premium noņem reklāmas.</string>
+    <string name="premium_active">Premium ir aktīvs</string>
+    <string name="premium_unavailable">Šajā versijā pirkumi nav pieejami.</string>
+    <string name="premium_developer">Izstrādātāja testa režīms</string>
+    <string name="ad_privacy">Privātuma opcijas</string>
+    <string name="premium_terms">Lietošanas noteikumi</string>
+</resources>

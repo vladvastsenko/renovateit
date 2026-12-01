@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Bli kung över din renovering!</string>
+    <string name="premium_features">Alla funktioner är gratis. Premium tar bort reklam.</string>
+    <string name="premium_active">Premium är aktivt</string>
+    <string name="premium_unavailable">Köp är inte tillgängliga i denna version.</string>
+    <string name="premium_developer">Utvecklarens testläge</string>
+    <string name="ad_privacy">Sekretessalternativ</string>
+    <string name="premium_terms">Användarvillkor</string>
+</resources>

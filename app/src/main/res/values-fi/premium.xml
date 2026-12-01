@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Ole remonttisi kuningas!</string>
+    <string name="premium_features">Kaikki ominaisuudet ovat ilmaisia. Premium poistaa mainokset.</string>
+    <string name="premium_active">Premium on aktiivinen</string>
+    <string name="premium_unavailable">Ostot eivät ole käytettävissä tässä versiossa.</string>
+    <string name="premium_developer">Kehittäjän testitila</string>
+    <string name="ad_privacy">Tietosuoja-asetukset</string>
+    <string name="premium_terms">Käyttöehdot</string>
+</resources>

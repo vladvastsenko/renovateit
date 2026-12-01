@@ -117,6 +117,8 @@ private enum class Screen(val title: Int) {
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
     var shoppingOrigin by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     val page = Screen.valueOf(screen)
+    val monetization=rememberMonetization()
+    var premiumOpen by rememberSaveable{mutableStateOf(false)}
     val catalogBack=remember{arrayOfNulls<()->Boolean>(1)}
     var guideSkipped by rememberSaveable{mutableStateOf(false)}
     var guideReturn by rememberSaveable{mutableStateOf(Screen.ADVANCED.name)}
@@ -163,6 +165,9 @@ private enum class Screen(val title: Int) {
             else -> open(Screen.HOME)
         }
     }
+    val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
+    MonetizationLifecycle(monetization,adPlacement,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy&&(page!=Screen.HOME||settings.guideDismissed||guideSkipped))
+    if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
     val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
@@ -182,10 +187,11 @@ private enum class Screen(val title: Int) {
         containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if(showBack) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
+            if(showBack||monetization.bannerAllowed) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp)){
                     if(pdfBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
+                    if(monetization.bannerAllowed)AdBanner(monetization)
+                    if(showBack)Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
                         RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
                         if(showProjectPdf)Button(enabled=!pdfBusy&&!editorBusy&&exportProject==null,onClick={
                             exportProject=selectedProject
@@ -198,6 +204,7 @@ private enum class Screen(val title: Int) {
         topBar = {
             TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
                 colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
+                actions={if(settings.chosen){if(monetization.privacyRequired)TextButton(onClick={monetization.privacyOptions()},enabled=!backBlocked){Text(stringResource(R.string.ad_privacy))};CrownButton(monetization.premium,!backBlocked){premiumOpen=true}}},
                 navigationIcon = {
                     if (showBack) RenovateBackButton(enabled=!backBlocked,onClick=::back)
                 })

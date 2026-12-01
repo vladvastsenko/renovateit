@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Sii il re della tua ristrutturazione!</string>
+    <string name="premium_features">Tutte le funzioni sono gratuite. Premium elimina la pubblicità.</string>
+    <string name="premium_active">Premium è attivo</string>
+    <string name="premium_unavailable">Gli acquisti non sono disponibili in questa versione.</string>
+    <string name="premium_developer">Modalità di test sviluppatore</string>
+    <string name="ad_privacy">Opzioni di privacy</string>
+    <string name="premium_terms">Condizioni di utilizzo</string>
+</resources>

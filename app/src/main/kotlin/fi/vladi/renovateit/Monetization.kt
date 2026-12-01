@@ -1,0 +1,173 @@
+package fi.vladi.renovateit
+
+import android.app.Activity
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.gms.ads.*
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.ump.*
+import fi.vladi.renovateit.ads.*
+import kotlinx.coroutines.delay
+
+internal class AdProgressStore(context:Context){
+    private val prefs=context.applicationContext.getSharedPreferences("ad_progress",Context.MODE_PRIVATE)
+    @Synchronized fun read()=InterstitialProgress(prefs.getInt("count",0).coerceIn(0,4),prefs.getBoolean("owed",false),prefs.getLong("shown",0).coerceAtLeast(0))
+    @Synchronized private fun write(p:InterstitialProgress){prefs.edit().putInt("count",p.completed).putBoolean("owed",p.owed).putLong("shown",p.lastShownMillis).commit()}
+    @Synchronized fun complete(premium:Boolean){write(read().complete(premium))}
+    @Synchronized fun clear(){write(read().withoutDebt())}
+    @Synchronized fun shown(){write(read().shown(System.currentTimeMillis()))}
+}
+internal class Monetization(private val activity:Activity){
+    val developer=PremiumPolicy.developerAllowed(BuildConfig.DEBUG,BuildConfig.DEVELOPER_TEST,false)
+    private val configured=BuildConfig.PRODUCTION_ADS||developer
+    private val progress=(activity.application as RenovateApplication).adProgress
+    private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
+    var premium by mutableStateOf(false);private set
+    var privacyRequired by mutableStateOf(false);private set
+    var bannerAllowed by mutableStateOf(false);private set
+    private var requested=false
+    private var consentReady=false
+    private var sdkReady=false
+    private var initializing=false
+    private var privacyOpen=false
+    private var loading=false
+    private var showing=false
+    private var disposed=false
+    private var interstitial:InterstitialAd?=null
+    private var epoch=0
+    private var placement=Placement.EDITOR
+    private var safe=false
+    private var foreground=false
+    fun selectDeveloper(value:Boolean){
+        if(!developer)return
+        premium=value
+        (activity.application as RenovateApplication).adFree=value
+        if(value){progress.clear();invalidateAds()}
+    }
+    private fun online():Boolean=runCatching{
+        val cm=activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
+    }.getOrDefault(false)
+    private fun state()=AdState(AdConfiguration(BuildConfig.AD_APP_ID,BuildConfig.BANNER_ID),
+        if(consentReady)Consent.ALLOWED else Consent.DENIED_OR_UNAVAILABLE,
+        foreground,online(),sdkReady,!safe||showing,privacyOpen,consentReady,premium)
+    private fun invalidateAds(){epoch++;interstitial=null;loading=false;bannerAllowed=false}
+    fun privacyOptions(){
+        if(!configured||!privacyRequired||privacyOpen||disposed)return
+        privacyOpen=true;consentReady=false;invalidateAds()
+        UserMessagingPlatform.showPrivacyOptionsForm(activity){error->
+            if(disposed)return@showPrivacyOptionsForm
+            privacyOpen=false;consentReady=error==null&&consent.canRequestAds()
+            privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        }
+    }
+    private fun updateConsent(){
+        requested=true;privacyOpen=true
+        consent.requestConsentInfoUpdate(activity,ConsentRequestParameters.Builder().build(),{
+            if(!disposed)UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity){error->
+                if(!disposed){privacyOpen=false;consentReady=error==null&&consent.canRequestAds()
+                    privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED}
+            }
+        },{if(!disposed){privacyOpen=false;consentReady=false;requested=false}})
+    }
+    fun tick(p:Placement,allowed:Boolean,resumed:Boolean){
+        placement=p;safe=allowed;foreground=resumed
+        if(!configured||disposed||premium){bannerAllowed=false;return}
+        if(!safe||!foreground||!online()){bannerAllowed=false;return}
+        if(!requested&&!privacyOpen){updateConsent();return}
+        val s=state()
+        if(AdPolicy.mayInitialize(s)&&!sdkReady&&!initializing){
+            initializing=true;MobileAds.initialize(activity){activity.runOnUiThread{if(!disposed){sdkReady=true;initializing=false}}}
+        }
+        bannerAllowed=AdPolicy.mayRequest(state(),placement)
+        if(!bannerAllowed)return
+        if(!progress.read().mayShow(state(),placement,System.currentTimeMillis()))return
+        if(interstitial==null&&!loading){
+            loading=true;val token=epoch
+            InterstitialAd.load(activity,BuildConfig.INTERSTITIAL_ID,AdRequest.Builder().build(),object:InterstitialAdLoadCallback(){
+                override fun onAdLoaded(ad:InterstitialAd){if(token==epoch&&!disposed){loading=false;interstitial=ad}}
+                override fun onAdFailedToLoad(error:LoadAdError){if(token==epoch){loading=false}}
+            })
+            return
+        }
+        val ad=interstitial?:return
+        interstitial=null;showing=true;bannerAllowed=false
+        ad.fullScreenContentCallback=object:FullScreenContentCallback(){
+            override fun onAdShowedFullScreenContent(){progress.shown()}
+            override fun onAdDismissedFullScreenContent(){showing=false}
+            override fun onAdFailedToShowFullScreenContent(error:AdError){showing=false}
+        }
+        ad.show(activity)
+    }
+    fun close(){disposed=true;invalidateAds();(activity.application as RenovateApplication).adFree=false}
+}
+@Composable internal fun rememberMonetization():Monetization{
+    val host=requireNotNull(LocalActivity.current)
+    val value=remember(host){Monetization(host)}
+    DisposableEffect(value){onDispose{value.close()}}
+    return value
+}
+@Composable internal fun MonetizationLifecycle(controller:Monetization,placement:Placement,safe:Boolean){
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    var resumed by remember(lifecycle){mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
+    DisposableEffect(lifecycle){val observer=LifecycleEventObserver{_,_->resumed=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
+    LaunchedEffect(controller,placement,safe,resumed,controller.premium){
+        while(true){controller.tick(placement,safe,resumed);delay(1500)}
+    }
+}
+@Composable internal fun AdBanner(controller:Monetization){
+    if(!controller.bannerAllowed)return
+    val host=requireNotNull(LocalActivity.current)
+    val view=remember(host){AdView(host).apply{setAdSize(AdSize.BANNER);adUnitId=BuildConfig.BANNER_ID;loadAd(AdRequest.Builder().build())}}
+    DisposableEffect(view){onDispose{view.destroy()}}
+    Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.Center){AndroidView(factory={view},modifier=Modifier.width(320.dp).height(50.dp))}
+}
+@Composable internal fun CrownButton(premium:Boolean,enabled:Boolean,onClick:()->Unit){
+    IconButton(onClick=onClick,enabled=enabled){
+        val color=if(premium)Color(0xFFD4A72C)else MaterialTheme.colorScheme.onSurfaceVariant
+        Canvas(Modifier.size(28.dp)){
+            val w=size.width;val h=size.height
+            val p=Path().apply{moveTo(w*.08f,h*.23f);lineTo(w*.30f,h*.43f);lineTo(w*.50f,h*.09f);lineTo(w*.70f,h*.43f);lineTo(w*.92f,h*.23f);lineTo(w*.80f,h*.80f);lineTo(w*.20f,h*.80f);close()}
+            if(premium)drawPath(p,color)else drawPath(p,color,style=Stroke(w*.065f))
+            drawLine(color,androidx.compose.ui.geometry.Offset(w*.22f,h*.94f),androidx.compose.ui.geometry.Offset(w*.78f,h*.94f),strokeWidth=w*.07f)
+        }
+    }
+}
+@Composable internal fun PremiumDialog(controller:Monetization,close:()->Unit){
+    val uri=androidx.compose.ui.platform.LocalUriHandler.current
+    AlertDialog(onDismissRequest=close,title={Text("RenovateIt Premium")},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            CrownButton(controller.premium,true){}
+            Text(stringResource(R.string.premium_slogan),style=MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.premium_features))
+            Text(stringResource(if(controller.premium)R.string.premium_active else R.string.premium_unavailable))
+            if(controller.developer){
+                Text(stringResource(R.string.premium_developer))
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    FilterChip(selected=!controller.premium,onClick={controller.selectDeveloper(false)},label={Text("Free")})
+                    FilterChip(selected=controller.premium,onClick={controller.selectDeveloper(true)},label={Text("Premium")})
+                }
+            }
+            TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/privacy/")}){Text(stringResource(R.string.ad_privacy))}
+            TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/terms/")}){Text(stringResource(R.string.premium_terms))}
+        }
+    },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
+}

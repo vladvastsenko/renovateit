@@ -9,4 +9,7 @@ class RenovateApplication : Application() {
     private val db by lazy { ProjectDatabase.open(this) }
     val projects by lazy { ProjectRepository(db.projects()) }
     val settings by lazy { SettingsRepository(this) }
+    internal val adProgress by lazy{AdProgressStore(this)}
+    @Volatile internal var adFree=false
+    internal fun completedAdEvent(){adProgress.complete(adFree)}
 }

@@ -1,0 +1,9 @@
+<resources>
+    <string name="premium_slogan">Bli kongen av oppussingen!</string>
+    <string name="premium_features">Alle funksjoner er gratis. Premium fjerner reklame.</string>
+    <string name="premium_active">Premium er aktivt</string>
+    <string name="premium_unavailable">Kjøp er ikke tilgjengelig i denne versjonen.</string>
+    <string name="premium_developer">Utviklerens testmodus</string>
+    <string name="ad_privacy">Personvernvalg</string>
+    <string name="premium_terms">Bruksvilkår</string>
+</resources>
