@@ -35,19 +35,18 @@ import kotlin.math.roundToLong
 private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-@Composable internal fun RepairHome(start:(Boolean)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,manual:()->Unit){
+@Composable internal fun RepairHome(start:()->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,manual:()->Unit){
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
         Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
-        Button(onClick={start(true)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
-        OutlinedButton(onClick={start(false)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
+        Button(onClick=start,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
         OutlinedButton(onClick=materials,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_title))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
         OutlinedButton(onClick=manual,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.guide_read))}
     }
 }
-@Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,photoStart:Boolean,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
+@Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
     val scope=rememberCoroutineScope()
     val defaultProject=stringResource(R.string.repair_title)
     val defaultRoom=stringResource(R.string.room_other)
@@ -55,8 +54,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var projectName by rememberSaveable{mutableStateOf(defaultProject)}
     var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
     var raw by rememberSaveable{mutableStateOf("")}
-    var photoOpen by rememberSaveable{mutableStateOf(photoStart)}
-    var autoCamera by rememberSaveable{mutableStateOf(photoStart)}
     var w by rememberSaveable{mutableStateOf(writeDim(4_000_000,units))}
     var d by rememberSaveable{mutableStateOf(writeDim(3_000_000,units))}
     var h by rememberSaveable{mutableStateOf(writeDim(2_500_000,units))}
@@ -73,18 +70,11 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         require(oldW>0&&oldD>0)
         return RoomPlan(old.vertices.map{Point(((it.x-minX)*width.toDouble()/oldW).roundToLong(),((it.y-minY)*depth.toDouble()/oldD).roundToLong())},height)
     }
-    fun applyPhoto(next:RoomPlan){
-        raw=PlanCodec.encode(next)
-        w=writeDim(next.vertices.maxOf{it.x}-next.vertices.minOf{it.x},units)
-        d=writeDim(next.vertices.maxOf{it.y}-next.vertices.minOf{it.y},units)
-        h=writeDim(next.wallHeight,units);photoOpen=false;autoCamera=false;failed=false
-    }
     DisposableEffect(Unit){onDispose{onBusy(false)}}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         RoomKindDropdown(RoomKind.valueOf(roomKind),!busy){kind,label->roomKind=kind.name;roomName=if(kind==RoomKind.OTHER)"" else label}
         Text(stringResource(R.string.repair_dimensions),style=MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.repair_verify))
-        OutlinedButton(enabled=!busy,onClick={photoOpen=true}){Text(stringResource(R.string.photo_plan))}
         if(p!=null){
             PlanPick(p,-3,p.vertices.indices.toSet(),Modifier.fillMaxWidth().height(170.dp)){}
             TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
@@ -97,7 +87,8 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             val metrics=remember(preview){RoomGeometry.metrics(preview)}
             val area=if(units==UnitSystem.METRIC)metrics.netFloorM2 else metrics.netFloorM2*10.7639104167
             Text(stringResource(R.string.floor_area)+": "+java.text.DecimalFormat("0.##").format(area)+if(units==UnitSystem.METRIC)" m²" else " ft²")
-            if(p!=null)for(i in preview.vertices.indices)Text(stringResource(R.string.tile_wall,i+1)+": "+writeDim(RoomGeometry.edgeLength(preview,i).roundToLong(),units)+" "+suffix,style=MaterialTheme.typography.bodySmall)
+            PlanPick(preview,-3,emptySet(),Modifier.fillMaxWidth().height(170.dp)){}
+            for(i in preview.vertices.indices)Text(stringResource(R.string.tile_wall,i+1)+": "+writeDim(RoomGeometry.edgeLength(preview,i).roundToLong(),units)+" "+suffix,style=MaterialTheme.typography.bodySmall)
         }
         OutlinedTextField(projectName,{projectName=it},label={Text(stringResource(R.string.projects))},singleLine=true,enabled=!busy)
         OutlinedTextField(roomName,{roomName=it},label={Text(stringResource(R.string.rooms))},singleLine=true,enabled=!busy)
@@ -110,7 +101,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false;onBusy(false)}}
         },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_finishes))}
     }
-    if(photoOpen)PhotoPlanDialog(units,p!=null,{photoOpen=false;autoCamera=false},autoCapture=autoCamera,onAutoCapture={autoCamera=false},accept=::applyPhoto)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

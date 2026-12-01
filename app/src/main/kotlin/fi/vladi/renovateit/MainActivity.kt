@@ -150,7 +150,6 @@ private enum class Screen(val title: Int) {
     var selectedRoomName by rememberSaveable { mutableStateOf("") }
     var tileRoom by rememberSaveable { mutableStateOf<String?>(null) }
     var editorBusy by remember { mutableStateOf(false) }
-    var photoStart by rememberSaveable { mutableStateOf(false) }
     var editorReturn by rememberSaveable { mutableStateOf(Screen.ROOM_EDITOR.name) }
     var roomEditReturn by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     var guidedSurface by rememberSaveable { mutableIntStateOf(-1) }
@@ -244,10 +243,10 @@ private enum class Screen(val title: Int) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(),contentAlignment=Alignment.TopCenter) {
             when (page) {
-                Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
+                Screen.HOME -> RepairHome({open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { if(it==Screen.MANUAL)guideReturn=Screen.ADVANCED.name;open(it) }
-                Screen.NEW_REPAIR -> NewRepair(repository,settings.units,photoStart,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
+                Screen.NEW_REPAIR -> NewRepair(repository,settings.units,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName
                     open(Screen.FINISH_ROOM)
                 }

@@ -173,7 +173,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-                if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
+                if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
@@ -211,6 +211,19 @@ private fun thumbnail(bitmap:Bitmap):String{
     var error by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     fun accepts(v:CatalogMaterial)=v.kind in allowed&&(v.kind!=CatalogKind.TILE||tileFloor==null||v.tileUse.allows(tileFloor))
+    fun useCard(card:CatalogMaterial){
+        val use=if(card.kind==CatalogKind.TILE&&tileFloor!=null){if(tileFloor)TileUse.FLOOR else TileUse.WALL}else card.tileUse
+        val candidate=card.copy(tileUse=use)
+        val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&accepts(it)}
+        val v=existing?:candidate
+        open=false;error=false
+        if(!v.readyForCalculation){editExisting=v;code="";suggestedBrand="";suggestedKind=v.kind.name;return}
+        busy=true
+        scope.launch{try{
+            if(existing==null)repo.saveMaterial(v)
+            apply(v);chosen=v.displayName
+        }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+    }
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
             error=false
@@ -231,11 +244,13 @@ private fun thumbnail(bitmap:Bitmap):String{
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
             OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-            // All saved materials are accessible without network or manufacturer selection.
-            ManufacturerPicker(allowed){brand->
-                editExisting=null;suggestedBrand=brand
-                suggestedKind=allowed.singleOrNull()?.name ?: allowed.first().name
-                code="";open=false
+            // Product selection goes directly to real cards, not an empty brand form.
+            for(k in allowed){
+                ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
+                OfficialImportButton(k,!busy){v->useCard(v.card())}
+            }
+            if(allowed.any{it==CatalogKind.PAINT||it==CatalogKind.PRIMER}){
+                BuiltinPaintPicker(allowed,!busy,::useCard)
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -282,13 +297,6 @@ private fun thumbnail(bitmap:Bitmap):String{
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
-    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->
-        bitmap?.let{try{photo=thumbnail(it)}catch(_:Exception){invalid=true}}
-    }
-    val context=LocalContext.current
-    val cameraPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
-        if(granted)try{camera.launch(null)}catch(_:Exception){invalid=true}else invalid=true
-    }
     val k=CatalogKind.valueOf(kind)
     fun decimal(v:String)=if(v.isBlank())""else DecimalInput.parse(v).stripTrailingZeros().toPlainString()
     val defaultName=stringResource(kindLabel(k))
@@ -305,6 +313,9 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
                 name=v.name;brand=v.brand;pack=v.pack;rate=v.rate;wetUnit=v.wetUnit;color=v.color;code="";price="0";photo="";sourceUrl=v.sourceUrl
+            }
+            if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->
+                name=v.name;brand=v.brand;volume=v.volume;rate=v.rate;color=v.color;code="";price="0";sourceUrl=v.sourceUrl
             }
             ManufacturerPicker(setOf(k),!busy){brand=it}
             ManufacturerProductPicker(k,brand,!busy){v->
@@ -327,10 +338,6 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)
-            OutlinedButton(enabled=!busy,onClick={try{
-                if(ContextCompat.checkSelfPermission(context,android.Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)camera.launch(null)
-                else cameraPermission.launch(android.Manifest.permission.CAMERA)
-            }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.catalog_photo))}
             if(photo.isNotEmpty())TextButton(enabled=!busy,onClick={photo=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_photo))}
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
             OutlinedTextField(color,{color=it},label={Text(stringResource(if(k==CatalogKind.WATERPROOFING)R.string.wet_variant else if(liquid)R.string.paint_color else R.string.catalog_color))},enabled=!busy,singleLine=true)

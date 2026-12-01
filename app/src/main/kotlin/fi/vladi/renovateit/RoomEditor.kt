@@ -54,7 +54,6 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     val scope = rememberCoroutineScope()
     var addKind by rememberSaveable(roomId) { mutableIntStateOf(0) }
     var edit by rememberSaveable(roomId) { mutableStateOf(false) }
-    var photoOpen by rememberSaveable(roomId) { mutableStateOf(false) }
     var vertices by rememberSaveable(roomId) { mutableStateOf("") }
     var height by rememberSaveable(roomId) { mutableStateOf("") }
     var obstacles by rememberSaveable(roomId) { mutableStateOf("") }
@@ -142,14 +141,12 @@ private fun writeLength(value: Long, units: UnitSystem): String =
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.rectangle)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.lShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.l_shape)) }
             OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.uShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.u_shape)) }
-            OutlinedButton(enabled=!busy,onClick={photoOpen=true}) { Text(stringResource(R.string.photo_plan)) }
             Button(enabled=!busy,onClick={editPlan(current ?: RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.edit_plan)) }
             TextButton(enabled=!busy && history.isNotEmpty(),onClick={persist(history.last(),-1)}) { Text(stringResource(R.string.undo)) }
             TextButton(enabled=!busy && future.isNotEmpty(),onClick={persist(future.last(),1)}) { Text(stringResource(R.string.redo)) }
         }
         }
     }
-    if(photoOpen) PhotoPlanDialog(units,plan!=null,{photoOpen=false}) { next -> photoOpen=false; editPlan(next) }
     val currentPlan=plan
     if(addKind!=0 && currentPlan!=null) {
         AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
