@@ -104,6 +104,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     val values by repo.materials.collectAsState(initial=emptyList())
     val scope=rememberCoroutineScope()
     var category by rememberSaveable{mutableStateOf<String?>(null)}
+    var storeMode by rememberSaveable{mutableStateOf(false)}
     var tileFilter by rememberSaveable{mutableStateOf("ALL")}
     var query by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf<String?>(null)}
@@ -116,8 +117,8 @@ private fun thumbnail(bitmap:Bitmap):String{
     var savedName by rememberSaveable{mutableStateOf("")}
     val k=category?.let(CatalogKind::valueOf)?.takeUnless{it==CatalogKind.WATERPROOFING}
     fun saveSelected(v:CatalogMaterial){
-        if(v.kind==CatalogKind.TILE){
-            val use=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)
+        if(storeMode||v.kind==CatalogKind.TILE){
+            val use=if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse
             importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=use)));newCode="";failure=false;editId="";return
         }
         busy=true;failure=false;savedName=""
@@ -133,6 +134,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         if(removeId!=null){removeId=null;return true}
         if(editId!=null){editId=null;importedDraft="";failure=false;return true}
         if(category!=null){category=null;query="";savedName="";failure=false;return true}
+        if(storeMode){storeMode=false;query="";savedName="";failure=false;return true}
         return false
     }
     SideEffect{onBackHandler(::back)}
@@ -158,6 +160,13 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     }else if(k==null){
         LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            item{
+                if(storeMode){
+                    Text(stringResource(R.string.helper_store),style=MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.catalog_store_note),style=MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(onClick={storeMode=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.back))}
+                }else Button(onClick={storeMode=true;query="";tileFilter="ALL";savedName="";failure=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
+            }
             items(CatalogKind.entries.filter{it!=CatalogKind.WATERPROOFING}){kind->
                 OutlinedCard(onClick={category=kind.name;query="";tileFilter="ALL";failure=false},modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
@@ -171,14 +180,19 @@ private fun thumbnail(bitmap:Bitmap):String{
     }else{
         LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             item{
+                if(storeMode)Text(stringResource(R.string.helper_store),style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
+                if(storeMode){
+                    Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                    InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                }
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
-                InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
-                OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                if(!storeMode)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
