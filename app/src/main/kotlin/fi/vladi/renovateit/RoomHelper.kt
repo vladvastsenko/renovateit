@@ -66,7 +66,7 @@ private fun compareKind(k:CatalogKind)=when(k){
     else->R.string.catalog_title
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun CompareRoomMaterials(plan:RoomPlan,targets:List<Int>,storeMode:Boolean,busySaving:Boolean,close:()->Unit,accept:(ComparedMaterial)->Unit){
+@Composable internal fun CompareRoomMaterials(plan:RoomPlan,targets:List<Int>,storeMode:Boolean,busySaving:Boolean,excludeCeilingObstacles:Boolean=false,close:()->Unit,accept:(ComparedMaterial)->Unit){
     val allowed=when{
         targets==listOf(-1)->listOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
         targets==listOf(-2)->listOf(CatalogKind.PAINT,CatalogKind.PRIMER)
@@ -83,8 +83,8 @@ private fun compareKind(k:CatalogKind)=when(k){
     var glue by rememberSaveable{mutableStateOf(false)}
     var angle by rememberSaveable{mutableStateOf("0")}
     var advanced by rememberSaveable{mutableStateOf(false)}
-    val settings=remember(reserve,joint,coats,tilePattern,floorPattern,glue,angle){runCatching{
-        CompareSettings(DecimalInput.parse(reserve),DecimalInput.parse(joint),coats.toInt(),TilePattern.valueOf(tilePattern),angle.toDouble(),glue,FloorPattern.valueOf(floorPattern))
+    val settings=remember(reserve,joint,coats,tilePattern,floorPattern,glue,angle,excludeCeilingObstacles){runCatching{
+        CompareSettings(DecimalInput.parse(reserve),DecimalInput.parse(joint),coats.toInt(),TilePattern.valueOf(tilePattern),angle.toDouble(),glue,FloorPattern.valueOf(floorPattern),excludeCeilingObstacles)
     }.getOrNull()}
     var result by remember(raw,settings,plan,targets){mutableStateOf<List<Pair<CatalogMaterial,ComparedMaterial?>>>(emptyList())}
     var calculating by remember(raw,settings,plan,targets){mutableStateOf(false)}
@@ -105,12 +105,13 @@ private fun compareKind(k:CatalogKind)=when(k){
             Text(targetLabels.joinToString(", "))
             Text(stringResource(if(storeMode)R.string.helper_store_note else R.string.helper_compare_note),style=MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in allowed)FilterChip(selected=category==k.name,onClick={category=k.name},label={Text(stringResource(compareKind(k)))},enabled=!busySaving)}
-            if(cards.size<limit)key(category){CatalogPicker(setOf(CatalogKind.valueOf(category)),!busySaving,false,tileFloor=targets==listOf(-1)){v->
+            if(cards.size<limit)key(category){CatalogPicker(setOf(CatalogKind.valueOf(category)),!busySaving,false,tileFloor=targets==listOf(-1),scanShortcut=storeMode){v->
                 if(RoomMaterialComparison.supports(v,targets)&&v.readyForCalculation)raw=CatalogCodec.encode((cards.filterNot{it.id==v.id}+v).takeLast(limit))
             }}
             for(v in cards)Row(verticalAlignment=Alignment.CenterVertically){Text(v.displayName,Modifier.weight(1f));TextButton(enabled=!busySaving,onClick={raw=CatalogCodec.encode(cards.filterNot{it.id==v.id})}){Text(stringResource(R.string.delete))}}
             Text(stringResource(R.string.tile_reserve)+": "+reserve+"% · "+stringResource(R.string.tile_joint)+": "+joint+" mm · "+stringResource(R.string.paint_coats)+": "+coats)
             Text(stringResource(R.string.helper_defaults),style=MaterialTheme.typography.bodySmall)
+            if(excludeCeilingObstacles&&-2 in targets)Text(stringResource(R.string.paint_ceiling_exclude),style=MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick={advanced=!advanced},enabled=!busySaving,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced)+(if(advanced)" −" else " +"))}
             if(advanced){
                 OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve)+" %")},singleLine=true,enabled=!busySaving)

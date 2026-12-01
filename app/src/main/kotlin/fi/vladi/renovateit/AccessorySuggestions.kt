@@ -10,6 +10,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.shopping.*
 import fi.vladi.renovateit.math.DecimalInput
+import fi.vladi.renovateit.math.CatalogKind
+import androidx.compose.ui.platform.LocalUriHandler
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -64,9 +66,13 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
     var pack by remember{mutableStateOf("")}
     var reserve by remember{mutableStateOf(if(s.kind==AccessoryKind.THRESHOLD)"0" else "10")}
     var price by remember{mutableStateOf("")}
+    var coverage by remember{mutableStateOf(s.kind==AccessoryKind.PRIMER)}
+    var preset by remember{mutableStateOf<AccessoryPreset?>(null)}
+    val presets=remember(s){AccessoryEngine.presets(s)}
+    val uriHandler=LocalUriHandler.current
     val parsed=runCatching{
         val b=DecimalInput.parse(basis);val r=DecimalInput.parse(rate);val p=DecimalInput.parse(pack)
-        val count=AccessoryEngine.packages(b,r,p,DecimalInput.parse(reserve))
+        val count=AccessoryEngine.packages(b,r,p,DecimalInput.parse(reserve),coverage)
         require(count in 1..1000000)
         val unitPrice=if(price.isBlank())BigDecimal.ZERO else DecimalInput.parse(price)
         require(unitPrice.signum()>=0&&unitPrice<=BigDecimal("1000000")&&name.isNotBlank())
@@ -76,10 +82,25 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
     AlertDialog(onDismissRequest=close,title={Text(fallback)},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 490.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(stringResource(R.string.helper_accessories_note),style=MaterialTheme.typography.bodySmall)
+            if(s.kind==AccessoryKind.PRIMER)CatalogPicker(setOf(CatalogKind.PRIMER),showChosen=false){v->
+                name=v.displayName.take(100);purchaseUnit=Measure.L;coverage=true;rate=v.rate;pack=v.volume;price=v.price;preset=null
+            }
+            if(presets.isNotEmpty()){
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in presets)FilterChip(selected=preset==v,onClick={preset=v;name=v.name.take(100);purchaseUnit=v.unit;coverage=false;rate=v.rate?.stripTrailingZeros()?.toPlainString().orEmpty();pack=v.sizes.singleOrNull()?.stripTrailingZeros()?.toPlainString().orEmpty();price=""},label={Text(v.name)})}
+                preset?.let{v->
+                    v.context?.let{Text(stringResource(R.string.helper_rate)+" · "+it,style=MaterialTheme.typography.bodySmall)}
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(size in v.sizes){val n=size.stripTrailingZeros().toPlainString();FilterChip(selected=pack==n,onClick={pack=n},label={Text(n+" "+helperUnit(v.unit))})}}
+                    TextButton(onClick={runCatching{uriHandler.openUri(v.source)}}){Text(stringResource(R.string.catalog_official))}
+                }
+            }
             OutlinedTextField(name,{name=it.take(100)},label={Text(stringResource(R.string.name))},singleLine=true)
             OutlinedTextField(basis,{basis=it},label={Text(stringResource(R.string.helper_basis)+" ("+helperUnit(s.unit)+")")},singleLine=true,readOnly=s.basis!=null)
             if(!direct)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in listOf(Measure.KG,Measure.L,Measure.M,Measure.PIECE))FilterChip(selected=purchaseUnit==u,onClick={purchaseUnit=u},label={Text(helperUnit(u))})}
-            OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.helper_rate)+" ("+helperUnit(purchaseUnit)+"/"+helperUnit(s.unit)+")")},singleLine=true)
+            if(!direct)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                FilterChip(selected=!coverage,onClick={coverage=false;rate=""},label={Text(helperUnit(purchaseUnit)+"/"+helperUnit(s.unit))})
+                FilterChip(selected=coverage,onClick={coverage=true;rate=""},label={Text(helperUnit(s.unit)+"/"+helperUnit(purchaseUnit))})
+            }
+            OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.helper_rate)+" ("+(if(coverage)helperUnit(s.unit)+"/"+helperUnit(purchaseUnit)else helperUnit(purchaseUnit)+"/"+helperUnit(s.unit))+")")},singleLine=true)
             OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.shop_package_size)+" ("+helperUnit(purchaseUnit)+")")},singleLine=true)
             OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve)+" %")},singleLine=true)
             OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))},singleLine=true)

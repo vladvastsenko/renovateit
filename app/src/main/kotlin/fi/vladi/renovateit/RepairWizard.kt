@@ -165,7 +165,8 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
     fun chooseSpecial(i:Int){selected=i;walls=arrayListOf()}
     var compareMode by rememberSaveable(roomId){mutableIntStateOf(0)}
     val sourceRecords=remember(recorded){recorded.map{SavedCalculation(roomId,name,it.kind,it.surface,it.payload)}}
-    val previews by produceState<List<LayoutPreview>>(emptyList(),p,sourceRecords){value=if(p==null)emptyList()else runInterruptible(Dispatchers.Default){RoomMaterialComparison.savedPreviews(p,sourceRecords)}}
+    var previews by remember(p,sourceRecords){mutableStateOf<List<LayoutPreview>>(emptyList())}
+    LaunchedEffect(p,sourceRecords){if(p!=null)previews=runInterruptible(Dispatchers.Default){RoomMaterialComparison.savedPreviews(p,sourceRecords)}}
     val targetSurfaces=if(selected==-3)chosenWalls else listOf(selected).filter{it>=-2}
     val finishes=remember(p,recorded){if(p==null)emptyList()else surfaceFinishes(p,recorded)}
     val stale=remember(p,recorded){
@@ -263,7 +264,8 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
         OutlinedButton(onClick=editPlan,enabled=loaded&&!removing,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
     }
     if(compareMode!=0&&p!=null&&targetSurfaces.isNotEmpty())key(compareMode,targetSurfaces){
-        CompareRoomMaterials(p,targetSurfaces,compareMode==1,removing,{compareMode=0}){candidate->
+        val exclude=remember(recorded){recorded.firstOrNull{it.kind=="painting"}?.let{runCatching{PaintSavedCodec.decode(it.payload).excludeCeilingObstacles}.getOrDefault(false)}?:false}
+        CompareRoomMaterials(p,targetSurfaces,compareMode==1,removing,exclude,{compareMode=0}){candidate->
             removing=true;failed=false;onBusy(true)
             scope.launch{try{
                 val changes=runInterruptible(Dispatchers.Default){RoomMaterialComparison.assignmentChanges(p,sourceRecords,candidate)}

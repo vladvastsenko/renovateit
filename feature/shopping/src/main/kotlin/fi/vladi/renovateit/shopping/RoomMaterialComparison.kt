@@ -13,7 +13,7 @@ import java.math.RoundingMode
  * supplies explicit planning settings; product data is never inferred from names. */
 data class CompareSettings(val reserve:BigDecimal=BigDecimal.TEN,val jointMm:BigDecimal=BigDecimal("3"),
     val coats:Int=2,val tilePattern:TilePattern=TilePattern.STRAIGHT,val angle:Double=0.0,
-    val glueFloor:Boolean=false,val floorPattern:FloorPattern=FloorPattern.ROWS){
+    val glueFloor:Boolean=false,val floorPattern:FloorPattern=FloorPattern.ROWS,val excludeCeilingObstacles:Boolean=false){
     init { require(reserve in BigDecimal.ZERO..BigDecimal("100")&&jointMm in BigDecimal.ZERO..BigDecimal("20")&&coats in 1..10&&angle.isFinite()) }
 }
 data class PreviewPolygon(val shell:List<Pair<Double,Double>>,val holes:List<List<Pair<Double,Double>>> = emptyList())
@@ -84,8 +84,8 @@ object RoomMaterialComparison{
                 val c=Coating(card.name.take(80),rgb,if(card.kind==CatalogKind.PRIMER)ProductKind.PRIMER else ProductKind.PAINT,ids,
                     if(card.kind==CatalogKind.PRIMER)1 else settings.coats,BigDecimal(card.rate),RateUnit.M2_PER_L,reserve,
                     listOf(Can(BigDecimal(card.volume).movePointRight(3).setScale(0,RoundingMode.HALF_UP).longValueExact(),price)),Goal.REMAINDER,product=CatalogIdentity.from(card))
-                val r=PaintEngine.calculate(plan,listOf(c));val m=r.materials.single()
-                result(m.areaM2,m.purchase.counts.sumOf{it.count},m.purchase.leftoverL,Measure.L,paintPreview(r,ids,rgb),assignments=listOf(FinishAssignment("painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(c),false,hash)))))
+                val r=PaintEngine.calculate(plan,listOf(c),settings.excludeCeilingObstacles);val m=r.materials.single()
+                result(m.areaM2,m.purchase.counts.sumOf{it.count},m.purchase.leftoverL,Measure.L,paintPreview(r,ids,rgb),assignments=listOf(FinishAssignment("painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(c),settings.excludeCeilingObstacles,hash)))))
             }
             else->error("Unsupported comparison")
         }
@@ -115,7 +115,7 @@ object RoomMaterialComparison{
                     val oldPaint=PaintSavedCodec.decode(old.payload)
                     val ids=targets.filter{it!=-1}.map{if(it==-2)-1 else it}
                     if(kind=="painting"){
-                        val next=PaintSavedCodec.decode(chosen.single().payload!!);require(next.hash==hash&&oldPaint.hash==hash)
+                        val next=PaintSavedCodec.decode(chosen.single().payload!!);require(next.hash==hash&&oldPaint.hash==hash&&next.excludeCeilingObstacles==oldPaint.excludeCeilingObstacles)
                         val c=next.coatings.single()
                         out.add(FinishAssignment("painting",-1,PaintSavedCodec.encode(oldPaint.copy(coatings=PaintAssignments.assign(oldPaint.coatings,c)))))
                     }else if(!primerOnly){
@@ -149,7 +149,22 @@ object RoomMaterialComparison{
 }
 enum class AccessoryKind { TILE_ADHESIVE, GROUT, SILICONE, UNDERLAY, SKIRTING, THRESHOLD, PAPER_GLUE, PRIMER, MASKING_TAPE, PROTECTIVE_FILM }
 data class AccessorySuggestion(val kind:AccessoryKind,val basis:BigDecimal?,val unit:Measure,val product:String="")
+data class AccessoryPreset(val name:String,val unit:Measure,val rate:BigDecimal?,val sizes:List<BigDecimal>,val context:String?,val source:String)
 object AccessoryEngine{
+    /** Reuse stored supplier data for adhesive/grout/silicone only.
+     * The user explicitly chooses the product and confirms its context.
+     * No waterproofing products or quantities are exposed. */
+    fun presets(s:AccessorySuggestion):List<AccessoryPreset>{
+        fun preset(p:WetProduct,source:String)=AccessoryPreset(p.name,when(p.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE},p.suggestedRate,p.sizes.ifEmpty{listOfNotNull(p.packageHint)},p.rateContext,source)
+        if(s.kind==AccessoryKind.TILE_ADHESIVE)return WetCatalogue.families.flatMap{f->f.products.filter{it.role==WetRole.ADHESIVE}.map{preset(it,f.source)}}
+        if(s.kind !in setOf(AccessoryKind.GROUT,AccessoryKind.SILICONE)||s.product.isBlank())return emptyList()
+        return GroutCatalogue.families.flatMap{f->f.colours.map{GroutChoice(f.key,it)}}.filter{c->
+            GroutCatalogue.labels(c)[if(s.kind==AccessoryKind.GROUT)0 else 1]==s.product
+        }.flatMap{c->
+            val f=GroutCatalogue.family(c)
+            WetCatalogue.products(f.brand,c).filter{it.role==if(s.kind==AccessoryKind.GROUT)WetRole.GROUT else WetRole.SILICONE}.map{preset(it,if(s.kind==AccessoryKind.GROUT)f.groutSource else f.siliconeSource)}
+        }.distinct()
+    }
     /** Suggestions only. Rates are intentionally not invented; exact quantities
      * need user-confirmed product coverage. Existing calculated ancillary items
      * are excluded to avoid suggesting the same purchase twice. */
@@ -202,8 +217,8 @@ object AccessoryEngine{
             items.first().copy(basis=if(items.any{it.basis==null})null else items.fold(BigDecimal.ZERO){a,b->a+requireNotNull(b.basis)})
         }
     }
-    fun packages(basis:BigDecimal,rate:BigDecimal,pack:BigDecimal,reserve:BigDecimal):Long{
+    fun packages(basis:BigDecimal,rate:BigDecimal,pack:BigDecimal,reserve:BigDecimal,coverage:Boolean=false):Long{
         require(basis.signum()>0&&rate.signum()>0&&pack.signum()>0&&reserve in BigDecimal.ZERO..BigDecimal("100"))
-        return Procurement.packs(basis*rate,pack,reserve)
+        return if(coverage)Procurement.packs(basis,rate*pack,reserve)else Procurement.packs(basis*rate,pack,reserve)
     }
 }

@@ -22,6 +22,39 @@ class RoomMaterialComparisonTest{
         assertEquals(BigDecimal("20")*BigDecimal.valueOf(r.packages),r.cost)
         assertFalse(RoomMaterialComparison.supports(card,listOf(-1)))
     }
+    @Test fun replacingOneWallKeepsOtherWallpaperAndPrimer(){
+        val hash=TileSavedCodec.fingerprint(plan)
+        val wallpaper=CatalogMaterial("paper",CatalogKind.WALLPAPER,"Paper",width="500",length="10000")
+        val paint=CatalogMaterial("paint",CatalogKind.PAINT,"Paint",volume="3",rate="10")
+        val primer=CatalogMaterial("primer",CatalogKind.PRIMER,"Primer",volume="3",rate="10")
+        fun saved(v:ComparedMaterial)=v.assignments.single().let{SavedCalculation("r","Room",it.kind,it.surface,it.payload!!)}
+        val records=listOf(saved(RoomMaterialComparison.calculate(plan,listOf(0,1),wallpaper,CompareSettings())),saved(RoomMaterialComparison.calculate(plan,listOf(0,1),primer,CompareSettings())))
+        val candidate=RoomMaterialComparison.calculate(plan,listOf(0),paint,CompareSettings())
+        val changes=RoomMaterialComparison.assignmentChanges(plan,records,candidate)
+        val remaining=fi.vladi.renovateit.wallpaper.PaperSavedCodec.decodeAll(changes.single{it.kind=="wallpaper"}.payload!!)
+        assertEquals(listOf(1),remaining.single().walls)
+        val coatings=fi.vladi.renovateit.painting.PaintSavedCodec.decode(changes.single{it.kind=="painting"}.payload!!).coatings
+        assertEquals(listOf(0,1),coatings.single{it.kind==fi.vladi.renovateit.painting.ProductKind.PRIMER}.surfaces)
+        assertEquals(listOf(0),coatings.single{it.kind==fi.vladi.renovateit.painting.ProductKind.PAINT}.surfaces)
+        assertEquals(hash,fi.vladi.renovateit.painting.PaintSavedCodec.decode(changes.single{it.kind=="painting"}.payload!!).hash)
+    }
+    @Test fun replacingFloorArchivesOldTypeAndDoesNotTouchWall(){
+        val tile=CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4")
+        val wood=CatalogMaterial("wood",CatalogKind.PARQUET,"Wood",width="200",length="1000",pack="5")
+        val old=RoomMaterialComparison.calculate(plan,listOf(-1),tile,CompareSettings()).assignments.single()
+        val wall=RoomMaterialComparison.calculate(plan,listOf(0),tile,CompareSettings()).assignments.single()
+        val records=listOf(old,wall).map{SavedCalculation("r","Room",it.kind,it.surface,it.payload!!)}
+        val next=RoomMaterialComparison.calculate(plan,listOf(-1),wood,CompareSettings())
+        val changes=RoomMaterialComparison.assignmentChanges(plan,records,next)
+        assertEquals(setOf("tiles" to -1,"flooring" to -1),changes.map{it.kind to it.surface}.toSet())
+        assertNull(changes.single{it.kind=="tiles"}.payload)
+        assertNotNull(changes.single{it.kind=="flooring"}.payload)
+    }
+    @Test fun adhesivePresetsDoNotExposeWaterproofingAndPrimerUsesCoverage(){
+        val presets=AccessoryEngine.presets(AccessorySuggestion(AccessoryKind.TILE_ADHESIVE,BigDecimal.TEN,Measure.M2))
+        assertEquals(5,presets.size);assertTrue(presets.all{it.unit==Measure.KG})
+        assertEquals(1L,AccessoryEngine.packages(BigDecimal("12"),BigDecimal("10"),BigDecimal("1.32"),BigDecimal.TEN,true))
+    }
     @Test fun accessoriesExcludeConfiguredUnderlayAndDeductDoor(){
         val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,BigDecimal.ZERO,BigDecimal.ZERO,underlayPackM2=BigDecimal("6"))
         val record=SavedCalculation("r","Room","flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,FloorSavedCodec.fingerprint(plan))))

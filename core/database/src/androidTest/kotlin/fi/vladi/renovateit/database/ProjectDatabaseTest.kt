@@ -95,6 +95,26 @@ class ProjectDatabaseTest {
             assertEquals(next,repo.loadPlan(r));assertEquals("new",repo.loadTileCalculation(r,0))
         }finally{db.close()}
     }
+    @Test fun confirmedFinishReplacementArchivesOldAndRejectsChangedSnapshot()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+            val (_,r)=repo.createWithPlan("Home","Room",plan)
+            repo.saveTileCalculation(r,-1,"old floor");repo.saveTileCalculation(r,0,"wall")
+            val old=repo.currentCalculations(r)
+            val removal=old.single{it.surface==-1}
+            val update=CalculationHistoryEntity("",r,"flooring",-1,"new floor",0)
+            repo.applyFinishAssignments(r,plan,old,listOf(update),listOf(removal))
+            assertNull(repo.loadTileCalculation(r,-1))
+            assertEquals("wall",repo.loadTileCalculation(r,0))
+            assertEquals("new floor",repo.loadRoomCalculation(r,"flooring"))
+            assertEquals("old floor",repo.history(r).single().payload)
+            try{repo.applyFinishAssignments(r,plan,old,listOf(update),listOf(removal));fail("Stale comparison accepted")}catch(_:IllegalStateException){}
+            assertEquals("wall",repo.loadTileCalculation(r,0))
+        }finally{db.close()}
+    }
     @Test fun roomTypesPersistAcrossCopyAndDuplicateNames()=runBlocking{
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()

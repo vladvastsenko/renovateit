@@ -112,7 +112,7 @@ private fun issue(i:Issue)=when(i){
                     r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)})
             })}
             val suggested=runInterruptible(Dispatchers.Default){p.rooms.flatMap{r->
-                val plan=r.plan?.let(fi.vladi.renovateit.geometry.PlanCodec::decode)?:return@flatMap emptyList()
+                val plan=r.plan?.let{raw->runCatching{fi.vladi.renovateit.geometry.PlanCodec.decode(raw)}.getOrNull()}?:return@flatMap emptyList()
                 val records=r.tiles.map{SavedCalculation(r.room.id,r.room.name,"tiles",it.surface,it.payload)}+r.calculations.map{SavedCalculation(r.room.id,r.room.name,it.kind,-1,it.payload)}
                 AccessoryEngine.suggest(plan,records).map{RoomAccessory(r.room.id,r.room.name,it)}
             }}

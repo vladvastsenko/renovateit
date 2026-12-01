@@ -197,7 +197,7 @@ private fun thumbnail(bitmap:Bitmap):String{
 }
 
 /** Shared picker: manual selection, or camera scan and create a missing product. */
-@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,tileFloor:Boolean?=null,apply:(CatalogMaterial)->Unit){
+@Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,tileFloor:Boolean?=null,scanShortcut:Boolean=false,apply:(CatalogMaterial)->Unit){
     val context=LocalContext.current
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val values by repo.materials.collectAsState(initial=emptyList())
@@ -240,6 +240,10 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     }
     OutlinedButton(enabled=enabled&&!busy,onClick={query="";error=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_choose))}
+    if(scanShortcut){
+        OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+        for(k in allowed)key(k){InternetMaterialSearchButton(k,enabled&&!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}}
+    }
     if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
     if(error)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
