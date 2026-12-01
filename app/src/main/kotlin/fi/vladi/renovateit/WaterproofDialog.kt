@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.geometry.*
@@ -35,6 +36,9 @@ internal fun roomKindLabel(kind:RoomKind)=when(kind){
 private data class WaterproofInput(val role:WetRole,val value:String,val pack:String,val price:String,val variant:String)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun WaterproofDialog(plan:RoomPlan,initial:WaterproofPlan?,close:()->Unit,save:(WaterproofPlan)->Unit){
+    val context=LocalContext.current
+    val catalog=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
+    val savedMaterials by catalog.materials.collectAsState(initial=emptyList())
     var brand by remember{mutableStateOf(initial?.brand.orEmpty())}
     var faces by remember{mutableStateOf(initial?.surfaces?.filter{it==-1||it in plan.vertices.indices}?:listOf(-1)+plan.vertices.indices.toList())}
     var reserve by remember{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
@@ -87,9 +91,14 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
                         for(v in listOf("100 mm","200 mm"))FilterChip(selected=e.variant==v,onClick={change(i,e.copy(variant=v,pack=WetAudit.waterproofPacks(brand,product,v).first().toPlainString()))},label={Text(v)})
                     }
                     if(product.variantRequired)OutlinedTextField(e.variant,{change(i,e.copy(variant=it))},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
+                    WetSavedProductPicker(WetPersonalCatalog.matches(savedMaterials,brand,product,variant=e.variant)){v->
+                        change(i,e.copy(pack=v.pack,price=v.price,
+                            value=if(product.areaRate&&v.rate.isNotBlank())v.rate else e.value,
+                            variant=if(product.variantRequired||product.role==WetRole.TAPE)v.color.ifBlank{e.variant}else e.variant))
+                    }
                     val packs=WetAudit.waterproofPacks(brand,product,e.variant)
                     if(packs.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                        for(pack in packs)FilterChip(selected=e.pack==pack.toPlainString(),onClick={change(i,e.copy(pack=pack.toPlainString()))},label={Text(pack.toPlainString()+" "+wetUnit(product.unit))})
+                        for(pack in packs)FilterChip(selected=e.pack.toBigDecimalOrNull()?.compareTo(pack)==0,onClick={change(i,e.copy(pack=pack.toPlainString()))},label={Text(pack.toPlainString()+" "+wetUnit(product.unit))})
                     }else OutlinedTextField(e.pack,{change(i,e.copy(pack=it))},label={Text(stringResource(R.string.shop_package_size))},singleLine=true)
                     OutlinedTextField(e.price,{change(i,e.copy(price=it))},label={Text(stringResource(R.string.tile_price))},singleLine=true)
                     if(product.variantRequired){

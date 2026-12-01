@@ -40,6 +40,12 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 group.forEachIndexed{i,line->c.drawText(line,24f,52f+i*16f,paint)}}
         }
     }
+    fun wetRows(brand:String,needs:List<WetNeed>,tileCost:BigDecimal?=null):List<String>{
+        val total=needs.fold(BigDecimal.ZERO){sum,v->sum+v.cost}
+        return listOf(brand+" · "+WetCatalogue.family(brand).name,label(R.string.wet_note))+
+            needs.filter{it.count>0}.flatMap{v->listOf(v.name,n(v.required)+" "+wetUnit(v.product.unit)+" · "+v.count+" × "+n(v.pack)+" "+wetUnit(v.product.unit)+" · "+n(v.cost))}+
+            listOf(label(R.string.wet_total)+": "+n(total))+(tileCost?.let{listOf(label(R.string.tile_total)+": "+n(it+total))}?:emptyList())
+    }
     fun productRows(v:fi.vladi.renovateit.math.CatalogIdentity?)=v?.let{listOf(it.name)+(if(it.barcode.isNotBlank())listOf(label(R.string.catalog_barcode)+": "+it.barcode)else emptyList())}?:emptyList()
     fun warning(title:String,stale:Boolean){textPages(title,listOf(label(if(stale)R.string.shop_stale else R.string.shop_invalid)))}
     fun <T> decode(title:String,load:()->T):T?=try{load()}catch(e:InterruptedException){throw e}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){warning(title,false);null}
@@ -50,6 +56,13 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
         if(plan==null)continue
         val hash=TileSavedCodec.fingerprint(plan)
         appendRoomOverview(doc,context,name,room,plan,units)
+        // Match procurement policy: do not publish competing wet-system purchase quantities.
+        val standalone=room.calculations.filter{it.kind=="waterproofing"}
+        val tileWet=room.tiles.mapNotNull{entry->runCatching{TileSavedCodec.decode(entry.payload)}.getOrNull()?.takeIf{it.planHash==hash}?.wet}
+        val standaloneWet=standalone.mapNotNull{entry->runCatching{WaterproofCodec.decode(entry.payload)}.getOrNull()?.takeIf{it.hash==hash}}
+        val mixedWet=(tileWet.map{it.brand}+standaloneWet.map{it.brand}).distinct().size>1
+        val duplicateWet=standalone.isNotEmpty()&&tileWet.isNotEmpty()
+        if(mixedWet||duplicateWet)textPages(name+" · "+label(R.string.wet_title),listOf(label(if(mixedWet)R.string.wet_mix else R.string.wet_purchase_review)))
         for(entry in room.tiles){
             val title=name+" · "+label(R.string.tiles)+" · "+surface(entry.surface)
             val s=decode(title){TileSavedCodec.decode(entry.payload)}?:continue
@@ -62,9 +75,27 @@ internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:Projec
                 (if(r.belowHalf>0)listOf(label(R.string.tile_half_warning)+": "+r.belowHalf)else emptyList())+
                 (s.grout?.let(GroutCatalogue::labels)?:emptyList())+(s.wet?.let{listOf(WetCatalogue.family(it.brand).name)}?:emptyList())
             page{renderTilePage(it,r,title,rows,units,w,h,plan.tileOpeningMarks(entry.surface))}
+            if(!mixedWet&&!duplicateWet)s.wet?.let{wet->
+                val heading=title+" · "+label(R.string.wet_title)
+                val needs=decode(heading){
+                    WetEngine.validateSurface(wet,entry.surface==-1)
+                    WetAudit.validatePurchase(wet,s.spec.joint)
+                    val geometry=if(entry.surface==-1)TileSurface.floor(plan)else TileSurface.wall(plan,entry.surface)
+                    WetEngine.calculate(wet,WetEngine.areaM2(geometry.area),s.spec.reserve)
+                }
+                if(needs!=null)textPages(heading,wetRows(wet.brand,needs,r.price))
+            }
         }
         for(entry in room.calculations){
             when(entry.kind){
+                "waterproofing"->{
+                    val title=name+" · "+label(R.string.room_waterproof)
+                    val s=decode(title){WaterproofCodec.decode(entry.payload)}?:continue
+                    if(s.hash!=hash){warning(title,true);continue}
+                    if(mixedWet||duplicateWet)continue
+                    val needs=decode(title){WaterproofEngine.calculate(plan,s)}?:continue
+                    textPages(title,listOf(s.surfaces.joinToString(" · "){surface(it)},area(WaterproofEngine.area(plan,s.surfaces).toDouble()))+wetRows(s.brand,needs))
+                }
                 "flooring"->{
                     val title=name+" · "+label(R.string.flooring)
                     val s=decode(title){FloorSavedCodec.decode(entry.payload)}?:continue

@@ -17,35 +17,11 @@ import java.util.UUID
 
 internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==unit}?.let(::wetUnit).orEmpty()
 
-/** Reuse the audited system catalogue, not a second set of consumption rules.
- * Each package is a selectable independent card; unknown prices and sizes require confirmation. */
-private fun wetCards():List<CatalogMaterial>{
-    val cards=mutableListOf<CatalogMaterial>()
-    fun add(brand:String,p:WetProduct,url:String,variant:String="",packs:List<java.math.BigDecimal>){
-        for(pack in packs.map{it.stripTrailingZeros().toPlainString()}.ifEmpty{listOf("")}){
-            cards+=CatalogMaterial("template-"+cards.size,CatalogKind.WATERPROOFING,p.name,brand,
-                color=variant,pack=pack,rate=p.suggestedRate?.stripTrailingZeros()?.toPlainString().orEmpty(),
-                sourceUrl=url,wetUnit=p.unit.name)
-        }
-    }
-    for(f in WetCatalogue.families)for(p in f.products){
-        val variants=if(f.brand=="Kiilto"&&p.role==WetRole.TAPE)listOf("100 mm","200 mm")else listOf("")
-        for(v in variants)add(f.brand,p,f.source,v,WetAudit.waterproofPacks(f.brand,p,v))
-    }
-    for(g in GroutCatalogue.families)for(c in g.colours){
-        val choice=GroutCatalogue.choice(g.key,c)
-        for(p in WetCatalogue.products(g.brand,choice).filter{it.role==WetRole.GROUT||it.role==WetRole.SILICONE}){
-            add(g.brand,p,if(p.role==WetRole.GROUT)g.groutSource else g.siliconeSource,packs=WetAudit.purchasePacks(choice,p))
-        }
-    }
-    return cards.distinctBy{listOf(it.brand,it.name,it.color,it.pack,it.wetUnit)}
-}
-
 @Composable internal fun WetCatalogProductPicker(enabled:Boolean,select:(CatalogMaterial)->Unit){
     var open by rememberSaveable{mutableStateOf(false)}
     var brand by rememberSaveable{mutableStateOf("Kiilto")}
     var query by rememberSaveable{mutableStateOf("")}
-    val cards=remember{wetCards()}
+    val cards=remember{WetPersonalCatalog.templates()}
     val browser=LocalUriHandler.current
     OutlinedButton(enabled=enabled,onClick={open=true;query=""},modifier=Modifier.fillMaxWidth()){
         Text(stringResource(R.string.catalog_products))

@@ -9,7 +9,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
-import fi.vladi.renovateit.math.CatalogKind
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -84,7 +83,7 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                     }
                 }
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
-                val matches=savedMaterials.filter{v->v.kind==CatalogKind.WATERPROOFING&&v.readyForCalculation&&v.brand==brand&&v.name==p.name&&v.wetUnit==p.unit.name}
+                val matches=WetPersonalCatalog.matches(savedMaterials,brand,p,grout,types[i])
                 WetSavedProductPicker(matches){v->
                     packs=ArrayList(packs).also{it[i]=v.pack};prices=ArrayList(prices).also{it[i]=v.price}
                     if(p.areaRate&&v.rate.isNotBlank())values=ArrayList(values).also{it[i]=v.rate}
