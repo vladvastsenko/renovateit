@@ -37,7 +37,7 @@ class SavedMaterialRefreshTest{
         assertEquals(f.copy(planHash=hash),FloorSavedCodec.decode(SavedMaterialRefresh.refresh("flooring",-1,FloorSavedCodec.encode(f),old,next)))
         assertEquals(w.map{it.copy(hash=hash)},PaperSavedCodec.decodeAll(SavedMaterialRefresh.refresh("wallpaper",-1,PaperSavedCodec.encodeAll(w),old,next)))
         assertEquals(c.copy(hash=hash),PaintSavedCodec.decode(SavedMaterialRefresh.refresh("painting",-1,PaintSavedCodec.encode(c),old,next)))
-        assertEquals(wet.copy(hash=hash),WaterproofCodec.decode(SavedMaterialRefresh.refresh("waterproofing",-1,WaterproofCodec.encode(wet),old,next)))
+        assertEquals(wet,WaterproofCodec.decode(SavedMaterialRefresh.refresh("waterproofing",-1,WaterproofCodec.encode(wet),old,next)))
         val reverted=SavedMaterialRefresh.refresh("tiles",0,TileSavedCodec.encode(a),hash,p)
         assertEquals(t,TileSavedCodec.decode(reverted))
     }

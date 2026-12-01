@@ -23,7 +23,7 @@ import kotlin.math.*
 private data class P2(val x:Double,val y:Double)
 private data class FaceShape(val rings:List<List<P2>>,val rgb:Int)
 private data class Face(val id:Int,val width:Double,val height:Double,val origin:P2,val shapes:List<FaceShape>,
-    val finish:String,val wet:Boolean,val conflict:Boolean=false)
+    val finish:String,val conflict:Boolean=false)
 private const val FLOOR=-1
 private const val CEILING=-2
 private val neutral=0xfff2f4f5.toInt()
@@ -47,7 +47,6 @@ private fun <T> safely(block:()->T):T?=try{block()}catch(e:InterruptedException)
 private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>{
     fun label(id:Int)=context.getString(id)
     val hash=TileSavedCodec.fingerprint(plan)
-    val wet=mutableSetOf<Int>()
     val layers=mutableMapOf<Int,MutableList<Pair<String,List<FaceShape>>>>()
     fun add(id:Int,name:String,shapes:List<FaceShape>){layers.getOrPut(id){mutableListOf()}.add(name to shapes)}
     for(entry in room.tiles){
@@ -58,7 +57,6 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                 val g=if(entry.surface<0)TileSurface.floor(plan)else TileSurface.wall(plan,entry.surface)
                 val r=TileEngine.layout(g,s.spec,s.placement)
                 add(entry.surface,s.product?.name?.takeIf{it.isNotBlank()}?:label(R.string.tiles),geometryShapes(g,jointColor)+r.pieces.flatMap{p->p.shapes.map{tileShape(it,if(p.narrow)narrowColor else if(p.full)tileColor else 0xffe9cf9f.toInt())}})
-                s.wet?.let{WetEngine.validateSurface(it,entry.surface<0);WetAudit.validatePurchase(it,s.spec.joint);wet.add(entry.surface)}
             }
         }
     }
@@ -90,10 +88,6 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                         }
                     }
                 }
-                "waterproofing"->{
-                    val s=WaterproofCodec.decode(entry.payload)
-                    if(s.hash==hash){WaterproofEngine.calculate(plan,s);wet.addAll(s.surfaces)}
-                }
             }
         }
     }
@@ -109,7 +103,7 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
             if(horiz)P2(minX,minY)else P2(0.0,0.0),
             if(candidates.size==1)base+candidates.single().second else base,
             if(candidates.size==1)candidates.single().first else if(candidates.size>1)label(R.string.shop_overlap)else "",
-            id in wet,candidates.size>1)
+            candidates.size>1)
     }
 }
 
@@ -183,13 +177,11 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     for(obstacle in plan.obstacles){
         d.shape(FaceShape(listOf(obstacle.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
     }
-    if(floor.wet)d.dashedOutline(plan.vertices.map{floorPoint(P2(it.x.toDouble(),it.y.toDouble()))})
     for(i in visible){
         val face=faces.getValue(i);val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         fun wallPoint(v:P2):PointF{val t=v.x/face.width;return project(raw(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,plan.wallHeight-v.y))}
         face.shapes.forEach{d.shape(it,::wallPoint)}
         plan.openings.filter{it.edge==i}.forEach{drawOpening(d,it,face.height,::wallPoint)}
-        if(face.wet)d.dashedOutline(corners(face).map(::wallPoint))
         val at=wallPoint(P2(face.width/2,0.0));d.text(title(context,i),at.x,at.y-6,10f,100f,true)
     }
     // Draw the cut-away floor perimeter and wall IDs without inventing obstacle height.
@@ -205,9 +197,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     // Full list is provided on the following elevations, so large polygons do not overflow the legend.
     for((j,f) in faces.values.take(15).withIndex()){
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
-        if(f.wet)d.text(context.getString(R.string.room_waterproof),625f,149f+j*24,8f,190f,color=0xff147da3.toInt())
     }
-    if(faces.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,556f,10f,780f,color=0xff147da3.toInt())
 }
 private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null){
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
@@ -225,11 +215,6 @@ private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:Unit
             d.text(dim(o.width.toDouble(),units)+" × "+dim(o.height.toDouble(),units),middle.x,middle.y,9f,available,center=true)
         }
     }
-    if(f.wet){
-        // For horizontal irregular shapes use the actual outer boundary rather than a bounding box.
-        f.shapes.firstOrNull()?.let{if(f.id<0){for(r in it.rings)d.dashedOutline(r.map(::project))}else d.dashedOutline(corners(f).map(::project))}
-        d.text(context.getString(R.string.room_waterproof),rect.left,rect.bottom-4,9f,rect.width(),color=0xff147da3.toInt())
-    }
 }
 
 internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room:RoomSnapshot,plan:RoomPlan,units:UnitSystem){
@@ -244,11 +229,10 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
         val ceiling=f.getValue(CEILING)
-        if(ceiling.finish.isNotBlank()||ceiling.wet||ceiling.conflict){
+        if(ceiling.finish.isNotBlank()||ceiling.conflict){
             drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
             drawFlat(d,context,ceiling,RectF(432f,82f,818f,548f),units)
         }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan)
-        if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
     }
     // Ordered wall elevations, four per page, never omit walls of L/U-shaped rooms.
     for(group in plan.vertices.indices.toList().chunked(4)){
@@ -258,7 +242,6 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
                 val x=24f+(j%2)*408f;val y=83f+(j/2)*234f
                 drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id})
             }
-            if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
         }
     }
     // Keep the compact combined elevations and add one large drawing per wall.
@@ -268,7 +251,6 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
             val d=OverviewDraw(c)
             overviewHeader(d,name,title(context,id),context.getString(R.string.pdf_elevation_note),n)
             drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id})
-            if(f.getValue(id).wet)d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
         }
     }
 

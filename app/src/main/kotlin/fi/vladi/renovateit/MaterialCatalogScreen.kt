@@ -113,7 +113,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     var busy by remember{mutableStateOf(false)}
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
     var savedName by rememberSaveable{mutableStateOf("")}
-    val k=category?.let(CatalogKind::valueOf)
+    val k=category?.let(CatalogKind::valueOf)?.takeUnless{it==CatalogKind.WATERPROOFING}
     fun saveSelected(v:CatalogMaterial){
         if(v.kind==CatalogKind.TILE){
             val use=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)
@@ -157,7 +157,7 @@ private fun thumbnail(bitmap:Bitmap):String{
         }
     }else if(k==null){
         LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            items(CatalogKind.entries){kind->
+            items(CatalogKind.entries.filter{it!=CatalogKind.WATERPROOFING}){kind->
                 OutlinedCard(onClick={category=kind.name;query="";tileFilter="ALL";failure=false},modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
                         Text(stringResource(kindLabel(kind)),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))

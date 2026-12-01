@@ -28,7 +28,6 @@ object SavedMaterialRefresh {
                         val geometry=if(surface==-1)TileSurface.floor(next)else TileSurface.wall(next,surface)
                         val placement=if(s.placement.floorAnchor!=null)s.placement.copy(floorAnchor=next.wallHeight)else s.placement
                         TileEngine.layout(geometry,s.spec,placement)
-                        s.wet?.let{WetEngine.validateSurface(it,surface==-1);WetAudit.validatePurchase(it,s.spec.joint);WetEngine.calculate(it,WetEngine.areaM2(geometry.area),s.spec.reserve)}
                         TileSavedCodec.encode(s.copy(planHash=hash,placement=placement))
                     }
                 }
@@ -49,12 +48,6 @@ object SavedMaterialRefresh {
                 "painting"->{
                     val s=PaintSavedCodec.decode(payload)
                     if(!eligible(s.hash))payload else {PaintEngine.calculate(next,s.coatings,s.excludeCeilingObstacles);PaintSavedCodec.encode(s.copy(hash=hash))}
-                }
-                "waterproofing"->{
-                    val s=WaterproofCodec.decode(payload)
-                    if(!eligible(s.hash))payload else {
-                        val fresh=s.copy(hash=hash);WaterproofEngine.calculate(next,fresh);WaterproofCodec.encode(fresh)
-                    }
                 }
                 else->payload
             }

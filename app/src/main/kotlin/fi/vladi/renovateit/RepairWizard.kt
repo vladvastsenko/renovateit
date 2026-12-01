@@ -19,7 +19,6 @@ import fi.vladi.renovateit.flooring.FloorSavedCodec
 import fi.vladi.renovateit.flooring.FloorMaterial
 import fi.vladi.renovateit.wallpaper.PaperSavedCodec
 import fi.vladi.renovateit.tiles.TileSavedCodec
-import fi.vladi.renovateit.tiles.WaterproofCodec
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -135,12 +134,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;loaded=true}}
     DisposableEffect(roomId){onDispose{onBusy(false)}}
     val p=plan
-    val wetSelection=remember(recorded){roomWetSelection(recorded)}
-    val waterproofRecord=recorded.singleOrNull{it.kind=="waterproofing"}
-    val existingWaterproof=remember(waterproofRecord){waterproofRecord?.let{runCatching{WaterproofCodec.decode(it.payload)}.getOrNull()}}
-    var waterproofOpen by rememberSaveable(roomId){mutableStateOf(false)}
-    var removeWaterproof by rememberSaveable(roomId){mutableStateOf(false)}
-    var wetConflict by remember(roomId){mutableStateOf(false)}
     var remove by remember(roomId){mutableStateOf<SurfaceFinish?>(null)}
     var removing by remember{mutableStateOf(false)}
     val chosenWalls=if(selected==-3)walls else emptyList()
@@ -155,7 +148,6 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                 "flooring"->FloorSavedCodec.decode(r.payload).planHash!=hash
                 "wallpaper"->PaperSavedCodec.decodeAll(r.payload).any{it.hash!=hash}
                 "painting"->PaintSavedCodec.decode(r.payload).hash!=hash
-                "waterproofing"->fi.vladi.renovateit.tiles.WaterproofCodec.decode(r.payload).hash!=hash
                 else->false
             }}.getOrDefault(true)}
         }
@@ -203,15 +195,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.recalculate_materials))}
             }
-            if(roomKind in setOf(RoomKind.BATHROOM,RoomKind.TOILET)||waterproofRecord!=null){
-                Text(stringResource(R.string.room_waterproof),style=MaterialTheme.typography.titleMedium)
-                wetSelection.brands.singleOrNull()?.let{Text(stringResource(R.string.room_wet_brand)+": "+it)}
-                if(wetConflict||wetSelection.allowedBrands.isEmpty()||wetSelection.embedded)Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
-                OutlinedButton(enabled=!removing&&wetSelection.canOpenStandalone,onClick={waterproofOpen=true;wetConflict=false},modifier=Modifier.fillMaxWidth()){
-                    Text(stringResource(R.string.room_waterproof)+(existingWaterproof?.let{" · "+it.brand}?:""))
-                }
-                if(waterproofRecord!=null)TextButton(enabled=!removing,onClick={removeWaterproof=true}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.room_waterproof))}
-            }
+            if(roomKind in setOf(RoomKind.BATHROOM,RoomKind.TOILET))Text(stringResource(R.string.waterproof_reminder),style=MaterialTheme.typography.bodyMedium)
             for(f in finishes.filter{it.surface==selected||it.surface in chosenWalls}.distinctBy{it.surface to it.label}) Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                 f.rgb?.let{rgb->Canvas(Modifier.size(24.dp)){drawRect(Color(0xff000000.toInt() or rgb))}}
                 Text((if(chosenWalls.size>1)stringResource(R.string.tile_wall,f.surface+1)+" · " else "")+stringResource(f.label)+(if(f.name.isBlank())"" else " · "+f.name),style=MaterialTheme.typography.bodyMedium,modifier=Modifier.weight(1f))
@@ -237,24 +221,11 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
                     OutlinedButton(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 }
             }
-            Text(stringResource(R.string.repair_saved)+": "+recorded.count{it.kind!="room_type"})
+            Text(stringResource(R.string.repair_saved)+": "+recorded.count{it.kind !in setOf("room_type","waterproofing")})
             Button(enabled=!removing,onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
         }
         OutlinedButton(onClick=editPlan,enabled=loaded&&!removing,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
     }
-    if(waterproofOpen&&p!=null&&wetSelection.canOpenStandalone)WaterproofDialog(p,existingWaterproof,{waterproofOpen=false},allowedBrands=wetSelection.allowedBrands){next->
-        waterproofOpen=false;removing=true;failed=false;onBusy(true)
-        scope.launch{try{
-            val current=roomWetSelection(repo.currentCalculations(roomId))
-            if(!current.canOpenStandalone||!current.allows(next.brand)){wetConflict=true;return@launch}
-            repo.saveRoomCalculation(roomId,"waterproofing",WaterproofCodec.encode(next))
-            recorded=repo.currentCalculations(roomId)
-        }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
-    }
-    if(removeWaterproof)AlertDialog(onDismissRequest={removeWaterproof=false},title={Text(stringResource(R.string.delete))},text={Text(stringResource(R.string.room_waterproof))},confirmButton={TextButton(onClick={
-        removeWaterproof=false;removing=true;onBusy(true)
-        scope.launch{try{repo.archiveCalculation(roomId,"waterproofing",-1);recorded=repo.currentCalculations(roomId);wetConflict=false}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
-    }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={removeWaterproof=false}){Text(stringResource(R.string.cancel))}})
     if(openingKind!=0&&p!=null)key(openingKind){
         AddRoomElement(p,units,openingKind,{openingKind=0},initialEdge=chosenWalls.firstOrNull()?:0){next->
             openingKind=0;removing=true;failed=false;onBusy(true)

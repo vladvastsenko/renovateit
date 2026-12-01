@@ -141,7 +141,7 @@ class ShoppingTest {
         val old=DemandEngine.collect(listOf(source("c",coating.copy(shade=null))))
         assertEquals("16777215",old.demands.single().compatibility)
     }
-    @Test fun wetMaterialsUseNetWallAreaAndProjectPurchases(){
+    @Test fun legacyWetMaterialsDoNotEnterProjectPurchases(){
         val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000).copy(openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR)))
         val g=GroutCatalogue.choice("Kiilto","40 Concrete")
         val wet=WetPlan("Kiilto",g,WetCatalogue.products("Kiilto",g).map{v->
@@ -152,14 +152,10 @@ class ShoppingTest {
         val raw=TileSavedCodec.encode(SavedTile(spec,Placement(),TileSavedCodec.fingerprint(p),g,wet))
         val r=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(p),listOf(SavedCalculation("r","Bath","tiles",0,raw)))))
         assertTrue(r.warnings.isEmpty())
-        val membrane=r.demands.single{it.name=="Kiilto KeraPro"}
-        assertEquals(0,b("2.25").compareTo(membrane.need));assertEquals(Measure.L,membrane.unit)
-        assertEquals(Measure.M,r.demands.single{it.name=="Kiilto Nurkkavahvikenauha · 100 mm"}.unit)
-        val shopping=ShoppingEngine.calculate(r,ShoppingState())
-        assertEquals(1L,shopping.rows.single{it.name=="Kiilto KeraPro"}.orders.single().count)
-        assertTrue(shopping.total.signum()>0)
+        assertEquals(listOf(Material.TILE),r.demands.map{it.material})
+        assertTrue(ShoppingEngine.calculate(r,ShoppingState()).rows.all{it.material==Material.TILE})
     }
-    @Test fun invalidWetPurchaseRetainsTileAndMixedRoomExcludesWetComponents(){
+    @Test fun oldWetSystemsDoNotBlockTilePurchases(){
         val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000)
         fun saved(brand:String,surface:Int,joint:Long):SavedCalculation{
             val f=GroutCatalogue.families.first{it.brand==brand}
@@ -174,12 +170,12 @@ class ShoppingTest {
         fun collect(vararg c:SavedCalculation)=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(p),c.toList())))
         val invalid=collect(saved("Kiilto",0,0))
         assertEquals(listOf(Material.TILE),invalid.demands.map{it.material})
-        assertEquals(listOf(Issue.WET_REVIEW),invalid.warnings.map{it.issue})
+        assertTrue(invalid.warnings.isEmpty())
         val mixed=collect(saved("Kiilto",0,3000),saved("ARDEX",1,3000))
         assertEquals(listOf(Material.TILE,Material.TILE),mixed.demands.map{it.material})
-        assertEquals(listOf(Issue.WET_MIX),mixed.warnings.map{it.issue})
+        assertTrue(mixed.warnings.isEmpty())
     }
-    @Test fun standaloneWaterproofingEntersPurchasesWithoutTileOrGrout(){
+    @Test fun standaloneWaterproofingIsIgnoredEvenWhenStale(){
         val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
         val v=WaterproofPlan("Kiilto",listOf(-1),WaterproofEngine.products("Kiilto").map{p->
             val variant=if(p.role==WetRole.TAPE)"100 mm" else ""
@@ -188,10 +184,8 @@ class ShoppingTest {
         },BigDecimal.ZERO,TileSavedCodec.fingerprint(plan))
         val records=listOf(SavedCalculation("r","Bath","room_type",-1,"BATHROOM"),SavedCalculation("r","Bath","waterproofing",-1,WaterproofCodec.encode(v)))
         val result=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(plan),records)))
-        assertTrue(result.warnings.isEmpty());assertEquals(2,result.demands.size)
-        assertTrue(result.demands.all{it.material==Material.WET_COMPONENT})
-        assertEquals(0,BigDecimal("4.5").compareTo(result.demands.single{it.name=="Kiilto KeraPro"}.need))
+        assertTrue(result.demands.isEmpty());assertEquals(listOf(Issue.NO_CALCULATIONS),result.warnings.map{it.issue})
         val stale=DemandEngine.collect(listOf(SourceRoom("r","Bath",PlanCodec.encode(plan.copy(wallHeight=3_000_000)),records)))
-        assertTrue(stale.demands.isEmpty());assertEquals(Issue.STALE,stale.warnings.single().issue)
+        assertTrue(stale.demands.isEmpty());assertEquals(Issue.NO_CALCULATIONS,stale.warnings.single().issue)
     }
 }

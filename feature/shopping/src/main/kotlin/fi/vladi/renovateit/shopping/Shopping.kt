@@ -53,16 +53,12 @@ object DemandEngine {
     fun collect(rooms:List<SourceRoom>):SourceResult {
         val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>()
         for(room in rooms){
-            if(room.calculations.none{it.kind!="room_type"})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
+            if(room.calculations.none{it.kind !in setOf("room_type","waterproofing")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
-            val wetBrands=mutableSetOf<String>()
-            val roomStart=demands.size
-            val standalone=room.calculations.any{it.kind=="waterproofing"}
-            var duplicateWet=false
             fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
-            if(c.kind=="room_type")continue
+            if(c.kind in setOf("room_type","waterproofing"))continue
             try{
                 val p=room.plan?.let(PlanCodec::decode)
                 if(p==null){warnings.add(Warning(c.id,Issue.STALE));continue}
@@ -82,36 +78,7 @@ object DemandEngine {
                             if(g.area>0){
                                 val r=TileEngine.layout(g,s,v.placement)
                                 add(Material.TILE,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.width}/${s.height}",product=v.product)
-                                v.wet?.let{wet->
-                                    wetBrands.add(wet.brand)
-                                    if(standalone)duplicateWet=true
-                                    val wetStart=demands.size
-                                    try{
-                                    WetEngine.validateSurface(wet,c.surface==-1)
-                                    WetAudit.validatePurchase(wet,s.joint)
-                                    val seen=mutableMapOf<WetRole,Int>()
-                                    for(n in WetEngine.calculate(wet,WetEngine.areaM2(g.area),s.reserve)){
-                                        val index=seen.getOrDefault(n.product.role,0);seen[n.product.role]=index+1
-                                        val unit=when(n.product.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE}
-                                        add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,wet.brand+"/"+n.product.name+"/"+n.variant,n.name,"wet-"+n.product.role.name+(if(index==0)"" else "-"+index))
-                                    }
-                                    }catch(e:InterruptedException){throw e}catch(_:Exception){
-                                        while(demands.size>wetStart)demands.removeAt(demands.lastIndex)
-                                        warnings.add(Warning(c.id,Issue.WET_REVIEW))
-                                    }
-                                }
                                 register(listOf(if(c.surface==-1)-2 else c.surface))
-                            }
-                        }
-                        "waterproofing"->{
-                            val v=WaterproofCodec.decode(c.payload)
-                            if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
-                            wetBrands.add(v.brand)
-                            val seen=mutableMapOf<WetRole,Int>()
-                            for(n in WaterproofEngine.calculate(p,v)){
-                                val i=seen.getOrDefault(n.product.role,0);seen[n.product.role]=i+1
-                                val unit=when(n.product.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE}
-                                add(Material.WET_COMPONENT,unit,n.required,n.pack,n.price,v.brand+"/"+n.product.name+"/"+n.variant,n.name,"waterproof-"+n.product.role.name+"-"+i)
                             }
                         }
                         "flooring"->{
@@ -156,16 +123,6 @@ object DemandEngine {
             }catch(e:InterruptedException){throw e}catch(e:Exception){warnings.add(Warning(c.id,Issue.INVALID))}
         }
             if(overlap)warnings.add(Warning(room.id,Issue.OVERLAP))
-            if(duplicateWet){
-                demands.subList(roomStart,demands.size).removeAll{it.material==Material.WET_COMPONENT}
-                warnings.add(Warning(room.id,Issue.WET_REVIEW))
-            }
-            if(wetBrands.size>1){
-                // A restored project can contain mixed systems even if current editing blocks them.
-                // Retain tile counts, but do not recommend purchasing mixed waterproofing families.
-                demands.subList(roomStart,demands.size).removeAll{it.material==Material.WET_COMPONENT}
-                warnings.add(Warning(room.id,Issue.WET_MIX))
-            }
         }
         return SourceResult(demands,warnings)
     }

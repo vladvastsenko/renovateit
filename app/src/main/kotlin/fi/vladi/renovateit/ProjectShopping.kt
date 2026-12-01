@@ -52,7 +52,7 @@ private fun issue(i:Issue)=when(i){
     fun run(action:suspend ()->Unit){
         if(busy)return
         busy=true
-        scope.launch{try{action();current=repo.currentCalculations(roomId).filter{it.kind!="room_type"};entries=repo.history(roomId).filter{it.kind!="room_type"}}
+        scope.launch{try{action();current=repo.currentCalculations(roomId).filter{it.kind !in setOf("room_type","waterproofing")};entries=repo.history(roomId).filter{it.kind !in setOf("room_type","waterproofing")}}
             catch(e:CancellationException){throw e}catch(_:Exception){onError()}finally{busy=false}}
     }
     @Composable fun label(v:CalculationHistoryEntity):String{
@@ -262,7 +262,8 @@ internal fun writeProjectPdf(context:android.content.Context,uri:android.net.Uri
     }
     val doc=PdfDocument()
     try{
-        val all=lines+(if(warnings.isEmpty())emptyList()else listOf("",warningLabel)+warnings)
+        val reminder=if(p.rooms.any{room->room.tiles.isNotEmpty()||room.calculations.any{it.kind=="room_type"&&it.payload in setOf("BATHROOM","TOILET")}})listOf("",label(R.string.waterproof_reminder))else emptyList()
+        val all=lines+(if(warnings.isEmpty())emptyList()else listOf("",warningLabel)+warnings)+reminder
         val measure=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f}
         fun wrap(value:String):List<String>{
             val result=mutableListOf<String>()
