@@ -140,6 +140,25 @@ class TileLayoutTest {
         val union=org.locationtech.jts.operation.union.UnaryUnionOp.union(polygons)
         assertEquals(polygons.sumOf{it.area},union.area,100.0)
     }
+    @Test fun nonIntegralRectanglesWithRealGroutAndBothOrientations(){
+        val surface=rect(4*m,3*m)
+        for(spec in listOf(s.copy(width=600_000,height=200_000,joint=3000),
+            s.copy(width=70_000,height=280_000,joint=2000),
+            s.copy(width=598_000,height=198_000,joint=3000))){
+            for(angle in listOf(0.0,45.0)){
+                val r=TileEngine.layout(surface,spec,Placement(TilePattern.HERRINGBONE,angle,centered=true))
+                assertTrue(r.installedM2>10.0 && r.installedM2<12.0)
+                assertTrue(r.pieces.all{it.width<=spec.width&&it.height<=spec.height})
+                val f=org.locationtech.jts.geom.GeometryFactory()
+                val polygons=r.pieces.flatMap{it.shapes}.map{shape->
+                    fun ring(r:Ring)=f.createLinearRing((r.points+r.points.first()).map{org.locationtech.jts.geom.Coordinate(it.x,it.y)}.toTypedArray())
+                    f.createPolygon(ring(shape.shell),shape.holes.map(::ring).toTypedArray())
+                }
+                val union=org.locationtech.jts.operation.union.UnaryUnionOp.union(polygons)
+                assertEquals(polygons.sumOf{it.area},union.area,1000.0)
+            }
+        }
+    }
     @Test(expected=IllegalArgumentException::class) fun incompatibleHerringbone() {
         TileEngine.layout(rect(m,m),s,Placement(TilePattern.HERRINGBONE))
     }

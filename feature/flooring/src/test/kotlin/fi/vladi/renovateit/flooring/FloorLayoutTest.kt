@@ -52,6 +52,18 @@ class FloorLayoutTest {
         val r=FloorEngine.quick(2*m,2*m,s.copy(pattern=FloorPattern.HERRINGBONE,connection=Connection.GLUE,angle=45.0))
         assertEquals(4.0,r.pieces.sumOf{it.areaM2},1e-7);assertTrue(r.pieces.any{it.vertical})
     }
+    @Test fun arbitraryRectangleHerringboneCoversRoom(){
+        val plan=RoomPlan.rectangle(4*m,3*m,2_500_000)
+        val spec=s.copy(length=600_000,width=170_000,stagger=0,connection=Connection.GLUE,pattern=FloorPattern.HERRINGBONE,gap=10_000)
+        for(angle in listOf(0.0,45.0)){
+            val r=FloorEngine.layout(plan,spec.copy(angle=angle))
+            assertEquals(3.98*2.98,r.netM2,1e-8)
+            assertEquals(r.netM2,r.pieces.sumOf{it.areaM2},1e-7)
+            assertTrue(r.pieces.any{it.vertical})
+            assertTrue(r.pieces.any{!it.vertical})
+            assertTrue(r.purchasedBoards>=r.stock)
+        }
+    }
     @Test(expected=IllegalArgumentException::class) fun rejectGenericClickHerringbone() { s.copy(pattern=FloorPattern.HERRINGBONE) }
     @Test fun compareRanks() { val r=FloorEngine.compare(RoomPlan.rectangle(3*m,2*m,2*m),s.copy(minEnd=300_000));assertTrue(r.size>=4);assertTrue(r.zipWithNext().all{it.first.short+it.first.narrow+it.first.staggerViolations<=it.second.short+it.second.narrow+it.second.staggerViolations}) }
     @Test fun savedRoundTrip() {

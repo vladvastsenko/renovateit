@@ -167,7 +167,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     LaunchedEffect(roomId){if(roomId!=null)try{room=repository.loadPlan(roomId);loaded=true}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
     fun formSpec():FloorSpec {
         fun n(i:Int)=len(values[i],units)
-        return FloorSpec(n(2),n(3),n(4),n(5),n(6),n(7),n(8),n(9),values[13].toInt(),dec(values[14]),dec(values[15]),
+        val herringbone=pattern==FloorPattern.HERRINGBONE.name
+        return FloorSpec(n(2),n(3),n(4),n(5),n(6),n(7),if(herringbone)0L else n(8),if(herringbone)0L else n(9),values[13].toInt(),dec(values[14]),dec(values[15]),
             FloorMaterial.valueOf(material),Connection.valueOf(connection),FloorPattern.valueOf(pattern),
             dec(values[10]).toDouble(),n(11),n(12),areaInput(values[16],units),dec(values[17]),n(18),dec(values[19]))
     }
@@ -181,6 +182,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     }
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
         if(busy)return
+        if(pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
         busy=true;failed=false;notice=0;variants=emptyList()
         scope.launch{
             try{
@@ -233,7 +235,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     FilterChip(selected=pattern==FloorPattern.ROWS.name,onClick={pattern=FloorPattern.ROWS.name},label={Text(stringResource(R.string.tile_straight))},enabled=!busy)
                     FilterChip(selected=pattern==FloorPattern.HERRINGBONE.name,onClick={pattern=FloorPattern.HERRINGBONE.name},label={Text(stringResource(R.string.tile_herringbone))},enabled=!busy&&connection==Connection.GLUE.name)
                 }
-                Text(stringResource(R.string.floor_compatibility),style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.floor_compatibility),style=MaterialTheme.typography.bodySmall,color=if(pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                 key(material){CatalogPicker(setOf(CatalogKind.valueOf(material)),!busy,false){v->
                     material=v.kind.name
                     values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}

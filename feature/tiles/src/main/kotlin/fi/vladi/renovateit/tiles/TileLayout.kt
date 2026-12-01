@@ -14,7 +14,7 @@ data class TileSpec(val width: Long, val height: Long, val joint: Long, val kerf
     val narrow: Long, val perPack: Int, val reserve: BigDecimal, val packPrice: BigDecimal) {
     init {
         require(width in 1..MAX_COORD && height in 1..MAX_COORD && joint in 0..min(width,height))
-        require(kerf in 0..min(width,height) && narrow in 0..min(width,height))
+        require(kerf in 0..min(width,height) && narrow in 0..MAX_COORD)
         require(perPack>0 && reserve.signum()>=0 && reserve<=BigDecimal("1000") && packPrice.signum()>=0)
     }
 }
@@ -105,7 +105,7 @@ object TileEngine {
         val a=placement.angle*PI/180
         val toGrid=AffineTransformation.rotationInstance(-a)
         val toWorld=AffineTransformation.rotationInstance(a)
-        val local=toGrid.transform(surface)
+        val local=toGrid.transform(factory.createGeometry(surface))
         val bounds=local.envelopeInternal
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
         val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftX,px)
@@ -134,24 +134,13 @@ object TileEngine {
             }
         }
         if(placement.pattern==TilePattern.HERRINGBONE) {
-            // In pitch cells, horizontal bars cover residues [0,n), vertical bars
-            // cover [n,2n) of (column+row) mod 2n. They partition the grid.
-            require(px%py==0L && px/py in 2L..20L) { "Herringbone requires (long+joint) = n*(short+joint), n=2..20" }
-            val n=px/py; val period=2*n
-            val ox=bounds.minX+(if(placement.centered) (bounds.width-spec.width)/2 else 0.0)+Math.floorMod(placement.shiftX,period*py)
-            val oy=placement.floorAnchor?.let{it.toDouble()-spec.height}?: (bounds.minY+(if(placement.centered) (bounds.height-spec.height)/2 else 0.0)+Math.floorMod(placement.shiftY,period*py))
-            val c0=floor((bounds.minX-ox)/py).toLong()-n
-            val c1=ceil((bounds.maxX-ox)/py).toLong()
-            val r0=floor((bounds.minY-oy)/py).toLong()-n
-            val r1=ceil((bounds.maxY-oy)/py).toLong()
-            val columns=c1-c0+1;val rows=r1-r0+1
-            require(columns in 1..100000 && rows in 1..100000 && columns*rows<=100000)
-            for(row in r0..r1) {
-                if(Thread.currentThread().isInterrupted) throw InterruptedException()
-                for(col in c0..c1) when(Math.floorMod(row+col,period)) {
-                    0L -> addCell(ox+col*py,oy+row*py)
-                    n -> addCell(ox+col*py,oy+row*py,true)
-                }
+            val longPitch=max(px,py);val shortPitch=min(px,py)
+            require(longPitch>shortPitch){"Herringbone requires unequal rectangular sides"}
+            val period=2*longPitch
+            val ox=bounds.minX+(if(placement.centered) (bounds.width-spec.width)/2 else 0.0)+Math.floorMod(placement.shiftX,period)
+            val oy=placement.floorAnchor?.let{it.toDouble()-spec.height}?: (bounds.minY+(if(placement.centered) (bounds.height-spec.height)/2 else 0.0)+Math.floorMod(placement.shiftY,period))
+            HerringboneGrid.visit(bounds.minX,bounds.minY,bounds.maxX,bounds.maxY,ox,oy,longPitch,shortPitch){x,y,vertical,_->
+                addCell(x,y,vertical xor (spec.width<spec.height))
             }
         } else {
             val firstY=floor((bounds.minY-sy-spec.height)/py).toLong()

@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                     }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
-                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.32f)
+                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.24f)
                             RenovateScreen(requireNotNull(current), app.settings, app.projects)
                         }
                     }

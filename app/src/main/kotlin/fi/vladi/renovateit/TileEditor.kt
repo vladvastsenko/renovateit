@@ -230,6 +230,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy || unsuitable) return
+        if(pattern==TilePattern.HERRINGBONE.name&&runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false)){error=false;return}
         if(groutChoice?.let{!roomWet.allows(GroutCatalogue.family(it).brand)}==true){wetConflict=true;return}
         busy=true;error=false;savedNotice=0;variants=emptyList();wallVariants=emptyList()
         scope.launch {
@@ -321,7 +322,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
-                if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall)
+                if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall,color=if(runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                 if(!floorStart){
                 Field(angle,{angle=it},R.string.tile_angle,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {

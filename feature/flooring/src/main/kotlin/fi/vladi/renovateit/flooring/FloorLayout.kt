@@ -23,12 +23,12 @@ data class FloorSpec(val length:Long,val width:Long,val gap:Long,val kerf:Long,v
     val skirtingLength:Long=0,val skirtingPrice:BigDecimal=BigDecimal.ZERO) {
     init {
         require(length in 1..MAX_COORD && width in 1..length && gap in 0..MAX_COORD && kerf in 0..length)
-        require(minEnd in 0..length && minWidth in 0..width && minStagger in 0..length && stagger in 0 until length)
+        require(minEnd in 0..(if(pattern==FloorPattern.HERRINGBONE)MAX_COORD else length) && minWidth in 0..(if(pattern==FloorPattern.HERRINGBONE)MAX_COORD else width) && minStagger in 0..length && stagger in 0 until length)
         require(perPack>0 && reserve.signum()>=0 && reserve<=BigDecimal("1000") && packPrice.signum()>=0)
         require(angle.isFinite() && angle in -360.0..360.0 && phase in -MAX_COORD..MAX_COORD && crossPhase in -MAX_COORD..MAX_COORD)
         require(underlayPackM2.signum()>=0 && underlayPrice.signum()>=0 && skirtingLength in 0..MAX_COORD && skirtingPrice.signum()>=0)
         // Generic click profiles cannot be assumed compatible with alternating A/B boards.
-        require(pattern!=FloorPattern.HERRINGBONE || (connection==Connection.GLUE && length%width==0L && length/width in 2..20))
+        require(pattern!=FloorPattern.HERRINGBONE || (connection==Connection.GLUE && length>width))
     }
 }
 data class FloorPoint(val x:Double,val y:Double)
@@ -165,20 +165,11 @@ object FloorEngine {
                 for(col in c0..c1) add(sx+col*spec.length,sy+row*spec.width,row)
             }
         } else {
-            val n=spec.length/spec.width;val period=2*n
-            val ox=b.minX+Math.floorMod(spec.phase,period*spec.width)
-            val oy=b.minY+Math.floorMod(spec.crossPhase,period*spec.width)
-            val c0=floor((b.minX-ox)/spec.width).toLong()-n
-            val c1=ceil((b.maxX-ox)/spec.width).toLong()
-            val r0=floor((b.minY-oy)/spec.width).toLong()-n
-            val r1=ceil((b.maxY-oy)/spec.width).toLong()
-            require(c1-c0+1 in 1..100000 && r1-r0+1 in 1..100000 && (c1-c0+1)*(r1-r0+1)<=100000)
-            for(row in r0..r1) {
-                if(Thread.currentThread().isInterrupted) throw InterruptedException()
-                for(col in c0..c1) when(Math.floorMod(row+col,period)) {
-                    0L -> add(ox+col*spec.width,oy+row*spec.width,row)
-                    n -> add(ox+col*spec.width,oy+row*spec.width,row,true)
-                }
+            val period=2*spec.length
+            val ox=b.minX+Math.floorMod(spec.phase,period)
+            val oy=b.minY+Math.floorMod(spec.crossPhase,period)
+            HerringboneGrid.visit(b.minX,b.minY,b.maxX,b.maxY,ox,oy,spec.length,spec.width){x,y,vertical,row->
+                add(x,y,row,vertical)
             }
         }
         require(pieces.isNotEmpty())
