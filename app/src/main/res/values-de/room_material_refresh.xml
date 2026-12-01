@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Gespeicherte Verlegepläne neu berechnen</string>
+    <string name="guide_opening_refresh">Beim Hinzufügen, Ändern oder Entfernen von Türen und Fenstern werden gespeicherte Verlegepläne automatisch neu berechnet. Prüfen Sie veraltete Berechnungen vor dem Export.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Genberegn gemte layout</string>
+    <string name="guide_opening_refresh">Når døre og vinduer tilføjes, ændres eller fjernes, genberegnes gemte layout automatisk. Kontrollér forældede beregninger før eksport.</string>
+</resources>

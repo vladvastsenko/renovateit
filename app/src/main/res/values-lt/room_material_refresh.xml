@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Perskaičiuoti išsaugotus išdėstymus</string>
+    <string name="guide_opening_refresh">Pridėjus, pakeitus arba pašalinus duris ir langus, išsaugoti išdėstymai perskaičiuojami automatiškai. Prieš eksportuodami patikrinkite pasenusius skaičiavimus.</string>
+</resources>

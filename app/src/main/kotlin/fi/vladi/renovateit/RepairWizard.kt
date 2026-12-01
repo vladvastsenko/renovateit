@@ -187,14 +187,22 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             OpeningManager(p,units,!removing,chosenWalls.firstOrNull()?:0){next->
                 removing=true;failed=false;onBusy(true)
                 scope.launch{try{
-                    repo.savePlan(roomId,next);plan=next
+                    repo.savePlanRefreshingOpenings(roomId,p,next);plan=next;recorded=repo.currentCalculations(roomId)
                 }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
             }
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 OutlinedButton(enabled=!removing,onClick={openingKind=1},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_door))}
                 OutlinedButton(enabled=!removing,onClick={openingKind=2},modifier=Modifier.weight(1f)){Text(stringResource(R.string.room_add_window))}
             }
-            if(stale)Text(stringResource(R.string.tile_stale),color=MaterialTheme.colorScheme.error)
+            if(stale){
+                Text(stringResource(R.string.tile_stale),color=MaterialTheme.colorScheme.error)
+                OutlinedButton(enabled=!removing,onClick={
+                    removing=true;failed=false;onBusy(true)
+                    scope.launch{try{
+                        repo.refreshRoomMaterials(roomId,p);recorded=repo.currentCalculations(roomId)
+                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
+                },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.recalculate_materials))}
+            }
             if(roomKind in setOf(RoomKind.BATHROOM,RoomKind.TOILET)||waterproofRecord!=null){
                 Text(stringResource(R.string.room_waterproof),style=MaterialTheme.typography.titleMedium)
                 wetSelection.brands.singleOrNull()?.let{Text(stringResource(R.string.room_wet_brand)+": "+it)}
@@ -251,7 +259,7 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
         AddRoomElement(p,units,openingKind,{openingKind=0},initialEdge=chosenWalls.firstOrNull()?:0){next->
             openingKind=0;removing=true;failed=false;onBusy(true)
             scope.launch{try{
-                repo.savePlan(roomId,next);plan=next
+                repo.savePlanRefreshingOpenings(roomId,p,next);plan=next;recorded=repo.currentCalculations(roomId)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
         }
     }

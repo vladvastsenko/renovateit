@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Recalcular diseños guardados</string>
+    <string name="guide_opening_refresh">Al añadir, editar o eliminar puertas y ventanas se recalculan automáticamente los diseños guardados. Revise los cálculos desactualizados antes de exportar.</string>
+</resources>

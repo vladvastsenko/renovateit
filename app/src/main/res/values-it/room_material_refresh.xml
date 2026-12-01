@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Ricalcola le disposizioni salvate</string>
+    <string name="guide_opening_refresh">Aggiungendo, modificando o rimuovendo porte e finestre, le disposizioni salvate vengono ricalcolate automaticamente. Verificare i calcoli obsoleti prima dell’esportazione.</string>
+</resources>

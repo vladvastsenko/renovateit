@@ -70,7 +70,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
         scope.launch {
             try {
                 try{withContext(Dispatchers.Default){RoomGeometry.metrics(next)}}catch(e:CancellationException){throw e}catch(_:Exception){invalid=true;return@launch}
-                repository.savePlan(roomId, next)
+                repository.savePlanRefreshingOpenings(roomId, plan, next)
                 val old = plan
                 when (action) {
                     -1 -> { history = history.dropLast(1); if(old != null) future = (future + old).takeLast(50) }

@@ -78,6 +78,23 @@ class ProjectDatabaseTest {
             assertEquals(original,repo.snapshot(p))
         }finally{db.close()}
     }
+    @Test fun recalculationCommitsPlanAndPayloadsTogetherAndRejectsConcurrentChanges()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val p=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
+            val (_,r)=repo.createWithPlan("Home","Room",p)
+            repo.saveTileCalculation(r,0,"old")
+            val old=repo.currentCalculations(r)
+            val next=p.copy(openings=listOf(fi.vladi.renovateit.geometry.Opening(0,0,800_000,0,2_000_000,fi.vladi.renovateit.geometry.OpeningKind.DOOR)))
+            repo.replacePlanAndCalculations(r,p,old,next,old.map{it.copy(payload="new")})
+            assertEquals(next,repo.loadPlan(r));assertEquals("new",repo.loadTileCalculation(r,0))
+            assertEquals("old",repo.history(r).single().payload)
+            try{repo.replacePlanAndCalculations(r,p,old,p,old);fail("Concurrent change accepted")}catch(_:IllegalStateException){}
+            assertEquals(next,repo.loadPlan(r));assertEquals("new",repo.loadTileCalculation(r,0))
+        }finally{db.close()}
+    }
     @Test fun roomTypesPersistAcrossCopyAndDuplicateNames()=runBlocking{
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
         val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()

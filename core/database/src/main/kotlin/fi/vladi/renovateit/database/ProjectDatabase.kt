@@ -87,6 +87,13 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
         return tileList(roomId).map{CalculationHistoryEntity("",roomId,"tiles",it.surface,it.payload,0)}+
             calculationList(roomId).filter{it.kind!="room_type"}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
     }
+    /** Compare active inputs before atomically updating plan and saved parameters. */
+    @Transaction suspend fun replacePlanAndCalculations(roomId:String,expectedPlan:String,expected:List<CalculationHistoryEntity>,newPlan:String,updates:List<CalculationHistoryEntity>,now:Long){
+        check(plan(roomId)==expectedPlan && currentCalculations(roomId)==expected){"Room changed during recalculation"}
+        require(updates.all{v->v.roomId==roomId&&expected.any{it.kind==v.kind&&it.surface==v.surface}&&v.payload.length in 1..(if(v.kind=="tiles")4096 else 64000)})
+        savePlan(RoomPlanEntity(roomId,newPlan))
+        for(v in updates)recordCalculation(roomId,v.kind,v.surface,v.payload,now)
+    }
     @Transaction suspend fun restoreHistory(id:String){
         val entry=requireNotNull(historyEntry(id))
         recordCalculation(entry.roomId,entry.kind,entry.surface,entry.payload,System.currentTimeMillis())
@@ -203,6 +210,11 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun savePlan(roomId: String, plan: RoomPlan) {
         val payload=withContext(Dispatchers.Default){PlanCodec.encode(plan)}
         dao.savePlan(RoomPlanEntity(roomId,payload))
+    }
+    suspend fun replacePlanAndCalculations(roomId:String,expectedPlan:RoomPlan,expected:List<CalculationHistoryEntity>,next:RoomPlan,updates:List<CalculationHistoryEntity>){
+        val raw=requireNotNull(dao.plan(roomId))
+        val encoded=withContext(Dispatchers.Default){check(PlanCodec.decode(raw)==expectedPlan){"Room changed during recalculation"};PlanCodec.encode(next)}
+        dao.replacePlanAndCalculations(roomId,raw,expected,encoded,updates,System.currentTimeMillis())
     }
     suspend fun loadTileCalculation(roomId:String,surface:Int):String? {
         require(surface in -1..127)

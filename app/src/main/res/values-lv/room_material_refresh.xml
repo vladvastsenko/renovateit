@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Pārrēķināt saglabātos izkārtojumus</string>
+    <string name="guide_opening_refresh">Pievienojot, mainot vai dzēšot durvis un logus, saglabātie izkārtojumi tiek automātiski pārrēķināti. Pirms eksportēšanas pārbaudiet novecojušos aprēķinus.</string>
+</resources>

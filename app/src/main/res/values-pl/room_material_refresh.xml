@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Przelicz zapisane układy</string>
+    <string name="guide_opening_refresh">Dodawanie, edycja lub usuwanie drzwi i okien automatycznie przelicza zapisane układy. Sprawdź nieaktualne obliczenia przed eksportem.</string>
+</resources>

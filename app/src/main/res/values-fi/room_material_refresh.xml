@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Laske tallennetut ladonnat uudelleen</string>
+    <string name="guide_opening_refresh">Ovien ja ikkunoiden lisääminen, muokkaaminen tai poistaminen laskee tallennetut ladonnat uudelleen automaattisesti. Tarkista vanhentuneet laskelmat ennen vientiä.</string>
+</resources>

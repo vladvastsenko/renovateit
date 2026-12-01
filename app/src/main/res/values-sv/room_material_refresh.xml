@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Beräkna sparade layouter på nytt</string>
+    <string name="guide_opening_refresh">När dörrar och fönster läggs till, ändras eller tas bort räknas sparade layouter om automatiskt. Kontrollera återstående inaktuella beräkningar före export.</string>
+</resources>

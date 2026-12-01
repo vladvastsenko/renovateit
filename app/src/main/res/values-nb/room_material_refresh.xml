@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Beregn lagrede oppsett på nytt</string>
+    <string name="guide_opening_refresh">Når dører og vinduer legges til, endres eller fjernes, beregnes lagrede oppsett automatisk på nytt. Kontroller utdaterte beregninger før eksport.</string>
+</resources>

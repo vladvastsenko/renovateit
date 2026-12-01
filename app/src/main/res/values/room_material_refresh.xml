@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Recalculate saved layouts</string>
+    <string name="guide_opening_refresh">Adding, editing or removing doors and windows automatically recalculates saved layouts. Review any remaining outdated calculations before export.</string>
+</resources>

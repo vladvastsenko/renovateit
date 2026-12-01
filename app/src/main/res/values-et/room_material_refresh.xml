@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Arvuta salvestatud paigutused uuesti</string>
+    <string name="guide_opening_refresh">Uste ja akende lisamisel, muutmisel või eemaldamisel arvutatakse salvestatud paigutused automaatselt uuesti. Kontrolli aegunud arvutusi enne eksportimist.</string>
+</resources>

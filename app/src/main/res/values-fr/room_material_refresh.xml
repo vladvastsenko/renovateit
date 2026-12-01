@@ -1,0 +1,4 @@
+<resources>
+    <string name="recalculate_materials">Recalculer les plans enregistrés</string>
+    <string name="guide_opening_refresh">Les plans enregistrés sont recalculés automatiquement lors de la modification, de l’ajout ou de la suppression de portes et fenêtres. Vérifiez les calculs obsolètes avant l’exportation.</string>
+</resources>
