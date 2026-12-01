@@ -172,7 +172,7 @@ object ShoppingEngine {
         }
         val accessoryKeys=source.accessories?.map{it.key}?.toSet()
         for(e in state.extras){
-            if(accessoryKeys!=null&&(AccessoryIdentity.outdated(e.id,accessoryKeys)||source.accessories.any{it.matches(e.id)&&it.key!=e.id}))warnings.add(Warning(e.name,Issue.STALE))
+            if(accessoryKeys!=null&&(AccessoryIdentity.outdated(e.id,accessoryKeys)||source.accessories.orEmpty().any{it.matches(e.id)&&it.key!=e.id}))warnings.add(Warning(e.name,Issue.STALE))
             val p=Pack(BigDecimal.ONE,e.price)
             rows.add(ShoppingRow("extra:"+e.id,Material.EXTRA,Measure.PIECE,e.name,"",emptyList(),emptyList(),bd(e.count),BigDecimal.ZERO,listOf(Order(p,e.count)),p.price*bd(e.count),e.acquired))
         }

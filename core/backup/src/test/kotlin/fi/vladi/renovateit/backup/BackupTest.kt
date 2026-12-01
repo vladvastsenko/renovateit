@@ -16,6 +16,24 @@ class BackupTest{
     private val data=BackupData(BackupSettings("ru",true,"METRIC"),listOf(BackupProject("p","Квартира",1,2,true,listOf(BackupRoom("r","Кухня",PlanCodec.encode(plan),listOf(tile),listOf(BackupHistory(tile,3)))),"1")))
     private fun file(block:(File)->Unit){val f=File.createTempFile("backup",".zip");try{block(f)}finally{f.delete()}}
     private fun rejected(action:()->Unit){try{action();fail("Accepted invalid archive")}catch(_:Exception){}}
+    @Test fun confirmedAccessoryPurchaseFollowsRoomOnZipCopy()=file{f->
+        val p=data.projects.single()
+        fun source(p:BackupProject)=DemandEngine.collect(p.rooms.map{r->SourceRoom(r.id,r.name,r.plan,r.calculations.map{SavedCalculation(r.id,r.name,it.kind,it.surface,it.payload)})})
+        val old=source(p).accessories!!.single{it.suggestion.kind==AccessoryKind.TILE_ADHESIVE}
+        val purchase=Extra(old.key,"Glue",3,BigDecimal.TEN,true)
+        val stale=Extra(old.key+"old","Old glue",2,BigDecimal.ONE)
+        BackupArchive.write(data.copy(projects=listOf(p.copy(shopping=ShoppingCodec.encode(ShoppingState(extras=listOf(purchase,stale)))))),f.outputStream())
+        val copied=BackupRemap.copy(BackupArchive.read(f).projects.single())
+        val next=source(copied)
+        val newRef=next.accessories!!.single{it.suggestion.kind==AccessoryKind.TILE_ADHESIVE}
+        val restored=ShoppingCodec.decode(copied.shopping!!)
+        assertNotEquals(old.key,newRef.key)
+        assertEquals(purchase.copy(id=newRef.key),restored.extras.first())
+        assertEquals(stale,restored.extras.last())
+        val warnings=ShoppingEngine.calculate(next,restored).warnings
+        assertTrue(warnings.none{it.source=="Glue"})
+        assertTrue(warnings.any{it.source=="Old glue"&&it.issue==Issue.STALE})
+    }
     @Test fun readLegacyV1Archive()=file{f->
         BackupArchive.write(data.copy(catalog=null),f.outputStream())
         val old=java.util.zip.ZipFile(f).use{z->z.getInputStream(z.getEntry("projects.bin")).use{it.readBytes()}}
