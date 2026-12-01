@@ -5,7 +5,7 @@
     <string name="repair_manual">Wprowadź ręcznie</string>
     <string name="repair_advanced">Narzędzia zaawansowane</string>
     <string name="repair_dimensions">Potwierdź wymiary</string>
-    <string name="repair_verify">Sprawdź wymiary. Szerokość i głębokość skalują cały obrys; poszczególne ściany można zmienić w edytorze planu.</string>
+    <string name="repair_verify">Wprowadź zmierzone wymiary tylko raz. Wybierz powierzchnię i materiał na planie pomieszczenia; poszczególne ściany i otwory można edytować w edytorze planu.</string>
     <string name="repair_finishes">Wybierz wykończenie</string>
     <string name="repair_choose_surface">Dotknij ściany lub podłogi na planie albo wybierz powierzchnię poniżej.</string>
     <string name="repair_choose_finish">Jakie wykończenie wybierasz?</string>

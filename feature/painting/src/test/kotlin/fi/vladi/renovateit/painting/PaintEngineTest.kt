@@ -24,6 +24,20 @@ class PaintEngineTest {
             Opening(0,500_000,1_000_000,0,2_000_000,OpeningKind.WINDOW)))
         assertEquals(7.0,PaintEngine.surfaces(p).first().areaM2.toDouble(),1e-9)
     }
+    @Test fun guidedCeilingAssignmentWithDefaultNameAndVerifiedPack(){
+        val walls=c.copy(surfaces=listOf(0,1,2,3))
+        val oldCeiling=c.copy(name="Old ceiling",surfaces=listOf(-1))
+        val primer=c.copy(name="Primer",kind=ProductKind.PRIMER,surfaces=listOf(-1),coats=1)
+        val ceiling=Coating("Paint",0xffffff,ProductKind.PAINT,listOf(-1),2,d("5"),RateUnit.M2_PER_L,d("10"),listOf(Can(9000,d("0"))),Goal.REMAINDER)
+        val groups=PaintAssignments.assign(listOf(walls,oldCeiling,primer),ceiling)
+        assertEquals(listOf(walls,primer,ceiling),groups)
+        val saved=PaintSavedCodec.decode(PaintSavedCodec.encode(SavedPaint(groups,false,PaintSavedCodec.fingerprint(plan))))
+        val need=PaintEngine.calculate(plan,saved.coatings).materials.last()
+        assertEquals(12.0,need.areaM2.toDouble(),1e-9)
+        assertEquals(d("5.280000"),need.requiredL)
+        assertEquals(9000L,need.purchase.purchasedMl)
+        assertEquals(listOf(-1),need.coating.surfaces)
+    }
     @Test fun ceilingObstaclePolicy(){
         val p=plan.copy(obstacles=listOf(Obstacle(1_000_000,1_000_000,1_000_000,1_000_000)))
         assertEquals(12.0,PaintEngine.surfaces(p).last().areaM2.toDouble(),1e-9)

@@ -5,7 +5,7 @@
     <string name="repair_manual">Ange manuellt</string>
     <string name="repair_advanced">Avancerade verktyg</string>
     <string name="repair_dimensions">Bekräfta måtten</string>
-    <string name="repair_verify">Kontrollera måtten. Bredd och djup skalar hela konturen; enskilda väggar kan redigeras i planredigeraren.</string>
+    <string name="repair_verify">Ange de uppmätta måtten en gång. Välj yta och material på rumsplanen; enskilda väggar och öppningar kan redigeras i planredigeraren.</string>
     <string name="repair_finishes">Välj ytskikt</string>
     <string name="repair_choose_surface">Tryck på en vägg eller golvet i planen, eller välj yta nedan.</string>
     <string name="repair_choose_finish">Vilket ytskikt vill du ha?</string>

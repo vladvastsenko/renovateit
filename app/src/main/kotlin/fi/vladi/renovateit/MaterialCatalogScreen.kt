@@ -245,7 +245,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
             OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
             // Product selection goes directly to real cards, not an empty brand form.
-            for(k in allowed){
+            for(k in allowed)key(k){
                 ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
                 OfficialImportButton(k,!busy){v->useCard(v.card())}
             }

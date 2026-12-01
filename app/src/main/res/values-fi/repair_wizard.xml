@@ -5,7 +5,7 @@
     <string name="repair_manual">Syötä käsin</string>
     <string name="repair_advanced">Lisätyökalut</string>
     <string name="repair_dimensions">Tarkista mitat</string>
-    <string name="repair_verify">Tarkista mitat ennen jatkamista. Leveys ja syvyys skaalaavat koko ääriviivan; yksittäisiä seiniä voi muokata pohjaeditorissa.</string>
+    <string name="repair_verify">Anna mitatut mitat kerran. Valitse pinta ja materiaali huoneen pohjapiirroksesta. Yksittäisiä seiniä ja aukkoja voi muokata pohjapiirroksen editorissa.</string>
     <string name="repair_finishes">Valitse pinnoitteet</string>
     <string name="repair_choose_surface">Napauta seinää tai lattiaa pohjassa tai valitse pinta alta.</string>
     <string name="repair_choose_finish">Millä pinnoitetaan?</string>

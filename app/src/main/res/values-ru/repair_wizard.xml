@@ -5,7 +5,7 @@
     <string name="repair_manual">Ввести вручную</string>
     <string name="repair_advanced">Дополнительные инструменты</string>
     <string name="repair_dimensions">Уточним размеры</string>
-    <string name="repair_verify">Проверьте размеры перед продолжением. Ширина и глубина масштабируют весь контур; отдельные стены можно уточнить в редакторе плана.</string>
+    <string name="repair_verify">Введите измеренные размеры один раз. Выбирайте поверхность и материал на плане помещения; отдельные стены и проёмы можно изменить в редакторе плана.</string>
     <string name="repair_finishes">Выбрать покрытия</string>
     <string name="repair_choose_surface">Нажмите на стену или пол на плане либо выберите поверхность ниже.</string>
     <string name="repair_choose_finish">Чем будем отделывать?</string>

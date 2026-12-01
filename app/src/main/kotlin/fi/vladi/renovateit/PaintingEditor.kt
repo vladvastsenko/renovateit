@@ -169,13 +169,14 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         }.toList()
         return RoomPlan.rectangle(x,y,z).copy(openings=list)
     }
-    fun calculate(){
+    fun calculate(groups:List<Coating> = groupList,focus:Int?=null){
         if(busy)return
         busy=true;failed=false;notice=0;result=null
         scope.launch{try{
-            val p=plan();val groups=groupList;val ex=exclude
+            val p=plan();val ex=exclude
             val q=runInterruptible(Dispatchers.Default){PaintEngine.calculate(p,groups,ex)}
-            resultPlan=p;resultExclude=ex;result=q;showSurface=0
+            resultPlan=p;resultExclude=ex;result=q
+            showSurface=q.surfaces.indexOfFirst{it.id==(focus?:initialSurface?:groups.firstOrNull()?.surfaces?.firstOrNull())}.coerceAtLeast(0)
              (context.applicationContext as RenovateApplication).completedAdEvent()
         }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
     }
@@ -270,10 +271,13 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             val allowed=if(editGuided){if(initialWalls.isNotEmpty())initialWalls.filter{it in available}else listOfNotNull(initialSurface).filter{it in available}}else if(target==null)available else listOf(target)
             val others=if(editGuided)emptyList()else groupList.filterIndexed{i,_->i!=editIndex}
             CoatingDialog(initial,allowed,surfaceNames,others,{editIndex=-2;editSingle=false;editGuided=false},if(editGuided)null else initialSurface,editSingle){c->
-                records=if(editGuided)ArrayList(PaintAssignments.assign(groupList,c).map(PaintSavedCodec::encodeCoating))
-                else if(target!=null)ArrayList(PaintAssignments.replaceSurface(groupList,editIndex,target,c).map(PaintSavedCodec::encodeCoating))
-                else ArrayList(records).also{if(editIndex<0)it.add(PaintSavedCodec.encodeCoating(c))else it[editIndex]=PaintSavedCodec.encodeCoating(c)}
+                val guided=editGuided
+                val next=if(guided)PaintAssignments.assign(groupList,c)
+                else if(target!=null)PaintAssignments.replaceSurface(groupList,editIndex,target,c)
+                else groupList.toMutableList().also{if(editIndex<0)it.add(c)else it[editIndex]=c}
+                records=ArrayList(next.map(PaintSavedCodec::encodeCoating))
                 editIndex=-2;editSingle=false;editGuided=false
+                if(guided)calculate(next,c.surfaces.firstOrNull())
             }
         }
     }
@@ -299,6 +303,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var packagePrices by rememberSaveable{mutableStateOf<List<String>>(ArrayList(initial?.cans?.map{it.price.toPlainString()}?:listOf("0","0","0")))}
     var goal by rememberSaveable{mutableStateOf(initial?.goal?.name?:Goal.REMAINDER.name)}
     var invalid by remember{mutableStateOf(false)}
+    var advanced by rememberSaveable{mutableStateOf(initial!=null)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.paint_add))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
@@ -321,6 +326,10 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in available)FilterChip(selected=i in selected,onClick={selected=ArrayList(if(i in selected)selected.filter{it!=i}else selected+i)},label={Text(names[i]?:i.toString())},enabled=i in selected || other.none{it.kind.name==kind && i in it.surfaces})}
             Text(stringResource(R.string.paint_assignment_rule),style=MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.paint_coats)+": "+coats+" · "+stringResource(R.string.paint_rate)+": "+rate+" "+(if(rateUnit==RateUnit.M2_PER_L.name)"m²/L" else "L/m²")+" · "+stringResource(R.string.tile_reserve)+": "+reserve+"%")
+            Text(stringResource(R.string.paint_packages)+": "+packageVolumes.joinToString(" / ")+" L")
+            OutlinedButton(onClick={advanced=!advanced},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced)+(if(advanced)" −" else " +"))}
+            if(advanced){
             OutlinedTextField(coats,{coats=it},label={Text(stringResource(R.string.paint_coats))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal))
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in RateUnit.entries)FilterChip(selected=rateUnit==u.name,onClick={rateUnit=u.name},label={Text(if(u==RateUnit.M2_PER_L)"m²/L" else "L/m²")})}
             OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal))
@@ -346,6 +355,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             }){Text(stringResource(R.string.paint_add_package))}
             Text(stringResource(R.string.paint_price_note),style=MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(g in Goal.entries)FilterChip(selected=goal==g.name,onClick={goal=g.name},label={Text(stringResource(if(g==Goal.COST)R.string.paint_min_cost else R.string.paint_min_leftover))})}
+            }
         }
     },confirmButton={TextButton(enabled=selected.isNotEmpty(),onClick={
         try{

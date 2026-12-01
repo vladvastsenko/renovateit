@@ -5,7 +5,7 @@
     <string name="repair_manual">Introducir manualmente</string>
     <string name="repair_advanced">Herramientas avanzadas</string>
     <string name="repair_dimensions">Confirmar dimensiones</string>
-    <string name="repair_verify">Comprueba las dimensiones. El ancho y el fondo ajustan todo el contorno; las paredes se pueden editar en el editor de planos.</string>
+    <string name="repair_verify">Introduzca las medidas una sola vez. Elija la superficie y el material en el plano; puede editar las paredes y los huecos en el editor del plano.</string>
     <string name="repair_finishes">Elegir acabados</string>
     <string name="repair_choose_surface">Toca una pared o el suelo en el plano, o elige una superficie abajo.</string>
     <string name="repair_choose_finish">¿Qué acabado prefieres?</string>

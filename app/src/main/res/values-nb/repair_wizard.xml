@@ -5,7 +5,7 @@
     <string name="repair_manual">Angi manuelt</string>
     <string name="repair_advanced">Avanserte verktøy</string>
     <string name="repair_dimensions">Bekreft målene</string>
-    <string name="repair_verify">Kontroller målene. Bredde og dybde skalerer hele omrisset; enkelte vegger kan endres i planredigeringen.</string>
+    <string name="repair_verify">Angi de målte dimensjonene én gang. Velg flate og materiale på romplanen; enkeltvegger og åpninger kan redigeres i planredigeringen.</string>
     <string name="repair_finishes">Velg overflater</string>
     <string name="repair_choose_surface">Trykk på en vegg eller gulvet i planen, eller velg flate nedenfor.</string>
     <string name="repair_choose_finish">Hvilken overflate ønsker du?</string>

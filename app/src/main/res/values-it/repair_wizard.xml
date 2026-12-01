@@ -5,7 +5,7 @@
     <string name="repair_manual">Inserisci manualmente</string>
     <string name="repair_advanced">Strumenti avanzati</string>
     <string name="repair_dimensions">Conferma le dimensioni</string>
-    <string name="repair_verify">Controlla le dimensioni. Larghezza e profondità scalano tutto il contorno; le singole pareti sono modificabili nell’editor della pianta.</string>
+    <string name="repair_verify">Inserire le misure una sola volta. Scegliere superficie e materiale sulla pianta; pareti e aperture si possono modificare nell’editor della pianta.</string>
     <string name="repair_finishes">Scegli le finiture</string>
     <string name="repair_choose_surface">Tocca una parete o il pavimento nella pianta, oppure scegli una superficie sotto.</string>
     <string name="repair_choose_finish">Quale finitura preferisci?</string>

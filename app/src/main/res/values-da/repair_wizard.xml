@@ -5,7 +5,7 @@
     <string name="repair_manual">Indtast manuelt</string>
     <string name="repair_advanced">Avancerede værktøjer</string>
     <string name="repair_dimensions">Bekræft målene</string>
-    <string name="repair_verify">Kontrollér målene. Bredde og dybde skalerer hele konturen; enkelte vægge kan ændres i planeditoren.</string>
+    <string name="repair_verify">Indtast de målte dimensioner én gang. Vælg flade og materiale på rumplanen; enkelte vægge og åbninger kan redigeres i planeditoren.</string>
     <string name="repair_finishes">Vælg overflader</string>
     <string name="repair_choose_surface">Tryk på en væg eller gulvet på planen, eller vælg en flade nedenfor.</string>
     <string name="repair_choose_finish">Hvilken overflade ønsker du?</string>
