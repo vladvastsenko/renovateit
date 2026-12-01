@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Ieškoti internete</string>
+    <string name="catalog_internet_query">Pavadinimas, prekės kodas arba brūkšninis kodas</string>
+    <string name="catalog_internet_note">Paieška atsidarys naršyklėje. Nukopijuokite oficialią gaminio nuorodą čia, kad importuotumėte duomenis. Patikrinkite rezultatą.</string>
+    <string name="catalog_internet_manual">Paieška atsidarys naršyklėje. Grįžkite į medžiagos kortelę ir įveskite patikrintus duomenis; automatinis importas šiai kategorijai nepalaikomas.</string>
+</resources>

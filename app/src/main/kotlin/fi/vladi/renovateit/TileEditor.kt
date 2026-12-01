@@ -283,7 +283,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
                     }
                     DimensionField(surfaceW,{surfaceW=it},R.string.tile_surface_w,units,4000,!busy)
-                    DimensionField(surfaceH,{surfaceH=it},R.string.tile_surface_h,units,3000,!busy)
+                    DimensionField(surfaceH,{surfaceH=it},if(quickFloor)R.string.paint_depth else R.string.tile_surface_h,units,3000,!busy)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)

@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Rechercher sur Internet</string>
+    <string name="catalog_internet_query">Nom, référence ou code-barres</string>
+    <string name="catalog_internet_note">La recherche ouvre le navigateur. Copiez ici le lien officiel du produit pour importer les données. Vérifiez le résultat.</string>
+    <string name="catalog_internet_manual">La recherche ouvre le navigateur. Revenez à la fiche matériau et saisissez les données vérifiées ; importation automatique non disponible pour cette catégorie.</string>
+</resources>

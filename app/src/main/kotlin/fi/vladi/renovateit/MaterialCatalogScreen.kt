@@ -176,6 +176,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -248,6 +249,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             // Product selection goes directly to real cards, not an empty brand form.
             for(k in allowed)key(k){
                 ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
+                InternetMaterialSearchButton(k,!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}
                 OfficialImportButton(k,!busy){v->useCard(v.card())}
             }
             if(allowed.any{it==CatalogKind.PAINT||it==CatalogKind.PRIMER}){
@@ -325,6 +327,13 @@ private fun thumbnail(bitmap:Bitmap):String{
                 repeat=v.repeat;offset=v.offset
                 code=v.barcode
                 color="";price="";photo="";sourceUrl=runCatching{OfficialProductSource.normalize(v.url,k).url}.getOrDefault("")
+            }
+            InternetMaterialSearchButton(k,!busy,code.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}){v->
+                name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
+                brand=v.page.brand.display;width=v.width;length=v.length
+                repeat=v.repeat;offset=v.offset;pack=v.pack
+                if(v.barcode.isNotBlank())code=v.barcode
+                price="";color="";photo="";sourceUrl=v.page.url
             }
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)

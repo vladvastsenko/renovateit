@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Meklēt internetā</string>
+    <string name="catalog_internet_query">Nosaukums, artikuls vai svītrkods</string>
+    <string name="catalog_internet_note">Meklēšana atvērsies pārlūkā. Iekopējiet oficiālo produkta saiti, lai importētu datus. Pārbaudiet rezultātu.</string>
+    <string name="catalog_internet_manual">Meklēšana atvērsies pārlūkā. Atgriezieties materiāla kartītē un ievadiet pārbaudītus datus; automātiska importēšana šai kategorijai nav pieejama.</string>
+</resources>

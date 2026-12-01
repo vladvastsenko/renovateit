@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Søg på internettet</string>
+    <string name="catalog_internet_query">Navn, varenummer eller stregkode</string>
+    <string name="catalog_internet_note">Søgningen åbnes i browseren. Kopiér det officielle produktlink hertil for import. Kontrollér resultatet.</string>
+    <string name="catalog_internet_manual">Søgningen åbnes i browseren. Gå tilbage til materialekortet og indtast kontrollerede data; automatisk import understøttes ikke for denne kategori.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Im Internet suchen</string>
+    <string name="catalog_internet_query">Name, Artikelnummer oder Barcode</string>
+    <string name="catalog_internet_note">Die Suche öffnet den Browser. Kopieren Sie den offiziellen Produktlink hierher, um Daten zu importieren. Prüfen Sie das Ergebnis.</string>
+    <string name="catalog_internet_manual">Die Suche öffnet den Browser. Kehren Sie zur Materialkarte zurück und geben Sie geprüfte Daten ein; automatischer Import wird für diese Kategorie nicht unterstützt.</string>
+</resources>

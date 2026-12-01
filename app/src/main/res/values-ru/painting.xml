@@ -8,7 +8,7 @@
     <string name="paint_required">Требуется с запасом</string>
     <string name="paint_bought">Объём покупки</string>
     <string name="paint_leftover">Остаток</string>
-    <string name="paint_depth">Глубина помещения</string>
+    <string name="paint_depth">Длина помещения</string>
     <string name="paint_openings">Проёмы: номер стены x ширина высота низа высота, по одному в строке</string>
     <string name="paint_ceiling_exclude">Вычесть препятствия из потолка</string>
     <string name="paint_assumptions">Укажите фактический расход и цены производителя. Расход вводится в метрических единицах. Разные материалы и цвета не смешиваются.</string>

@@ -2,6 +2,9 @@ package fi.vladi.renovateit
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -162,4 +165,68 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
         }
     },confirmButton={TextButton(enabled=product!=null&&!busy,onClick={product?.let(onImport);close()}){Text(stringResource(R.string.catalog_use_data))}},
         dismissButton={TextButton(onClick=::close){Text(stringResource(R.string.cancel))}})
+}
+
+/** Browser search is explicit and works for any material. Import is a separate
+ * user-confirmed action limited to the already supported official product pages.
+ * Neither search snippets nor an unknown barcode are treated as specifications. */
+@Composable internal fun InternetMaterialSearchButton(kind:CatalogKind,enabled:Boolean,initialQuery:String="",onImport:(ImportedProduct)->Unit){
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var open by rememberSaveable{mutableStateOf(false)}
+    var query by rememberSaveable{mutableStateOf("")}
+    var link by rememberSaveable{mutableStateOf("")}
+    var busy by remember{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    var product by remember{mutableStateOf<ImportedProduct?>(null)}
+    var job by remember{mutableStateOf<Job?>(null)}
+    val canImport=OfficialBrand.entries.any{it.kind==kind}
+    val prompt=stringResource(R.string.catalog_scan)
+    val scanner=rememberLauncherForActivityResult(ScanContract()){result->
+        result.contents?.let{query=it.take(240);failed=false;product=null}
+    }
+    fun close(){job?.cancel();busy=false;open=false}
+    OutlinedButton(enabled=enabled,onClick={
+        query=initialQuery.take(240);link="";product=null;failed=false;open=true
+    },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
+    if(open)AlertDialog(onDismissRequest=::close,title={Text(stringResource(R.string.catalog_internet_search))},text={
+        Column(Modifier.heightIn(max=if(compactWindow())220.dp else 440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedTextField(query,{query=it.take(240);product=null;failed=false},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedButton(enabled=!busy,onClick={
+                try{scanner.launch(ScanOptions().apply{setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES);setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)})}
+                catch(_:Exception){failed=true}
+            },modifier=Modifier.fillMaxWidth()){Text(prompt)}
+            Button(enabled=!busy&&query.isNotBlank(),onClick={
+                try{
+                    val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q",query.trim()).build()
+                    context.startActivity(Intent(Intent.ACTION_VIEW,url));failed=false
+                }catch(_:Exception){failed=true}
+            },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
+            Text(stringResource(if(canImport)R.string.catalog_internet_note else R.string.catalog_internet_manual),style=MaterialTheme.typography.bodySmall)
+            if(canImport){
+                OutlinedTextField(link,{link=it.take(2048);product=null;failed=false},label={Text(stringResource(R.string.catalog_product_link))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                OutlinedButton(enabled=!busy&&link.isNotBlank(),onClick={
+                    busy=true;failed=false;product=null
+                    job=scope.launch{try{
+                        val page=OfficialProductSource.normalize(link,kind)
+                        product=runInterruptible(Dispatchers.IO){fetchProduct(page)}
+                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
+                },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
+            }
+            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(failed)Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
+            product?.let{v->
+                Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)
+                if(v.article.isNotBlank())Text(v.article)
+                if(v.barcode.isNotBlank())Text(v.barcode)
+                Text(v.width.ifBlank{"—"}+" × "+v.length.ifBlank{"—"}+" mm")
+                if(kind==CatalogKind.WALLPAPER){
+                    Text(stringResource(R.string.paper_repeat)+": "+v.repeat.ifBlank{"—"}+" mm")
+                    Text(stringResource(R.string.paper_drop)+": "+v.offset.ifBlank{"—"}+" mm")
+                }else Text(stringResource(R.string.tile_per_pack)+": "+v.pack.ifBlank{"—"})
+                Text(v.page.url,style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
+            }
+        }
+    },confirmButton={TextButton(enabled=product!=null&&!busy,onClick={product?.let(onImport);close()}){Text(stringResource(R.string.catalog_use_data))}},dismissButton={TextButton(onClick=::close){Text(stringResource(R.string.cancel))}})
 }

@@ -1,0 +1,6 @@
+<resources>
+    <string name="catalog_internet_search">Искать в интернете</string>
+    <string name="catalog_internet_query">Название, артикул или штрихкод</string>
+    <string name="catalog_internet_note">Поиск откроется в браузере. Скопируйте сюда ссылку на официальную карточку товара для импорта доступных данных. Проверьте результат.</string>
+    <string name="catalog_internet_manual">Поиск откроется в браузере. Вернитесь в карточку материала и внесите проверенные данные: автоматический импорт для этой категории пока не поддерживается.</string>
+</resources>
