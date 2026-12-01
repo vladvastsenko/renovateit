@@ -28,12 +28,12 @@ jobs:
         run: python3 tools/check_translations.py
       - name: Verify original branding assets
         run: |
-          cmp renovateiticon.png app/src/main/res/mipmap-nodpi/renovateiticon.png
+          cmp renovateiticon1.png app/src/main/res/mipmap-nodpi/renovateiticon.png
           cmp renovateitwelcome.png app/src/main/res/drawable-nodpi/renovateitwelcome.png
           python3 - <<'PY'
           import struct
           from pathlib import Path
-          for name in ('renovateiticon.png', 'renovateitwelcome.png'):
+          for name in ('renovateiticon1.png', 'renovateitwelcome.png'):
               raw = Path(name).read_bytes()
               assert raw[:8] == b'\x89PNG\r\n\x1a\n' and raw[12:16] == b'IHDR', name
               w, h = struct.unpack('>II', raw[16:24])
@@ -69,8 +69,8 @@ jobs:
           grep -Fi 'Signer #1 certificate SHA-1 digest: 23d203e56e5061730592805cb19b32b8841b6e5b' <<< "$cert"
           badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
           grep -F "package: name='fi.vladi.renovateit.dev'" <<< "$badging"
-          grep -F "versionCode='20'" <<< "$badging"
-          grep -F "versionName='0.10.1-ad-test'" <<< "$badging"
+          grep -F "versionCode='21'" <<< "$badging"
+          grep -F "versionName='0.10.2-ad-test'" <<< "$badging"
           resources=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump resources "$apk")
           grep -F 'mipmap/renovateiticon' <<< "$resources"
           grep -F 'drawable/renovateitwelcome' <<< "$resources"
