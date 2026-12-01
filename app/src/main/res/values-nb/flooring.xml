@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyl</string>
     <string name="floor_click">Klikklås</string>
     <string name="floor_glue">Liming</string>
-    <string name="floor_compatibility">Følg produsentens krav. Fiskebein krever kompatibelt limt materiale med heltallsforhold. Underlag og lister er estimater; null deaktiverer innkjøpsberegning.</string>
+    <string name="floor_compatibility">Følg produsentens krav. Fiskebein krever et egnet rektangulært produkt for liming. Underlag og gulvlister er mengdeanslag; null deaktiverer kjøpsberegning.</string>
     <string name="floor_board_length">Bordlengde</string>
     <string name="floor_gap">Ekspansjonsfuge</string>
     <string name="floor_min_end">Minste bitlengde</string>

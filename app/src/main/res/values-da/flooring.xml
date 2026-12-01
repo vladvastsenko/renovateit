@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyl</string>
     <string name="floor_click">Kliklås</string>
     <string name="floor_glue">Limning</string>
-    <string name="floor_compatibility">Følg producentens krav. Sildeben kræver kompatibelt limet materiale med heltalsforhold. Underlag og lister er estimater; nul deaktiverer indkøbsberegning.</string>
+    <string name="floor_compatibility">Følg producentens krav. Sildeben kræver et egnet rektangulært produkt til limning. Underlag og fodlister er mængdeskøn; nul slår indkøbsberegning fra.</string>
     <string name="floor_board_length">Brætlængde</string>
     <string name="floor_gap">Ekspansionsfuge</string>
     <string name="floor_min_end">Mindste stykkelængde</string>

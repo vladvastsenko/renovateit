@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Винил</string>
     <string name="floor_click">Замковое соединение</string>
     <string name="floor_glue">Клеевой монтаж</string>
-    <string name="floor_compatibility">Укажите требования производителя. Для ёлочки нужен совместимый клеевой материал с целым отношением сторон. Подложка и плинтус рассчитываются ориентировочно; ноль отключает закупку.</string>
+    <string name="floor_compatibility">Соблюдайте требования производителя. Для ёлочки нужны подходящие прямоугольные планки для клеевой укладки. Подложка и плинтусы рассчитываются ориентировочно; ноль отключает расчёт покупки.</string>
     <string name="floor_board_length">Длина доски</string>
     <string name="floor_gap">Компенсационный зазор</string>
     <string name="floor_min_end">Минимальная длина детали</string>

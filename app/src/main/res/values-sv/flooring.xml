@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyl</string>
     <string name="floor_click">Klicklås</string>
     <string name="floor_glue">Limning</string>
-    <string name="floor_compatibility">Följ tillverkarens krav. Fiskben kräver kompatibelt limmat material med heltalsförhållande. Underlag och socklar är uppskattningar; noll stänger av inköpsberäkningen.</string>
+    <string name="floor_compatibility">Följ tillverkarens krav. Fiskben kräver en lämplig rektangulär produkt för limning. Underlag och socklar är mängduppskattningar; noll stänger av inköpsberäkningen.</string>
     <string name="floor_board_length">Brädlängd</string>
     <string name="floor_gap">Expansionsfog</string>
     <string name="floor_min_end">Minsta bitlängd</string>

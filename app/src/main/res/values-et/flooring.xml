@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinüül</string>
     <string name="floor_click">Lukuliide</string>
     <string name="floor_glue">Liimimine</string>
-    <string name="floor_compatibility">Järgi tootja piiranguid. Kalasaba nõuab sobivat liimitavat toodet ja täisarvulist küljesuhet. Aluskate ja liistud on hinnangud; null keelab ostuarvutuse.</string>
+    <string name="floor_compatibility">Järgige tootja nõudeid. Kalasaba vajab sobivat ristkülikukujulist liimitavat toodet. Alusmaterjali ja liistude kogused on hinnangulised; null keelab ostuarvestuse.</string>
     <string name="floor_board_length">Laua pikkus</string>
     <string name="floor_gap">Paisumisvahe</string>
     <string name="floor_min_end">Tüki vähim pikkus</string>

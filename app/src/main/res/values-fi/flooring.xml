@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyyli</string>
     <string name="floor_click">Lukkopontti</string>
     <string name="floor_glue">Liimaus</string>
-    <string name="floor_compatibility">Noudata valmistajan rajoja. Kalanruoto vaatii yhteensopivan liimattavan tuotteen ja kokonaislukuisen sivusuhteen. Alusmateriaali ja listat ovat arvioita; nolla poistaa ostolaskennan.</string>
+    <string name="floor_compatibility">Noudata valmistajan ohjeita. Kalanruoto vaatii sopivan suorakulmaisen liimattavan tuotteen. Alusmateriaali ja listat ovat määräarvioita; nolla poistaa ostolaskennan.</string>
     <string name="floor_board_length">Laudan pituus</string>
     <string name="floor_gap">Liikuntavara</string>
     <string name="floor_min_end">Palan vähimmäispituus</string>

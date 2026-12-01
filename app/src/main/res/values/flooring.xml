@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyl</string>
     <string name="floor_click">Click locks</string>
     <string name="floor_glue">Glue down</string>
-    <string name="floor_compatibility">Use manufacturer limits. Herringbone requires a compatible glue-down product and integral board ratio. Underlay and skirting are quantity estimates; zero disables purchase calculation.</string>
+    <string name="floor_compatibility">Follow manufacturer limits. Herringbone requires a compatible rectangular glue-down product. Underlay and skirting are quantity estimates; zero disables purchase calculation.</string>
     <string name="floor_board_length">Board length</string>
     <string name="floor_gap">Expansion gap</string>
     <string name="floor_min_end">Minimum end length</string>
