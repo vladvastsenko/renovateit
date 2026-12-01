@@ -47,7 +47,7 @@ internal class AdProgressStore(context:Context){
 }
 internal class Monetization(private val activity:Activity){
     val developer=PremiumPolicy.developerAllowed(BuildConfig.DEBUG,BuildConfig.DEVELOPER_TEST,BuildConfig.PREMIUM_CHECKOUT_ENABLED)
-    val checkout=PremiumCheckout(activity,::setPremium)
+    val checkout=PremiumCheckout(activity,::applyPremium)
     private val configured=BuildConfig.PRODUCTION_ADS||developer
     private val progress=(activity.application as RenovateApplication).adProgress
     private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
@@ -69,13 +69,15 @@ internal class Monetization(private val activity:Activity){
     private var placement=Placement.EDITOR
     private var safe=false
     private var foreground=false
-    private fun setPremium(value:Boolean){
+    private var lastScreen:String?=null
+    private var showUntil=0L
+    private fun applyPremium(value:Boolean){
         if(premium==value)return
         premium=value
         (activity.application as RenovateApplication).adFree=value||checkout.adsBlocked
         if(value){progress.clear();invalidateAds()}
     }
-    fun selectDeveloper(value:Boolean){if(developer)setPremium(value)}
+    fun selectDeveloper(value:Boolean){if(developer)applyPremium(value)}
     private fun online():Boolean=runCatching{
         val cm=activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
@@ -96,19 +98,25 @@ internal class Monetization(private val activity:Activity){
     private fun updateConsent(){
         requested=true;privacyOpen=true;consentAttemptAt=android.os.SystemClock.elapsedRealtime()
         consent.requestConsentInfoUpdate(activity,ConsentRequestParameters.Builder().build(),{
-            if(!disposed)UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity){error->
+            if(!disposed&&safe&&foreground&&!premium&&!checkout.adsBlocked)UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity){error->
                 if(!disposed){privacyOpen=false;consentReady=error==null&&consent.canRequestAds()
                     privacyRequired=consent.privacyOptionsRequirementStatus==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED}
-            }
+            }else if(!disposed){privacyOpen=false;requested=false}
         },{if(!disposed){privacyOpen=false;consentReady=false;requested=false}})
     }
-    fun tick(p:Placement,allowed:Boolean,resumed:Boolean){
+    fun tick(p:Placement,screen:String,allowed:Boolean,resumed:Boolean){
         placement=p;safe=allowed&&p in setOf(Placement.HOME,Placement.PROJECT_LIST);foreground=resumed
+        val elapsed=android.os.SystemClock.elapsedRealtime()
+        if(lastScreen!=screen){
+            // Never interrupt startup or wait indefinitely on a screen to surprise a user.
+            showUntil=if(lastScreen!=null&&safe&&resumed&&progress.read().owed)elapsed+8_000 else 0L
+            lastScreen=screen
+        }
+        if(!safe||!resumed)showUntil=0L
         if(resumed)checkout.tick()
         (activity.application as RenovateApplication).adFree=premium||checkout.adsBlocked
         if(!configured||disposed||premium||checkout.adsBlocked){bannerAllowed=false;return}
         if(!safe||!foreground||!online()){bannerAllowed=false;return}
-        val elapsed=android.os.SystemClock.elapsedRealtime()
         if(!requested&&!privacyOpen&&(consentAttemptAt==0L||elapsed-consentAttemptAt>=60_000)){updateConsent();return}
         val s=state()
         if(AdPolicy.mayInitialize(s)&&!sdkReady&&!initializing){
@@ -125,8 +133,9 @@ internal class Monetization(private val activity:Activity){
             })
             return
         }
+        if(showUntil==0L||elapsed>showUntil)return
         val ad=interstitial?:return
-        interstitial=null;showing=true;bannerAllowed=false
+        showUntil=0L;interstitial=null;showing=true;bannerAllowed=false
         ad.fullScreenContentCallback=object:FullScreenContentCallback(){
             override fun onAdShowedFullScreenContent(){progress.shown()}
             override fun onAdDismissedFullScreenContent(){showing=false}
@@ -144,12 +153,12 @@ internal class Monetization(private val activity:Activity){
     LaunchedEffect(value){if(BuildConfig.PREMIUM_CHECKOUT_ENABLED)value.checkout.open()}
     return value
 }
-@Composable internal fun MonetizationLifecycle(controller:Monetization,placement:Placement,safe:Boolean){
+@Composable internal fun MonetizationLifecycle(controller:Monetization,placement:Placement,screen:String,safe:Boolean){
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     var resumed by remember(lifecycle){mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
     DisposableEffect(lifecycle){val observer=LifecycleEventObserver{_,_->resumed=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
-    LaunchedEffect(controller,placement,safe,resumed,controller.premium,controller.checkout.adsBlocked){
-        while(true){controller.tick(placement,safe,resumed);delay(1500)}
+    LaunchedEffect(controller,placement,screen,safe,resumed,controller.premium,controller.checkout.adsBlocked){
+        while(true){controller.tick(placement,screen,safe,resumed);delay(1500)}
     }
 }
 @Composable internal fun AdBanner(controller:Monetization){

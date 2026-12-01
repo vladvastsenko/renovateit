@@ -1,3 +1,17 @@
-# AdMob / UMP integration plan
-RenovateIt remains fully free and offline. No AdMob identifiers, advertising dependencies, network permission, ad requests or consent SDK in 0.9. The pure Kotlin policy and adapter contract are prepared and tested. Default configuration is disabled. Dummy strings in unit tests only exercise format validation, not real requests.
-When real app and banner IDs are supplied, add the current compatible Google Mobile Ads SDK and UMP SDK in a separately reviewed commit. Add manifest app ID and permissions only in the enabled build. Implement a lifecycle-bound AdGateway and UMP consent refresh on each launch. Only initialize/request when UMP canRequestAds permits it and current-session consent is available. If consent cannot be confirmed, fail closed. Add privacy-options entry point whenever UMP requires it; stop ads while consent UI is active. Only home and project list banner placements permitted. Destroy banners on navigation, background, connectivity loss and changes to consent. No interstitial, no ad while editing, calculating, exporting, restoring backups or using the manual. No feature depends on ads or connectivity. Verify consent refusal, no internet, no IDs, activity recreation, lifecycle, no duplicate requests, and test devices before release. Actual SDK integration, manifest configuration, privacy disclosure and runtime testing pending real identifiers.
+# Advertising and Premium
+
+The default Android build has no real AdMob identifiers and will not request ads or start checkout. SDKs are compiled in; the manifest uses Google's sample application ID with delayed measurement initialization. All renovation features are free and available locally.
+
+## Ad configuration
+Set Gradle properties `renovateAds=true`, `renovateAdAppId`, `renovateBannerId`, `renovateInterstitialId` to the actual app and ad-unit IDs. The build rejects missing/malformed IDs or identical banner/interstitial IDs. No IDs from Tarkastus are reused. Only enable production ads after configuring UMP messages and reviewing data disclosures, and verify on a real device.
+
+UMP refreshes the current session before requesting ads. If consent is unavailable, the app requests no ads. Privacy options are available when UMP requires them. The banner is in the bottom bar on home/menu/project-list screens only; never in a calculation, material editor, room editor, export, backup or Premium dialog. Interstitial debt is earned after five successful PDF exports across all four editors and both project PDF paths. The counter persists across restarts. An owed ad may show only after navigation to a safe screen, within an eight-second window and no more frequently than every five minutes; failed, unavailable or offline ads do not consume debt. Startup, editing, privacy choices and Premium suppress ads. No ad is required for a feature.
+
+## Private developer build
+`gradle -PdeveloperTest=true :app:assembleDebug` builds an explicitly opted-in debug variant with independent package `fi.vladi.renovateit.dev`; only this APK has Free/Premium test controls. Do not distribute it as a production APK. It uses Google's test ad-unit IDs, not production impressions. The default debug and all release variants have no developer override. The test switch is not an entitlement and never touches Firebase. UMP still gates SDK requests; availability of real consent messages/test ads must be checked on a device.
+
+## Paid registration
+See premium-server/README.md. Real checkout is disabled unless explicitly enabled with its separate Firebase and Play configuration. The prototype uses a monthly subscription SKU pending product/price approval. The production flag must remain off until end-to-end testing, account deletion, subscription reconciliation and purchase recovery have been verified. A paid purchase being checked or registered suppresses ads even before the golden crown is granted. No anonymous account is created.
+
+Privacy: https://vladi.fi/renovateit/privacy/
+Terms: https://vladi.fi/renovateit/terms/

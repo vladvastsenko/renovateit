@@ -35,7 +35,7 @@ android {
         buildConfigField("String","GOOGLE_WEB_CLIENT_ID",quoted(googleWebClientId))
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    buildTypes { getByName("debug"){ buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString()) } }
+    buildTypes { getByName("debug"){ buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString());if(developerTest)applicationIdSuffix=".dev" } }
     buildFeatures { compose = true; buildConfig = true }
     bundle { language { enableSplit = false } }
 }

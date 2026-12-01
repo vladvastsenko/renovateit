@@ -167,7 +167,7 @@ private enum class Screen(val title: Int) {
         }
     }
     val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
-    MonetizationLifecycle(monetization,adPlacement,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy&&(page!=Screen.HOME||settings.guideDismissed||guideSkipped))
+    MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy&&(page!=Screen.HOME||settings.guideDismissed||guideSkipped))
     if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
     val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))

@@ -21,6 +21,11 @@ jobs:
           gradle-version: '9.3.1'
       - name: Validate translations
         run: python3 tools/check_translations.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify premium server policy and registration (no deployment)
+        run: node --check premium-server/index.js && node --test premium-server/*.test.js
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
