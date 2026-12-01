@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -44,6 +46,8 @@ internal class Monetization(private val activity:Activity){
     var privacyRequired by mutableStateOf(false);private set
     var bannerAllowed by mutableStateOf(false);private set
     private var requested=false
+    private var consentAttemptAt=0L
+    private var loadAttemptAt=0L
     private var consentReady=false
     private var sdkReady=false
     private var initializing=false
@@ -80,7 +84,7 @@ internal class Monetization(private val activity:Activity){
         }
     }
     private fun updateConsent(){
-        requested=true;privacyOpen=true
+        requested=true;privacyOpen=true;consentAttemptAt=android.os.SystemClock.elapsedRealtime()
         consent.requestConsentInfoUpdate(activity,ConsentRequestParameters.Builder().build(),{
             if(!disposed)UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity){error->
                 if(!disposed){privacyOpen=false;consentReady=error==null&&consent.canRequestAds()
@@ -92,7 +96,8 @@ internal class Monetization(private val activity:Activity){
         placement=p;safe=allowed;foreground=resumed
         if(!configured||disposed||premium){bannerAllowed=false;return}
         if(!safe||!foreground||!online()){bannerAllowed=false;return}
-        if(!requested&&!privacyOpen){updateConsent();return}
+        val elapsed=android.os.SystemClock.elapsedRealtime()
+        if(!requested&&!privacyOpen&&(consentAttemptAt==0L||elapsed-consentAttemptAt>=60_000)){updateConsent();return}
         val s=state()
         if(AdPolicy.mayInitialize(s)&&!sdkReady&&!initializing){
             initializing=true;MobileAds.initialize(activity){activity.runOnUiThread{if(!disposed){sdkReady=true;initializing=false}}}
@@ -100,8 +105,8 @@ internal class Monetization(private val activity:Activity){
         bannerAllowed=AdPolicy.mayRequest(state(),placement)
         if(!bannerAllowed)return
         if(!progress.read().mayShow(state(),placement,System.currentTimeMillis()))return
-        if(interstitial==null&&!loading){
-            loading=true;val token=epoch
+        if(interstitial==null&&!loading&&(loadAttemptAt==0L||elapsed-loadAttemptAt>=60_000)){
+            loading=true;loadAttemptAt=elapsed;val token=epoch
             InterstitialAd.load(activity,BuildConfig.INTERSTITIAL_ID,AdRequest.Builder().build(),object:InterstitialAdLoadCallback(){
                 override fun onAdLoaded(ad:InterstitialAd){if(token==epoch&&!disposed){loading=false;interstitial=ad}}
                 override fun onAdFailedToLoad(error:LoadAdError){if(token==epoch){loading=false}}
@@ -141,7 +146,8 @@ internal class Monetization(private val activity:Activity){
     Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.Center){AndroidView(factory={view},modifier=Modifier.width(320.dp).height(50.dp))}
 }
 @Composable internal fun CrownButton(premium:Boolean,enabled:Boolean,onClick:()->Unit){
-    IconButton(onClick=onClick,enabled=enabled){
+    val description=stringResource(if(premium)R.string.premium_active else R.string.premium_features)
+    IconButton(onClick=onClick,enabled=enabled,modifier=Modifier.semantics{contentDescription=description}){
         val color=if(premium)Color(0xFFD4A72C)else MaterialTheme.colorScheme.onSurfaceVariant
         Canvas(Modifier.size(28.dp)){
             val w=size.width;val h=size.height

@@ -5,6 +5,19 @@ class AdPolicyTest {
     // Construct format-only dummy data within tests, never a production identifier.
     private val config=AdConfiguration("ca-app-pub-"+"0".repeat(16)+"~"+"0".repeat(10),"ca-app-pub-"+"0".repeat(16)+"/"+"0".repeat(10))
     private val ready=AdState(config,Consent.ALLOWED,true,true,true,false,false,true)
+    @Test fun premiumNeverRequestsAndDeveloperIsExplicit(){
+        for(p in Placement.entries)assertFalse(AdPolicy.mayRequest(ready.copy(premium=true),p))
+        assertFalse(AdPolicy.mayInitialize(ready.copy(premium=true)))
+        for(debug in listOf(false,true))for(test in listOf(false,true))for(checkout in listOf(false,true))assertEquals(debug&&test&&!checkout,PremiumPolicy.developerAllowed(debug,test,checkout))
+        assertFalse(PremiumPolicy.adFree(PremiumStatus.PENDING,false,true));assertTrue(PremiumPolicy.adFree(PremiumStatus.VERIFIED,false,false))
+    }
+    @Test fun fifthSuccessPersistsDebtAndCooldown(){
+        var p=InterstitialProgress();repeat(4){p=p.complete(false)};assertFalse(p.owed);p=p.complete(false);assertTrue(p.owed)
+        assertFalse(p.mayShow(ready,Placement.EDITOR,100));assertFalse(p.mayShow(ready.copy(premium=true),Placement.HOME,100))
+        assertTrue(p.mayShow(ready,Placement.HOME,100));p=p.shown(100);assertFalse(p.owed)
+        repeat(5){p=p.complete(false)};assertFalse(p.mayShow(ready,Placement.HOME,299999));assertTrue(p.mayShow(ready,Placement.HOME,300100))
+        assertFalse(p.complete(true).owed);assertEquals(0,p.complete(true).completed)
+    }
     @Test fun offlineDefaultNeverRequests(){for(p in Placement.entries)assertFalse(AdPolicy.mayRequest(AdState(),p))}
     @Test fun protectedScreensNeverRequest(){for(p in Placement.entries.filter{it!=Placement.HOME&&it!=Placement.PROJECT_LIST})assertFalse(AdPolicy.mayRequest(ready,p))}
     @Test fun noConsentOrOfflineOrBusy(){

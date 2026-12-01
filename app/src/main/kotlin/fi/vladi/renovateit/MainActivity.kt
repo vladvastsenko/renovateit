@@ -136,6 +136,7 @@ private enum class Screen(val title: Int) {
             pdfBusy=true
             scope.launch{try{
                 exportSavedProjectPdf(repository,id,context,uri,settings.units)
+                (context.applicationContext as RenovateApplication).completedAdEvent()
                 pdfBusy=false;snackbar.showSnackbar(pdfReady)
             }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{pdfBusy=false}}
         }

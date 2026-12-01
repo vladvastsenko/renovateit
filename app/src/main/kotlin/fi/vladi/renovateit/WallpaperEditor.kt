@@ -155,7 +155,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                         }finally{bmp.recycle()}
                     }
                 }
-            }}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
+            };if(format=="PDF")(context.applicationContext as RenovateApplication).completedAdEvent()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
         }
     }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,"PDF")}

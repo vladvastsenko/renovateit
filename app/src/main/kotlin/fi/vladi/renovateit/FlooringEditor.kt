@@ -158,7 +158,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                         }finally{bmp.recycle()}
                     }
                 }
-            }}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
+            };if(format=="PDF")(context.applicationContext as RenovateApplication).completedAdEvent()}catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
         }
     }
     val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){export(it,"PDF")}

@@ -164,7 +164,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     if(wetReport.isNotEmpty())renderWetPages(doc,wetTitle+(if(variants.size>1)" · #"+(chosen+1)+" ✓" else ""),wetReport,w,h,doc.pages.size+1)
                     context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
                 } finally { doc.close() }
-            } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
+            };(context.applicationContext as RenovateApplication).completedAdEvent() } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
         }
     }
     val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
