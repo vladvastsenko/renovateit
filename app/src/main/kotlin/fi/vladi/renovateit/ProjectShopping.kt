@@ -249,18 +249,20 @@ internal fun writeProjectPdf(context:android.content.Context,uri:android.net.Uri
     fun label(id:Int)=context.getString(id)
     val title=label(R.string.shopping)
     val needLabel=label(R.string.shop_need)
-    val stockLabel=label(R.string.shop_inventory)
     val buyLabel=label(R.string.shop_buy)
-    val totalLabel=label(R.string.tile_total)
-    val remainingLabel=label(R.string.shop_remaining_cost)
     val warningLabel=label(R.string.shop_incomplete)
-    val warnings=r.warnings.map{w->label(issue(w.issue))+" · "+(p.rooms.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}
-    val lines=r.rows.flatMap{row->listOf(row.name.ifBlank{label(mat(row.material))}+"  "+row.sku+" · "+row.rooms.joinToString(", "),
-        needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
-        buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}
+    val warnings=r.warnings.map{w->label(issue(w.issue))+" · "+(p.rooms.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}.distinct()
+    // One concise line per material (wrap only when required). No repeated
+    // cost breakdowns, source lists, installation notes or wet-system tables.
+    val lines=r.rows.map{row->
+        val name=row.name.ifBlank{label(mat(row.material))}
+        val quantity=num(row.need)+" "+unit(row.unit)
+        val packs=row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)+" "+unit(row.unit)}
+        name+" — "+needLabel+": "+quantity+(if(packs.isNotBlank())" · "+buyLabel+": "+packs else "")
+    }
     val doc=PdfDocument()
     try{
-        val all=(if(warnings.isEmpty())emptyList()else listOf(warningLabel)+warnings)+lines+listOf(totalLabel+": "+num(r.total),remainingLabel+": "+num(r.remainingCost))
+        val all=lines+(if(warnings.isEmpty())emptyList()else listOf("",warningLabel)+warnings)
         val measure=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=11f}
         fun wrap(value:String):List<String>{
             val result=mutableListOf<String>()
@@ -279,15 +281,16 @@ internal fun writeProjectPdf(context:android.content.Context,uri:android.net.Uri
             }
             return result
         }
-        val heading=wrap(p.project.name)
-        val content=heading+listOf("")+all.flatMap(::wrap)
-        for((i,group)in content.chunked(44).withIndex()){
-            val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,i+1).create())
-            val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
-            page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
-            paint.textSize=10f;page.canvas.drawText((i+1).toString(),550f,47f,paint)
-            paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*17f,paint)}
-            doc.finishPage(page)
+        val content=wrap(p.project.name)+listOf("")+all.flatMap(::wrap)
+        for(group in content.chunked(49)){
+            val number=doc.pages.size+1
+            val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,number).create())
+            try{
+                val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.BLACK;textSize=16f}
+                page.canvas.drawText("RenovateIt — "+title,24f,29f,paint)
+                paint.textSize=10f;page.canvas.drawText(number.toString(),550f,47f,paint)
+                paint.textSize=11f;group.forEachIndexed{j,line->page.canvas.drawText(line,24f,55f+j*15f,paint)}
+            }finally{doc.finishPage(page)}
         }
         appendProjectLayouts(doc,context,p,units)
         context.contentResolver.openOutputStream(uri,"wt")?.use{doc.writeTo(it)} ?: kotlin.error("No stream")

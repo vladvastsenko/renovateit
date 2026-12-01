@@ -42,7 +42,7 @@ private fun paperShape(s:PaperShape,color:Int)=FaceShape((listOf(s.shell)+s.hole
 private fun paintShape(s:PaintShape,color:Int)=FaceShape((listOf(s.shell)+s.holes).map{r->r.map{P2(it.x,it.y)}},color)
 private fun <T> safely(block:()->T):T?=try{block()}catch(e:InterruptedException){throw e}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){null}
 
-/** Overview uses the same saved inputs and engines as the detailed working pages.
+/** Compact overview uses the same saved inputs and engines as the individual editor exports.
  * Conflicting or stale finishes are never presented as a single confirmed surface. */
 private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>{
     fun label(id:Int)=context.getString(id)
@@ -57,7 +57,7 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
             if(s.planHash==hash){
                 val g=if(entry.surface<0)TileSurface.floor(plan)else TileSurface.wall(plan,entry.surface)
                 val r=TileEngine.layout(g,s.spec,s.placement)
-                add(entry.surface,label(R.string.tiles),geometryShapes(g,jointColor)+r.pieces.flatMap{p->p.shapes.map{tileShape(it,if(p.narrow)narrowColor else if(p.full)tileColor else 0xffe9cf9f.toInt())}})
+                add(entry.surface,s.product?.name?.takeIf{it.isNotBlank()}?:label(R.string.tiles),geometryShapes(g,jointColor)+r.pieces.flatMap{p->p.shapes.map{tileShape(it,if(p.narrow)narrowColor else if(p.full)tileColor else 0xffe9cf9f.toInt())}})
                 s.wet?.let{WetEngine.validateSurface(it,entry.surface<0);WetAudit.validatePurchase(it,s.spec.joint);wet.add(entry.surface)}
             }
         }
@@ -71,14 +71,14 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                     if(s.planHash==hash){
                         val r=FloorEngine.layout(plan,s.spec)
                         val name=label(when(s.spec.material){FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl})
-                        add(FLOOR,name,r.pieces.map{p->floorShape(p.shape,if(p.short||p.narrow)narrowColor else if(p.row%2==0)0xffc7a781.toInt() else 0xffddc5a5.toInt())})
+                        add(FLOOR,s.product?.name?.takeIf{it.isNotBlank()}?:name,r.pieces.map{p->floorShape(p.shape,if(p.short||p.narrow)narrowColor else if(p.row%2==0)0xffc7a781.toInt() else 0xffddc5a5.toInt())})
                     }
                 }
                 "wallpaper"->for(s in PaperSavedCodec.decodeAll(entry.payload)){
                     if(s.hash==hash){
                         val r=WallpaperEngine.calculate(plan,s.spec,s.walls)
                         val rolls=r.rolls.flatMap{it.cuts}.associateBy{it.piece}
-                        for(w in r.walls)add(w.index,label(R.string.wallpaper),r.pieces.filter{it.wall==w.index}.flatMap{p->p.shapes.map{paperShape(it,paperColors[(rolls.getValue(p.id).roll-1)%paperColors.size])}})
+                        for(w in r.walls)add(w.index,s.product?.name?.takeIf{it.isNotBlank()}?:label(R.string.wallpaper),r.pieces.filter{it.wall==w.index}.flatMap{p->p.shapes.map{paperShape(it,paperColors[(rolls.getValue(p.id).roll-1)%paperColors.size])}})
                     }
                 }
                 "painting"->{
@@ -249,8 +249,11 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
     page{c,n->drawAxon(c,context,name,plan,f,units,n)}
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
-        drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
-        drawFlat(d,context,f.getValue(CEILING),RectF(432f,82f,818f,548f),units)
+        val ceiling=f.getValue(CEILING)
+        if(ceiling.finish.isNotBlank()||ceiling.wet||ceiling.conflict){
+            drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
+            drawFlat(d,context,ceiling,RectF(432f,82f,818f,548f),units)
+        }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan)
         if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
     }
     // Ordered wall elevations, four per page, never omit walls of L/U-shaped rooms.
