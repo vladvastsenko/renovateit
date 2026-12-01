@@ -11,22 +11,24 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.tiles.*
-@Composable internal fun GroutPicker(close:()->Unit,select:(GroutChoice)->Unit){
-    var brand by rememberSaveable{mutableStateOf(GroutCatalogue.families.first().key)}
+@Composable internal fun GroutPicker(close:()->Unit,allowedBrands:Set<String> = GroutCatalogue.families.map{it.brand}.toSet(),floor:Boolean?=null,select:(GroutChoice)->Unit){
+    val families=GroutCatalogue.families.filter{it.brand in allowedBrands&&(it.brand!="Weber"||floor==null||(if(floor)it.key=="Weber rapid grout" else it.key=="Weber"))}
+    if(families.isEmpty())return
+    var brand by rememberSaveable{mutableStateOf(families.first().key)}
     var search by rememberSaveable{mutableStateOf("")}
-    val f=GroutCatalogue.families.first{it.key==brand}
+    val f=families.firstOrNull{it.key==brand}?:families.first()
     val browser=LocalUriHandler.current
     var referenceOpen by rememberSaveable{mutableStateOf(false)}
     AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.grout_title))},text={
         Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
             LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                items(GroutCatalogue.families.map{it.brand}.distinct(),key={it}){item->
-                    FilterChip(selected=f.brand==item,onClick={brand=GroutCatalogue.families.first{it.brand==item}.key;search=""},label={Text(item)})
+                items(families.map{it.brand}.distinct(),key={it}){item->
+                    FilterChip(selected=f.brand==item,onClick={brand=families.first{it.brand==item}.key;search=""},label={Text(item)})
                 }
             }
-            val collections=GroutCatalogue.families.filter{it.brand==f.brand}
+            val collections=families.filter{it.brand==f.brand}
             if(collections.size>1)LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                items(collections,key={it.key}){item->FilterChip(selected=brand==item.key,onClick={brand=item.key;search=""},label={Text(item.grout)})}
+                items(collections,key={it.key}){item->FilterChip(selected=f.key==item.key,onClick={brand=item.key;search=""},label={Text(item.grout)})}
             }else Text(f.grout)
             TextButton(onClick={referenceOpen=true}){Text(stringResource(R.string.grout_materials))}
             OutlinedTextField(search,{search=it.take(80)},label={Text(stringResource(R.string.palette_search))},singleLine=true)
@@ -34,10 +36,10 @@ import fi.vladi.renovateit.tiles.*
             TextButton(onClick={runCatching{browser.openUri(f.chart)}}){Text(stringResource(R.string.palette_catalogue))}
             LazyColumn(Modifier.heightIn(max=if(compactWindow())100.dp else 300.dp)){
                 items(f.colours.filter{it.contains(search.trim(),ignoreCase=true)},key={it}){colour->
-                    ElevatedCard(onClick={select(GroutCatalogue.choice(brand,colour))},modifier=Modifier.fillMaxWidth().padding(vertical=2.dp)){
+                    ElevatedCard(onClick={select(GroutCatalogue.choice(f.key,colour))},modifier=Modifier.fillMaxWidth().padding(vertical=2.dp)){
                         Column(Modifier.padding(8.dp)){
                             Text(colour)
-                            Text(stringResource(R.string.grout_match)+": "+GroutCatalogue.siliconeFor(GroutCatalogue.choice(brand,colour)),style=MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.grout_match)+": "+GroutCatalogue.siliconeFor(GroutCatalogue.choice(f.key,colour)),style=MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

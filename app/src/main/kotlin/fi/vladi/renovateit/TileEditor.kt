@@ -91,6 +91,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var wetRaw by rememberSaveable { mutableStateOf("") }
     var wetReview by rememberSaveable { mutableStateOf(false) }
     var wetConflict by remember { mutableStateOf(false) }
+    var roomWet by remember(roomId){mutableStateOf(RoomWetSelection.EMPTY)}
     val wetPlan=remember(wetRaw){wetRaw.takeIf{it.isNotEmpty()}?.let(WetCodec::decode)}
     var netArea by remember { mutableStateOf(BigDecimal.ZERO) }
     val groutChoice=remember(groutKey){groutKey.takeIf{it.isNotEmpty()}?.let{runCatching{GroutCatalogue.decode(it)}.getOrNull()}}
@@ -191,7 +192,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     }
     LaunchedEffect(roomId) {
-        if(roomId!=null) try { room=repository.loadPlan(roomId);loaded=true } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
+        if(roomId!=null) try { room=repository.loadPlan(roomId);roomWet=roomWetSelection(repository.currentCalculations(roomId));loaded=true } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
     }
     fun restoreSaved() {
         val id=roomId ?: return
@@ -225,22 +226,26 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         busy=true;error=false;savedNotice=0;wetConflict=false
         scope.launch {
             try {
-                if(wetPlan!=null && repository.currentCalculations(id).any{entry->entry.kind=="waterproofing"||(entry.kind=="tiles"&&entry.surface!=surface&&TileSavedCodec.decode(entry.payload).wet?.brand?.let{it!=wetPlan.brand}==true)}){wetConflict=true;return@launch}
+                val records=repository.currentCalculations(id)
+                val currentWet=roomWetSelection(records)
+                val requestedBrand=groutChoice?.let{GroutCatalogue.family(it).brand}
+                if((requestedBrand!=null&&!currentWet.allows(requestedBrand))||(wetPlan!=null&&(!currentWet.canUseEmbedded||!currentWet.allows(wetPlan.brand)))){wetConflict=true;return@launch}
                 if(allWalls){
                     require(wallGroup.isNotEmpty())
                     // Do not silently overwrite an existing waterproofing system.
                     if(repository.currentCalculations(id).any{it.kind=="tiles"&&it.surface in targetWalls&&TileSavedCodec.decode(it.payload).wet!=null}){wetConflict=true;return@launch}
                     val values=wallGroup.associate{(i,r)->i to TileSavedCodec.encode(SavedTile(r.spec,r.placement,TileSavedCodec.fingerprint(current),groutChoice,null,identityFor(r.spec)))}
-                    repository.saveWallTiles(id,values);savedNotice=4;return@launch
+                    repository.saveWallTiles(id,values);roomWet=roomWetSelection(repository.currentCalculations(id));savedNotice=4;return@launch
                 }
                 val payload=TileSavedCodec.encode(SavedTile(value.spec,value.placement,TileSavedCodec.fingerprint(current),groutChoice,wetPlan,identityFor(value.spec)))
-                repository.saveTileCalculation(id,surface,payload);savedNotice=4
+                repository.saveTileCalculation(id,surface,payload);roomWet=roomWetSelection(repository.currentCalculations(id));savedNotice=4
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally{busy=false}
         }
     }
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy || unsuitable || (wetPlan!=null && wetReview)) return
+        if(groutChoice?.let{!roomWet.allows(GroutCatalogue.family(it).brand)}==true){wetConflict=true;return}
         busy=true;error=false;savedNotice=0;variants=emptyList();wallVariants=emptyList()
         scope.launch {
             try {
@@ -344,7 +349,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(centered,{centered=it},enabled=!busy);Text(stringResource(R.string.tile_centered))}
                 Text(stringResource(R.string.tile_half_rule),style=MaterialTheme.typography.bodySmall)
                 }
-                OutlinedButton(enabled=!busy,onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
+                if(roomId!=null)roomWet.brands.singleOrNull()?.let{Text(stringResource(R.string.room_wet_brand)+": "+it,style=MaterialTheme.typography.bodySmall)}
+                if(roomWet.allowedBrands.isEmpty())Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
+                OutlinedButton(enabled=!busy&&roomWet.allowedBrands.isNotEmpty(),onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
                 groutLabels.forEach{Text(it)}
                 if(groutChoice!=null)TextButton(enabled=!busy,onClick={groutKey="";wetRaw=""}){Text(stringResource(R.string.grout_clear))}
                 if(wetPlan!=null && wetReview)Text(stringResource(R.string.wet_recheck),color=MaterialTheme.colorScheme.error)
@@ -399,7 +406,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
         }
     }
-    if(groutOpen)GroutPicker({groutOpen=false}){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false}
+    if(groutOpen&&roomWet.allowedBrands.isNotEmpty())GroutPicker({groutOpen=false},allowedBrands=roomWet.allowedBrands,floor=tileFloor){if(it!=groutChoice)wetRaw="";groutKey=GroutCatalogue.encode(it);groutOpen=false;wetConflict=false}
     if(showWet && wetReport.isNotEmpty())AlertDialog(onDismissRequest={showWet=false},title={Text(wetTitle)},text={Column(Modifier.heightIn(max=350.dp).verticalScroll(rememberScrollState())){wetReport.forEach{Text(it);Spacer(Modifier.height(4.dp))}}},confirmButton={RenovateBackButton(onClick={showWet=false})})
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {

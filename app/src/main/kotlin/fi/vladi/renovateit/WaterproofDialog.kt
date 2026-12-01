@@ -35,17 +35,18 @@ internal fun roomKindLabel(kind:RoomKind)=when(kind){
 
 private data class WaterproofInput(val role:WetRole,val value:String,val pack:String,val price:String,val variant:String)
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun WaterproofDialog(plan:RoomPlan,initial:WaterproofPlan?,close:()->Unit,save:(WaterproofPlan)->Unit){
+@Composable internal fun WaterproofDialog(plan:RoomPlan,initial:WaterproofPlan?,close:()->Unit,allowedBrands:Set<String> = WetCatalogue.families.map{it.brand}.toSet(),save:(WaterproofPlan)->Unit){
     val context=LocalContext.current
     val catalog=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val savedMaterials by catalog.materials.collectAsState(initial=emptyList())
-    var brand by remember{mutableStateOf(initial?.brand.orEmpty())}
+    var brand by remember{mutableStateOf(initial?.brand?.takeIf{it in allowedBrands}.orEmpty())}
     var faces by remember{mutableStateOf(initial?.surfaces?.filter{it==-1||it in plan.vertices.indices}?:listOf(-1)+plan.vertices.indices.toList())}
     var reserve by remember{mutableStateOf(initial?.reserve?.toPlainString()?:"10")}
     var entries by remember{mutableStateOf(initial?.lines?.map{WaterproofInput(it.role,it.value.toPlainString(),it.pack.toPlainString(),it.price.toPlainString(),it.variant)}?:emptyList())}
     var error by remember{mutableStateOf(false)}
     var preview by remember{mutableStateOf<WaterproofPlan?>(null)}
     fun selectBrand(value:String){
+        require(value in allowedBrands)
         brand=value;preview=null;error=false
         entries=WaterproofEngine.products(value).map{p->
             val variant=if(value=="Kiilto"&&p.role==WetRole.TAPE)"100 mm" else ""
@@ -56,6 +57,7 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
     fun change(i:Int,next:WaterproofInput){entries=entries.toMutableList().also{it[i]=next};preview=null;error=false}
     fun build():WaterproofPlan{
         fun n(s:String)=DecimalInput.parse(s)
+        require(brand in allowedBrands)
         val v=WaterproofPlan(brand,faces.sorted(),entries.map{WetLine(it.role,n(it.value),n(it.pack),n(it.price),it.variant.trim())},n(reserve),TileSavedCodec.fingerprint(plan))
         WaterproofEngine.calculate(plan,v)
         return v
@@ -66,11 +68,11 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.room_wet_brand),style=MaterialTheme.typography.titleMedium)
             if(brand.isEmpty()){
-                for(f in WetCatalogue.families)OutlinedButton(onClick={selectBrand(f.brand)},modifier=Modifier.fillMaxWidth()){
+                for(f in WetCatalogue.families.filter{it.brand in allowedBrands})OutlinedButton(onClick={selectBrand(f.brand)},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){Text(f.brand,style=MaterialTheme.typography.titleMedium);Text(f.name,style=MaterialTheme.typography.bodySmall)}
                 }
             }else{
-                OutlinedButton(onClick={brand="";preview=null;error=false},modifier=Modifier.fillMaxWidth()){Text(brand+" · "+stringResource(R.string.room_wet_brand))}
+                OutlinedButton(enabled=allowedBrands.size>1,onClick={brand="";preview=null;error=false},modifier=Modifier.fillMaxWidth()){Text(brand+" · "+stringResource(R.string.room_wet_brand))}
                 Text(stringResource(R.string.room_wet_note))
                 Text(WetCatalogue.family(brand).name)
                 Text(stringResource(R.string.wet_audit_film)+": "+WetAudit.membraneThicknessMm(brand)+" mm")
