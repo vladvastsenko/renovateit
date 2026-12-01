@@ -126,8 +126,12 @@ class BackupTest{
     }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
-        val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(v)))
-        BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))
+        val membrane=fi.vladi.renovateit.math.CatalogMaterial("wet-membrane",fi.vladi.renovateit.math.CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="15",rate="0.75",wetUnit="L",price="90")
+        val tape=fi.vladi.renovateit.math.CatalogMaterial("wet-tape",fi.vladi.renovateit.math.CatalogKind.WATERPROOFING,"Kiilto Nurkkavahvikenauha","Kiilto",color="100 mm",pack="25",wetUnit="M",price="24")
+        val cards=listOf(v,membrane,tape)
+        val d=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(cards))
+        BackupArchive.write(d,f.outputStream());val restored=BackupArchive.read(f);assertEquals(d,restored)
+        assertEquals(cards,fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(restored.catalog)))
     }
     @Test fun roundTrip()=file{f->BackupArchive.write(data,f.outputStream());assertEquals(data,BackupArchive.read(f))}
     @Test fun emptyProjects()=file{f->val d=data.copy(projects=emptyList());BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))}
