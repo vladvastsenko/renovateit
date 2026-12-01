@@ -60,6 +60,9 @@ internal fun previewPath(p:PreviewPolygon,point:(Double,Double)->Offset)=Path().
         }
     }
 }
+@Composable internal fun PreviewLimit(preview:LayoutPreview){
+    if(preview.totalPieces>3000)Text(stringResource(R.string.helper_preview_limit,3000,preview.totalPieces),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+}
 private fun compareKind(k:CatalogKind)=when(k){
     CatalogKind.TILE->R.string.tiles;CatalogKind.PARQUET->R.string.floor_parquet;CatalogKind.LAMINATE->R.string.floor_laminate
     CatalogKind.VINYL->R.string.floor_vinyl;CatalogKind.WALLPAPER->R.string.wallpaper;CatalogKind.PAINT->R.string.paint;CatalogKind.PRIMER->R.string.paint_primer
@@ -145,7 +148,7 @@ private fun compareKind(k:CatalogKind)=when(k){
                         if(r.review)Text(stringResource(R.string.tile_review),color=MaterialTheme.colorScheme.error)
                         var surface by remember(r){mutableIntStateOf(0)}
                         if(r.layouts.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(3.dp)){for(i in r.layouts.indices)FilterChip(selected=surface==i,onClick={surface=i},label={Text(helperSurface(r.layouts[i].surface))})}
-                        r.layouts.getOrNull(surface)?.let{LayoutMiniature(plan,it)}
+                        r.layouts.getOrNull(surface)?.let{LayoutMiniature(plan,it);PreviewLimit(it)}
                         Button(enabled=!busySaving&&!calculating&&!priceChanged&&priceValue!=null,onClick={pending=r},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_use_data))}
                     }
                 }}

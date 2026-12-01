@@ -1,0 +1,3 @@
+<resources>
+    <string name="helper_preview_limit">Vorschau: %1$d von %2$d Teilen; die Berechnung umfasst alle Teile.</string>
+</resources>

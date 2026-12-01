@@ -91,6 +91,20 @@ class RoomMaterialComparisonTest{
         assertTrue(result.warnings.any{it.source=="Glue"&&it.issue==Issue.STALE})
         assertTrue(result.rows.single{it.material==Material.EXTRA}.acquired)
     }
+    @Test fun adhesivePresetsRespectSelectedGroutFamily(){
+        val card=CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4")
+        val c=RoomMaterialComparison.calculate(plan,listOf(0),card,CompareSettings()).assignments.single()
+        val saved=TileSavedCodec.decode(c.payload!!).copy(grout=GroutCatalogue.choice("Kiilto","10 Traffic white"))
+        val record=SavedCalculation("r","Room","tiles",0,TileSavedCodec.encode(saved))
+        val s=AccessoryEngine.suggest(plan,listOf(record)).single{it.kind==AccessoryKind.TILE_ADHESIVE}
+        assertEquals("Kiilto Pro Lightfix",s.product)
+        assertEquals(listOf("Kiilto Pro Lightfix"),AccessoryEngine.presets(s).map{it.name})
+    }
+    @Test fun wallpaperComparisonIncludesOffcutsInUnusedLength(){
+        val card=CatalogMaterial("paper",CatalogKind.WALLPAPER,"Paper",width="500",length="10000")
+        val r=RoomMaterialComparison.calculate(plan,listOf(0),card,CompareSettings())
+        assertEquals(r.packages*10.0-r.area.toDouble()/0.5,r.unused.toDouble(),1e-8)
+    }
     @Test fun accessoriesExcludeConfiguredUnderlayAndDeductDoor(){
         val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,BigDecimal.ZERO,BigDecimal.ZERO,underlayPackM2=BigDecimal("6"))
         val record=SavedCalculation("r","Room","flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,FloorSavedCodec.fingerprint(plan))))

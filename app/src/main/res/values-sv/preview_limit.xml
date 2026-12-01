@@ -1,0 +1,3 @@
+<resources>
+    <string name="helper_preview_limit">Förhandsvisning: %1$d av %2$d delar; alla delar ingår i beräkningen.</string>
+</resources>

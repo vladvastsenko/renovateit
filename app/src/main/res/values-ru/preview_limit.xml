@@ -1,0 +1,3 @@
+<resources>
+    <string name="helper_preview_limit">Предпросмотр: %1$d из %2$d элементов; расчёт учитывает все элементы.</string>
+</resources>

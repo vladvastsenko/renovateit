@@ -1,0 +1,3 @@
+<resources>
+    <string name="helper_preview_limit">Podgląd: %1$d z %2$d elementów; obliczenia obejmują wszystkie.</string>
+</resources>

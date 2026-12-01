@@ -17,7 +17,7 @@ data class CompareSettings(val reserve:BigDecimal=BigDecimal.TEN,val jointMm:Big
     init { require(reserve in BigDecimal.ZERO..BigDecimal("100")&&jointMm in BigDecimal.ZERO..BigDecimal("20")&&coats in 1..10&&angle.isFinite()) }
 }
 data class PreviewPolygon(val shell:List<Pair<Double,Double>>,val holes:List<List<Pair<Double,Double>>> = emptyList())
-data class LayoutPreview(val surface:Int,val polygons:List<PreviewPolygon>,val rgb:Int?=null)
+data class LayoutPreview(val surface:Int,val polygons:List<PreviewPolygon>,val rgb:Int?=null,val totalPieces:Int=polygons.size)
 data class ComparedMaterial(val card:CatalogMaterial,val area:BigDecimal,val packages:Long,val cost:BigDecimal?,
     val unused:BigDecimal,val unit:Measure,val layouts:List<LayoutPreview>,val review:Boolean=false,val assignments:List<FinishAssignment> = emptyList())
 data class FinishAssignment(val kind:String,val surface:Int,val payload:String?)
@@ -25,13 +25,13 @@ private fun mm(v:String)=BigDecimal(v).movePointRight(3).setScale(0,RoundingMode
 private fun bd(v:Double)=BigDecimal.valueOf(v)
 private fun tilePreview(surface:Int,r:LayoutResult)=LayoutPreview(surface,r.pieces.take(3000).flatMap{p->p.shapes.map{s->
     PreviewPolygon(s.shell.points.map{it.x to it.y},s.holes.map{h->h.points.map{it.x to it.y}})
-}})
+}},totalPieces=r.pieces.size)
 private fun floorPreview(r:FloorResult)=LayoutPreview(-1,r.pieces.take(3000).map{p->
     PreviewPolygon(p.shape.shell.map{it.x to it.y},p.shape.holes.map{h->h.map{it.x to it.y}})
-})
+},totalPieces=r.pieces.size)
 private fun paperPreview(r:PaperResult)=r.walls.map{w->LayoutPreview(w.index,r.pieces.filter{it.wall==w.index}.take(3000).flatMap{p->p.shapes.map{s->
     PreviewPolygon(s.shell.map{it.x to it.y},s.holes.map{h->h.map{it.x to it.y}})
-}})}
+}},totalPieces=r.pieces.count{it.wall==w.index})}
 private fun paintPreview(r:PaintResult,ids:List<Int>,rgb:Int)=r.surfaces.filter{it.id in ids}.map{s->
     LayoutPreview(if(s.id==-1)-2 else s.id,s.shapes.map{p->PreviewPolygon(p.shell.map{it.x to it.y},p.holes.map{h->h.map{it.x to it.y}})},rgb)
 }
@@ -76,7 +76,7 @@ object RoomMaterialComparison{
                 val spec=PaperSpec(mm(card.width),mm(card.length),repeat,offset,if(repeat==0L)Match.FREE else if(offset==0L)Match.STRAIGHT else Match.OFFSET,
                     false,50000,50000,0,0,0,reserve,price,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO)
                 val r=WallpaperEngine.calculate(plan,spec,surfaces)
-                result(bd(r.netM2),r.purchasedRolls,bd((r.remaining+(r.purchasedRolls-r.newRolls)*spec.rollLength)/1e6),Measure.M,paperPreview(r),assignments=listOf(FinishAssignment("wallpaper",-1,PaperSavedCodec.encode(SavedPaper(spec,surfaces,hash,CatalogIdentity.from(card))))))
+                result(bd(r.netM2),r.purchasedRolls,bd(r.purchasedRolls*spec.rollLength.toDouble()/1e6-r.netM2/(spec.width.toDouble()/1e6)),Measure.M,paperPreview(r),assignments=listOf(FinishAssignment("wallpaper",-1,PaperSavedCodec.encode(SavedPaper(spec,surfaces,hash,CatalogIdentity.from(card))))))
             }
             CatalogKind.PAINT,CatalogKind.PRIMER->{
                 val rgb=card.color.removePrefix("#").toIntOrNull(16)?:0xffffff
@@ -182,7 +182,7 @@ object AccessoryEngine{
      * No waterproofing products or quantities are exposed. */
     fun presets(s:AccessorySuggestion):List<AccessoryPreset>{
         fun preset(p:WetProduct,source:String)=AccessoryPreset(p.name,when(p.unit){WetUnit.KG->Measure.KG;WetUnit.L->Measure.L;WetUnit.M->Measure.M;WetUnit.PIECE->Measure.PIECE},p.suggestedRate,p.sizes.ifEmpty{listOfNotNull(p.packageHint)},p.rateContext,source)
-        if(s.kind==AccessoryKind.TILE_ADHESIVE)return WetCatalogue.families.flatMap{f->f.products.filter{it.role==WetRole.ADHESIVE}.map{preset(it,f.source)}}
+        if(s.kind==AccessoryKind.TILE_ADHESIVE)return WetCatalogue.families.flatMap{f->f.products.filter{it.role==WetRole.ADHESIVE&&(s.product.isBlank()||it.name==s.product)}.map{preset(it,f.source)}}
         if(s.kind !in setOf(AccessoryKind.GROUT,AccessoryKind.SILICONE)||s.product.isBlank())return emptyList()
         return GroutCatalogue.families.flatMap{f->f.colours.map{GroutChoice(f.key,it)}}.filter{c->
             GroutCatalogue.labels(c)[if(s.kind==AccessoryKind.GROUT)0 else 1]==s.product
@@ -225,7 +225,10 @@ object AccessoryEngine{
             }}catch(e:InterruptedException){throw e}catch(_:Exception){}
         }
         if(tileAreas.isNotEmpty()){
-            out.add(AccessorySuggestion(AccessoryKind.TILE_ADHESIVE,tileAreas.fold(BigDecimal.ZERO){a,b->a+b.first},Measure.M2))
+            for((brand,areas) in tileAreas.groupBy{it.second?.let{choice->GroutCatalogue.family(choice).brand}}){
+                val product=brand?.let{WetCatalogue.family(it).products.singleOrNull{p->p.role==WetRole.ADHESIVE}?.name}.orEmpty()
+                out.add(AccessorySuggestion(AccessoryKind.TILE_ADHESIVE,areas.fold(BigDecimal.ZERO){a,b->a+b.first},Measure.M2,product))
+            }
             for((choice,areas) in tileAreas.groupBy{it.second}){
                 val labels=choice?.let(GroutCatalogue::labels).orEmpty()
                 out.add(AccessorySuggestion(AccessoryKind.GROUT,areas.fold(BigDecimal.ZERO){a,b->a+b.first},Measure.M2,labels.getOrElse(0){""}))

@@ -1,0 +1,3 @@
+<resources>
+    <string name="helper_preview_limit">Preview: %1$d of %2$d pieces; quantities include all pieces.</string>
+</resources>

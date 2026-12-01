@@ -199,6 +199,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             RoomProgress(roomId,true,finishes.isNotEmpty())
             Text(stringResource(R.string.repair_choose_surface))
             PlanPick(p,selected,chosenWalls.toSet(),Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap(),previews){if(!removing){if(it>=0)toggleWall(it)else chooseSpecial(it)}}
+            previews.firstOrNull{it.surface==(if(selected==-2)-2 else -1)}?.let{PreviewLimit(it)}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={chooseSpecial(-1)},label={Text(stringResource(R.string.tile_floor))},enabled=!removing)
                 FilterChip(selected=selected==-3&&walls.size==p.vertices.size,onClick={
@@ -213,7 +214,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
                 val selectedPreviews=previews.filter{it.surface in targetSurfaces&&it.surface!=-1}.distinctBy{it.surface}
                 var previewIndex by remember(targetSurfaces,selectedPreviews){mutableIntStateOf(0)}
                 if(selectedPreviews.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in selectedPreviews.indices)FilterChip(selected=previewIndex==i,onClick={previewIndex=i},label={Text(helperSurface(selectedPreviews[i].surface))})}
-                selectedPreviews.getOrNull(previewIndex)?.let{LayoutMiniature(p,it)}
+                selectedPreviews.getOrNull(previewIndex)?.let{LayoutMiniature(p,it);PreviewLimit(it)}
                 Button(enabled=!removing,onClick={compareMode=1},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
                 OutlinedButton(enabled=!removing,onClick={compareMode=2},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_compare))}
             }
