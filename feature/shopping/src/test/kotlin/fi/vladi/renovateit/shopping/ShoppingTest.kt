@@ -82,6 +82,45 @@ class ShoppingTest {
         val s=ShoppingState(mapOf("a" to ItemEdit("Плитка | 1","ABC")),mapOf("id" to RowEdit(b("1.25"),true)),listOf(Extra("x","Кисть",2,b("5.5"),true)))
         assertEquals(s,ShoppingCodec.decode(ShoppingCodec.encode(s)))
     }
+    @Test fun oneMeasuredRoomSuppliesCeilingWallpaperAndParquetWithoutReenteringGeometry(){
+        // Independently check a 4 x 3 x 2.5 m room, with a 1 x 2 m door on wall 0.
+        // Exact idealized pack dimensions and zero flooring gap are deliberate test inputs.
+        val p=RoomPlan.rectangle(4_000_000,3_000_000,2_500_000).copy(
+            openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR)))
+        val hash=TileSavedCodec.fingerprint(p)
+        val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,b("0"),b("20"),
+            material=FloorMaterial.PARQUET,underlayPackM2=b("6"),skirtingLength=2_000_000)
+        val paper=PaperSpec(500_000,10_000_000,0,0,Match.FREE,false,0,0,0,0,0,
+            b("0"),b("20"),b("200"),b("1"),b("5"))
+        val paint=Coating("Ceiling white",0xffffff,ProductKind.PAINT,listOf(-1),2,
+            b("10"),RateUnit.M2_PER_L,b("10"),listOf(Can(3000,b("20"))),Goal.REMAINDER)
+        val f=FloorEngine.layout(p,floor)
+        assertEquals(12.0,f.netM2,1e-8)
+        assertEquals(60,f.stock);assertEquals(12L,f.packs)
+        assertEquals(13.0,f.skirtingM,1e-8)
+        val w=WallpaperEngine.calculate(p,paper,listOf(0))
+        assertEquals(8.0,w.netM2,1e-8)
+        assertEquals(2L,w.purchasedRolls)
+        assertEquals(0,b("1.6").compareTo(w.glueKg))
+        val c=PaintEngine.calculate(p,listOf(paint)).materials.single()
+        assertEquals(0,b("12").compareTo(c.areaM2))
+        assertEquals(0,b("2.64").compareTo(c.requiredL))
+        assertEquals(3000L,c.purchase.purchasedMl)
+        val records=listOf(
+            SavedCalculation("r","Room","flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,hash))),
+            SavedCalculation("r","Room","wallpaper",-1,PaperSavedCodec.encode(SavedPaper(paper,listOf(0),hash))),
+            SavedCalculation("r","Room","painting",-1,PaintSavedCodec.encode(SavedPaint(listOf(paint),false,hash))))
+        val source=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(p),records)))
+        assertTrue(source.warnings.toString(),source.warnings.isEmpty())
+        val result=ShoppingEngine.calculate(source,ShoppingState())
+        assertTrue(result.warnings.toString(),result.warnings.isEmpty())
+        fun row(m:Material)=result.rows.single{it.material==m}
+        assertEquals(12L,row(Material.BOARD).orders.single().count)
+        assertEquals(2L,row(Material.PAPER).orders.single().count)
+        assertEquals(2L,row(Material.GLUE).orders.single().count)
+        assertEquals(1L,row(Material.PAINT).orders.single().count)
+        assertEquals(2L,row(Material.UNDERLAY).orders.single().count)
+    }
     @Test fun allFourModulesAndAncillaryMaterials(){
         val p=RoomPlan.rectangle(2_000_000,2_000_000,2_500_000);val raw=PlanCodec.encode(p)
         val ts=TileSpec(500_000,500_000,0,0,0,5,b("0"),b("20"))
