@@ -1,5 +1,5 @@
 <resources>
-    <string name="tile_surface_w">Ширина поверхности</string>
+    <string name="tile_surface_w">Ширина помещения</string>
     <string name="tile_surface_h">Высота поверхности</string>
     <string name="tile_floor">Пол</string>
     <string name="tile_wall">Стена %1$d</string>
