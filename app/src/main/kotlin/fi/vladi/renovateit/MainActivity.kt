@@ -60,12 +60,21 @@ class MainActivity : ComponentActivity() {
                 LocalConfiguration provides localized.resources.configuration,
                 LocalResources provides localized.resources) {
                 MaterialTheme(colorScheme = RenovateBlue) {
-                    var welcomeContinued by rememberSaveable { mutableStateOf(false) }
                     val current = settings
-                    // Display the original artwork while settings load and on initial setup.
-                    // Never start monetization or navigate into editors behind the welcome screen.
-                    if(current==null || (!current.chosen&&!welcomeContinued)){
-                        WelcomeArtwork(current!=null){welcomeContinued=true}
+                    // One first-run screen: artwork and language selector together.
+                    if(current==null || !current.chosen){
+                        val scope=rememberCoroutineScope()
+                        var saving by remember{mutableStateOf(false)}
+                        var failed by remember{mutableStateOf(false)}
+                        WelcomeArtwork(current?.language ?: "en",current!=null&&!saving,failed){tag->
+                            saving=true;failed=false
+                            scope.launch{
+                                try{app.settings.chooseLanguage(tag)}
+                                catch(e:CancellationException){throw e}
+                                catch(_:Exception){failed=true}
+                                finally{saving=false}
+                            }
+                        }
                     }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
@@ -81,16 +90,30 @@ class MainActivity : ComponentActivity() {
 
 /** The supplied portrait artwork is kept intact; fit it without cropping on
  * phones, folded displays, tablets or landscape. Controls stay in safe areas. */
-@Composable private fun WelcomeArtwork(ready:Boolean,onContinue:()->Unit){
+@Composable private fun WelcomeArtwork(initialLanguage:String,ready:Boolean,failed:Boolean,onContinue:(String)->Unit){
+    var language by rememberSaveable{mutableStateOf(initialLanguage)}
+    val host=LocalContext.current
+    val configuration=LocalConfiguration.current
+    val labels=remember(host,configuration,language){
+        host.createConfigurationContext(Configuration(configuration).apply{setLocale(Locale.forLanguageTag(language))}).resources
+    }
     Surface(Modifier.fillMaxSize(),color=Color.White){
         Box(Modifier.fillMaxSize()){
             Image(painterResource(R.drawable.renovateitwelcome),contentDescription=null,
                 modifier=Modifier.matchParentSize(),contentScale=ContentScale.Fit)
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=24.dp,vertical=20.dp),
                 contentAlignment=Alignment.BottomCenter){
-                if(ready)Button(onClick=onContinue,modifier=Modifier.widthIn(max=360.dp).fillMaxWidth()){
-                    Text(stringResource(R.string.continue_label))
-                }else CircularProgressIndicator()
+                Surface(modifier=Modifier.widthIn(max=360.dp).fillMaxWidth(),
+                    shape=MaterialTheme.shapes.large,color=MaterialTheme.colorScheme.surface.copy(alpha=.94f)){
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        Text(labels.getString(R.string.choose_language),style=MaterialTheme.typography.titleMedium)
+                        LanguageDropdown(language){language=it}
+                        if(failed)Text(labels.getString(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
+                        Button(enabled=ready,onClick={onContinue(language)},modifier=Modifier.fillMaxWidth()){
+                            Text(labels.getString(R.string.continue_label))
+                        }
+                    }
+                }
             }
         }
     }
@@ -140,7 +163,6 @@ private enum class Screen(val title: Int) {
     val monetization=rememberMonetization()
     var premiumOpen by rememberSaveable{mutableStateOf(false)}
     val catalogBack=remember{arrayOfNulls<()->Boolean>(1)}
-    var guideSkipped by rememberSaveable{mutableStateOf(false)}
     var guideReturn by rememberSaveable{mutableStateOf(Screen.ADVANCED.name)}
     val scope = rememberCoroutineScope()
     var error by rememberSaveable { mutableStateOf(false) }
@@ -187,23 +209,12 @@ private enum class Screen(val title: Int) {
         }
     }
     val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
-    MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy&&(page!=Screen.HOME||settings.guideDismissed||guideSkipped))
+    MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy)
     if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
     val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
     BackHandler(enabled = showBack) { back() }
-    if(settings.chosen&&page==Screen.HOME&&!settings.guideDismissed&&!guideSkipped){
-        var hide by rememberSaveable{mutableStateOf(false)}
-        fun finishGuide(read:Boolean){
-            guideSkipped=true
-            if(hide)perform{preferences.dismissGuide()}
-            if(read){guideReturn=Screen.HOME.name;open(Screen.MANUAL)}
-        }
-        AlertDialog(onDismissRequest={finishGuide(false)},title={Text(stringResource(R.string.guide_welcome))},text={
-            Column{Text(stringResource(R.string.guide_reminder));Row(verticalAlignment=Alignment.CenterVertically){Checkbox(hide,{hide=it});Text(stringResource(R.string.guide_hide))}}
-        },confirmButton={Button(onClick={finishGuide(true)}){Text(stringResource(R.string.guide_read))}},dismissButton={TextButton(onClick={finishGuide(false)}){Text(stringResource(R.string.guide_continue))}})
-    }
     Scaffold(
         containerColor=Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -232,9 +243,7 @@ private enum class Screen(val title: Int) {
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(),contentAlignment=Alignment.TopCenter) {
-            if (!settings.chosen) {
-                LanguageList(settings.language) { perform { preferences.chooseLanguage(it) } }
-            } else when (page) {
+            when (page) {
                 Screen.HOME -> RepairHome({photoStart=it;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { if(it==Screen.MANUAL)guideReturn=Screen.ADVANCED.name;open(it) }
@@ -337,13 +346,6 @@ private enum class Screen(val title: Int) {
     }
 }
 
-@Composable private fun LanguageList(selected: String, onSelect: (String) -> Unit) {
-    var language by rememberSaveable { mutableStateOf(selected) }
-    Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp,Alignment.Bottom)) {
-        LanguageDropdown(language){language=it}
-        Button(onClick = { onSelect(language) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.continue_label)) }
-    }
-}
 @Composable private fun Menu(entries: List<Screen>, onSelect: (Screen) -> Unit) {
     LazyVerticalGrid(columns=GridCells.Adaptive(220.dp),modifier=Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         items(entries, key = { it.name }) { item ->

@@ -160,23 +160,16 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
     d.text(name,24f,48f,13f);d.text(note,24f,65f,10f)
     d.text(page.toString(),790f,576f,10f,40f)
 }
-private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int){
+private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean){
     val d=OverviewDraw(c)
-    overviewHeader(d,name,context.getString(R.string.pdf_axon),context.getString(R.string.pdf_axon_note),page)
-    // Camera looks down from positive X/Y/Z. The floor is its top face at z=0.
-    // No ceiling or underside is drawn. Rear walls extend from z=0 to the
-    // actual wall height, with openings and finishes in the same coordinates.
-    val elevation=Math.toRadians(55.0)
+    overviewHeader(d,name,context.getString(R.string.pdf_axon)+" · "+(if(opposite)"2/2"else"1/2"),context.getString(R.string.pdf_axon_note),page)
+    // Steep top-down orthographic projection. Omit whole foreground walls and
+    // ceiling, never reduce the actual height of any visible wall.
+    val camera=RoomAxonometry(opposite)
     fun raw(x:Double,y:Double,z:Double):P2 {
-        val horizontal=(x+y)/sqrt(2.0)
-        return P2((x-y)/sqrt(2.0),horizontal*sin(elevation)-z*cos(elevation))
+        val v=camera.project(x,y,z);return P2(v.first,v.second)
     }
-    val signed=plan.vertices.indices.sumOf{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()*b.y-b.x.toDouble()*a.y}
-    val visible=plan.vertices.indices.filter{i->
-        val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
-        // Interior-facing edges only, independent of polygon winding.
-        (b.x-a.x-(b.y-a.y))*sign(signed)>0
-    }.sortedBy{i->val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size];a.x.toDouble()+a.y+b.x+b.y}
+    val visible=camera.visibleWalls(plan)
     val bounds=plan.vertices.map{v->raw(v.x.toDouble(),v.y.toDouble(),0.0)}+
         visible.flatMap{i->listOf(plan.vertices[i],plan.vertices[(i+1)%plan.vertices.size]).map{v->raw(v.x.toDouble(),v.y.toDouble(),plan.wallHeight.toDouble())}}
     val x0=bounds.minOf{it.x};val y0=bounds.minOf{it.y};val bw=bounds.maxOf{it.x}-x0;val bh=bounds.maxOf{it.y}-y0
@@ -246,7 +239,8 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         val p=doc.startPage(PdfDocument.PageInfo.Builder(842,595,number).create())
         try{draw(p.canvas,number)}finally{doc.finishPage(p)}
     }
-    page{c,n->drawAxon(c,context,name,plan,f,units,n)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,false)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,true)}
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
         val ceiling=f.getValue(CEILING)
@@ -267,4 +261,15 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
             if(f.values.any{it.wet})d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
         }
     }
+    // Keep the compact combined elevations and add one large drawing per wall.
+    // Reuse the same computed faces: no second material calculation or repeated tables.
+    for(id in plan.vertices.indices){
+        page{c,n->
+            val d=OverviewDraw(c)
+            overviewHeader(d,name,title(context,id),context.getString(R.string.pdf_elevation_note),n)
+            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id})
+            if(f.getValue(id).wet)d.text(context.getString(R.string.pdf_wet_key),24f,565f,10f,780f,color=0xff147da3.toInt())
+        }
+    }
+
 }
