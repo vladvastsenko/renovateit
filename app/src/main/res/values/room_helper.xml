@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">In the store</string>
+    <string name="helper_compare">Compare materials</string>
+    <string name="helper_store_note">Select one product to calculate the purchase.</string>
+    <string name="helper_compare_note">Select up to three products. The calculation does not change the project until you save.</string>
+    <string name="helper_defaults">Planning defaults: centered tiles, 10 mm floor gap, 50 mm wallpaper trim at each end. Check manufacturer requirements; missing paint colour is shown white.</string>
+    <string name="helper_price_unknown">Price not entered</string>
+    <string name="helper_unused">Unused incl. cuts and reserve</string>
+    <string name="helper_replace_note">Replace the finish on selected surfaces? Other surfaces and history are retained. Check product suitability and planning settings.</string>
+    <string name="helper_steps">Renovation steps</string>
+    <string name="helper_prepared">Prepare substrate</string>
+    <string name="helper_bought">Buy materials</string>
+    <string name="helper_finished">Finish work</string>
+    <string name="helper_local_steps">Manual checkmarks are stored on this device.</string>
+</resources>

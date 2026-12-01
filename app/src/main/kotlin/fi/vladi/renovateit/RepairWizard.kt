@@ -30,6 +30,8 @@ import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.settings.UnitSystem
+import fi.vladi.renovateit.shopping.*
+import fi.vladi.renovateit.database.CalculationHistoryEntity
 import kotlinx.coroutines.*
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -161,6 +163,10 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
     val chosenWalls=if(selected==-3)walls else emptyList()
     fun toggleWall(i:Int){walls=ArrayList(if(selected!=-3)listOf(i)else if(i in walls)walls.filter{it!=i}else (walls+i).sorted());selected=-3}
     fun chooseSpecial(i:Int){selected=i;walls=arrayListOf()}
+    var compareMode by rememberSaveable(roomId){mutableIntStateOf(0)}
+    val sourceRecords=remember(recorded){recorded.map{SavedCalculation(roomId,name,it.kind,it.surface,it.payload)}}
+    val previews by produceState<List<LayoutPreview>>(emptyList(),p,sourceRecords){value=if(p==null)emptyList()else runInterruptible(Dispatchers.Default){RoomMaterialComparison.savedPreviews(p,sourceRecords)}}
+    val targetSurfaces=if(selected==-3)chosenWalls else listOf(selected).filter{it>=-2}
     val finishes=remember(p,recorded){if(p==null)emptyList()else surfaceFinishes(p,recorded)}
     val stale=remember(p,recorded){
         if(p==null)false else {
@@ -186,8 +192,11 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
         }
         if(loaded&&p==null)Text(stringResource(R.string.no_plan))
         if(p!=null){
+            val metrics=remember(p){RoomGeometry.metrics(p)}
+            Text(stringResource(R.string.floor_area)+": "+helperNum(BigDecimal.valueOf(metrics.netFloorM2))+" m² · "+stringResource(R.string.wall_area)+": "+helperNum(BigDecimal.valueOf(metrics.netWallM2))+" m²",style=MaterialTheme.typography.bodyMedium)
+            RoomProgress(roomId,true,finishes.isNotEmpty())
             Text(stringResource(R.string.repair_choose_surface))
-            PlanPick(p,selected,chosenWalls.toSet(),Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap()){if(!removing){if(it>=0)toggleWall(it)else chooseSpecial(it)}}
+            PlanPick(p,selected,chosenWalls.toSet(),Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap(),previews){if(!removing){if(it>=0)toggleWall(it)else chooseSpecial(it)}}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={chooseSpecial(-1)},label={Text(stringResource(R.string.tile_floor))},enabled=!removing)
                 FilterChip(selected=selected==-3&&walls.size==p.vertices.size,onClick={
@@ -198,6 +207,30 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             }
             if(selected==-3)Text(stringResource(R.string.room_selected_walls,chosenWalls.size),style=MaterialTheme.typography.bodyMedium)
             if(selected==-3&&chosenWalls.isNotEmpty())TextButton(enabled=!removing,onClick={walls=arrayListOf()}){Text(stringResource(R.string.room_clear_walls))}
+            if(targetSurfaces.isNotEmpty()){
+                previews.firstOrNull{it.surface in targetSurfaces&&it.surface!=-1}?.let{LayoutMiniature(p,it)}
+                Button(enabled=!removing,onClick={compareMode=1},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
+                OutlinedButton(enabled=!removing,onClick={compareMode=2},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_compare))}
+            }
+            Text(stringResource(R.string.repair_choose_finish),style=MaterialTheme.typography.titleMedium)
+            val wallTarget=chosenWalls.singleOrNull()?:-3
+            if(selected==-3&&chosenWalls.isEmpty()){
+                Text(stringResource(R.string.room_select_walls))
+            }else if(selected==-1){
+                Button(enabled=!removing,onClick={onFinish("tiles",-1,"LAMINATE",emptyList())},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                for((id,label) in listOf("PARQUET" to R.string.floor_parquet,"LAMINATE" to R.string.floor_laminate,"VINYL" to R.string.floor_vinyl))
+                    OutlinedButton(enabled=!removing,onClick={onFinish("flooring",-1,id,emptyList())},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
+            }else if(roomKind==RoomKind.BATHROOM&&(selected>=0||selected==-3)){
+                Button(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                OutlinedButton(enabled=!removing,onClick={onFinish("painting",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+            }else{
+                Button(enabled=!removing,onClick={onFinish("painting",if(selected==-2)-1 else wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
+                if(selected>=0||selected==-3){
+                    OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                    OutlinedButton(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
+                }
+            }
             OpeningManager(p,units,!removing,chosenWalls.firstOrNull()?:0){next->
                 removing=true;failed=false;onBusy(true)
                 scope.launch{try{
@@ -224,29 +257,22 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
                 if(selected!=-3||chosenWalls.size==1)TextButton(onClick={remove=f},enabled=!removing&&!typeBusy){Text(stringResource(R.string.delete))}
             }
             if(removing)LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(stringResource(R.string.repair_choose_finish),style=MaterialTheme.typography.titleMedium)
-            val wallTarget=chosenWalls.singleOrNull()?:-3
-            if(selected==-3&&chosenWalls.isEmpty()){
-                Text(stringResource(R.string.room_select_walls))
-            }else if(selected==-1){
-                Button(enabled=!removing,onClick={onFinish("tiles",-1,"LAMINATE",emptyList())},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
-                for((id,label) in listOf("PARQUET" to R.string.floor_parquet,"LAMINATE" to R.string.floor_laminate,"VINYL" to R.string.floor_vinyl))
-                    OutlinedButton(enabled=!removing,onClick={onFinish("flooring",-1,id,emptyList())},modifier=Modifier.fillMaxWidth()){Text(stringResource(label))}
-            }else if(roomKind==RoomKind.BATHROOM&&(selected>=0||selected==-3)){
-                Button(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
-                OutlinedButton(enabled=!removing,onClick={onFinish("painting",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
-                OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
-            }else{
-                Button(enabled=!removing,onClick={onFinish("painting",if(selected==-2)-1 else wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
-                if(selected>=0||selected==-3){
-                    OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
-                    OutlinedButton(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
-                }
-            }
             Text(stringResource(R.string.repair_saved)+": "+recorded.count{it.kind !in setOf("room_type","waterproofing")})
             Button(enabled=!removing,onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
         }
         OutlinedButton(onClick=editPlan,enabled=loaded&&!removing,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
+    }
+    if(compareMode!=0&&p!=null&&targetSurfaces.isNotEmpty())key(compareMode,targetSurfaces){
+        CompareRoomMaterials(p,targetSurfaces,compareMode==1,removing,{compareMode=0}){candidate->
+            removing=true;failed=false;onBusy(true)
+            scope.launch{try{
+                val changes=runInterruptible(Dispatchers.Default){RoomMaterialComparison.assignmentChanges(p,sourceRecords,candidate)}
+                val updates=changes.filter{it.payload!=null}.map{CalculationHistoryEntity("",roomId,it.kind,it.surface,it.payload!!,0)}
+                val deletions=changes.filter{it.payload==null}.map{v->recorded.single{it.kind==v.kind&&it.surface==v.surface}}
+                repo.applyFinishAssignments(roomId,p,recorded,updates,deletions)
+                recorded=repo.currentCalculations(roomId);compareMode=0
+            }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;compareMode=0}finally{removing=false;onBusy(false)}}
+        }
     }
     if(openingKind!=0&&p!=null)key(openingKind){
         AddRoomElement(p,units,openingKind,{openingKind=0},initialEdge=chosenWalls.firstOrNull()?:0){next->
@@ -299,7 +325,7 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
         }
     }.getOrDefault(emptyList())}
 }
-@Composable private fun PlanPick(plan:RoomPlan,selected:Int,walls:Set<Int>,modifier:Modifier,paintColours:Map<Int,Color> = emptyMap(),onSelect:(Int)->Unit){
+@Composable private fun PlanPick(plan:RoomPlan,selected:Int,walls:Set<Int>,modifier:Modifier,paintColours:Map<Int,Color> = emptyMap(),previews:List<LayoutPreview> = emptyList(),onSelect:(Int)->Unit){
     val primary=MaterialTheme.colorScheme.primary;val neutral=MaterialTheme.colorScheme.outline
     val fill=MaterialTheme.colorScheme.surfaceVariant;val accent=MaterialTheme.colorScheme.primaryContainer
     val minX=plan.vertices.minOf{it.x};val minY=plan.vertices.minOf{it.y}
@@ -330,6 +356,12 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
         val pts=points(size.width,size.height,40.dp.toPx())
         val boundary=Path().apply{pts.forEachIndexed{i,p->if(i==0)moveTo(p.x,p.y)else lineTo(p.x,p.y)};close()}
         drawPath(boundary,if(selected==-2)paintColours[-2]?:accent else if(selected==-1)accent else fill)
+        val preview=previews.firstOrNull{it.surface==(if(selected==-2)-2 else -1)}
+        if(preview!=null){
+            val scale=minOf((size.width-40.dp.toPx()).coerceAtLeast(1f)/spanX,(size.height-40.dp.toPx()).coerceAtLeast(1f)/spanY)
+            fun pt(x:Double,y:Double)=Offset(((size.width-spanX*scale)/2+(x-minX)*scale).toFloat(),((size.height-spanY*scale)/2+(y-minY)*scale).toFloat())
+            for(poly in preview.polygons){val shape=previewPath(poly,::pt);drawPath(shape,preview.rgb?.let{Color(0xff000000.toInt() or it)}?:accent);drawPath(shape,neutral,style=Stroke(.7.dp.toPx()))}
+        }
         drawPath(boundary,neutral,style=Stroke(2.dp.toPx()))
         pts.forEachIndexed{i,a->val b=pts[(i+1)%pts.size]
             drawLine(if(i in walls)primary else neutral,a,b,if(i in walls)9.dp.toPx() else 5.dp.toPx())

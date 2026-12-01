@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">En la tienda</string>
+    <string name="helper_compare">Comparar materiales</string>
+    <string name="helper_store_note">Elija un producto para calcular su compra.</string>
+    <string name="helper_compare_note">Elija hasta tres productos. El proyecto solo cambia al guardar.</string>
+    <string name="helper_defaults">Estimación: baldosas centradas, junta perimetral de 10 mm, margen de papel de 50 mm en cada extremo. Compruebe los requisitos del fabricante; el color desconocido se muestra blanco.</string>
+    <string name="helper_price_unknown">Precio no indicado</string>
+    <string name="helper_unused">Material sin usar con recortes y reserva</string>
+    <string name="helper_replace_note">¿Sustituir el revestimiento de las superficies seleccionadas? Se conservan las demás superficies y el historial. Compruebe la idoneidad y los ajustes.</string>
+    <string name="helper_steps">Etapas de reforma</string>
+    <string name="helper_prepared">Preparar el soporte</string>
+    <string name="helper_bought">Comprar materiales</string>
+    <string name="helper_finished">Terminar los trabajos</string>
+    <string name="helper_local_steps">Las marcas se guardan en este dispositivo.</string>
+</resources>

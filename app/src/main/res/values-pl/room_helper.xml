@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">W sklepie</string>
+    <string name="helper_compare">Porównaj materiały</string>
+    <string name="helper_store_note">Wybierz jeden produkt do obliczenia zakupu.</string>
+    <string name="helper_compare_note">Wybierz do trzech produktów. Projekt zmienia się dopiero po zapisaniu.</string>
+    <string name="helper_defaults">Szacunek: płytki wyśrodkowane, szczelina podłogi 10 mm, zapas tapety 50 mm na każdym końcu. Sprawdź zalecenia producenta; nieznany kolor pokazano jako biały.</string>
+    <string name="helper_price_unknown">Brak ceny</string>
+    <string name="helper_unused">Niewykorzystany materiał z odpadami i zapasem</string>
+    <string name="helper_replace_note">Zastąpić okładzinę wybranych powierzchni? Pozostałe powierzchnie i historia zostaną zachowane. Sprawdź przydatność i ustawienia.</string>
+    <string name="helper_steps">Etapy remontu</string>
+    <string name="helper_prepared">Przygotuj podłoże</string>
+    <string name="helper_bought">Kup materiały</string>
+    <string name="helper_finished">Zakończ prace</string>
+    <string name="helper_local_steps">Zaznaczenia są zapisywane na tym urządzeniu.</string>
+</resources>

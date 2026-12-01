@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Parduotuvėje</string>
+    <string name="helper_compare">Palyginti medžiagas</string>
+    <string name="helper_store_note">Pasirinkite vieną prekę pirkiniui apskaičiuoti.</string>
+    <string name="helper_compare_note">Pasirinkite iki trijų prekių. Projektas keičiamas tik išsaugojus.</string>
+    <string name="helper_defaults">Įvertis: centruotos plytelės, 10 mm grindų tarpas, 50 mm tapetų užlaida abiejuose galuose. Patikrinkite gamintojo reikalavimus; nežinoma spalva rodoma balta.</string>
+    <string name="helper_price_unknown">Kaina nenurodyta</string>
+    <string name="helper_unused">Nepanaudota medžiaga su atraižomis ir atsarga</string>
+    <string name="helper_replace_note">Pakeisti pasirinktų paviršių dangą? Kiti paviršiai ir istorija išlieka. Patikrinkite tinkamumą ir nustatymus.</string>
+    <string name="helper_steps">Remonto etapai</string>
+    <string name="helper_prepared">Paruošti pagrindą</string>
+    <string name="helper_bought">Pirkti medžiagas</string>
+    <string name="helper_finished">Atlikti darbus</string>
+    <string name="helper_local_steps">Žymos saugomos šiame įrenginyje.</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">In negozio</string>
+    <string name="helper_compare">Confronta materiali</string>
+    <string name="helper_store_note">Scegli un prodotto per calcolare l’acquisto.</string>
+    <string name="helper_compare_note">Scegli fino a tre prodotti. Il progetto cambia solo al salvataggio.</string>
+    <string name="helper_defaults">Stima: piastrelle centrate, spazio perimetrale di 10 mm, margine carta da parati di 50 mm per estremità. Verifica le istruzioni del produttore; il colore ignoto appare bianco.</string>
+    <string name="helper_price_unknown">Prezzo non indicato</string>
+    <string name="helper_unused">Materiale inutilizzato con sfridi e riserva</string>
+    <string name="helper_replace_note">Sostituire il rivestimento delle superfici selezionate? Le altre superfici e la cronologia restano. Verifica idoneità e impostazioni.</string>
+    <string name="helper_steps">Fasi di ristrutturazione</string>
+    <string name="helper_prepared">Preparare il supporto</string>
+    <string name="helper_bought">Acquistare materiali</string>
+    <string name="helper_finished">Terminare i lavori</string>
+    <string name="helper_local_steps">Le spunte sono salvate su questo dispositivo.</string>
+</resources>

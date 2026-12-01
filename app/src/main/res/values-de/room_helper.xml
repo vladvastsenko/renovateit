@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Im Geschäft</string>
+    <string name="helper_compare">Materialien vergleichen</string>
+    <string name="helper_store_note">Wählen Sie ein Produkt zur Einkaufsberechnung.</string>
+    <string name="helper_compare_note">Wählen Sie bis zu drei Produkte. Das Projekt ändert sich erst beim Speichern.</string>
+    <string name="helper_defaults">Schätzung: zentrierte Fliesen, 10 mm Bodenabstand, 50 mm Tapetenzugabe je Ende. Herstellervorgaben prüfen; unbekannte Farbe wird weiß dargestellt.</string>
+    <string name="helper_price_unknown">Preis fehlt</string>
+    <string name="helper_unused">Ungenutztes Material mit Verschnitt und Reserve</string>
+    <string name="helper_replace_note">Belag der ausgewählten Flächen ersetzen? Andere Flächen und Verlauf bleiben erhalten. Eignung und Einstellungen prüfen.</string>
+    <string name="helper_steps">Renovierungsschritte</string>
+    <string name="helper_prepared">Untergrund vorbereiten</string>
+    <string name="helper_bought">Material kaufen</string>
+    <string name="helper_finished">Arbeiten abschließen</string>
+    <string name="helper_local_steps">Häkchen werden auf diesem Gerät gespeichert.</string>
+</resources>

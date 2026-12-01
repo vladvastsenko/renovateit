@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Я в магазине</string>
+    <string name="helper_compare">Сравнить материалы</string>
+    <string name="helper_store_note">Выберите один товар для расчёта покупки.</string>
+    <string name="helper_compare_note">Выберите до трёх товаров. Расчёт не меняет проект до сохранения.</string>
+    <string name="helper_defaults">Настройки для оценки: центрирование плитки, зазор пола 10 мм, припуск обоев по 50 мм сверху и снизу. Проверьте требования производителя; неизвестный цвет краски показан белым.</string>
+    <string name="helper_price_unknown">Цена не указана</string>
+    <string name="helper_unused">Неиспользованный материал с обрезками и запасом</string>
+    <string name="helper_replace_note">Заменить покрытие выбранных поверхностей? Остальные поверхности и история сохранятся. Проверьте пригодность товара и параметры укладки.</string>
+    <string name="helper_steps">Этапы ремонта</string>
+    <string name="helper_prepared">Подготовить основание</string>
+    <string name="helper_bought">Купить материалы</string>
+    <string name="helper_finished">Выполнить работы</string>
+    <string name="helper_local_steps">Отметки сохраняются на этом устройстве.</string>
+</resources>

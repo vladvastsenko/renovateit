@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Olen poes</string>
+    <string name="helper_compare">Võrdle materjale</string>
+    <string name="helper_store_note">Vali üks toode ostuarvestuseks.</string>
+    <string name="helper_compare_note">Vali kuni kolm toodet. Projekt muutub alles salvestamisel.</string>
+    <string name="helper_defaults">Hinnang: tsentreeritud plaat, 10 mm põrandavahe, 50 mm tapeedivaru mõlemas otsas. Kontrolli tootja nõudeid; tundmatu värv kuvatakse valgena.</string>
+    <string name="helper_price_unknown">Hind puudub</string>
+    <string name="helper_unused">Kasutamata materjal koos varuga</string>
+    <string name="helper_replace_note">Kas asendada valitud pindade kate? Muud pinnad ja ajalugu säilivad. Kontrolli sobivust ja seadeid.</string>
+    <string name="helper_steps">Remondi etapid</string>
+    <string name="helper_prepared">Valmista aluspind</string>
+    <string name="helper_bought">Osta materjalid</string>
+    <string name="helper_finished">Tee tööd</string>
+    <string name="helper_local_steps">Märked salvestatakse selles seadmes.</string>
+</resources>

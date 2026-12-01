@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">En magasin</string>
+    <string name="helper_compare">Comparer les matériaux</string>
+    <string name="helper_store_note">Choisissez un produit pour calculer son achat.</string>
+    <string name="helper_compare_note">Choisissez jusqu’à trois produits. Le projet reste inchangé avant enregistrement.</string>
+    <string name="helper_defaults">Estimation : carreaux centrés, jeu au sol de 10 mm, marge de papier peint de 50 mm à chaque extrémité. Vérifiez les exigences du fabricant ; couleur inconnue affichée en blanc.</string>
+    <string name="helper_price_unknown">Prix non renseigné</string>
+    <string name="helper_unused">Matériau inutilisé avec chutes et réserve</string>
+    <string name="helper_replace_note">Remplacer le revêtement des surfaces sélectionnées ? Les autres surfaces et leur historique sont conservés. Vérifiez la compatibilité et les paramètres.</string>
+    <string name="helper_steps">Étapes de rénovation</string>
+    <string name="helper_prepared">Préparer le support</string>
+    <string name="helper_bought">Acheter les matériaux</string>
+    <string name="helper_finished">Terminer les travaux</string>
+    <string name="helper_local_steps">Les coches sont conservées sur cet appareil.</string>
+</resources>

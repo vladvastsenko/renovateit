@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">I butikken</string>
+    <string name="helper_compare">Sammenlign materialer</string>
+    <string name="helper_store_note">Vælg ét produkt til indkøbsberegning.</string>
+    <string name="helper_compare_note">Vælg op til tre produkter. Projektet ændres først ved lagring.</string>
+    <string name="helper_defaults">Skøn: centrerede fliser, 10 mm gulvafstand, 50 mm tapettillæg i hver ende. Tjek producentens krav; ukendt farve vises hvid.</string>
+    <string name="helper_price_unknown">Pris mangler</string>
+    <string name="helper_unused">Ubrugt materiale inkl. spild og reserve</string>
+    <string name="helper_replace_note">Udskift belægningen på valgte flader? Andre flader og historik bevares. Tjek egnethed og indstillinger.</string>
+    <string name="helper_steps">Renoveringstrin</string>
+    <string name="helper_prepared">Klargør underlaget</string>
+    <string name="helper_bought">Køb materialer</string>
+    <string name="helper_finished">Udfør arbejdet</string>
+    <string name="helper_local_steps">Markeringer gemmes på denne enhed.</string>
+</resources>

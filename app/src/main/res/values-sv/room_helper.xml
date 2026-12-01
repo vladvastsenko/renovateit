@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">I butiken</string>
+    <string name="helper_compare">Jämför material</string>
+    <string name="helper_store_note">Välj en produkt för inköpsberäkningen.</string>
+    <string name="helper_compare_note">Välj upp till tre produkter. Projektet ändras först när du sparar.</string>
+    <string name="helper_defaults">Uppskattning: centrerad platta, 10 mm golvspalt, 50 mm tapetmån i varje ände. Kontrollera tillverkarens krav; okänd färg visas vit.</string>
+    <string name="helper_price_unknown">Pris saknas</string>
+    <string name="helper_unused">Oanvänt material inklusive spill och reserv</string>
+    <string name="helper_replace_note">Byta beläggning på valda ytor? Övriga ytor och historik behålls. Kontrollera lämplighet och inställningar.</string>
+    <string name="helper_steps">Renoveringssteg</string>
+    <string name="helper_prepared">Förbered underlaget</string>
+    <string name="helper_bought">Köp material</string>
+    <string name="helper_finished">Utför arbetet</string>
+    <string name="helper_local_steps">Markeringar sparas på denna enhet.</string>
+</resources>

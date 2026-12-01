@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">I butikken</string>
+    <string name="helper_compare">Sammenlign materialer</string>
+    <string name="helper_store_note">Velg ett produkt for innkjøpsberegning.</string>
+    <string name="helper_compare_note">Velg opptil tre produkter. Prosjektet endres først ved lagring.</string>
+    <string name="helper_defaults">Anslag: sentrerte fliser, 10 mm gulvfuge, 50 mm tapetmargin i hver ende. Sjekk produsentens krav; ukjent maling vises hvit.</string>
+    <string name="helper_price_unknown">Pris mangler</string>
+    <string name="helper_unused">Ubrukt materiale med kapp og reserve</string>
+    <string name="helper_replace_note">Erstatt belegget på valgte flater? Andre flater og historikk beholdes. Kontroller egnethet og innstillinger.</string>
+    <string name="helper_steps">Oppussingstrinn</string>
+    <string name="helper_prepared">Klargjør underlaget</string>
+    <string name="helper_bought">Kjøp materialer</string>
+    <string name="helper_finished">Fullfør arbeidet</string>
+    <string name="helper_local_steps">Merker lagres på denne enheten.</string>
+</resources>

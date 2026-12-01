@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Veikalā</string>
+    <string name="helper_compare">Salīdzināt materiālus</string>
+    <string name="helper_store_note">Izvēlieties vienu preci pirkuma aprēķinam.</string>
+    <string name="helper_compare_note">Izvēlieties līdz trim precēm. Projekts mainās tikai pēc saglabāšanas.</string>
+    <string name="helper_defaults">Aplēse: centrētas flīzes, 10 mm grīdas atstarpe, 50 mm tapešu pielaide katrā galā. Pārbaudiet ražotāja prasības; nezināma krāsa attēlota balta.</string>
+    <string name="helper_price_unknown">Cena nav norādīta</string>
+    <string name="helper_unused">Neizmantotais materiāls ar atlikumiem un rezervi</string>
+    <string name="helper_replace_note">Aizstāt izvēlēto virsmu segumu? Pārējās virsmas un vēsture saglabāsies. Pārbaudiet piemērotību un iestatījumus.</string>
+    <string name="helper_steps">Remonta posmi</string>
+    <string name="helper_prepared">Sagatavot pamatni</string>
+    <string name="helper_bought">Nopirkt materiālus</string>
+    <string name="helper_finished">Pabeigt darbus</string>
+    <string name="helper_local_steps">Atzīmes glabājas šajā ierīcē.</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="helper_store">Olen kaupassa</string>
+    <string name="helper_compare">Vertaa materiaaleja</string>
+    <string name="helper_store_note">Valitse yksi tuote ostolaskentaan.</string>
+    <string name="helper_compare_note">Valitse enintään kolme tuotetta. Projekti muuttuu vasta tallennettaessa.</string>
+    <string name="helper_defaults">Arvio: keskitetty laatoitus, 10 mm lattiarako, 50 mm tapettivara molemmissa päissä. Tarkista valmistajan ohjeet; tuntematon maalin väri näkyy valkoisena.</string>
+    <string name="helper_price_unknown">Hintaa ei annettu</string>
+    <string name="helper_unused">Käyttämättä jäävä määrä varoineen</string>
+    <string name="helper_replace_note">Korvataanko valittujen pintojen päällyste? Muut pinnat ja historia säilyvät. Tarkista sopivuus ja asetukset.</string>
+    <string name="helper_steps">Remontin vaiheet</string>
+    <string name="helper_prepared">Valmistele alusta</string>
+    <string name="helper_bought">Osta materiaalit</string>
+    <string name="helper_finished">Tee työt</string>
+    <string name="helper_local_steps">Merkinnät tallennetaan tähän laitteeseen.</string>
+</resources>
