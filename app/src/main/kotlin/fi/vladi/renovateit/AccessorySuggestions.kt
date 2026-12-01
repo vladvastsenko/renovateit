@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import java.math.BigDecimal
 import java.util.UUID
 
-internal data class RoomAccessory(val roomId:String,val room:String,val suggestion:AccessorySuggestion){
-    val key get()=UUID.nameUUIDFromBytes(("accessory:"+roomId+":"+suggestion.kind.name+":"+suggestion.product).toByteArray(Charsets.UTF_8)).toString()
+internal data class RoomAccessory(val roomId:String,val room:String,val suggestion:AccessorySuggestion,val key:String){
+    fun matches(id:String)=AccessoryIdentity.sameItem(id,roomId,suggestion)
 }
 private fun accessoryLabel(kind:AccessoryKind)=when(kind){
     AccessoryKind.TILE_ADHESIVE->R.string.helper_tile_adhesive;AccessoryKind.GROUT->R.string.grout_title;AccessoryKind.SILICONE->R.string.helper_silicone
@@ -40,7 +40,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
                         Text(item.room+" · "+label)
                         s.basis?.let{Text(helperNum(it)+" "+helperUnit(s.unit),style=MaterialTheme.typography.bodySmall)}
                     }
-                    TextButton(onClick={selected=item},enabled=enabled){Text(stringResource(if(extras.any{it.id==item.key})R.string.edit_plan else R.string.catalog_add))}
+                    TextButton(onClick={selected=item},enabled=enabled){Text(stringResource(if(extras.any{item.matches(it.id)})R.string.edit_plan else R.string.catalog_add))}
                 }
             }
         }
@@ -72,6 +72,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
     val uriHandler=LocalUriHandler.current
     val parsed=runCatching{
         val b=DecimalInput.parse(basis);val r=DecimalInput.parse(rate);val p=DecimalInput.parse(pack)
+        if(purchaseUnit==Measure.PIECE)require(p.stripTrailingZeros().scale()<=0)
         val count=AccessoryEngine.packages(b,r,p,DecimalInput.parse(reserve),coverage)
         require(count in 1..1000000)
         val unitPrice=if(price.isBlank())BigDecimal.ZERO else DecimalInput.parse(price)
@@ -95,7 +96,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
             }
             OutlinedTextField(name,{name=it.take(100)},label={Text(stringResource(R.string.name))},singleLine=true)
             OutlinedTextField(basis,{basis=it},label={Text(stringResource(R.string.helper_basis)+" ("+helperUnit(s.unit)+")")},singleLine=true,readOnly=s.basis!=null)
-            if(!direct)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in listOf(Measure.KG,Measure.L,Measure.M,Measure.PIECE))FilterChip(selected=purchaseUnit==u,onClick={purchaseUnit=u},label={Text(helperUnit(u))})}
+            if(!direct)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(u in listOf(Measure.KG,Measure.L,Measure.M,Measure.PIECE))FilterChip(selected=purchaseUnit==u,onClick={if(purchaseUnit!=u){purchaseUnit=u;rate="";pack="";price="";preset=null}},label={Text(helperUnit(u))})}
             if(!direct)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=!coverage,onClick={coverage=false;rate=""},label={Text(helperUnit(purchaseUnit)+"/"+helperUnit(s.unit))})
                 FilterChip(selected=coverage,onClick={coverage=true;rate=""},label={Text(helperUnit(s.unit)+"/"+helperUnit(purchaseUnit))})

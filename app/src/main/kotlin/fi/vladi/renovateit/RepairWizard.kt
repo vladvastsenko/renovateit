@@ -148,6 +148,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
     var roomKind by remember(roomId){mutableStateOf(RoomKind.OTHER)}
     var typeBusy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
+    val context=androidx.compose.ui.platform.LocalContext.current
     var recorded by remember(roomId){mutableStateOf<List<fi.vladi.renovateit.database.CalculationHistoryEntity>>(emptyList())}
     LaunchedEffect(roomId){try{
         plan=repo.loadPlan(roomId);recorded=repo.currentCalculations(roomId);roomKind=repo.roomKind(roomId)
@@ -209,7 +210,10 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             if(selected==-3)Text(stringResource(R.string.room_selected_walls,chosenWalls.size),style=MaterialTheme.typography.bodyMedium)
             if(selected==-3&&chosenWalls.isNotEmpty())TextButton(enabled=!removing,onClick={walls=arrayListOf()}){Text(stringResource(R.string.room_clear_walls))}
             if(targetSurfaces.isNotEmpty()){
-                previews.firstOrNull{it.surface in targetSurfaces&&it.surface!=-1}?.let{LayoutMiniature(p,it)}
+                val selectedPreviews=previews.filter{it.surface in targetSurfaces&&it.surface!=-1}.distinctBy{it.surface}
+                var previewIndex by remember(targetSurfaces,selectedPreviews){mutableIntStateOf(0)}
+                if(selectedPreviews.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(i in selectedPreviews.indices)FilterChip(selected=previewIndex==i,onClick={previewIndex=i},label={Text(helperSurface(selectedPreviews[i].surface))})}
+                selectedPreviews.getOrNull(previewIndex)?.let{LayoutMiniature(p,it)}
                 Button(enabled=!removing,onClick={compareMode=1},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
                 OutlinedButton(enabled=!removing,onClick={compareMode=2},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_compare))}
             }
@@ -273,6 +277,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
                 val deletions=changes.filter{it.payload==null}.map{v->recorded.single{it.kind==v.kind&&it.surface==v.surface}}
                 repo.applyFinishAssignments(roomId,p,recorded,updates,deletions)
                 recorded=repo.currentCalculations(roomId);compareMode=0
+                (context.applicationContext as RenovateApplication).completedAdEvent()
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true;compareMode=0}finally{removing=false;onBusy(false)}}
         }
     }

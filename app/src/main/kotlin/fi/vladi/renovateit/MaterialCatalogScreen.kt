@@ -216,7 +216,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     fun useCard(card:CatalogMaterial){
         val use=if(card.kind==CatalogKind.TILE&&tileFloor!=null){if(tileFloor)TileUse.FLOOR else TileUse.WALL}else card.tileUse
         val candidate=card.copy(tileUse=use)
-        val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&accepts(it)}
+        val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&it.width==candidate.width&&it.length==candidate.length&&it.pack==candidate.pack&&it.rate==candidate.rate&&it.repeat==candidate.repeat&&it.offset==candidate.offset&&it.color==candidate.color&&it.barcode==candidate.barcode&&accepts(it)}
         val v=existing?:candidate
         open=false;error=false
         if(!v.readyForCalculation){editExisting=v;code="";suggestedBrand="";suggestedKind=v.kind.name;return}
@@ -234,7 +234,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             val v=matches.singleOrNull()
             if(matches.size>1){query=raw;open=true}
             else if(v==null&&known.isNotEmpty()){error=true;open=false}
-            else if(v==null){editExisting=null;suggestedBrand="";suggestedKind=null;code=raw;open=false}
+            else if(v==null){query=raw;editExisting=null;suggestedBrand="";suggestedKind=null;code=raw;open=false}
             else if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
             else{editExisting=v;code="";open=false}
         }
@@ -292,7 +292,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     var color by rememberSaveable{mutableStateOf(initial?.color.orEmpty())}
     var width by rememberSaveable{mutableStateOf(initial?.width.orEmpty())}
     var length by rememberSaveable{mutableStateOf(initial?.length.orEmpty())}
-    var pack by rememberSaveable{mutableStateOf(initial?.pack?:"1")}
+    var pack by rememberSaveable{mutableStateOf(initial?.pack.orEmpty())}
     var price by rememberSaveable{mutableStateOf(initial?.price?:"0")}
     var volume by rememberSaveable{mutableStateOf(initial?.volume.orEmpty())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate.orEmpty())}
@@ -336,7 +336,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length
                 repeat=v.repeat;offset=v.offset;pack=v.pack
-                if(v.barcode.isNotBlank())code=v.barcode
+                code=v.barcode
                 price="";color="";photo="";sourceUrl=v.page.url
             }
             OfficialImportButton(k,!busy){v->

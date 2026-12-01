@@ -98,7 +98,7 @@ private fun compareKind(k:CatalogKind)=when(k){
         }
     }
     val limit=if(storeMode)1 else 3
-    var pending by remember{mutableStateOf<ComparedMaterial?>(null)}
+    var pending by remember(raw,settings,plan,targets){mutableStateOf<ComparedMaterial?>(null)}
     AlertDialog(onDismissRequest={if(!busySaving)close()},title={Text(stringResource(if(storeMode)R.string.helper_store else R.string.helper_compare))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 560.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
             val targetLabels=targets.map{helperSurface(it)}
@@ -106,7 +106,7 @@ private fun compareKind(k:CatalogKind)=when(k){
             Text(stringResource(if(storeMode)R.string.helper_store_note else R.string.helper_compare_note),style=MaterialTheme.typography.bodySmall)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in allowed)FilterChip(selected=category==k.name,onClick={category=k.name},label={Text(stringResource(compareKind(k)))},enabled=!busySaving)}
             if(cards.size<limit)key(category){CatalogPicker(setOf(CatalogKind.valueOf(category)),!busySaving,false,tileFloor=targets==listOf(-1),scanShortcut=storeMode){v->
-                if(RoomMaterialComparison.supports(v,targets)&&v.readyForCalculation)raw=CatalogCodec.encode((cards.filterNot{it.id==v.id}+v).takeLast(limit))
+                if(RoomMaterialComparison.supports(v,targets)&&v.readyForCalculation)raw=CatalogCodec.encode((cards.filterNot{it.id==v.id}+v.copy(photo="")).takeLast(limit))
             }}
             for(v in cards)Row(verticalAlignment=Alignment.CenterVertically){Text(v.displayName,Modifier.weight(1f));TextButton(enabled=!busySaving,onClick={raw=CatalogCodec.encode(cards.filterNot{it.id==v.id})}){Text(stringResource(R.string.delete))}}
             Text(stringResource(R.string.tile_reserve)+": "+reserve+"% · "+stringResource(R.string.tile_joint)+": "+joint+" mm · "+stringResource(R.string.paint_coats)+": "+coats)
@@ -131,6 +131,13 @@ private fun compareKind(k:CatalogKind)=when(k){
             for((card,r) in result)key(card.id){
                 OutlinedCard(Modifier.fillMaxWidth()){Column(Modifier.padding(9.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                     Text(card.displayName,style=MaterialTheme.typography.titleMedium)
+                    var priceDraft by rememberSaveable(card.id,card.price){mutableStateOf(card.price.takeUnless{BigDecimal(it).signum()==0}.orEmpty())}
+                    val priceValue=runCatching{if(priceDraft.isBlank())BigDecimal.ZERO else DecimalInput.parse(priceDraft)}.getOrNull()?.takeIf{it>=BigDecimal.ZERO&&it<=BigDecimal("1000000")&&it.scale()<=6}
+                    val priceChanged=priceValue!=null&&priceValue.compareTo(BigDecimal(card.price))!=0
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        OutlinedTextField(priceDraft,{priceDraft=it.take(24)},label={Text(stringResource(R.string.tile_price))},singleLine=true,isError=priceValue==null,enabled=!busySaving,modifier=Modifier.weight(1f))
+                        TextButton(enabled=!busySaving&&priceChanged,onClick={raw=CatalogCodec.encode(cards.map{if(it.id==card.id)it.copy(price=priceValue!!.stripTrailingZeros().toPlainString())else it})}){Text(stringResource(R.string.tile_calculate))}
+                    }
                     if(r==null)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     else{
                         Text(stringResource(R.string.tile_packs)+": "+r.packages+" · "+stringResource(R.string.tile_total)+": "+(r.cost?.let(::helperNum)?:stringResource(R.string.helper_price_unknown)))
@@ -139,7 +146,7 @@ private fun compareKind(k:CatalogKind)=when(k){
                         var surface by remember(r){mutableIntStateOf(0)}
                         if(r.layouts.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(3.dp)){for(i in r.layouts.indices)FilterChip(selected=surface==i,onClick={surface=i},label={Text(helperSurface(r.layouts[i].surface))})}
                         r.layouts.getOrNull(surface)?.let{LayoutMiniature(plan,it)}
-                        Button(enabled=!busySaving&&!calculating,onClick={pending=r},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_use_data))}
+                        Button(enabled=!busySaving&&!calculating&&!priceChanged&&priceValue!=null,onClick={pending=r},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_use_data))}
                     }
                 }}
             }
