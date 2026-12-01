@@ -145,6 +145,7 @@ private enum class Screen(val title: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun RenovateScreen(settings: UserSettings, preferences: SettingsRepository, repository: ProjectRepository) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    var newRepairKind by rememberSaveable{mutableStateOf(RoomKind.OTHER.name)}
     var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoomName by rememberSaveable { mutableStateOf("") }
@@ -243,10 +244,10 @@ private enum class Screen(val title: Int) {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).imePadding(),contentAlignment=Alignment.TopCenter) {
             when (page) {
-                Screen.HOME -> RepairHome({open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {guideReturn=Screen.HOME.name;open(Screen.MANUAL)})
+                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
-                Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS, Screen.MANUAL)) { if(it==Screen.MANUAL)guideReturn=Screen.ADVANCED.name;open(it) }
-                Screen.NEW_REPAIR -> NewRepair(repository,settings.units,{editorBusy=it}) { projectId,roomId,projectName,roomName ->
+                Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS)) { open(it) }
+                Screen.NEW_REPAIR -> NewRepair(repository,settings.units,RoomKind.valueOf(newRepairKind),{editorBusy=it}) { projectId,roomId,projectName,roomName ->
                     selectedProject=projectId;selectedRoom=roomId;selectedName=projectName;selectedRoomName=roomName
                     open(Screen.FINISH_ROOM)
                 }

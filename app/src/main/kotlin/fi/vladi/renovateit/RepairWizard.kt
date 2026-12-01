@@ -1,6 +1,9 @@
 package fi.vladi.renovateit
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,24 +38,53 @@ import kotlin.math.roundToLong
 private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
-@Composable internal fun RepairHome(start:()->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,manual:()->Unit){
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(if(compactWindow())4.dp else 12.dp)){
+private fun homeRoomLabel(kind:RoomKind)=when(kind){
+    RoomKind.BATHROOM->R.string.room_bathroom
+    RoomKind.TOILET->R.string.room_toilet
+    RoomKind.KITCHEN->R.string.room_kitchen
+    RoomKind.ROOM->R.string.room_living
+    RoomKind.CORRIDOR->R.string.room_corridor
+    RoomKind.OTHER->R.string.room_other
+}
+@Composable private fun HomeRoomCard(kind:RoomKind,art:Int,modifier:Modifier,onClick:()->Unit){
+    val compact=compactWindow()
+    OutlinedCard(onClick=onClick,modifier=modifier.height(if(compact)100.dp else 132.dp),
+        colors=CardDefaults.outlinedCardColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=.92f))){
+        Column(Modifier.fillMaxSize().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally,
+            verticalArrangement=Arrangement.Center){
+            Image(painterResource(art),contentDescription=null,modifier=Modifier.size(if(compact)56.dp else 80.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(homeRoomLabel(kind)),style=MaterialTheme.typography.titleMedium,
+                textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+@Composable internal fun RepairHome(start:(RoomKind)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit){
+    val gap=if(compactWindow())8.dp else 12.dp
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(gap)){
         Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
-        Button(onClick=start,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_manual))}
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(gap)){
+            HomeRoomCard(RoomKind.BATHROOM,R.drawable.home_bathroom,Modifier.weight(1f)){start(RoomKind.BATHROOM)}
+            HomeRoomCard(RoomKind.TOILET,R.drawable.home_toilet,Modifier.weight(1f)){start(RoomKind.TOILET)}
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(gap)){
+            HomeRoomCard(RoomKind.KITCHEN,R.drawable.home_kitchen,Modifier.weight(1f)){start(RoomKind.KITCHEN)}
+            HomeRoomCard(RoomKind.ROOM,R.drawable.home_living,Modifier.weight(1f)){start(RoomKind.ROOM)}
+        }
+        Button(onClick={start(RoomKind.OTHER)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_choose_other))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
         OutlinedButton(onClick=materials,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_title))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
-        OutlinedButton(onClick=manual,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.guide_read))}
     }
 }
-@Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
+@Composable internal fun NewRepair(repo:ProjectRepository,units:UnitSystem,initialKind:RoomKind,onBusy:(Boolean)->Unit,done:(String,String,String,String)->Unit){
     val scope=rememberCoroutineScope()
     val defaultProject=stringResource(R.string.repair_title)
-    val defaultRoom=stringResource(R.string.room_other)
-    var roomKind by rememberSaveable{mutableStateOf(RoomKind.OTHER.name)}
+    val defaultRoom=stringResource(homeRoomLabel(initialKind))
+    var roomKind by rememberSaveable(initialKind){mutableStateOf(initialKind.name)}
     var projectName by rememberSaveable{mutableStateOf(defaultProject)}
-    var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
+    var roomName by rememberSaveable(initialKind){mutableStateOf(if(initialKind==RoomKind.OTHER)"" else defaultRoom)}
     var raw by rememberSaveable{mutableStateOf("")}
     var w by rememberSaveable{mutableStateOf("")}
     var d by rememberSaveable{mutableStateOf("")}
