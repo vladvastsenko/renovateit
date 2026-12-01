@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinilo</string>
     <string name="floor_click">Clic</string>
     <string name="floor_glue">Encolado</string>
-    <string name="floor_compatibility">Respeta los límites del fabricante. La espiga requiere producto encolado compatible y relación entera. Base y rodapiés son estimaciones; cero desactiva la compra.</string>
+    <string name="floor_compatibility">Siga las indicaciones del fabricante. La espiga requiere un producto rectangular apto para instalación encolada. Base y rodapiés son estimaciones; cero desactiva el cálculo de compra.</string>
     <string name="floor_board_length">Longitud de tabla</string>
     <string name="floor_gap">Junta de dilatación</string>
     <string name="floor_min_end">Longitud mínima</string>

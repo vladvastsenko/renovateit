@@ -1,6 +1,6 @@
 <resources>
     <string name="tile_herringbone">Skujiņa</string>
-    <string name="tile_herringbone_rule">Garā mala + šuve = 2–20 × (īsā mala + šuve). Platums ir garā mala.</string>
+    <string name="tile_herringbone_rule">Skujiņai vajadzīgas taisnstūra flīzes ar atšķirīgu malu garumu. Flīžu izmēri un šuves platums tiek saglabāti.</string>
     <string name="tile_area_min">Platības aplēse</string>
     <string name="tile_installed">Ieklātais laukums</string>
 </resources>

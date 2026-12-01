@@ -1,6 +1,6 @@
 <resources>
     <string name="tile_herringbone">Espiga</string>
-    <string name="tile_herringbone_rule">Lado largo + junta = 2–20 × (lado corto + junta). El ancho es el lado largo.</string>
+    <string name="tile_herringbone_rule">La espiga requiere baldosas rectangulares de lados desiguales. Se conservan las dimensiones reales y la junta.</string>
     <string name="tile_area_min">Estimación por superficie</string>
     <string name="tile_installed">Superficie colocada</string>
 </resources>

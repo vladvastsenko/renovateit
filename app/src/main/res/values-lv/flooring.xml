@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinils</string>
     <string name="floor_click">Klikšķa savienojums</string>
     <string name="floor_glue">Līmēšana</string>
-    <string name="floor_compatibility">Ievērojiet ražotāja prasības. Skujiņai vajadzīgs saderīgs līmējams materiāls ar veselu malu attiecību. Apakšklājs un līstes ir aplēses; nulle izslēdz pirkumu.</string>
+    <string name="floor_compatibility">Ievērojiet ražotāja prasības. Skujiņai vajadzīgs piemērots taisnstūra izstrādājums līmēšanai. Apakšklāja un grīdlīstu daudzums ir aptuvens; nulle izslēdz pirkuma aprēķinu.</string>
     <string name="floor_board_length">Dēļa garums</string>
     <string name="floor_gap">Izplešanās sprauga</string>
     <string name="floor_min_end">Minimālais garums</string>

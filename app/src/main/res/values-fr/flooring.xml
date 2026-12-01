@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyle</string>
     <string name="floor_click">Clipsage</string>
     <string name="floor_glue">Pose collée</string>
-    <string name="floor_compatibility">Respecter les limites du fabricant. Les chevrons exigent un produit collé compatible et un rapport entier. Sous-couche et plinthes sont estimées; zéro désactive les achats.</string>
+    <string name="floor_compatibility">Respectez les exigences du fabricant. La pose en bâtons rompus nécessite un produit rectangulaire adapté à la pose collée. Sous-couche et plinthes sont estimées ; zéro désactive le calcul des achats.</string>
     <string name="floor_board_length">Longueur de lame</string>
     <string name="floor_gap">Jeu de dilatation</string>
     <string name="floor_min_end">Longueur minimale</string>

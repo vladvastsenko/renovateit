@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Winyl</string>
     <string name="floor_click">Zamek klik</string>
     <string name="floor_glue">Klejenie</string>
-    <string name="floor_compatibility">Stosuj wymagania producenta. Jodełka wymaga zgodnego materiału klejonego i całkowitego stosunku boków. Podkład i listwy to szacunki; zero wyłącza zakup.</string>
+    <string name="floor_compatibility">Przestrzegaj wymagań producenta. Jodełka wymaga odpowiedniego prostokątnego produktu do klejenia. Podkład i listwy to szacunki ilości; zero wyłącza obliczenia zakupu.</string>
     <string name="floor_board_length">Długość deski</string>
     <string name="floor_gap">Szczelina dylatacyjna</string>
     <string name="floor_min_end">Minimalna długość</string>

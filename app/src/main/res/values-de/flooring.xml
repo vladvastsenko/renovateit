@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinyl</string>
     <string name="floor_click">Klickverschluss</string>
     <string name="floor_glue">Verkleben</string>
-    <string name="floor_compatibility">Herstellervorgaben beachten. Fischgrät erfordert kompatibles Klebematerial mit ganzzahligem Seitenverhältnis. Unterlage und Sockelleisten sind Schätzungen; null deaktiviert den Einkauf.</string>
+    <string name="floor_compatibility">Herstellervorgaben beachten. Fischgrät erfordert ein geeignetes rechteckiges Produkt zur Verklebung. Unterlage und Sockelleisten sind Mengenschätzungen; null deaktiviert die Kaufberechnung.</string>
     <string name="floor_board_length">Dielenlänge</string>
     <string name="floor_gap">Dehnungsfuge</string>
     <string name="floor_min_end">Mindeststücklänge</string>

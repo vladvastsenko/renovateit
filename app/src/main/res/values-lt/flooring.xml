@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinilas</string>
     <string name="floor_click">Spragtuko jungtis</string>
     <string name="floor_glue">Klijavimas</string>
-    <string name="floor_compatibility">Laikykitės gamintojo reikalavimų. Eglutei reikia tinkamos klijuojamos dangos ir sveikojo kraštinių santykio. Paklotas ir grindjuostės yra įverčiai; nulis išjungia pirkimą.</string>
+    <string name="floor_compatibility">Laikykitės gamintojo reikalavimų. Eglutei reikia tinkamo stačiakampio klijuojamo gaminio. Pakloto ir grindjuosčių kiekiai apytiksliai; nulis išjungia pirkimo skaičiavimą.</string>
     <string name="floor_board_length">Lentos ilgis</string>
     <string name="floor_gap">Plėtimosi tarpas</string>
     <string name="floor_min_end">Mažiausias ilgis</string>

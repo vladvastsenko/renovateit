@@ -4,7 +4,7 @@
     <string name="floor_vinyl">Vinile</string>
     <string name="floor_click">Incastro click</string>
     <string name="floor_glue">Incollaggio</string>
-    <string name="floor_compatibility">Rispettare i limiti del produttore. La spina richiede materiale incollato compatibile e rapporto intero. Sottostrato e battiscopa sono stime; zero disattiva gli acquisti.</string>
+    <string name="floor_compatibility">Seguire le indicazioni del produttore. La spina di pesce richiede un prodotto rettangolare adatto alla posa incollata. Sottofondo e battiscopa sono stime; zero disattiva il calcolo degli acquisti.</string>
     <string name="floor_board_length">Lunghezza doga</string>
     <string name="floor_gap">Giunto di dilatazione</string>
     <string name="floor_min_end">Lunghezza minima</string>
