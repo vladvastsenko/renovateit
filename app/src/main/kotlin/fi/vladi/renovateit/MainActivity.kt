@@ -60,17 +60,37 @@ class MainActivity : ComponentActivity() {
                 LocalConfiguration provides localized.resources.configuration,
                 LocalResources provides localized.resources) {
                 MaterialTheme(colorScheme = RenovateBlue) {
-                    Surface(Modifier.fillMaxSize()) {
+                    var welcomeContinued by rememberSaveable { mutableStateOf(false) }
+                    val current = settings
+                    // Display the original artwork while settings load and on initial setup.
+                    // Never start monetization or navigate into editors behind the welcome screen.
+                    if(current==null || (!current.chosen&&!welcomeContinued)){
+                        WelcomeArtwork(current!=null){welcomeContinued=true}
+                    }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
                                 modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.32f)
-                        val current = settings
-                        if (current == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        } else RenovateScreen(current, app.settings, app.projects)
+                            RenovateScreen(requireNotNull(current), app.settings, app.projects)
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The supplied portrait artwork is kept intact; fit it without cropping on
+ * phones, folded displays, tablets or landscape. Controls stay in safe areas. */
+@Composable private fun WelcomeArtwork(ready:Boolean,onContinue:()->Unit){
+    Surface(Modifier.fillMaxSize(),color=Color.White){
+        Box(Modifier.fillMaxSize()){
+            Image(painterResource(R.drawable.renovateitwelcome),contentDescription=null,
+                modifier=Modifier.matchParentSize(),contentScale=ContentScale.Fit)
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=24.dp,vertical=20.dp),
+                contentAlignment=Alignment.BottomCenter){
+                if(ready)Button(onClick=onContinue,modifier=Modifier.widthIn(max=360.dp).fillMaxWidth()){
+                    Text(stringResource(R.string.continue_label))
+                }else CircularProgressIndicator()
             }
         }
     }

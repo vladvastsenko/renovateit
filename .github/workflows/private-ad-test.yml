@@ -26,6 +26,20 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
+      - name: Verify original branding assets
+        run: |
+          cmp renovateiticon.png app/src/main/res/mipmap-nodpi/renovateiticon.png
+          cmp renovateitwelcome.png app/src/main/res/drawable-nodpi/renovateitwelcome.png
+          python3 - <<'PY'
+          import struct
+          from pathlib import Path
+          for name in ('renovateiticon.png', 'renovateitwelcome.png'):
+              raw = Path(name).read_bytes()
+              assert raw[:8] == b'\x89PNG\r\n\x1a\n' and raw[12:16] == b'IHDR', name
+              w, h = struct.unpack('>II', raw[16:24])
+              assert w > 0 and h > 0, name
+              print(f'{name}: {w} x {h}')
+          PY
       # Permanent signing configuration uses an unambiguous Gradle alias variable.
       - name: Build private developer APK (test ads, simulated Premium, checkout disabled)
         env:
@@ -55,6 +69,22 @@ jobs:
           grep -Fi 'Signer #1 certificate SHA-1 digest: 23d203e56e5061730592805cb19b32b8841b6e5b' <<< "$cert"
           badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
           grep -F "package: name='fi.vladi.renovateit.dev'" <<< "$badging"
+          grep -F 'renovateiticon' <<< "$badging"
+          unzip -Z1 "$apk" | grep -E '(^|/)renovateitwelcome\.png
+          if grep -q '^native-code:' <<< "$badging"; then
+            grep '^native-code:' <<< "$badging" | grep -q "'arm64-v8a'"
+          fi
+          mkdir -p dist
+          cp "$apk" dist/RenovateIt-private-ad-test.apk
+          cd dist
+          sha256sum RenovateIt-private-ad-test.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RenovateIt-private-ad-test-APK
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+ || "$ANDROID_HOME/build-tools/36.0.0/aapt" dump resources "$apk" | grep 'drawable/renovateitwelcome'
           if grep -q '^native-code:' <<< "$badging"; then
             grep '^native-code:' <<< "$badging" | grep -q "'arm64-v8a'"
           fi
