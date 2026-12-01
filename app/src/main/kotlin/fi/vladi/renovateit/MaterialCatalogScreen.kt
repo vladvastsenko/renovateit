@@ -106,6 +106,8 @@ private fun thumbnail(bitmap:Bitmap):String{
     var tileFilter by rememberSaveable{mutableStateOf("ALL")}
     var query by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf<String?>(null)}
+    // Encode the small import draft so rotation preserves the selected product and intended surface.
+    var importedDraft by rememberSaveable{mutableStateOf("")}
     var newCode by rememberSaveable{mutableStateOf("")}
     var failure by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
@@ -113,6 +115,10 @@ private fun thumbnail(bitmap:Bitmap):String{
     var savedName by rememberSaveable{mutableStateOf("")}
     val k=category?.let(CatalogKind::valueOf)
     fun saveSelected(v:CatalogMaterial){
+        if(v.kind==CatalogKind.TILE){
+            val use=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)
+            importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=use)));newCode="";failure=false;editId="";return
+        }
         busy=true;failure=false;savedName=""
         scope.launch{try{
             repo.saveMaterial(v)
@@ -124,7 +130,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     fun back():Boolean{
         if(busy)return true
         if(removeId!=null){removeId=null;return true}
-        if(editId!=null){editId=null;failure=false;return true}
+        if(editId!=null){editId=null;importedDraft="";failure=false;return true}
         if(category!=null){category=null;query="";savedName="";failure=false;return true}
         return false
     }
@@ -133,7 +139,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
         r.contents?.let{code->
-            failure=false
+            failure=false;importedDraft=""
             val matches=values.filter{it.barcode==code&&it.kind==k}
             val existing=matches.singleOrNull()
             if(matches.size>1){query=code;editId=null}
@@ -142,11 +148,11 @@ private fun thumbnail(bitmap:Bitmap):String{
     }
     val id=editId
     if(id!=null&&k!=null){
-        val initial=values.firstOrNull{it.id==id}
+        val initial=if(id.isEmpty()&&importedDraft.isNotBlank())CatalogCodec.decode(importedDraft).single()else values.firstOrNull{it.id==id}
         if(id.isEmpty()||initial!=null)key(id,k){
-            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;failure=false},if(initial==null)null else { {removeId=id} },fullPage=true){v->
+            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;importedDraft="";failure=false},if(id.isEmpty())null else { {removeId=id} },fullPage=true,defaultTileUse=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)){v->
                 busy=true;failure=false
-                scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});query="";savedName=v.displayName;editId=null}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+                scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});query="";savedName=v.displayName;editId=null;importedDraft="";if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")tileFilter=v.tileUse.name}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
             }
         }
     }else if(k==null){
@@ -166,7 +172,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             item{
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
-                Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -178,7 +184,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             }
             val filtered=values.filter{it.kind==k&&(k!=CatalogKind.TILE||tileFilter=="ALL"||it.tileUse==TileUse.valueOf(tileFilter))&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
             if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
-            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;editId=v.id;newCode=""}}
+            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;importedDraft="";editId=v.id;newCode=""}}
         }
     }
     removeId?.let{rid->AlertDialog(onDismissRequest={removeId=null},title={Text(stringResource(R.string.delete))},

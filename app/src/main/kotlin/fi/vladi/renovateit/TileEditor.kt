@@ -204,7 +204,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val stored=repository.loadTileCalculation(id,if(allWalls)targetWalls.first() else surface)
                 if(stored==null) { savedNotice=2;return@launch }
                 val saved=TileSavedCodec.decode(stored)
-                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec);productUse=TileUse.BOTH.name
+                productIdentity=saved.product?.let(CatalogIdentityCodec::encode).orEmpty();productKey=productKeyOf(saved.spec);productUse=saved.product?.let{identity->
+                    (context.applicationContext as RenovateApplication).settings.catalogSnapshot().firstOrNull{it.id==identity.id}?.tileUse?.name
+                }?:TileUse.BOTH.name
                 fun f(v:Long)=BigDecimal.valueOf(v).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
                 val s=saved.spec;val p=saved.placement
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
