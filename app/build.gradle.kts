@@ -5,6 +5,14 @@ val adAppId = providers.gradleProperty("renovateAdAppId").orNull.orEmpty()
 val bannerId = providers.gradleProperty("renovateBannerId").orNull.orEmpty()
 val interstitialId = providers.gradleProperty("renovateInterstitialId").orNull.orEmpty()
 require(!adsEnabled || (!developerTest && adAppId.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) && listOf(bannerId,interstitialId).all{it.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))} && bannerId!=interstitialId)) {"Configure all three RenovateIt ad IDs before enabling production ads"}
+// Firebase parameters are public client configuration, never server credentials.
+val checkout = providers.gradleProperty("premiumCheckout").orNull == "true"
+val firebaseAppId = providers.gradleProperty("renovateFirebaseAppId").orNull.orEmpty()
+val firebaseProject = providers.gradleProperty("renovateFirebaseProject").orNull.orEmpty()
+val firebaseApiKey = providers.gradleProperty("renovateFirebaseApiKey").orNull.orEmpty()
+val googleWebClientId = providers.gradleProperty("renovateGoogleWebClientId").orNull.orEmpty()
+require(!checkout || (!developerTest && firebaseAppId.matches(Regex("1:[0-9]+:android:[a-f0-9]+")) && firebaseProject.matches(Regex("[a-z][a-z0-9-]{4,29}")) && firebaseApiKey.matches(Regex("[A-Za-z0-9_-]{20,100}")) && googleWebClientId.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))) {"Configure the RenovateIt Firebase project and OAuth client before enabling checkout"}
+fun quoted(value:String)="\""+value+"\""
 android {
     namespace = "fi.vladi.renovateit"
     compileSdk = 36
@@ -20,6 +28,11 @@ android {
         buildConfigField("String","BANNER_ID","\""+(if(adsEnabled)bannerId else "ca-app-pub-3940256099942544/6300978111")+"\"")
         buildConfigField("String","INTERSTITIAL_ID","\""+(if(adsEnabled)interstitialId else "ca-app-pub-3940256099942544/1033173712")+"\"")
         buildConfigField("boolean","DEVELOPER_TEST","false")
+        buildConfigField("boolean","PREMIUM_CHECKOUT_ENABLED",checkout.toString())
+        buildConfigField("String","FIREBASE_APP_ID",quoted(firebaseAppId))
+        buildConfigField("String","FIREBASE_PROJECT",quoted(firebaseProject))
+        buildConfigField("String","FIREBASE_API_KEY",quoted(firebaseApiKey))
+        buildConfigField("String","GOOGLE_WEB_CLIENT_ID",quoted(googleWebClientId))
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildTypes { getByName("debug"){ buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString()) } }
@@ -38,6 +51,12 @@ dependencies {
     implementation(project(":core:ads"))
     implementation("com.google.android.gms:play-services-ads:24.7.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
+    implementation(platform("com.google.firebase:firebase-bom:33.12.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-functions")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+    implementation("com.android.billingclient:billing:8.1.0")
     implementation("org.locationtech.jts:jts-core:1.20.0")
     implementation(project(":core:geometry"))
     implementation(project(":core:database"))
