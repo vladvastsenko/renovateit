@@ -29,8 +29,8 @@ android {
         applicationId = "fi.vladi.renovateit"
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "0.11.0"
+        versionCode = 25
+        versionName = "0.11.1"
         manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"
         buildConfigField("boolean","PRODUCTION_ADS",adsEnabled.toString())
         buildConfigField("String","AD_APP_ID","\""+(if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713")+"\"")
