@@ -72,7 +72,7 @@ internal class Monetization(private val activity:Activity){
     private fun setPremium(value:Boolean){
         if(premium==value)return
         premium=value
-        (activity.application as RenovateApplication).adFree=value
+        (activity.application as RenovateApplication).adFree=value||checkout.adsBlocked
         if(value){progress.clear();invalidateAds()}
     }
     fun selectDeveloper(value:Boolean){if(developer)setPremium(value)}
@@ -82,7 +82,7 @@ internal class Monetization(private val activity:Activity){
     }.getOrDefault(false)
     private fun state()=AdState(AdConfiguration(BuildConfig.AD_APP_ID,BuildConfig.BANNER_ID),
         if(consentReady)Consent.ALLOWED else Consent.DENIED_OR_UNAVAILABLE,
-        foreground,online(),sdkReady,!safe||showing,privacyOpen,consentReady,premium)
+        foreground,online(),sdkReady,!safe||showing,privacyOpen,consentReady,premium||checkout.adsBlocked)
     private fun invalidateAds(){epoch++;interstitial=null;loading=false;bannerAllowed=false}
     fun privacyOptions(){
         if(!configured||!privacyRequired||privacyOpen||disposed)return
@@ -105,7 +105,8 @@ internal class Monetization(private val activity:Activity){
     fun tick(p:Placement,allowed:Boolean,resumed:Boolean){
         placement=p;safe=allowed&&p in setOf(Placement.HOME,Placement.PROJECT_LIST);foreground=resumed
         if(resumed)checkout.tick()
-        if(!configured||disposed||premium){bannerAllowed=false;return}
+        (activity.application as RenovateApplication).adFree=premium||checkout.adsBlocked
+        if(!configured||disposed||premium||checkout.adsBlocked){bannerAllowed=false;return}
         if(!safe||!foreground||!online()){bannerAllowed=false;return}
         val elapsed=android.os.SystemClock.elapsedRealtime()
         if(!requested&&!privacyOpen&&(consentAttemptAt==0L||elapsed-consentAttemptAt>=60_000)){updateConsent();return}
@@ -147,7 +148,7 @@ internal class Monetization(private val activity:Activity){
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     var resumed by remember(lifecycle){mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
     DisposableEffect(lifecycle){val observer=LifecycleEventObserver{_,_->resumed=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)};lifecycle.addObserver(observer);onDispose{lifecycle.removeObserver(observer)}}
-    LaunchedEffect(controller,placement,safe,resumed,controller.premium){
+    LaunchedEffect(controller,placement,safe,resumed,controller.premium,controller.checkout.adsBlocked){
         while(true){controller.tick(placement,safe,resumed);delay(1500)}
     }
 }

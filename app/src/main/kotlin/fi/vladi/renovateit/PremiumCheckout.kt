@@ -26,6 +26,8 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
     var price by mutableStateOf("");private set
     var account by mutableStateOf("");private set
     var emailVerified by mutableStateOf(false);private set
+    // Ads remain suppressed while checking a paid purchase or registration. No gold crown until verified account entitlement.
+    var adsBlocked by mutableStateOf(BuildConfig.PREMIUM_CHECKOUT_ENABLED);private set
     var busy by mutableStateOf(false);private set
     private var firebase:FirebaseApp?=null
     private var auth:FirebaseAuth?=null
@@ -101,7 +103,8 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
             val eligible=items.filter{PRODUCT in it.products}
             val paid=eligible.filter{it.purchaseState==Purchase.PurchaseState.PURCHASED&&!it.isSuspended}
             val user=auth?.currentUser
-            purchase=if(user!=null)paid.singleOrNull() else paid.firstOrNull{it.accountIdentifiers?.obfuscatedAccountId==sha(session)}
+            adsBlocked=paid.isNotEmpty()
+            purchase=if(user!=null)paid.singleOrNull() else paid.firstOrNull{it.accountIdentifiers?.obfuscatedAccountId==sha(session)}?:paid.singleOrNull()
             val p=purchase
             if(p==null){setActive(false);busy=false;stage=when{eligible.any{it.purchaseState==Purchase.PurchaseState.PENDING}->PurchaseStage.PENDING;paid.isNotEmpty()->PurchaseStage.ERROR;else->PurchaseStage.FREE};return@queryPurchasesAsync}
             if(user!=null){
@@ -129,7 +132,7 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
                     }
                 }
             }else{
-                call("preparePremiumRegistration",mapOf("purchaseToken" to p.purchaseToken,"session" to session)){data->
+                call(if(p.accountIdentifiers?.obfuscatedAccountId==sha(session))"preparePremiumRegistration" else "recoverPremiumRegistration",mapOf("purchaseToken" to p.purchaseToken,"session" to session)){data->
                     if(closed||token!=generation)return@call
                     permit=(data?.get("permit") as? String)?.takeIf{it.matches(Regex("[a-f0-9]{64}"))}
                     busy=false;stage=if(permit!=null)PurchaseStage.REGISTER else PurchaseStage.ERROR

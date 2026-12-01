@@ -191,7 +191,7 @@ private enum class Screen(val title: Int) {
             if(showBack||monetization.bannerAllowed) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp)){
                     if(pdfBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if(monetization.bannerAllowed&&adPlacement in setOf(fi.vladi.renovateit.ads.Placement.HOME,fi.vladi.renovateit.ads.Placement.PROJECT_LIST)&&!premiumOpen&&!editorBusy&&!pdfBusy)AdBanner(monetization)
+                    if(monetization.bannerAllowed&&!monetization.checkout.adsBlocked&&adPlacement in setOf(fi.vladi.renovateit.ads.Placement.HOME,fi.vladi.renovateit.ads.Placement.PROJECT_LIST)&&!premiumOpen&&!editorBusy&&!pdfBusy)AdBanner(monetization)
                     if(showBack)Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
                         RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
                         if(showProjectPdf)Button(enabled=!pdfBusy&&!editorBusy&&exportProject==null,onClick={

@@ -28,9 +28,9 @@ test("account reservation survives retry but rejects changed email or session",a
  await assert.rejects(reserveAccount(db,p,s,"other@example.com",3));
  await assert.rejects(reserveAccount(db,p,secret(),"example@example.com",3));
 });
-test("cancelled and pending subscriptions cannot reserve a new account",async()=>{
+test("pending and ineligible subscriptions cannot reserve a new account",async()=>{
  const db=database(),s=secret();
- for(const state of ["CANCELED","PENDING","EXPIRED","PAUSED","ON_HOLD"])
+ for(const state of ["PENDING","EXPIRED","PAUSED","ON_HOLD"])
    await assert.rejects(issuePermit(db,"token",s,purchase(s,state),1));
 });
 test("server bound purchase hash verifies for reserved UID",()=>{
@@ -57,4 +57,20 @@ test("Google registration binds purchase to provider subject, not another identi
  await assert.rejects(reserveAccount(db,p,s,"google:987654",3));
  await assert.rejects(reserveAccount(db,p,s,"other@example.com",3));
  await assert.rejects(reserveAccount(db,p,secret(),"google:123456",3));
+});
+
+test("reinstall recovers an unbound paid purchase without allowing a second account",async()=>{
+ const {recoverPermit,reserveAccount}=require("./registration"),db=database(),original=secret(),next=secret();
+ const first=await issuePermit(db,"paid-token",original,purchase(original),1);
+ const restored=await recoverPermit(db,"paid-token",next,purchase(original),2);
+ assert.notEqual(first,restored);
+ await assert.rejects(reserveAccount(db,first,original,"old@example.com",3));
+ const uid=await reserveAccount(db,restored,next,"new@example.com",3);
+ assert.match(uid,/^premium_/);
+ await assert.rejects(recoverPermit(db,"paid-token",secret(),purchase(original),4));
+});
+test("recovery requires valid paid state and permits cancelled but unexpired purchase",async()=>{
+ const {recoverPermit}=require("./registration"),db=database(),original=secret(),next=secret();
+ await assert.rejects(recoverPermit(db,"pending-token",next,purchase(original,"PENDING"),1));
+ assert.match(await recoverPermit(db,"paid-token",next,purchase(original,"CANCELED"),1),/^[a-f0-9]{64}$/);
 });

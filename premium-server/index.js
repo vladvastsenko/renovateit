@@ -13,7 +13,7 @@ exports.verifyPremium = onCall({region:"europe-west1",maxInstances:5,enforceAppC
     const {data} = await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(token),timeout:15000});
     const claim = (await getFirestore().collection("premiumRegistrationClaims").doc(hash(token)).get()).data();
     if (!claim || claim.uid !== uid) throw new Error("purchase binding mismatch");
-    const result = assess(data,uid,Date.now(),claim.sessionHash);
+    const result = assess(data,uid,Date.now(),claim.purchaseHash||claim.sessionHash);
     if (result.eligible && data.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING") {
       await client.request({method:"POST",url:base+"/subscriptions/"+product+"/tokens/"+encodeURIComponent(token)+":acknowledge",data:{},timeout:15000});
     } else if (result.eligible && data.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") {
@@ -28,7 +28,7 @@ exports.verifyPremium = onCall({region:"europe-west1",maxInstances:5,enforceAppC
 
 const {initializeApp} = require("firebase-admin/app");
 const {getFirestore} = require("firebase-admin/firestore");
-const {issuePermit,hash} = require("./registration");
+const {issuePermit,recoverPermit,hash} = require("./registration");
 initializeApp();
 exports.preparePremiumRegistration = onCall({region:"europe-west1",maxInstances:5,enforceAppCheck:true}, async request => {
   const {purchaseToken,session} = request.data || {};
@@ -42,7 +42,7 @@ exports.preparePremiumRegistration = onCall({region:"europe-west1",maxInstances:
     if (data.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING") {
       await client.request({method:"POST",url:base+"/subscriptions/"+product+"/tokens/"+encodeURIComponent(purchaseToken)+":acknowledge",data:{},timeout:15000});
     } else if (data.acknowledgementState !== "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") throw new Error("unknown acknowledgement");
-    return {permit};
+    return {permit,expiresAt:Math.min(assess(data,session).expiresAt,Date.now()+300000)};
   } catch (_) {
     throw new HttpsError("failed-precondition","Registration permit unavailable");
   }
@@ -67,12 +67,13 @@ exports.completePremiumEmailRegistration = onCall({region:"europe-west1",maxInst
     const db = getFirestore();
     const client = await auth.getClient();
     const {data} = await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken),timeout:15000});
-    const verified = assertPurchase(data,session);
+    const claim = (await db.collection("premiumRegistrationClaims").doc(hash(purchaseToken)).get()).data();
+    if(!claim||claim.sessionHash!==hash(session))throw new Error("session mismatch");
+    const verified = assertPurchase(data,session,Date.now(),claim.purchaseHash||claim.sessionHash);
     const p = (await db.collection("premiumRegistrationPermits").doc(hash(permit)).get()).data();
     if (!p || p.claimId !== hash(purchaseToken)) throw new Error("purchase mismatch");
     const address = email.trim().toLowerCase();
     const admin = getAuth();
-    const claim = (await db.collection("premiumRegistrationClaims").doc(hash(purchaseToken)).get()).data();
     const existingEmail = await admin.getUserByEmail(address).catch(e => {
       if (e.code === "auth/user-not-found") return null;
       throw e;
@@ -133,10 +134,11 @@ exports.completePremiumGoogleRegistration = onCall({region:"europe-west1",maxIns
     const address = identity.email.trim().toLowerCase();
     const db = getFirestore(), admin = getAuth(), client = await auth.getClient();
     const {data} = await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken),timeout:15000});
-    const verified = assertPurchase(data,session);
+    const claim = (await db.collection("premiumRegistrationClaims").doc(hash(purchaseToken)).get()).data();
+    if(!claim||claim.sessionHash!==hash(session))throw new Error("session mismatch");
+    const verified = assertPurchase(data,session,Date.now(),claim.purchaseHash||claim.sessionHash);
     const p = (await db.collection("premiumRegistrationPermits").doc(hash(permit)).get()).data();
     if (!p || p.claimId !== hash(purchaseToken)) throw new Error("purchase mismatch");
-    const claim = (await db.collection("premiumRegistrationClaims").doc(hash(purchaseToken)).get()).data();
     const lookup = await admin.getUsers([{providerId:"google.com",providerUid:identity.sub},{email:address}]);
     if (lookup.users.some(u => u.uid !== claim?.uid)) throw new HttpsError("already-exists","Account already exists");
     const uid = await reserveAccount(db,permit,session,"google:"+identity.sub,Date.now(),Math.min(verified.expiresAt,Date.now()+60000));
@@ -182,4 +184,17 @@ exports.attachPremiumPurchase = onCall({region:"europe-west1",maxInstances:5,enf
     else if(data.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED")throw new Error("unknown acknowledgement");
     return {attached:true,expiresAt:Math.min(result.expiresAt,Date.now()+300000)};
   }catch(_){throw new HttpsError("failed-precondition","Purchase could not be attached");}
+});
+
+exports.recoverPremiumRegistration=onCall({region:"europe-west1",maxInstances:5,enforceAppCheck:true},async request=>{
+  const {purchaseToken,session}=request.data||{};
+  if(typeof purchaseToken!=="string"||purchaseToken.length<8||purchaseToken.length>4096||typeof session!=="string"||!/^[a-f0-9]{64}$/.test(session))throw new HttpsError("invalid-argument","Invalid recovery request");
+  try{
+    const client=await auth.getClient();
+    const {data}=await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken),timeout:15000});
+    const permit=await recoverPermit(getFirestore(),purchaseToken,session,data);
+    if(data.acknowledgementState==="ACKNOWLEDGEMENT_STATE_PENDING")await client.request({method:"POST",url:base+"/subscriptions/"+product+"/tokens/"+encodeURIComponent(purchaseToken)+":acknowledge",data:{},timeout:15000});
+    else if(data.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED")throw new Error("unknown acknowledgement");
+    return {permit,expiresAt:Math.min(assess(data,session,Date.now(),data.externalAccountIdentifiers.obfuscatedExternalAccountId).expiresAt,Date.now()+300000)};
+  }catch(_){throw new HttpsError("failed-precondition","Restore using the existing account or contact support");}
 });

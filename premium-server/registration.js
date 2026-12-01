@@ -2,12 +2,12 @@ const {createHash,randomBytes} = require("node:crypto");
 const hash = value => createHash("sha256").update(value,"utf8").digest("hex");
 const secret = () => randomBytes(32).toString("hex");
 const validSecret = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
-function assertPurchase(purchase, session, now = Date.now()) {
+function assertPurchase(purchase, session, now = Date.now(), expectedHash = hash(session)) {
   if (!validSecret(session)) throw new Error("invalid session");
-  if (purchase.externalAccountIdentifiers?.obfuscatedExternalAccountId !== hash(session)) throw new Error("account mismatch");
+  if (purchase.externalAccountIdentifiers?.obfuscatedExternalAccountId !== expectedHash) throw new Error("account mismatch");
   const {assess} = require("./policy");
-  const result = assess(purchase,session,now);
-  if (!result.eligible || result.state !== "ACTIVE") throw new Error("purchase not active");
+  const result = assess(purchase,session,now,expectedHash);
+  if (!result.eligible) throw new Error("purchase not active");
   return result;
 }
 async function issuePermit(db, token, session, purchase, now = Date.now()) {
@@ -70,3 +70,30 @@ async function reserveAccount(db, permit, session, email, now = Date.now(), veri
   });
 }
 module.exports.reserveAccount = reserveAccount;
+
+/** Recover an unbound paid purchase using the secret Play purchase token returned
+ * by an owned-purchases query, an App Check verified caller and a fresh local session.
+ * The original Play account hash is retained, independently of the rotated registration session.
+ * Once any UID is reserved, only its existing account can be restored. */
+async function recoverPermit(db,token,session,purchase,now=Date.now()){
+  const original=purchase.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+  if(!validSecret(original))throw new Error("purchase account binding unavailable");
+  const result=assertPurchase(purchase,session,now,original);
+  const permit=require("node:crypto").createHmac("sha256",session).update("registration:"+token).digest("hex");
+  const claim=db.collection("premiumRegistrationClaims").doc(hash(token));
+  const ref=db.collection("premiumRegistrationPermits").doc(hash(permit));
+  await db.runTransaction(async tx=>{
+    const c=(await tx.get(claim)).data();
+    const p=(await tx.get(ref)).data();
+    if(c){
+      if(c.uid||((c.purchaseHash||c.sessionHash)!==original))throw new Error("already bound");
+      if(c.sessionHash===hash(session)&&c.permitHash===hash(permit)&&p)return;
+      if(p?.used)throw new Error("permit used");
+      tx.update(claim,{sessionHash:hash(session),purchaseHash:original,permitHash:hash(permit)});
+    }else tx.create(claim,{sessionHash:hash(session),purchaseHash:original,permitHash:hash(permit),createdAt:now});
+    const value={claimId:claim.id,sessionHash:hash(session),expiresAt:Math.min(now+600000,result.expiresAt),used:false};
+    if(p)tx.update(ref,value);else tx.create(ref,value);
+  });
+  return permit;
+}
+module.exports.recoverPermit=recoverPermit;
