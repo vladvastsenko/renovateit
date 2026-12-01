@@ -55,7 +55,7 @@ object RoomMaterialComparison{
             ComparedMaterial(card,area,count,price.takeIf{it.signum()>0}?.multiply(BigDecimal.valueOf(count)),unused.max(BigDecimal.ZERO),unit,layouts,review,assignments)
         return when(card.kind){
             CatalogKind.TILE->{
-                val w=mm(card.width);val h=mm(card.length);val joint=settings.jointMm.movePointRight(3).longValueExact()
+                val w=mm(card.width);val h=mm(card.length);val joint=settings.jointMm.movePointRight(3).setScale(0,RoundingMode.HALF_UP).longValueExact()
                 val spec=TileSpec(w,h,joint,minOf(3000L,w,h),minOf(100000L,w,h),card.pack.toInt(),reserve,price)
                 val rs=surfaces.map{id->id to TileEngine.layout(if(id==-1)TileSurface.floor(plan)else TileSurface.wall(plan,id),spec,Placement(settings.tilePattern,settings.angle,centered=true))}
                 val packs=rs.sumOf{it.second.packs}
@@ -96,6 +96,13 @@ object RoomMaterialComparison{
         val targets=candidate.layouts.map{it.surface}.distinct();require(targets.isNotEmpty())
         val hash=TileSavedCodec.fingerprint(plan)
         val chosen=candidate.assignments;require(chosen.isNotEmpty())
+        require(chosen.all{v->val raw=requireNotNull(v.payload);when(v.kind){
+            "tiles"->TileSavedCodec.decode(raw).planHash==hash
+            "flooring"->FloorSavedCodec.decode(raw).planHash==hash
+            "wallpaper"->PaperSavedCodec.decode(raw).hash==hash
+            "painting"->PaintSavedCodec.decode(raw).hash==hash
+            else->false
+        }}){"Room changed during comparison"}
         val kind=chosen.first().kind
         val primerOnly=candidate.card.kind==CatalogKind.PRIMER
         val out=mutableListOf<FinishAssignment>()
@@ -125,7 +132,16 @@ object RoomMaterialComparison{
                 }
             }
         }
-        for(v in chosen)if(out.none{it.kind==v.kind&&it.surface==v.surface})out.add(v)
+        for(v in chosen)if(out.none{it.kind==v.kind&&it.surface==v.surface}){
+            val old=records.firstOrNull{it.kind==v.kind&&it.surface==v.surface}
+            val next=if(v.kind=="tiles"&&old!=null){
+                // Keep grout colour, not obsolete waterproofing quantities.
+                val previous=TileSavedCodec.decode(old.payload)
+                val saved=TileSavedCodec.decode(v.payload!!)
+                v.copy(payload=TileSavedCodec.encode(saved.copy(grout=previous.grout)))
+            }else v
+            out.add(next)
+        }
         return out
     }
     /** Saved calculations drive display, never guessed textures. Stale records
@@ -149,6 +165,16 @@ object RoomMaterialComparison{
 }
 enum class AccessoryKind { TILE_ADHESIVE, GROUT, SILICONE, UNDERLAY, SKIRTING, THRESHOLD, PAPER_GLUE, PRIMER, MASKING_TAPE, PROTECTIVE_FILM }
 data class AccessorySuggestion(val kind:AccessoryKind,val basis:BigDecimal?,val unit:Measure,val product:String="")
+object AccessoryIdentity {
+    fun legacy(roomId:String,s:AccessorySuggestion)=java.util.UUID.nameUUIDFromBytes(("accessory:"+roomId+":"+s.kind.name+":"+s.product).toByteArray(Charsets.UTF_8)).toString()
+    fun prefix(roomId:String,s:AccessorySuggestion)="accessory:"+legacy(roomId,s)+":"
+    fun key(roomId:String,s:AccessorySuggestion,plan:RoomPlan,records:List<SavedCalculation>):String {
+        val revision=hash(PlanCodec.encode(plan)+"\n"+records.sortedWith(compareBy<SavedCalculation>{it.kind}.thenBy{it.surface}).joinToString("\n"){it.kind+"/"+it.surface+"/"+hash(it.payload)}+"\n"+s.unit.name+"/"+s.basis?.stripTrailingZeros()?.toPlainString())
+        return prefix(roomId,s)+revision
+    }
+    fun sameItem(id:String,roomId:String,s:AccessorySuggestion)=id==legacy(roomId,s)||id.startsWith(prefix(roomId,s))
+    fun outdated(id:String,active:Set<String>)=id.startsWith("accessory:")&&id !in active
+}
 data class AccessoryPreset(val name:String,val unit:Measure,val rate:BigDecimal?,val sizes:List<BigDecimal>,val context:String?,val source:String)
 object AccessoryEngine{
     /** Reuse stored supplier data for adhesive/grout/silicone only.
@@ -172,6 +198,7 @@ object AccessoryEngine{
         val hash=TileSavedCodec.fingerprint(plan)
         val out=mutableListOf<AccessorySuggestion>()
         val tileAreas=mutableListOf<Pair<BigDecimal,GroutChoice?>>()
+        var excludeCeiling=false
         val primerSurfaces=mutableSetOf<Int>();val paintSurfaces=mutableSetOf<Int>();val paperSurfaces=mutableSetOf<Int>()
         for(c in records){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
@@ -192,6 +219,7 @@ object AccessoryEngine{
                     if(v.spec.gluePackKg.signum()==0)out.add(AccessorySuggestion(AccessoryKind.PAPER_GLUE,bd(v.walls.sumOf{TileSurface.wall(plan,it).area/1e12}),Measure.M2))
                 }
                 "painting"->PaintSavedCodec.decode(c.payload).let{v->if(v.hash==hash){
+                    excludeCeiling=v.excludeCeilingObstacles
                     for(a in v.coatings)if(a.kind==ProductKind.PRIMER)primerSurfaces.addAll(a.surfaces)else paintSurfaces.addAll(a.surfaces)
                 }}
             }}catch(e:InterruptedException){throw e}catch(_:Exception){}
@@ -206,7 +234,7 @@ object AccessoryEngine{
         }
         val needing=(paintSurfaces+paperSurfaces)-primerSurfaces
         if(needing.isNotEmpty()){
-            val area=needing.sumOf{if(it==-1)RoomGeometry.metrics(plan).grossFloorM2.toDouble()else TileSurface.wall(plan,it).area/1e12}
+            val area=needing.sumOf{if(it==-1)RoomGeometry.metrics(plan).let{m->if(excludeCeiling)m.netFloorM2 else m.grossFloorM2.toDouble()}else TileSurface.wall(plan,it).area/1e12}
             out.add(AccessorySuggestion(AccessoryKind.PRIMER,bd(area),Measure.M2))
         }
         if(paintSurfaces.isNotEmpty()){

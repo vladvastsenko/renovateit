@@ -55,6 +55,28 @@ class RoomMaterialComparisonTest{
         assertEquals(5,presets.size);assertTrue(presets.all{it.unit==Measure.KG})
         assertEquals(1L,AccessoryEngine.packages(BigDecimal("12"),BigDecimal("10"),BigDecimal("1.32"),BigDecimal.TEN,true))
     }
+    @Test fun comparisonCannotBeSavedAgainstChangedPlan(){
+        val card=CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4")
+        val candidate=RoomMaterialComparison.calculate(plan,listOf(-1),card,CompareSettings())
+        try{RoomMaterialComparison.assignmentChanges(plan.copy(wallHeight=2_600_000),emptyList(),candidate);fail("Stale comparison accepted")}catch(_:IllegalArgumentException){}
+    }
+    @Test fun tileReplacementRetainsGroutAndAccessoryRevisionsDetectChanges(){
+        val card=CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4")
+        val c=RoomMaterialComparison.calculate(plan,listOf(0),card,CompareSettings())
+        val raw=c.assignments.single().payload!!
+        val saved=TileSavedCodec.decode(raw)
+        val choice=GroutCatalogue.choice("Kiilto","10 Traffic white")
+        val old=SavedCalculation("r","Room","tiles",0,TileSavedCodec.encode(saved.copy(grout=choice)))
+        val changes=RoomMaterialComparison.assignmentChanges(plan,listOf(old),c)
+        assertEquals(choice,TileSavedCodec.decode(changes.single().payload!!).grout)
+        val s=AccessorySuggestion(AccessoryKind.TILE_ADHESIVE,BigDecimal.TEN,Measure.M2)
+        val key=AccessoryIdentity.key("r",s,plan,listOf(old))
+        assertTrue(AccessoryIdentity.sameItem(key,"r",s))
+        assertFalse(AccessoryIdentity.outdated(key,setOf(key)))
+        assertTrue(AccessoryIdentity.outdated(key,setOf(AccessoryIdentity.key("r",s,plan.copy(wallHeight=2_600_000),listOf(old)))))
+        val e=Extra(key,"Glue",2,BigDecimal.TEN)
+        assertEquals(e,ShoppingCodec.decode(ShoppingCodec.encode(ShoppingState(extras=listOf(e)))).extras.single())
+    }
     @Test fun accessoriesExcludeConfiguredUnderlayAndDeductDoor(){
         val floor=FloorSpec(1_000_000,200_000,0,0,0,0,0,0,5,BigDecimal.ZERO,BigDecimal.ZERO,underlayPackM2=BigDecimal("6"))
         val record=SavedCalculation("r","Room","flooring",-1,FloorSavedCodec.encode(SavedFloor(floor,FloorSavedCodec.fingerprint(plan))))
