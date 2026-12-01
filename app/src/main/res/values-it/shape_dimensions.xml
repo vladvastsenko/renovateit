@@ -1,0 +1,5 @@
+<resources>
+    <string name="dimension_cut_width">Larghezza del rientro</string>
+    <string name="dimension_arm_width">Larghezza del lato</string>
+    <string name="dimension_cut_depth">Profondità del rientro</string>
+</resources>

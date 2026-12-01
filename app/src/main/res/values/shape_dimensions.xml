@@ -1,0 +1,5 @@
+<resources>
+    <string name="dimension_cut_width">Recess width</string>
+    <string name="dimension_arm_width">Side arm width</string>
+    <string name="dimension_cut_depth">Recess depth</string>
+</resources>

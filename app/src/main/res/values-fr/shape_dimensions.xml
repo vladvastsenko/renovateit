@@ -1,0 +1,5 @@
+<resources>
+    <string name="dimension_cut_width">Largeur du renfoncement</string>
+    <string name="dimension_arm_width">Largeur du côté</string>
+    <string name="dimension_cut_depth">Profondeur du renfoncement</string>
+</resources>

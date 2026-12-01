@@ -54,6 +54,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     val scope = rememberCoroutineScope()
     var addKind by rememberSaveable(roomId) { mutableIntStateOf(0) }
     var edit by rememberSaveable(roomId) { mutableStateOf(false) }
+    var shape by rememberSaveable(roomId){mutableIntStateOf(0)}
     var vertices by rememberSaveable(roomId) { mutableStateOf("") }
     var height by rememberSaveable(roomId) { mutableStateOf("") }
     var obstacles by rememberSaveable(roomId) { mutableStateOf("") }
@@ -138,10 +139,10 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                 OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }
             }
-            OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.rectangle)) }
-            OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.lShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.l_shape)) }
-            OutlinedButton(enabled=!busy,onClick={editPlan(RoomPlan.uShape(4_000_000,3_000_000,2_500_000,1_000_000,1_000_000))}) { Text(stringResource(R.string.u_shape)) }
-            Button(enabled=!busy,onClick={editPlan(current ?: RoomPlan.rectangle(4_000_000,3_000_000,2_500_000))}) { Text(stringResource(R.string.edit_plan)) }
+            OutlinedButton(enabled=!busy,onClick={shape=1}) { Text(stringResource(R.string.rectangle)) }
+            OutlinedButton(enabled=!busy,onClick={shape=2}) { Text(stringResource(R.string.l_shape)) }
+            OutlinedButton(enabled=!busy,onClick={shape=3}) { Text(stringResource(R.string.u_shape)) }
+            Button(enabled=!busy,onClick={if(current==null){vertices="";height="";obstacles="";openings="";invalid=false;edit=true}else editPlan(current)}) { Text(stringResource(R.string.edit_plan)) }
             TextButton(enabled=!busy && history.isNotEmpty(),onClick={persist(history.last(),-1)}) { Text(stringResource(R.string.undo)) }
             TextButton(enabled=!busy && future.isNotEmpty(),onClick={persist(future.last(),1)}) { Text(stringResource(R.string.redo)) }
         }
@@ -151,6 +152,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
     if(addKind!=0 && currentPlan!=null) {
         AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
     }
+    if(shape!=0)key(shape){RoomShapeDimensions(shape,units,{shape=0}){next->shape=0;editPlan(next)}}
     if(edit) {
         AlertDialog(onDismissRequest={if(!busy) edit=false},title={Text(stringResource(R.string.edit_plan))},
             text={
@@ -159,12 +161,12 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                     if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     if(failed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
                     DimensionField(height,{height=it},R.string.wall_height,units,2500,!busy)
-                    OutlinedTextField(vertices,{vertices=it},label={Text(stringResource(R.string.vertices))},minLines=3,enabled=!busy)
+                    OutlinedTextField(vertices,{vertices=it},label={Text(stringResource(R.string.vertices))},supportingText=if(vertices.isBlank()){{Text(stringResource(R.string.dimension_enter,stringResource(R.string.vertices)))}}else null,minLines=3,enabled=!busy)
                     OutlinedTextField(obstacles,{obstacles=it},label={Text(stringResource(R.string.obstacles))},minLines=2,enabled=!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.openings))},minLines=2,enabled=!busy)
                 }
             },
-            confirmButton={TextButton(enabled=!busy,onClick={
+            confirmButton={TextButton(enabled=!busy&&dimensionValid(height,units)&&vertices.isNotBlank(),onClick={
                 try { persist(parse()) } catch (_: Exception) { invalid=true }
             }) { Text(stringResource(R.string.save)) }},
             dismissButton={TextButton(enabled=!busy,onClick={edit=false}) { Text(stringResource(R.string.cancel)) }})
@@ -279,12 +281,12 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
                 }
                 Text(stringResource(R.string.tile_wall,edge+1)+" · "+writeLength(RoomGeometry.edgeLength(plan,edge).toLong(),units)+" × "+writeLength(plan.wallHeight,units),style=MaterialTheme.typography.bodySmall)
             }
-            DimensionField(a,{a=it},if(kind==3)R.string.dimension_x else R.string.room_offset,units,if(kind==3)500 else 100,allowZero=true)
-            DimensionField(b,{b=it},if(kind==3)R.string.dimension_y else R.string.tile_surface_w,units,if(kind==3)500 else 900,allowZero=kind==3)
+            DimensionField(a,{a=it},if(kind==3)R.string.dimension_x else R.string.room_offset,units,if(kind==3)500 else 100,allowZero=true,allowNegative=kind==3)
+            DimensionField(b,{b=it},if(kind==3)R.string.dimension_y else R.string.tile_surface_w,units,if(kind==3)500 else 900,allowZero=kind==3,allowNegative=kind==3)
             if(kind!=1) DimensionField(c,{c=it},if(kind==3)R.string.tile_surface_w else R.string.room_sill,units,if(kind==3)300 else 900,allowZero=kind!=3)
             DimensionField(d,{d=it},if(kind==3)R.string.paint_depth else R.string.tile_surface_h,units,if(kind==3)300 else if(kind==1)2100 else 1000)
         }
-    },confirmButton={TextButton(enabled=dimensionValid(a,units,true)&&dimensionValid(b,units,kind==3)&&(kind==1||dimensionValid(c,units,kind!=3))&&dimensionValid(d,units),onClick={
+    },confirmButton={TextButton(enabled=dimensionValid(a,units,true,kind==3)&&dimensionValid(b,units,kind==3,kind==3)&&(kind==1||dimensionValid(c,units,kind!=3))&&dimensionValid(d,units),onClick={
         try {
             fun n(v:String)=readLength(v,units)
             val next=if(kind==3) plan.copy(obstacles=plan.obstacles+Obstacle(n(a),n(b),n(c),n(d))) else

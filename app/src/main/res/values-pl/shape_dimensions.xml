@@ -1,0 +1,5 @@
+<resources>
+    <string name="dimension_cut_width">Szerokość wnęki</string>
+    <string name="dimension_arm_width">Szerokość ramienia bocznego</string>
+    <string name="dimension_cut_depth">Głębokość wnęki</string>
+</resources>
