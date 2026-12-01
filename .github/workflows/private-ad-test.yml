@@ -26,6 +26,7 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
+      # Permanent signing configuration uses an unambiguous Gradle alias variable.
       - name: Build private developer APK (test ads, simulated Premium, checkout disabled)
         env:
           RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}

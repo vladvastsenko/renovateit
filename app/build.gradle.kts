@@ -17,8 +17,8 @@ val signedBuild = providers.gradleProperty("renovateSigned").orNull == "true"
 val signingFile = providers.environmentVariable("RENOVATE_KEYSTORE_PATH").orNull
 val storePass = providers.environmentVariable("RENOVATE_KEYSTORE_PASSWORD").orNull
 val keyPass = providers.environmentVariable("RENOVATE_KEY_PASSWORD").orNull
-val keyAlias = providers.environmentVariable("RENOVATE_KEY_ALIAS").orNull
-require(!signedBuild || (!signingFile.isNullOrBlank() && file(signingFile).isFile && !storePass.isNullOrEmpty() && !keyPass.isNullOrEmpty() && keyAlias == "renovateit")) {"Signed RenovateIt build requires the original keystore and both passwords"}
+val signingAlias = providers.environmentVariable("RENOVATE_KEY_ALIAS").orNull
+require(!signedBuild || (!signingFile.isNullOrBlank() && file(signingFile).isFile && !storePass.isNullOrEmpty() && !keyPass.isNullOrEmpty() && signingAlias == "renovateit")) {"Signed RenovateIt build requires the original keystore and both passwords"}
 require(!checkout || signedBuild) {"Checkout builds require the registered signing certificate; do not enable checkout before backend deployment"}
 require(!checkout || (!developerTest && firebaseAppId.matches(Regex("1:[0-9]+:android:[a-f0-9]+")) && firebaseProject.matches(Regex("[a-z][a-z0-9-]{4,29}")) && firebaseApiKey.matches(Regex("[A-Za-z0-9_-]{20,100}")) && googleWebClientId.matches(Regex("[A-Za-z0-9_-]+[.]apps[.]googleusercontent[.]com")))) {"Configure the RenovateIt Firebase project and OAuth client before enabling checkout"}
 fun quoted(value:String)="\""+value+"\""
@@ -47,7 +47,7 @@ android {
     signingConfigs {
         if(signedBuild)create("renovatePermanent"){
             storeFile=file(requireNotNull(signingFile));storePassword=storePass
-            this.keyAlias=requireNotNull(keyAlias);keyPassword=keyPass;storeType="JKS"
+            this.keyAlias=requireNotNull(signingAlias);keyPassword=keyPass;storeType="JKS"
         }
     }
     buildTypes {
