@@ -157,8 +157,8 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
 private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean){
     val d=OverviewDraw(c)
     overviewHeader(d,name,context.getString(R.string.pdf_axon)+" · "+(if(opposite)"2/2"else"1/2"),context.getString(R.string.pdf_axon_note),page)
-    // Steep top-down orthographic projection. Omit whole foreground walls and
-    // ceiling, never reduce the actual height of any visible wall.
+    // Elevated orthographic camera: floor at Z=0, full walls extend upward.
+    // Use identical projection for the floor, wall surfaces, tiles and openings.
     val camera=RoomAxonometry(opposite)
     fun raw(x:Double,y:Double,z:Double):P2 {
         val v=camera.project(x,y,z);return P2(v.first,v.second)
@@ -171,16 +171,36 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     fun project(v:P2)=PointF((25+(574-bw*scale)/2+(v.x-x0)*scale).toFloat(),(83+(452-bh*scale)/2+(v.y-y0)*scale).toFloat())
     fun floorPoint(v:P2)=project(raw(v.x,v.y,0.0))
     val floor=faces.getValue(FLOOR)
-    // Paint the upper floor surface first; full-height walls must not be
-    // erased by a later floor fill (especially in concave rooms).
-    floor.shapes.forEach{d.shape(it,::floorPoint)}
+    // The top face of the floor is the visible surface. A narrow, schematic
+    // shadow below the foreground edge clarifies that we look down onto it;
+    // this is a graphic line weight, not a physical slab thickness.
+    val foreground=plan.vertices.indices.filter{it !in visible}
+    for(i in foreground){
+        val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
+        val p=floorPoint(P2(a.x.toDouble(),a.y.toDouble()));val q=floorPoint(P2(b.x.toDouble(),b.y.toDouble()))
+        d.line(PointF(p.x,p.y+3f),PointF(q.x,q.y+3f),0xff8a969d.toInt(),4f)
+    }
+    floor.shapes.forEachIndexed{index,shape->
+        d.shape(if(index==0&&shape.rgb==neutral)shape.copy(rgb=0xffe6dfd1.toInt())else shape,::floorPoint)
+    }
     for(obstacle in plan.obstacles){
         d.shape(FaceShape(listOf(obstacle.vertices().map{P2(it.x.toDouble(),it.y.toDouble())}),0xffbbc5c9.toInt()),::floorPoint)
     }
     for(i in visible){
         val face=faces.getValue(i);val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         fun wallPoint(v:P2):PointF{val t=v.x/face.width;return project(raw(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,plan.wallHeight-v.y))}
-        face.shapes.forEach{d.shape(it,::wallPoint)}
+        face.shapes.forEachIndexed{index,shape->
+            val wallTone=if(kotlin.math.abs(b.x-a.x)>=kotlin.math.abs(b.y-a.y))0xffe1e8ed.toInt()else 0xffcbd6df.toInt()
+            d.shape(if(index==0&&shape.rgb==neutral)shape.copy(rgb=wallTone)else shape,::wallPoint)
+        }
+        // Emphasize the actual top edge, not the bottom of a shortened wall.
+        // Use the real geometry's boundary so openings reaching the top are not bridged.
+        face.shapes.firstOrNull()?.rings?.forEach{ring->
+            for(j in ring.indices){
+                val u=ring[j];val v=ring[(j+1)%ring.size]
+                if(kotlin.math.abs(u.y)<1.0&&kotlin.math.abs(v.y)<1.0)d.line(wallPoint(u),wallPoint(v),0xff46545e.toInt(),1.7f)
+            }
+        }
         plan.openings.filter{it.edge==i}.forEach{drawOpening(d,it,face.height,::wallPoint)}
         val at=wallPoint(P2(face.width/2,0.0));d.text(title(context,i),at.x,at.y-6,10f,100f,true)
     }
@@ -188,7 +208,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     for(i in plan.vertices.indices){
         val a=plan.vertices[i];val b=plan.vertices[(i+1)%plan.vertices.size]
         val p=floorPoint(P2(a.x.toDouble(),a.y.toDouble()));val q=floorPoint(P2(b.x.toDouble(),b.y.toDouble()))
-        if(i !in visible){d.line(p,q,0xff657783.toInt(),1.1f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+11,10f,40f,true)}
+        if(i !in visible){d.line(p,q,0xff46545e.toInt(),1.7f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+14,10f,40f,true)}
     }
     drawPlanOpenings(d,plan,::floorPoint)
     val unit=if(units==UnitSystem.METRIC)"mm"else"in"
