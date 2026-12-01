@@ -158,7 +158,7 @@ private fun writeLength(value: Long, units: UnitSystem): String =
                     Text(stringResource(R.string.plan_format,if(units==UnitSystem.METRIC) "mm" else "in"))
                     if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     if(failed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                    OutlinedTextField(height,{height=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
+                    DimensionField(height,{height=it},R.string.wall_height,units,2500,!busy)
                     OutlinedTextField(vertices,{vertices=it},label={Text(stringResource(R.string.vertices))},minLines=3,enabled=!busy)
                     OutlinedTextField(obstacles,{obstacles=it},label={Text(stringResource(R.string.obstacles))},minLines=2,enabled=!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.openings))},minLines=2,enabled=!busy)
@@ -263,10 +263,10 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
 @Composable internal fun AddRoomElement(plan:RoomPlan,units:UnitSystem,kind:Int,onDismiss:()->Unit,initialEdge:Int=0,editIndex:Int?=null,onAdd:(RoomPlan)->Unit) {
     val old=editIndex?.let{plan.openings.getOrNull(it)}
     var edge by rememberSaveable { mutableIntStateOf((old?.edge?:initialEdge).coerceIn(plan.vertices.indices)) }
-    var a by rememberSaveable { mutableStateOf(writeLength(old?.offset?:if(kind==3) 500_000 else 100_000,units)) }
-    var b by rememberSaveable { mutableStateOf(writeLength(old?.width?:if(kind==3) 500_000 else 900_000,units)) }
-    var c by rememberSaveable { mutableStateOf(writeLength(old?.sill?:if(kind==3) 300_000 else if(kind==1) 0 else 900_000,units)) }
-    var d by rememberSaveable { mutableStateOf(writeLength(old?.height?:if(kind==3) 300_000 else if(kind==1) 2100_000 else 1000_000,units)) }
+    var a by rememberSaveable { mutableStateOf(old?.offset?.let{writeLength(it,units)}.orEmpty()) }
+    var b by rememberSaveable { mutableStateOf(old?.width?.let{writeLength(it,units)}.orEmpty()) }
+    var c by rememberSaveable { mutableStateOf(old?.sill?.let{writeLength(it,units)}.orEmpty()) }
+    var d by rememberSaveable { mutableStateOf(old?.height?.let{writeLength(it,units)}.orEmpty()) }
     var invalid by remember { mutableStateOf(false) }
     val title=if(editIndex!=null)R.string.room_edit_opening else when(kind){1->R.string.room_add_door;2->R.string.room_add_window;else->R.string.room_add_obstacle}
     AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(title))},text={
@@ -279,12 +279,12 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
                 }
                 Text(stringResource(R.string.tile_wall,edge+1)+" · "+writeLength(RoomGeometry.edgeLength(plan,edge).toLong(),units)+" × "+writeLength(plan.wallHeight,units),style=MaterialTheme.typography.bodySmall)
             }
-            OutlinedTextField(a,{a=it},label={Text(if(kind==3) "X" else stringResource(R.string.room_offset))},singleLine=true)
-            OutlinedTextField(b,{b=it},label={Text(if(kind==3) "Y" else stringResource(R.string.tile_surface_w))},singleLine=true)
-            if(kind!=1) OutlinedTextField(c,{c=it},label={Text(stringResource(if(kind==3) R.string.tile_surface_w else R.string.room_sill))},singleLine=true)
-            OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.tile_surface_h))},singleLine=true)
+            DimensionField(a,{a=it},if(kind==3)R.string.dimension_x else R.string.room_offset,units,if(kind==3)500 else 100,allowZero=true)
+            DimensionField(b,{b=it},if(kind==3)R.string.dimension_y else R.string.tile_surface_w,units,if(kind==3)500 else 900,allowZero=kind==3)
+            if(kind!=1) DimensionField(c,{c=it},if(kind==3)R.string.tile_surface_w else R.string.room_sill,units,if(kind==3)300 else 900,allowZero=kind!=3)
+            DimensionField(d,{d=it},if(kind==3)R.string.paint_depth else R.string.tile_surface_h,units,if(kind==3)300 else if(kind==1)2100 else 1000)
         }
-    },confirmButton={TextButton(onClick={
+    },confirmButton={TextButton(enabled=dimensionValid(a,units,true)&&dimensionValid(b,units,kind==3)&&(kind==1||dimensionValid(c,units,kind!=3))&&dimensionValid(d,units),onClick={
         try {
             fun n(v:String)=readLength(v,units)
             val next=if(kind==3) plan.copy(obstacles=plan.obstacles+Obstacle(n(a),n(b),n(c),n(d))) else

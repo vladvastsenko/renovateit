@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.math.*
 import fi.vladi.renovateit.settings.*
 import kotlinx.coroutines.CancellationException
@@ -351,8 +352,8 @@ private fun thumbnail(bitmap:Bitmap):String{
                 OutlinedTextField(volume,{volume=it},label={Text(stringResource(R.string.paint_package_volume)+" (L)")},enabled=!busy,singleLine=true)
                 OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate)+" (m²/L)")},enabled=!busy,singleLine=true)
             }else{
-                OutlinedTextField(width,{width=it},label={Text(stringResource(R.string.tile_width)+" (mm)")},enabled=!busy,singleLine=true)
-                OutlinedTextField(length,{length=it},label={Text(stringResource(if(k==CatalogKind.TILE)R.string.tile_height else if(k==CatalogKind.WALLPAPER)R.string.paper_roll_length else R.string.floor_board_length)+" (mm)")},enabled=!busy,singleLine=true)
+                DimensionField(width,{width=it},R.string.tile_width,UnitSystem.METRIC,600,!busy)
+                DimensionField(length,{length=it},if(k==CatalogKind.TILE)R.string.tile_height else if(k==CatalogKind.WALLPAPER)R.string.paper_roll_length else R.string.floor_board_length,UnitSystem.METRIC,if(k==CatalogKind.WALLPAPER)10050 else 1200,!busy)
                 if(k==CatalogKind.WALLPAPER){
                     OutlinedTextField(repeat,{repeat=it},label={Text(stringResource(R.string.paper_repeat)+" (mm)")},enabled=!busy,singleLine=true)
                     OutlinedTextField(offset,{offset=it},label={Text(stringResource(R.string.paper_drop)+" (mm)")},enabled=!busy,singleLine=true)

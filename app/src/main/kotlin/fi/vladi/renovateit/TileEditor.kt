@@ -61,10 +61,10 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var productKey by rememberSaveable{mutableStateOf("")}
     fun productKeyOf(s:TileSpec)="${s.width}/${s.height}/${s.perPack}"
     fun identityFor(s:TileSpec)=productIdentity.takeIf{it.isNotBlank()&&productKey==productKeyOf(s)}?.let(CatalogIdentityCodec::decode)
-    var surfaceW by rememberSaveable(units) { mutableStateOf(inputLength(4000,units)) }
-    var surfaceH by rememberSaveable(units) { mutableStateOf(inputLength(3000,units)) }
-    var tileW by rememberSaveable(units) { mutableStateOf(inputLength(600,units)) }
-    var tileH by rememberSaveable(units) { mutableStateOf(inputLength(600,units)) }
+    var surfaceW by rememberSaveable(units) { mutableStateOf("") }
+    var surfaceH by rememberSaveable(units) { mutableStateOf("") }
+    var tileW by rememberSaveable(units) { mutableStateOf("") }
+    var tileH by rememberSaveable(units) { mutableStateOf("") }
     var joint by rememberSaveable(units) { mutableStateOf(inputLength(3,units)) }
     var kerf by rememberSaveable(units) { mutableStateOf(inputLength(3,units)) }
     var narrow by rememberSaveable(units) { mutableStateOf(inputLength(100,units)) }
@@ -100,7 +100,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val wallMode=roomId!=null&&(edge>=0||allWalls)
     val tileFloor=if(roomId==null)quickFloor else !wallMode
     val unsuitable=productIdentity.isNotBlank()&&!TileUse.valueOf(productUse).allows(tileFloor)
-    fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW=inputLength(600,units);tileH=inputLength(600,units);pack="4";price="0";variants=emptyList();wallVariants=emptyList()}
+    fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW="";tileH="";pack="4";price="0";variants=emptyList();wallVariants=emptyList()}
     val floorStart=wallMode&&fromFloor
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
@@ -228,8 +228,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             finally{busy=false}
         }
     }
+    val dimensionsReady=listOf(tileW,tileH).all{dimensionValid(it,units)}&&(roomId!=null||listOf(surfaceW,surfaceH).all{dimensionValid(it,units)})
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
-        if(busy || unsuitable) return
+        if(busy || unsuitable || !dimensionsReady) return
         if(pattern==TilePattern.HERRINGBONE.name&&runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false)){error=false;return}
         if(groutChoice?.let{!roomWet.allows(GroutCatalogue.family(it).brand)}==true){wetConflict=true;return}
         busy=true;error=false;savedNotice=0;variants=emptyList();wallVariants=emptyList()
@@ -281,8 +282,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         FilterChip(selected=quickFloor,onClick={quickFloor=true},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
                         FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
                     }
-                    Field(surfaceW,{surfaceW=it},R.string.tile_surface_w,!busy)
-                    Field(surfaceH,{surfaceH=it},R.string.tile_surface_h,!busy)
+                    DimensionField(surfaceW,{surfaceW=it},R.string.tile_surface_w,units,4000,!busy)
+                    DimensionField(surfaceH,{surfaceH=it},R.string.tile_surface_h,units,3000,!busy)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
@@ -310,7 +311,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
                     tileW=a;tileH=b
                 }
-                Field(tileW,{tileW=it},R.string.tile_width,!busy);Field(tileH,{tileH=it},R.string.tile_height,!busy)
+                DimensionField(tileW,{tileW=it},R.string.tile_width,units,600,!busy);DimensionField(tileH,{tileH=it},R.string.tile_height,units,600,!busy)
                 Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
                 if(wallMode){
                     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
@@ -341,8 +342,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Field(pack,{pack=it},R.string.tile_per_pack,!busy);Field(reserve,{reserve=it},R.string.tile_reserve,!busy);Field(price,{price=it},R.string.tile_price,!busy)
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Button(enabled=!busy && !unsuitable,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
-                OutlinedButton(enabled=!busy && !unsuitable && !floorStart,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
+                Button(enabled=!busy && !unsuitable && dimensionsReady,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
+                OutlinedButton(enabled=!busy && !unsuitable && !floorStart && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {

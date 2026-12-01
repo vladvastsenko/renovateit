@@ -1,0 +1,6 @@
+<resources>
+    <string name="dimension_enter">Angiv: %1$s</string>
+    <string name="dimension_invalid">Angiv et gyldigt mål.</string>
+    <string name="dimension_x">X</string>
+    <string name="dimension_y">Y</string>
+</resources>

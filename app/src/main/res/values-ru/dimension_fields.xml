@@ -1,0 +1,6 @@
+<resources>
+    <string name="dimension_enter">Укажите: %1$s</string>
+    <string name="dimension_invalid">Укажите корректный размер.</string>
+    <string name="dimension_x">X</string>
+    <string name="dimension_y">Y</string>
+</resources>

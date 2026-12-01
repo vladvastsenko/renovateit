@@ -71,7 +71,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
     var existing by rememberSaveable(units){mutableStateOf("")}
     var openings by rememberSaveable(units){mutableStateOf("")}
     var values by rememberSaveable(units){mutableStateOf<List<String>>(arrayListOf(
-        dim(4000_000,units),dim(2500_000,units),dim(530_000,units),dim(10050_000,units),
+        "","","","",
         dim(640_000,units),dim(320_000,units),dim(50_000,units),dim(50_000,units),
         "0","0","0","10","0","0","0","0"))}
     val scope=rememberCoroutineScope()
@@ -192,8 +192,9 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         }.toList()
         return RoomPlan.rectangle(w,1_000_000,h).copy(openings=list)
     }
+    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units)})
     fun calculate(compare:Boolean,replacement:PaperSpec?=null){
-        if(busy)return
+        if(busy||!dimensionsReady)return
         busy=true;failed=false;notice=0;variants=emptyList()
         scope.launch{
             try{val s=replacement?:spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
@@ -264,14 +265,15 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     if(i<2&&roomId!=null)continue
                     if(i in listOf(4,8,9)&&match==Match.FREE.name)continue
                     if(i==5&&match!=Match.OFFSET.name)continue
-                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,keyboardOptions=if(i==10)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,2500L,530L,10050L)[i],!busy)
+                    else OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,keyboardOptions=if(i==10)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }
                 OutlinedTextField(existing,{existing=it},label={Text(stringResource(R.string.paper_existing_input))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings))},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                Button(onClick={calculate(false)},enabled=!busy&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_calculate))}
-                OutlinedButton(onClick={calculate(true)},enabled=!busy&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_compare))}
+                Button(onClick={calculate(false)},enabled=!busy&&dimensionsReady&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_calculate))}
+                OutlinedButton(onClick={calculate(true)},enabled=!busy&&dimensionsReady&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_compare))}
             }
         }else{
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){

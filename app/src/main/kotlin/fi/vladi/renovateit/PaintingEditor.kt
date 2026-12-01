@@ -52,9 +52,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var notice by remember{mutableIntStateOf(0)}
-    var w by rememberSaveable(units){mutableStateOf(paintDim(4000_000,units))}
-    var d by rememberSaveable(units){mutableStateOf(paintDim(3000_000,units))}
-    var h by rememberSaveable(units){mutableStateOf(paintDim(2500_000,units))}
+    var w by rememberSaveable(units){mutableStateOf("")}
+    var d by rememberSaveable(units){mutableStateOf("")}
+    var h by rememberSaveable(units){mutableStateOf("")}
     var openings by rememberSaveable(units){mutableStateOf("")}
     var exclude by rememberSaveable{mutableStateOf(false)}
     var records by rememberSaveable(roomId){mutableStateOf<List<String>>(arrayListOf())}
@@ -169,8 +169,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         }.toList()
         return RoomPlan.rectangle(x,y,z).copy(openings=list)
     }
+    val dimensionsReady=roomId!=null||listOf(w,d,h).all{dimensionValid(it,units)}
     fun calculate(groups:List<Coating> = groupList,focus:Int?=null){
-        if(busy)return
+        if(busy||!dimensionsReady)return
         busy=true;failed=false;notice=0;result=null
         scope.launch{try{
             val p=plan();val ex=exclude
@@ -205,9 +206,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(roomId==null){
                     Text(stringResource(R.string.units)+": "+unitLabel)
-                    OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
-                    OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.paint_depth))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
-                    OutlinedTextField(h,{h=it},label={Text(stringResource(R.string.wall_height))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy)
+                    DimensionField(w,{w=it},R.string.tile_surface_w,units,4000,!busy)
+                    DimensionField(d,{d=it},R.string.paint_depth,units,3000,!busy)
+                    DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paint_openings))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }else OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(exclude,{exclude=it},enabled=!busy);Text(stringResource(R.string.paint_ceiling_exclude))}
@@ -233,7 +234,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
                 }
                 if(initialWalls.isEmpty())OutlinedButton(onClick={editGuided=initialSurface!=null&&initialSurface in available;editSingle=false;editIndex=-1},enabled=!busy&&records.size<available.size*ProductKind.entries.size){Text(stringResource(R.string.paint_add))}
             }
-            Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()){Text(stringResource(R.string.tile_calculate))}
+            Button(onClick={calculate()},enabled=!busy&&records.isNotEmpty()&&dimensionsReady){Text(stringResource(R.string.tile_calculate))}
         }else{
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){

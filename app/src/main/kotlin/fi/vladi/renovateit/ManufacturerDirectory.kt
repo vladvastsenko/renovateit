@@ -137,11 +137,11 @@ internal object ManufacturerDirectory {
     }
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_manual_size))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedTextField(a,{a=it},label={Text(stringResource(widthLabel)+" ("+unit+")")},singleLine=true)
-            OutlinedTextField(b,{b=it},label={Text(stringResource(lengthLabel)+" ("+unit+")")},singleLine=true)
+            DimensionField(a,{a=it},widthLabel,units,600)
+            DimensionField(b,{b=it},lengthLabel,units,600)
             if(invalid)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
         }
-    },confirmButton={TextButton(onClick={
+    },confirmButton={TextButton(enabled=dimensionValid(a,units)&&dimensionValid(b,units),onClick={
         try{
             val x=DecimalInput.parse(a);val y=DecimalInput.parse(b)
             val factor=if(units==UnitSystem.METRIC)java.math.BigDecimal("1000")else java.math.BigDecimal("25400")

@@ -54,9 +54,9 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
     var projectName by rememberSaveable{mutableStateOf(defaultProject)}
     var roomName by rememberSaveable{mutableStateOf(defaultRoom)}
     var raw by rememberSaveable{mutableStateOf("")}
-    var w by rememberSaveable{mutableStateOf(writeDim(4_000_000,units))}
-    var d by rememberSaveable{mutableStateOf(writeDim(3_000_000,units))}
-    var h by rememberSaveable{mutableStateOf(writeDim(2_500_000,units))}
+    var w by rememberSaveable{mutableStateOf("")}
+    var d by rememberSaveable{mutableStateOf("")}
+    var h by rememberSaveable{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     val p=remember(raw){raw.takeIf{it.isNotEmpty()}?.let{runCatching{PlanCodec.decode(it)}.getOrNull()}}
@@ -79,10 +79,10 @@ private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecima
             PlanPick(p,-3,p.vertices.indices.toSet(),Modifier.fillMaxWidth().height(170.dp)){}
             TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
         }
-        OutlinedTextField(w,{w=it},label={Text(stringResource(R.string.tile_surface_w)+" ("+suffix+")")},singleLine=true,enabled=!busy)
-        OutlinedTextField(d,{d=it},label={Text(stringResource(R.string.photo_known_depth)+" ("+suffix+")")},singleLine=true,enabled=!busy)
-        OutlinedTextField(h,{h=it},label={Text(stringResource(R.string.wall_height)+" ("+suffix+")")},singleLine=true,enabled=!busy)
-        val preview=remember(w,d,h,raw,units){runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()}
+        DimensionField(w,{w=it},R.string.tile_surface_w,units,4000,!busy)
+        DimensionField(d,{d=it},R.string.photo_known_depth,units,3000,!busy)
+        DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
+        val preview=remember(w,d,h,raw,units){if(listOf(w,d,h).all{dimensionValid(it,units)})runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()else null}
         if(preview!=null){
             val metrics=remember(preview){RoomGeometry.metrics(preview)}
             val area=if(units==UnitSystem.METRIC)metrics.netFloorM2 else metrics.netFloorM2*10.7639104167

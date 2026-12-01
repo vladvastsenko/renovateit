@@ -70,7 +70,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     var pattern by rememberSaveable{mutableStateOf(FloorPattern.ROWS.name)}
     // Canonical field order, all text survives rotation.
     var values by rememberSaveable(units){mutableStateOf<List<String>>(arrayListOf(
-        dim(4_000_000,units),dim(3_000_000,units),dim(1200_000,units),dim(200_000,units),
+        "","","","",
         dim(10_000,units),dim(3000,units),dim(300_000,units),dim(50_000,units),dim(300_000,units),
         dim(400_000,units),"0","0","0","8","10","0","0","0","0","0"))}
     val scope=rememberCoroutineScope()
@@ -180,8 +180,9 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         set(18,s.skirtingLength);a[19]=s.skirtingPrice.toPlainString();values=a
         material=s.material.name;connection=s.connection.name;pattern=s.pattern.name
     }
+    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units)})
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
-        if(busy)return
+        if(busy||!dimensionsReady)return
         if(pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
         busy=true;failed=false;notice=0;variants=emptyList()
         scope.launch{
@@ -249,15 +250,16 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
-                    OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy)
+                    else OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==10)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(a in listOf("0","45","90"))AssistChip(onClick={values=ArrayList(values).also{it[10]=a}},label={Text(a+"°")},enabled=!busy)
                     }
                 }
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                Button(onClick={calculate(false)},enabled=!busy){Text(stringResource(R.string.tile_calculate))}
-                OutlinedButton(onClick={calculate(true)},enabled=!busy){Text(stringResource(R.string.tile_compare))}
+                Button(onClick={calculate(false)},enabled=!busy&&dimensionsReady){Text(stringResource(R.string.tile_calculate))}
+                OutlinedButton(onClick={calculate(true)},enabled=!busy&&dimensionsReady){Text(stringResource(R.string.tile_compare))}
             }
         }else{
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
