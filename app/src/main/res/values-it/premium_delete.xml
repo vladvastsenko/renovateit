@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Elimina account</string>
+    <string name="premium_delete_warning">Eliminare l’account Premium? I progetti locali verranno conservati. L’abbonamento Google Play non viene annullato. Accedi di nuovo se necessario.</string>
+</resources>

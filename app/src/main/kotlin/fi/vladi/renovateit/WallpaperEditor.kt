@@ -199,6 +199,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
             try{val s=replacement?:spec();val p=if(roomId==null)quickPlan()else requireNotNull(room)
                 val walls=if(roomId==null)listOf(0)else selected.sorted()
                 variants=runInterruptible(Dispatchers.Default){if(compare)WallpaperEngine.compare(p,s,walls)else listOf(WallpaperEngine.calculate(p,s,walls))}
+                if(replacement==null&&variants.isNotEmpty())(context.applicationContext as RenovateApplication).completedAdEvent()
                 index=0;wallIndex=if(replacement!=null)wallIndex.coerceIn(0,variants.first().walls.lastIndex) else 0;params=false
                 if(replacement!=null)apply(s)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}

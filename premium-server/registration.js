@@ -22,8 +22,8 @@ async function issuePermit(db, token, session, purchase, now = Date.now()) {
       if (c.sessionHash !== hash(session)) throw new Error("purchase already claimed");
       if (c.permitHash === hash(permit)) return;
       if (c.uid) throw new Error("purchase already claimed");
-      const old = await tx.get(db.collection("premiumRegistrationPermits").doc(c.permitHash));
-      if (old.data()?.expiresAt > now && !old.data()?.used) throw new Error("permit still active");
+      const old = c.permitHash ? await tx.get(db.collection("premiumRegistrationPermits").doc(c.permitHash)) : null;
+      if (old?.data()?.expiresAt > now && !old?.data()?.used) throw new Error("permit still active");
       tx.update(claim,{permitHash:hash(permit)});
     } else tx.create(claim,{sessionHash:hash(session),permitHash:hash(permit),createdAt:now});
     tx.create(ref,{claimId:claim.id,sessionHash:hash(session),expiresAt:Math.min(now+600000,result.expiresAt),used:false});

@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Dzēst kontu</string>
+    <string name="premium_delete_warning">Dzēst Premium kontu? Lokālie projekti tiks saglabāti. Google Play abonements netiks atcelts. Ja nepieciešams, pierakstieties vēlreiz.</string>
+</resources>

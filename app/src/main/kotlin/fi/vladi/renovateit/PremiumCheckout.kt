@@ -39,6 +39,7 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
     private var permit:String?=null
     private var deadline=0L
     private var lastRefresh=0L
+    private var reconnecting=false
     private var generation=0
     private var closed=false
     private val session by lazy{
@@ -95,7 +96,15 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
     }
     fun refresh(){
         val client=billing?:return
-        if(closed||!client.isReady)return
+        if(closed)return
+        if(!client.isReady){
+            if(reconnecting)return
+            reconnecting=true;busy=true;stage=PurchaseStage.CHECKING
+            client.startConnection(object:BillingClientStateListener{
+                override fun onBillingSetupFinished(result:BillingResult){reconnecting=false;if(closed)return;if(result.responseCode==BillingClient.BillingResponseCode.OK){loadOffer();refresh()}else error()}
+                override fun onBillingServiceDisconnected(){reconnecting=false;if(!closed)error()}
+            });return
+        }
         val token=++generation;busy=true;lastRefresh=SystemClock.elapsedRealtime();stage=PurchaseStage.CHECKING;permit=null
         client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).includeSuspendedSubscriptions(true).build()){result,items->
             if(closed||token!=generation)return@queryPurchasesAsync
@@ -106,7 +115,7 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
             adsBlocked=paid.isNotEmpty()
             purchase=if(user!=null)paid.singleOrNull() else paid.firstOrNull{it.accountIdentifiers?.obfuscatedAccountId==sha(session)}?:paid.singleOrNull()
             val p=purchase
-            if(p==null){setActive(false);busy=false;stage=when{eligible.any{it.purchaseState==Purchase.PurchaseState.PENDING}->PurchaseStage.PENDING;paid.isNotEmpty()->PurchaseStage.ERROR;else->PurchaseStage.FREE};return@queryPurchasesAsync}
+            if(p==null){setActive(false);busy=false;stage=when{eligible.any{it.purchaseState==Purchase.PurchaseState.PENDING}->PurchaseStage.PENDING;paid.isNotEmpty()->PurchaseStage.ERROR;eligible.any{it.isSuspended}->PurchaseStage.ERROR;else->PurchaseStage.FREE};return@queryPurchasesAsync}
             if(user!=null){
                 user.reload().addOnCompleteListener{reload->
                     if(closed||token!=generation)return@addOnCompleteListener
@@ -175,6 +184,18 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
             auth?.signInWithCustomToken(custom)?.addOnCompleteListener{task->
                 if(closed)return@addOnCompleteListener
                 busy=false;if(task.isSuccessful){syncAccount();refresh()}else error()
+            }
+        }
+    }
+    fun deleteAccount(){
+        val user=auth?.currentUser?:return
+        if(busy)return
+        busy=true
+        user.getIdToken(true).addOnCompleteListener{fresh->
+            if(closed)return@addOnCompleteListener
+            if(!fresh.isSuccessful){error();return@addOnCompleteListener}
+            call("deletePremiumAccount",emptyMap()){data->
+                busy=false;if(data?.get("deleted")==true)signOut()else error()
             }
         }
     }

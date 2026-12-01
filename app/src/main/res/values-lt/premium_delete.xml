@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Ištrinti paskyrą</string>
+    <string name="premium_delete_warning">Ištrinti Premium paskyrą? Vietiniai projektai liks. Google Play prenumerata nebus atšaukta. Prireikus prisijunkite iš naujo.</string>
+</resources>

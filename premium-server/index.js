@@ -10,6 +10,8 @@ exports.verifyPremium = onCall({region:"europe-west1",maxInstances:5,enforceAppC
   if (typeof token !== "string" || token.length < 8 || token.length > 4096) throw new HttpsError("invalid-argument","Invalid token");
   try {
     const client = await auth.getClient();
+    if((await getFirestore().collection("premiumDeletedAccounts").doc(hash(uid)).get()).exists)throw new Error("account deleted");
+    if((await getAuth().getUser(uid)).disabled)throw new Error("account disabled");
     const {data} = await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(token),timeout:15000});
     const claim = (await getFirestore().collection("premiumRegistrationClaims").doc(hash(token)).get()).data();
     if (!claim || claim.uid !== uid) throw new Error("purchase binding mismatch");
@@ -27,7 +29,7 @@ exports.verifyPremium = onCall({region:"europe-west1",maxInstances:5,enforceAppC
 });
 
 const {initializeApp} = require("firebase-admin/app");
-const {getFirestore} = require("firebase-admin/firestore");
+const {getFirestore,FieldValue} = require("firebase-admin/firestore");
 const {issuePermit,recoverPermit,hash} = require("./registration");
 initializeApp();
 exports.preparePremiumRegistration = onCall({region:"europe-west1",maxInstances:5,enforceAppCheck:true}, async request => {
@@ -175,7 +177,9 @@ exports.attachPremiumPurchase = onCall({region:"europe-west1",maxInstances:5,enf
     const {data}=await client.request({url:base+"/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken),timeout:15000});
     const result=assertPurchase(data,session);
     const db=getFirestore(),ref=db.collection("premiumRegistrationClaims").doc(hash(purchaseToken));
+    if((await getAuth().getUser(uid)).disabled)throw new Error("account disabled");
     await db.runTransaction(async tx=>{
+      if((await tx.get(db.collection("premiumDeletedAccounts").doc(hash(uid)))).exists)throw new Error("account deleted");
       const claim=(await tx.get(ref)).data();
       if(claim){if(claim.uid!==uid||claim.sessionHash!==hash(session))throw new Error("purchase already claimed");}
       else tx.create(ref,{uid,sessionHash:hash(session),boundAt:Date.now(),createdAt:Date.now()});
@@ -197,4 +201,26 @@ exports.recoverPremiumRegistration=onCall({region:"europe-west1",maxInstances:5,
     else if(data.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED")throw new Error("unknown acknowledgement");
     return {permit,expiresAt:Math.min(assess(data,session,Date.now(),data.externalAccountIdentifiers.obfuscatedExternalAccountId).expiresAt,Date.now()+300000)};
   }catch(_){throw new HttpsError("failed-precondition","Restore using the existing account or contact support");}
+});
+
+// User explicitly confirms account deletion. Play billing is managed separately.
+exports.deletePremiumAccount=onCall({region:"europe-west1",maxInstances:3,enforceAppCheck:true},async request=>{
+  const uid=request.auth?.uid,authTime=Number(request.auth?.token?.auth_time||0);
+  if(!uid||authTime<=0||Math.floor(Date.now()/1000)-authTime>300||authTime>Math.floor(Date.now()/1000)+30)
+    throw new HttpsError("failed-precondition","Sign out and sign in again before deleting the account");
+  try{
+    const db=getFirestore(),admin=getAuth();
+    const marker=db.collection("premiumDeletedAccounts").doc(hash(uid));
+    await marker.set({requestedAt:Date.now()},{merge:true});
+    await admin.revokeRefreshTokens(uid).catch(e=>{if(e.code!=="auth/user-not-found")throw e;});
+    await admin.deleteUser(uid).catch(e=>{if(e.code!=="auth/user-not-found")throw e;});
+    const claims=await db.collection("premiumRegistrationClaims").where("uid","==",uid).get();
+    for(const snap of claims.docs)await db.runTransaction(async tx=>{
+      const c=(await tx.get(snap.ref)).data();if(!c||c.uid!==uid)return;
+      if(c.permitHash)tx.delete(db.collection("premiumRegistrationPermits").doc(c.permitHash));
+      tx.update(snap.ref,{uid:FieldValue.delete(),emailHash:FieldValue.delete(),permitHash:FieldValue.delete(),boundAt:FieldValue.delete(),purchaseHash:c.purchaseHash||c.sessionHash,accountDeletedAt:Date.now()});
+    });
+    await marker.set({completedAt:Date.now()},{merge:true});
+    return {deleted:true};
+  }catch(_){throw new HttpsError("internal","Account deletion could not be completed. Contact support if needed");}
 });

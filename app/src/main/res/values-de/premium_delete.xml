@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Konto löschen</string>
+    <string name="premium_delete_warning">Premium-Konto löschen? Lokale Projekte bleiben erhalten. Das Google Play-Abonnement wird nicht gekündigt. Melden Sie sich bei Bedarf erneut an.</string>
+</resources>

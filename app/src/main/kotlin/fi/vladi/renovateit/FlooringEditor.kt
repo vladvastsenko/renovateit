@@ -190,6 +190,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     RoomPlan.rectangle(w,h,2_500_000)
                 } else requireNotNull(room)
                 variants=runInterruptible(Dispatchers.Default){if(compare)FloorEngine.compare(p,s) else listOf(FloorEngine.layout(p,s))}
+                if(overrideSpec==null&&variants.isNotEmpty())(context.applicationContext as RenovateApplication).completedAdEvent()
                 index=0;params=false
                 if(overrideSpec!=null)applySpec(s)
             }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}

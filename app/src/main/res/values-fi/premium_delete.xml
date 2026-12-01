@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Poista tili</string>
+    <string name="premium_delete_warning">Poistetaanko Premium-tili? Paikalliset projektit säilyvät. Google Play -tilaus ei peruunnu. Kirjaudu tarvittaessa uudelleen.</string>
+</resources>

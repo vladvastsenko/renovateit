@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Kustuta konto</string>
+    <string name="premium_delete_warning">Kas kustutada Premium-konto? Kohalikud projektid säilivad. Google Play tellimust ei tühistata. Vajadusel logige uuesti sisse.</string>
+</resources>

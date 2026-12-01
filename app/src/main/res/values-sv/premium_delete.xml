@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Ta bort konto</string>
+    <string name="premium_delete_warning">Ta bort Premium-kontot? Lokala projekt sparas. Google Play-prenumerationen avslutas inte. Logga in igen vid behov.</string>
+</resources>

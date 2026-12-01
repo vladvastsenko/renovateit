@@ -187,6 +187,7 @@ internal class Monetization(private val activity:Activity){
     var email by rememberSaveable{mutableStateOf("")}
     var password by remember{mutableStateOf("")}
     var form by rememberSaveable{mutableStateOf(false)}
+    var confirmDelete by rememberSaveable{mutableStateOf(false)}
     val googleLauncher=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
         runCatching{GoogleSignIn.getSignedInAccountFromIntent(result.data).getResult(com.google.android.gms.common.api.ApiException::class.java).idToken}.getOrNull()?.let(billing::google)
     }
@@ -202,6 +203,7 @@ internal class Monetization(private val activity:Activity){
                     Text(billing.account)
                     if(!billing.emailVerified)TextButton(onClick=billing::resendVerification){Text(stringResource(R.string.premium_verify_email))}
                     TextButton(onClick=billing::signOut,enabled=!billing.busy){Text(stringResource(R.string.premium_signout))}
+                    TextButton(onClick={confirmDelete=true},enabled=!billing.busy){Text(stringResource(R.string.premium_delete_account),color=MaterialTheme.colorScheme.error)}
                 }
                 if(billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))}
                 OutlinedButton(onClick=billing::refresh,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_restore))}
@@ -231,4 +233,5 @@ internal class Monetization(private val activity:Activity){
             TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/terms/")}){Text(stringResource(R.string.premium_terms))}
         }
     },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
+    if(confirmDelete)AlertDialog(onDismissRequest={confirmDelete=false},title={Text(stringResource(R.string.premium_delete_account))},text={Text(stringResource(R.string.premium_delete_warning))},confirmButton={TextButton(onClick={confirmDelete=false;billing.deleteAccount()}){Text(stringResource(R.string.delete),color=MaterialTheme.colorScheme.error)}},dismissButton={TextButton(onClick={confirmDelete=false}){Text(stringResource(R.string.cancel))}})
 }

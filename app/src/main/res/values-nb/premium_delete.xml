@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Slett konto</string>
+    <string name="premium_delete_warning">Slette Premium-kontoen? Lokale prosjekter beholdes. Google Play-abonnementet avsluttes ikke. Logg inn på nytt om nødvendig.</string>
+</resources>

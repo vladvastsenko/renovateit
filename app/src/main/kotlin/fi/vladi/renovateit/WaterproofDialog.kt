@@ -108,7 +108,7 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
                     }
                     HorizontalDivider()
                 }
-                Button(onClick={try{preview=build();error=false}catch(_:Exception){error=true;preview=null}}){Text(stringResource(R.string.tile_calculate))}
+                Button(onClick={try{preview=build();error=false;(context.applicationContext as RenovateApplication).completedAdEvent()}catch(_:Exception){error=true;preview=null}}){Text(stringResource(R.string.tile_calculate))}
                 preview?.let{v->
                     val needs=remember(v){WaterproofEngine.calculate(plan,v)}
                     for(n in needs.filter{it.count>0})Text(n.name+" · "+nf.format(n.required)+" "+wetUnit(n.product.unit)+" · "+n.count+" × "+nf.format(n.pack))

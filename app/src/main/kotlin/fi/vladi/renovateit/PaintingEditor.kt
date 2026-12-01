@@ -176,6 +176,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             val p=plan();val groups=groupList;val ex=exclude
             val q=runInterruptible(Dispatchers.Default){PaintEngine.calculate(p,groups,ex)}
             resultPlan=p;resultExclude=ex;result=q;showSurface=0
+             (context.applicationContext as RenovateApplication).completedAdEvent()
         }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
     }
     fun save(){

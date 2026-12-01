@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Usuń konto</string>
+    <string name="premium_delete_warning">Usunąć konto Premium? Projekty lokalne zostaną zachowane. Subskrypcja Google Play nie zostanie anulowana. W razie potrzeby zaloguj się ponownie.</string>
+</resources>

@@ -269,6 +269,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         placements.map{pos->surfaces.map{(i,g)->i to TileEngine.layout(g,spec,pos)}}.sortedWith(compareBy<List<Pair<Int,LayoutResult>>>{it.sumOf{v->v.second.narrow}}.thenBy{it.sumOf{v->v.second.stock}})
                     }
                     wallVariants=computed;variants=computed.map{it.first().second};chosen=0;wallView=0;params=false
+                    if(overridePlacement==null)(context.applicationContext as RenovateApplication).completedAdEvent()
                     return@launch
                 }
                 val computed=runInterruptible(Dispatchers.Default) {
@@ -279,6 +280,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 }
                 variants=computed.first;netArea=computed.second
                 chosen=0;params=false
+                if(overridePlacement==null)(context.applicationContext as RenovateApplication).completedAdEvent()
                 overridePlacement?.let { shiftX=BigDecimal.valueOf(it.shiftX).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); shiftY=BigDecimal.valueOf(it.shiftY).divide(BigDecimal.valueOf(unitFactor(units)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString(); angle=it.angle.toString(); centered=it.centered; pattern=it.pattern.name }
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
             finally {busy=false}

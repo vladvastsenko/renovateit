@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Удалить аккаунт</string>
+    <string name="premium_delete_warning">Удалить аккаунт Premium? Локальные проекты сохранятся. Подписка Google Play не отменяется. При необходимости выйдите и войдите повторно.</string>
+</resources>

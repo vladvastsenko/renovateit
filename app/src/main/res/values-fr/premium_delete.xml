@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Supprimer le compte</string>
+    <string name="premium_delete_warning">Supprimer le compte Premium ? Les projets locaux seront conservés. L’abonnement Google Play ne sera pas annulé. Reconnectez-vous si nécessaire.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="premium_delete_account">Delete account</string>
+    <string name="premium_delete_warning">Delete your Premium account? Local projects will stay. This does not cancel your Google Play subscription. Sign out and sign in again if required.</string>
+</resources>
