@@ -46,12 +46,19 @@ fun templates():List<CatalogMaterial>{
         }
     }
 
+    data class Selection(val value:String,val pack:String,val price:String,val variant:String)
+
+    /** Keep partially entered quantities intact when selecting an accessory or a card without a rate. */
+    fun select(card:CatalogMaterial,brand:String,product:WetProduct,value:String,variant:String,grout:GroutChoice?=null):Selection{
+        require(matches(listOf(card),brand,product,grout,variant).isNotEmpty())
+        return Selection(if(product.areaRate&&card.rate.isNotBlank())card.rate else value,card.pack,card.price,
+            if(product.variantRequired||product.role==WetRole.TAPE)card.color.ifBlank{variant}else variant)
+    }
+
     /** Snapshot card parameters, never link mutable catalog data to an already saved estimate. */
     fun apply(card:CatalogMaterial,brand:String,product:WetProduct,current:WetLine,grout:GroutChoice?=null):WetLine{
-        require(current.role==product.role&&matches(listOf(card),brand,product,grout,current.variant).isNotEmpty())
-        return current.copy(
-            value=if(product.areaRate&&card.rate.isNotBlank())BigDecimal(card.rate)else current.value,
-            pack=BigDecimal(card.pack),price=BigDecimal(card.price),
-            variant=if(product.variantRequired||product.role==WetRole.TAPE)card.color.ifBlank{current.variant}else current.variant)
+        require(current.role==product.role)
+        val selected=select(card,brand,product,current.value.toPlainString(),current.variant,grout)
+        return current.copy(value=BigDecimal(selected.value),pack=BigDecimal(selected.pack),price=BigDecimal(selected.price),variant=selected.variant)
     }
 }

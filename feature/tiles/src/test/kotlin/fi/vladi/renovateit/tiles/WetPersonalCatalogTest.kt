@@ -31,6 +31,17 @@ class WetPersonalCatalogTest {
         val other=WetPersonalCatalog.templates().first{it.brand=="Kiilto"&&it.name.contains("28 Sand")&&it.wetUnit=="KG"}
         assertTrue(WetPersonalCatalog.matches(listOf(other),"Kiilto",groutProduct,grout).isEmpty())
     }
+    @Test fun standaloneSelectionPreservesMeasuredAccessoryQuantityAndUpdatesPack(){
+        val tape=WaterproofEngine.products("Kiilto").single{it.role==WetRole.TAPE}
+        val card=WetPersonalCatalog.templates().first{it.name==tape.name&&it.color=="200 mm"}.copy(price="27.5")
+        val selected=WetPersonalCatalog.select(card,"Kiilto",tape,"12,5","100 mm")
+        assertEquals("12,5",selected.value);assertEquals("25",selected.pack)
+        assertEquals("200 mm",selected.variant);assertEquals("27.5",selected.price)
+        assertTrue(WetPersonalCatalog.matches(listOf(card.copy(pack="100")),"Kiilto",tape).isEmpty())
+        val membrane=WaterproofEngine.products("Kiilto").single{it.role==WetRole.MEMBRANE}
+        val membraneCard=WetPersonalCatalog.templates().first{it.name==membrane.name&&it.pack=="15"}
+        assertEquals("0.75",WetPersonalCatalog.select(membraneCard,"Kiilto",membrane,"","").value)
+    }
     @Test fun selectedPriceAndPackBecomeIndependentCalculationSnapshot(){
         val grout=GroutCatalogue.choice("Kiilto","40 Concrete")
         val products=WetCatalogue.products("Kiilto",grout)

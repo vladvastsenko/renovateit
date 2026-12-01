@@ -85,9 +85,9 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
                 val matches=WetPersonalCatalog.matches(savedMaterials,brand,p,grout,types[i])
                 WetSavedProductPicker(matches){v->
-                    packs=ArrayList(packs).also{it[i]=v.pack};prices=ArrayList(prices).also{it[i]=v.price}
-                    if(p.areaRate&&v.rate.isNotBlank())values=ArrayList(values).also{it[i]=v.rate}
-                    if(v.color.isNotBlank()&&(p.variantRequired||p.role==WetRole.TAPE))types=ArrayList(types).also{it[i]=v.color}
+                    val selected=WetPersonalCatalog.select(v,brand,p,values[i],types[i],grout)
+                    packs=ArrayList(packs).also{it[i]=selected.pack};prices=ArrayList(prices).also{it[i]=selected.price}
+                    values=ArrayList(values).also{it[i]=selected.value};types=ArrayList(types).also{it[i]=selected.variant}
                     invalid=false
                 }
                 val verifiedPacks=WetAudit.purchasePacks(grout,p,types[i])

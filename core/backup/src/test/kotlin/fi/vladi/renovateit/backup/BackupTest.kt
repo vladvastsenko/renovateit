@@ -236,16 +236,23 @@ class BackupTest{
         }
     }
     @Test fun bathroomTypeAndWaterproofingSurviveZipAndCopy()=file{f->
+        val card=WetPersonalCatalog.templates().first{it.brand=="Kiilto"&&it.name=="Kiilto KeraPro"&&it.pack=="15"}.copy(id="saved-membrane",price="90")
         val v=WaterproofPlan("Kiilto",listOf(-1),WaterproofEngine.products("Kiilto").map{p->
             val variant=if(p.role==WetRole.TAPE)"100 mm" else ""
-            WetLine(p.role,p.suggestedRate?:if(p.areaRate)BigDecimal("0.1")else BigDecimal.ZERO,
+            val line=WetLine(p.role,p.suggestedRate?:if(p.areaRate)BigDecimal("0.1")else BigDecimal.ZERO,
                 WetAudit.waterproofPacks("Kiilto",p,variant).firstOrNull()?:BigDecimal.ONE,BigDecimal.ZERO,variant)
+            if(p.role==WetRole.MEMBRANE)WetPersonalCatalog.apply(card,"Kiilto",p,line)else line
         },BigDecimal.ZERO,TileSavedCodec.fingerprint(plan))
         val records=listOf(BackupCalculation("room_type",-1,"BATHROOM"),BackupCalculation("waterproofing",-1,WaterproofCodec.encode(v)))
         val p=data.projects.single()
-        val full=data.copy(projects=listOf(p.copy(rooms=listOf(p.rooms.single().copy(calculations=records,history=emptyList())),shopping=null)))
+        val full=data.copy(projects=listOf(p.copy(rooms=listOf(p.rooms.single().copy(calculations=records,history=emptyList())),shopping=null)),catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(card)))
         BackupArchive.write(full,f.outputStream())
         val restored=BackupArchive.read(f);assertEquals(full,restored)
-        assertEquals(records,BackupRemap.copy(restored.projects.single()).rooms.single().calculations)
+        assertEquals(listOf(card),fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(restored.catalog)))
+        val copied=BackupRemap.copy(restored.projects.single()).rooms.single().calculations
+        assertEquals(records,copied)
+        val needs=WaterproofEngine.calculate(plan,WaterproofCodec.decode(copied.single{it.kind=="waterproofing"}.payload))
+        val membrane=needs.single{it.product.role==WetRole.MEMBRANE}
+        assertEquals(0,BigDecimal("15").compareTo(membrane.pack));assertEquals(0,BigDecimal("90").compareTo(membrane.price))
     }
 }
