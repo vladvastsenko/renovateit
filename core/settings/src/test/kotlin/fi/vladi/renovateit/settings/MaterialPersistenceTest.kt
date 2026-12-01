@@ -18,6 +18,8 @@ class MaterialPersistenceTest {
             val cards=(1..8).map{CatalogMaterial("tile-$it",CatalogKind.TILE,"Tile $it",width="200",length="400",pack="8")}+
                 (1..7).map{CatalogMaterial("paper-$it",CatalogKind.WALLPAPER,"Paper $it",width="530",length="10050")}+
                 (1..4).map{CatalogMaterial("paint-$it",CatalogKind.PAINT,"Paint $it",volume="9",rate="10")}+
+                CatalogMaterial("wet-1",CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="5",rate="0.75",wetUnit="L",price="44.9")+
+                CatalogMaterial("wet-2",CatalogKind.WATERPROOFING,"ARDEX 8","ARDEX",pack="20",rate="0.75",wetUnit="KG")+
                 CatalogMaterial("draft",CatalogKind.TILE,"Imported without package",width="600",length="600",pack="")
             for(v in cards)first.saveMaterial(v)
             first.chooseLanguage("ru")

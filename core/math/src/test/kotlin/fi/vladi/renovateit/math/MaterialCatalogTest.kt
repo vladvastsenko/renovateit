@@ -26,6 +26,16 @@ class MaterialCatalogTest{
         assertTrue(incomplete.copy(pack="8").readyForCalculation)
         assertNotEquals(CatalogIdentity.from(variants[0]).compatibility,CatalogIdentity.from(variants[1]).compatibility)
     }
+    @Test fun waterproofingRoundTrip(){
+        val membrane=CatalogMaterial("wet-1",CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="15",rate="0.75",wetUnit="L",price="90")
+        val silicone=CatalogMaterial("wet-2",CatalogKind.WATERPROOFING,"Silicone","ARDEX",pack="0.310",wetUnit="L")
+        val tape=CatalogMaterial("wet-3",CatalogKind.WATERPROOFING,"Tape","Kiilto",color="100 mm",pack="25",wetUnit="M")
+        val cards=listOf(a,membrane,silicone,tape)
+        assertEquals(cards,CatalogCodec.decode(CatalogCodec.encode(cards)))
+        assertTrue(membrane.readyForCalculation);assertFalse(membrane.copy(pack="").readyForCalculation)
+        assertEquals(16,CatalogCodec.encode(listOf(a)).split('|').size)
+    }
+    @Test(expected=IllegalArgumentException::class) fun fractionalFittingRejected(){CatalogMaterial("wet",CatalogKind.WATERPROOFING,"Fitting",pack="1.5",wetUnit="PIECE")}
     @Test(expected=IllegalArgumentException::class) fun negativeDimensionRejected(){a.copy(width="-1")}
     @Test(expected=IllegalArgumentException::class) fun invalidWallpaperOffsetRejected(){CatalogMaterial("x",CatalogKind.WALLPAPER,"Paper",width="530",length="10050",repeat="640",offset="640")}
 }

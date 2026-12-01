@@ -3,7 +3,7 @@ package fi.vladi.renovateit.math
 import java.math.BigDecimal
 import java.util.Base64
 
-enum class CatalogKind { TILE, PARQUET, LAMINATE, VINYL, WALLPAPER, PAINT, PRIMER }
+enum class CatalogKind { TILE, PARQUET, LAMINATE, VINYL, WALLPAPER, PAINT, PRIMER, WATERPROOFING }
 
 /** Dimensions are millimetres, volume litres, coverage m²/L, price per package.
  * Records are independent from saved calculations. No remote lookup is implied. */
@@ -11,7 +11,7 @@ data class CatalogMaterial(
     val id:String, val kind:CatalogKind, val name:String, val brand:String="",val barcode:String="",
     val color:String="",val width:String="",val length:String="",val pack:String="",
     val price:String="0",val volume:String="",val rate:String="",val repeat:String="0",
-    val offset:String="0",val photo:String="",val sourceUrl:String=""
+    val offset:String="0",val photo:String="",val sourceUrl:String="",val wetUnit:String=""
 ){
     init {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,80}")))
@@ -37,12 +37,21 @@ data class CatalogMaterial(
                 if(r!=null&&l!=null)require(r<=l)
                 if(o!=null&&r!=null)require(o.signum()==0||o<r)
             }
+            CatalogKind.WATERPROOFING->{
+                require(wetUnit in setOf("", "KG", "L", "M", "PIECE"))
+                if(pack.isNotBlank()){
+                    val size=n(pack,true)
+                    if(wetUnit=="PIECE")require(size.stripTrailingZeros().scale()<=0)
+                }
+                if(rate.isNotBlank())n(rate,true,BigDecimal("10000"))
+            }
             CatalogKind.PAINT,CatalogKind.PRIMER->{
                 if(volume.isNotBlank())n(volume,true,BigDecimal("10000"))
                 if(rate.isNotBlank())n(rate,true,BigDecimal("10000"))
                 require(color.isEmpty()||color.matches(Regex("#?[0-9a-fA-F]{6}")))
             }
         }
+        require(kind==CatalogKind.WATERPROOFING || wetUnit.isEmpty())
         // Stored provenance must remain readable even when a manufacturer changes its routes.
         // Network requests still go through the stricter OfficialProductSource allowlist.
         if(sourceUrl.isNotEmpty()){
@@ -59,6 +68,7 @@ data class CatalogMaterial(
         CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->width.isNotBlank()&&length.isNotBlank()&&pack.isNotBlank()
         CatalogKind.WALLPAPER->width.isNotBlank()&&length.isNotBlank()&&repeat.isNotBlank()&&offset.isNotBlank()
         CatalogKind.PAINT,CatalogKind.PRIMER->volume.isNotBlank()&&rate.isNotBlank()
+        CatalogKind.WATERPROOFING->wetUnit.isNotBlank()&&pack.isNotBlank()
     }
     val displayName get()=listOf(brand,name).filter{it.isNotBlank()}.joinToString(" · ")
 }
@@ -69,14 +79,14 @@ object CatalogCodec {
     private fun d(s:String)=String(Base64.getUrlDecoder().decode(s),Charsets.UTF_8)
     fun encode(values:List<CatalogMaterial>):String{
         require(values.size<=MAX&&values.map{it.id}.distinct().size==values.size)
-        return values.joinToString("\n"){v->listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo,v.sourceUrl).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
+        return values.joinToString("\n"){v->(listOf(v.id,v.kind.name,v.name,v.brand,v.barcode,v.color,v.width,v.length,v.pack,v.price,v.volume,v.rate,v.repeat,v.offset,v.photo,v.sourceUrl)+if(v.kind==CatalogKind.WATERPROOFING)listOf(v.wetUnit)else emptyList()).joinToString("|",transform=::e)}.also{require(it.length<=MAX_LENGTH)}
     }
     fun decode(raw:String):List<CatalogMaterial>{
         require(raw.length<=MAX_LENGTH)
         if(raw.isEmpty())return emptyList()
         return raw.lines().also{require(it.size<=MAX)}.map{line->
-            val a=line.split('|').also{require(it.size in 15..16)}.map(::d)
-            CatalogMaterial(a[0],CatalogKind.valueOf(a[1]),a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a.getOrElse(15){""})
+            val a=line.split('|').also{require(it.size in 15..17)}.map(::d)
+            CatalogMaterial(a[0],CatalogKind.valueOf(a[1]),a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a.getOrElse(15){""},a.getOrElse(16){""})
         }.also{encode(it)}
     }
     /** Local records win; never overwrite a local product during a restore. */

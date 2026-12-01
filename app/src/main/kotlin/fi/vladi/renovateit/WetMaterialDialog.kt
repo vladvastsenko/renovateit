@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
+import fi.vladi.renovateit.math.CatalogKind
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -17,6 +19,9 @@ import java.math.BigDecimal
 
 internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";WetUnit.M->"m";WetUnit.PIECE->"×"}
 @Composable internal fun WetMaterialDialog(grout:GroutChoice,initial:WetPlan?,floor:Boolean?,tileDimensions:Triple<Long,Long,Long>?,close:()->Unit,save:(WetPlan)->Unit){
+    val context=LocalContext.current
+    val catalog=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
+    val savedMaterials by catalog.materials.collectAsState(initial=emptyList())
     val brand=GroutCatalogue.family(grout).brand
     val family=WetCatalogue.family(brand)
     val products=remember(grout){WetCatalogue.products(brand,grout)}
@@ -79,6 +84,13 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                     }
                 }
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
+                val matches=savedMaterials.filter{v->v.kind==CatalogKind.WATERPROOFING&&v.readyForCalculation&&v.brand==brand&&v.name==p.name&&v.wetUnit==p.unit.name}
+                WetSavedProductPicker(matches){v->
+                    packs=ArrayList(packs).also{it[i]=v.pack};prices=ArrayList(prices).also{it[i]=v.price}
+                    if(p.areaRate&&v.rate.isNotBlank())values=ArrayList(values).also{it[i]=v.rate}
+                    if(v.color.isNotBlank()&&(p.variantRequired||p.role==WetRole.TAPE))types=ArrayList(types).also{it[i]=v.color}
+                    invalid=false
+                }
                 val verifiedPacks=WetAudit.purchasePacks(grout,p,types[i])
                 if(verifiedPacks.isNotEmpty())Text(verifiedPacks.joinToString(" / "){it.toPlainString()}+" "+wetUnit(p.unit),style=MaterialTheme.typography.bodySmall)
                 OutlinedTextField(packs[i],{v->packs=ArrayList(packs).also{it[i]=v}},label={Text(packLabel+" ("+wetUnit(p.unit)+")")},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())

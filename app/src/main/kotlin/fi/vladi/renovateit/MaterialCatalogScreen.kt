@@ -41,6 +41,7 @@ private fun kindLabel(k:CatalogKind)=when(k){
     CatalogKind.WALLPAPER->R.string.wallpaper
     CatalogKind.PAINT->R.string.paint
     CatalogKind.PRIMER->R.string.paint_primer
+    CatalogKind.WATERPROOFING->R.string.catalog_waterproofing
 }
 internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).divide(
     if(units==UnitSystem.METRIC)BigDecimal.ONE else BigDecimal("25.4"),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
@@ -90,6 +91,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 Text(when(v.kind){
                     CatalogKind.PAINT,CatalogKind.PRIMER->v.volume+" L · "+v.rate+" m²/L"
                     CatalogKind.WALLPAPER->v.width+" × "+v.length+" mm"
+                    CatalogKind.WATERPROOFING->v.pack+" "+catalogWetUnit(v.wetUnit)+(if(v.rate.isNotBlank())" · "+v.rate+" "+catalogWetUnit(v.wetUnit)+"/m²" else "")+(if(v.color.isNotBlank())" · "+v.color else "")
                     else->v.width+" × "+v.length+" mm · "+v.pack
                 }+" · "+v.price,style=MaterialTheme.typography.bodySmall)
             }
@@ -162,6 +164,7 @@ private fun thumbnail(bitmap:Bitmap):String{
             item{
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
                 Button(enabled=!busy,onClick={failure=false;newCode="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+                if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
@@ -262,6 +265,7 @@ private fun thumbnail(bitmap:Bitmap):String{
     var offset by rememberSaveable{mutableStateOf(initial?.offset?:"0")}
     var photo by rememberSaveable{mutableStateOf(initial?.photo.orEmpty())}
     var sourceUrl by rememberSaveable{mutableStateOf(initial?.sourceUrl.orEmpty())}
+    var wetUnit by rememberSaveable{mutableStateOf(initial?.wetUnit?.ifBlank{"KG"}?:"KG")}
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
@@ -282,6 +286,9 @@ private fun thumbnail(bitmap:Bitmap):String{
             if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
+            if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
+                name=v.name;brand=v.brand;pack=v.pack;rate=v.rate;wetUnit=v.wetUnit;color=v.color;code="";price="0";photo="";sourceUrl=v.sourceUrl
+            }
             ManufacturerPicker(setOf(k),!busy){brand=it}
             ManufacturerProductPicker(k,brand,!busy){v->
                 name=v.name;brand=v.brand;width=v.width;length=v.length
@@ -309,8 +316,14 @@ private fun thumbnail(bitmap:Bitmap):String{
             }catch(_:Exception){invalid=true}}){Text(stringResource(R.string.catalog_photo))}
             if(photo.isNotEmpty())TextButton(enabled=!busy,onClick={photo=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_photo))}
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
-            OutlinedTextField(color,{color=it},label={Text(stringResource(if(liquid)R.string.paint_color else R.string.catalog_color))},enabled=!busy,singleLine=true)
-            if(liquid){
+            OutlinedTextField(color,{color=it},label={Text(stringResource(if(k==CatalogKind.WATERPROOFING)R.string.wet_variant else if(liquid)R.string.paint_color else R.string.catalog_color))},enabled=!busy,singleLine=true)
+            if(k==CatalogKind.WATERPROOFING){
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    for(u in listOf("KG","L","M","PIECE"))FilterChip(selected=wetUnit==u,onClick={wetUnit=u;pack="";rate=""},enabled=!busy,label={Text(catalogWetUnit(u))})
+                }
+                OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.shop_package_size)+" ("+catalogWetUnit(wetUnit)+")")},enabled=!busy,singleLine=true)
+                if(wetUnit=="KG"||wetUnit=="L")OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.wet_rate)+" ("+catalogWetUnit(wetUnit)+"/m²)")},enabled=!busy,singleLine=true)
+            }else if(liquid){
                 OutlinedTextField(volume,{volume=it},label={Text(stringResource(R.string.paint_package_volume)+" (L)")},enabled=!busy,singleLine=true)
                 OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate)+" (m²/L)")},enabled=!busy,singleLine=true)
             }else{
@@ -329,11 +342,12 @@ private fun thumbnail(bitmap:Bitmap):String{
     fun submit(){
         try{
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
-            val v=CatalogMaterial(id,k,name.trim().ifBlank{defaultName+" "+if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)volume+" L" else width+" × "+length},brand.trim(),code.trim(),color.trim(),
-                if(liquid)"" else decimal(width),if(liquid)"" else decimal(length),
-                if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
-                if(liquid)decimal(volume)else"",if(liquid)decimal(rate)else"",
-                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl)
+            val wet=k==CatalogKind.WATERPROOFING
+            val v=CatalogMaterial(id,k,name.trim().ifBlank{if(wet)defaultName else defaultName+" "+if(liquid)volume+" L" else width+" × "+length},brand.trim(),code.trim(),color.trim(),
+                if(liquid||wet)"" else decimal(width),if(liquid||wet)"" else decimal(length),
+                if(wet)decimal(pack)else if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
+                if(liquid)decimal(volume)else"",if(liquid||(wet&&wetUnit in setOf("KG","L")))decimal(rate)else"",
+                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "")
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }
