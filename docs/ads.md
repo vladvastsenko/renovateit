@@ -23,3 +23,6 @@ See premium-server/README.md. Real checkout is disabled unless explicitly enable
 
 Privacy: https://vladi.fi/renovateit/privacy/
 Terms: https://vladi.fi/renovateit/terms/
+
+## Private signed advertising test APK
+Use the separate `Build private ad and Premium test APK` workflow. It signs `fi.vladi.renovateit.dev` using the verified RenovateIt certificate, with Google sample app/test ad units, no checkout and no Firebase account. It is not for release or Play distribution. Tap the crown and select Free or Premium; the selection survives process restarts in this separate package. Premium clears pending ad debt and removes banners; returning to Free starts a fresh count. Interstitials preload in safe Free screens after UMP permission, but can show only after a fifth successful event and safe navigation, subject to the five-minute cooldown. A real device with network and UMP permission is required to see an actual test ad. The normal signed APK is still needed for a separate app-specific production UMP test; the private build does not verify that production message or paid entitlement.

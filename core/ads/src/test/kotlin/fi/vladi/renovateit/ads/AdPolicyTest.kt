@@ -18,6 +18,16 @@ class AdPolicyTest {
         repeat(5){p=p.complete(false)};assertFalse(p.mayShow(ready,Placement.HOME,299999));assertTrue(p.mayShow(ready,Placement.HOME,300100))
         assertFalse(p.complete(true).owed);assertEquals(0,p.complete(true).completed)
     }
+    @Test fun switchingToPremiumCancelsDebtAndFreeStartsAgain(){
+        var p=InterstitialProgress();repeat(5){p=p.complete(false)}
+        assertTrue(p.owed);assertTrue(p.mayShow(ready,Placement.HOME,100))
+        p=p.withoutDebt();repeat(10){p=p.complete(true)}
+        assertFalse(p.owed);assertEquals(0,p.completed)
+        assertFalse(AdPolicy.mayRequest(ready.copy(premium=true),Placement.HOME))
+        repeat(4){p=p.complete(false)};assertFalse(p.owed)
+        p=p.complete(false);assertTrue(p.mayShow(ready,Placement.PROJECT_LIST,100))
+        assertTrue(AdPolicy.mayRequest(ready,Placement.HOME))
+    }
     @Test fun offlineDefaultNeverRequests(){for(p in Placement.entries)assertFalse(AdPolicy.mayRequest(AdState(),p))}
     @Test fun protectedScreensNeverRequest(){for(p in Placement.entries.filter{it!=Placement.HOME&&it!=Placement.PROJECT_LIST})assertFalse(AdPolicy.mayRequest(ready,p))}
     @Test fun noConsentOrOfflineOrBusy(){

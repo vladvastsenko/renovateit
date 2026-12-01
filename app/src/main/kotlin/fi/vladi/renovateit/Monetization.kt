@@ -51,7 +51,9 @@ internal class Monetization(private val activity:Activity){
     private val configured=BuildConfig.PRODUCTION_ADS||developer
     private val progress=(activity.application as RenovateApplication).adProgress
     private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
-    var premium by mutableStateOf(false);private set
+    private val developerPrefs by lazy{activity.applicationContext.getSharedPreferences("private_ad_test",Context.MODE_PRIVATE)}
+    var premium by mutableStateOf(developer&&developerPrefs.getBoolean("premium",false));private set
+    init{(activity.application as RenovateApplication).adFree=premium||checkout.adsBlocked;if(premium)progress.clear()}
     var privacyRequired by mutableStateOf(false);private set
     var bannerAllowed by mutableStateOf(false);private set
     private var requested=false
@@ -77,7 +79,7 @@ internal class Monetization(private val activity:Activity){
         (activity.application as RenovateApplication).adFree=value||checkout.adsBlocked
         if(value){progress.clear();invalidateAds()}
     }
-    fun selectDeveloper(value:Boolean){if(developer)applyPremium(value)}
+    fun selectDeveloper(value:Boolean){if(developer){developerPrefs.edit().putBoolean("premium",value).apply();applyPremium(value)}}
     private fun online():Boolean=runCatching{
         val cm=activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
@@ -85,7 +87,7 @@ internal class Monetization(private val activity:Activity){
     private fun state()=AdState(AdConfiguration(BuildConfig.AD_APP_ID,BuildConfig.BANNER_ID),
         if(consentReady)Consent.ALLOWED else Consent.DENIED_OR_UNAVAILABLE,
         foreground,online(),sdkReady,!safe||showing,privacyOpen,consentReady,premium||checkout.adsBlocked)
-    private fun invalidateAds(){epoch++;interstitial=null;loading=false;bannerAllowed=false}
+    private fun invalidateAds(){epoch++;interstitial=null;loading=false;loadAttemptAt=0L;showUntil=0L;bannerAllowed=false}
     fun privacyOptions(){
         if(!configured||!privacyRequired||privacyOpen||disposed)return
         privacyOpen=true;consentReady=false;invalidateAds()
@@ -124,7 +126,8 @@ internal class Monetization(private val activity:Activity){
         }
         bannerAllowed=AdPolicy.mayRequest(state(),placement)
         if(!bannerAllowed)return
-        if(!progress.read().mayShow(state(),placement,System.currentTimeMillis()))return
+        // Preload on a permitted free screen, before the fifth successful event.
+        // Preloading alone never authorizes an impression.
         if(interstitial==null&&!loading&&(loadAttemptAt==0L||elapsed-loadAttemptAt>=60_000)){
             loading=true;loadAttemptAt=elapsed;val token=epoch
             InterstitialAd.load(activity,BuildConfig.INTERSTITIAL_ID,AdRequest.Builder().build(),object:InterstitialAdLoadCallback(){
@@ -133,6 +136,7 @@ internal class Monetization(private val activity:Activity){
             })
             return
         }
+        if(!progress.read().mayShow(state(),placement,System.currentTimeMillis()))return
         if(showUntil==0L||elapsed>showUntil)return
         val ad=interstitial?:return
         showUntil=0L;interstitial=null;showing=true;bannerAllowed=false
@@ -143,7 +147,7 @@ internal class Monetization(private val activity:Activity){
         }
         ad.show(activity)
     }
-    fun close(){disposed=true;checkout.close();invalidateAds();(activity.application as RenovateApplication).adFree=false}
+    fun close(){disposed=true;checkout.close();invalidateAds();(activity.application as RenovateApplication).adFree=developer&&developerPrefs.getBoolean("premium",false)}
 }
 @Composable internal fun rememberMonetization():Monetization{
     val host=requireNotNull(LocalActivity.current)
@@ -162,7 +166,7 @@ internal class Monetization(private val activity:Activity){
     }
 }
 @Composable internal fun AdBanner(controller:Monetization){
-    if(!controller.bannerAllowed)return
+    if(!controller.bannerAllowed||controller.premium||controller.checkout.adsBlocked)return
     val host=requireNotNull(LocalActivity.current)
     val view=remember(host){AdView(host).apply{setAdSize(AdSize.BANNER);adUnitId=BuildConfig.BANNER_ID;loadAd(AdRequest.Builder().build())}}
     DisposableEffect(view){onDispose{view.destroy()}}
