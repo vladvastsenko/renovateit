@@ -33,14 +33,19 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk"
+          badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk")
+          printf '%s\n' "$badging"
+          # A managed-only APK is ABI-independent; if native libraries exist, require ARM64.
+          if grep -q "^native-code:" <<< "$badging"; then
+            grep "^native-code:" <<< "$badging" | grep -q "'arm64-v8a'"
+          fi
           mkdir -p dist
-          cp "$apk" dist/RenovateIt-0.9.8-debug.apk
+          cp "$apk" dist/RenovateIt-0.9.9-debug.apk
           cd dist
-          sha256sum RenovateIt-0.9.8-debug.apk > SHA256SUMS.txt
+          sha256sum RenovateIt-0.9.9-debug.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: RenovateIt-0.9.8-test-APK
+          name: RenovateIt-0.9.9-test-APK
           path: dist/
           if-no-files-found: error
           retention-days: 30
