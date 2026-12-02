@@ -36,6 +36,19 @@ class SelectedProductSpecsTest{
         val straight=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Wallpaper 0,53 x 10,05 m</h1>","Pattern match: 53/0 cm","s")
         assertEquals("530",straight.repeat);assertEquals("0",straight.offset);assertTrue(straight.readyForCalculation)
     }
+    @Test fun finnishWallpaperDescriptionFacts(){
+        val dimensions="Pituus\n11.2 m\nLeveys\n0.53 m"
+        val moomin=SelectedProductSpecs.read("https://www.bauhaus.fi/kuitutapetti-sandudd-moomin-5162-2",CatalogKind.WALLPAPER,"<h1>Sandudd Moomin 5162-2</h1>",dimensions+"\nTapetin voi asentaa vapaa- tai vuorokohdisteisesti oman maun mukaan. Tapetin kuviokorkeus on 64 cm.","m")
+        assertEquals("530",moomin.width);assertEquals("11200",moomin.length);assertEquals("640",moomin.repeat);assertEquals("",moomin.offset)
+        val free=SelectedProductSpecs.read("https://www.bauhaus.fi/kuitutapetti-shadows-struktuuri-vaaleanharmaa",CatalogKind.WALLPAPER,"<h1>Shadows</h1>","Pituus\n10.4 m\nLeveys\n0.53 m\nShadows-mallistosta löytyy tapetit. Vapaa kohdistus.","f")
+        assertEquals("530",free.width);assertEquals("10400",free.length);assertEquals("0",free.repeat);assertEquals("0",free.offset);assertTrue(free.readyForCalculation)
+        val ambiguous=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Paper</h1>",dimensions+"\nVapaa kohdistus tai vuorokohdistus.","a")
+        assertEquals("",ambiguous.repeat);assertEquals("",ambiguous.offset)
+    }
+    @Test fun hornbachPackageDescription(){
+        val wood=SelectedProductSpecs.read("https://www.hornbach.de/p/ter-huerne-parkett-lichtbeige-eiche-landhausdiele-gebuerstet-2390-x-200-x-13-mm/5743349/",CatalogKind.PARQUET,"<h1>Ter hürne Parkett 2390 x 200 x 13 mm</h1>","Breite: 200 mm\nLänge: 2390 mm\nDer Paketinhalt von 7 Stück entspricht 3,346 m².","h")
+        assertEquals("200",wood.width);assertEquals("2390",wood.length);assertEquals("7",wood.pack);assertTrue(wood.readyForCalculation)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
