@@ -42,9 +42,20 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
     val shops=remember(country){if(country.isEmpty())EuropeanRetailers.shops else EuropeanRetailers.forCountry(country)}
     var mode by rememberSaveable{mutableStateOf(if(autoOpen)"shops" else "")}
     var browserUrl by rememberSaveable{mutableStateOf("")}
-    var page by remember{mutableStateOf<SelectedStorePage?>(null)}
+    var selectedUrl by rememberSaveable{mutableStateOf("")}
+    var selectedTitle by rememberSaveable{mutableStateOf("")}
+    var selectedHtml by remember{mutableStateOf("")}
+    fun selectPage(v:SelectedStorePage){selectedUrl=v.url;selectedTitle=v.title;selectedHtml=v.html}
+    fun clearPage(){selectedUrl="";selectedTitle="";selectedHtml=""}
     var text by rememberSaveable{mutableStateOf(query.take(240))}
+    LaunchedEffect(autoOpen,query){if(autoOpen&&mode.isEmpty()&&browserUrl.isBlank()&&selectedUrl.isBlank()){text=query.take(240);mode="shops"}}
     var other by rememberSaveable{mutableStateOf("")}
+    val shareReceiver=LocalStoreShareReceiver.current
+    DisposableEffect(browserUrl,shareReceiver){
+        val handler:(String)->Unit={url->browserUrl="";mode="";selectPage(SelectedStorePage(url))}
+        if(browserUrl.isNotBlank())shareReceiver?.receive=handler
+        onDispose{if(shareReceiver?.receive===handler)shareReceiver.receive=null}
+    }
     fun launchSearch(value:String){
         try{
             val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q",value.trim()).build()
@@ -58,8 +69,8 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
     OutlinedButton(enabled=enabled,onClick={open("other")},modifier=Modifier.fillMaxWidth()){
         Text(stringResource(R.string.store_other))
     }
-    if(browserUrl.isNotBlank())StoreBrowser(browserUrl,close={browserUrl=""}){v->browserUrl="";page=v}
-    page?.let{v->StorePageReview(v,kinds,expectedBarcode,close={page=null}){card->page=null;onProduct(card)}}
+    if(browserUrl.isNotBlank())StoreBrowser(browserUrl,close={browserUrl=""}){v->browserUrl="";selectPage(v)}
+    if(selectedUrl.isNotBlank())StorePageReview(SelectedStorePage(selectedUrl,selectedTitle,selectedHtml),kinds,expectedBarcode.ifBlank{text.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()},close=::clearPage){card->clearPage();onProduct(card)}
     if(mode.isNotEmpty())AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(if(mode=="other")R.string.store_other else R.string.catalog_store_search))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
             OutlinedTextField(text,{text=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,modifier=Modifier.fillMaxWidth())

@@ -162,15 +162,8 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
             if(blocked)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
             if(found!=null){
-                Text(found.text.ifBlank{found.barcode}.take(1200),style=MaterialTheme.typography.bodySmall)
                 if(found.barcode.isNotBlank())Text(found.barcode)
                 OutlinedTextField(query,{query=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},modifier=Modifier.fillMaxWidth())
-                Button(enabled=query.isNotBlank()&&!blocked,onClick={
-                    try{
-                        val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q",query.trim()).build()
-                        context.startActivity(Intent(Intent.ACTION_VIEW,url))
-                    }catch(_:Exception){error=R.string.catalog_import_failed}
-                },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
                 if(candidates.isEmpty())Text(stringResource(R.string.store_product_not_found),color=MaterialTheme.colorScheme.error)
                 EuropeanRetailSearch(query,!blocked,setOf(kind),expectedBarcode=found.barcode,onProduct={v->
                     if(candidateFilter(v))accept(found.copy(query=query.trim()),v)else error=R.string.catalog_import_failed

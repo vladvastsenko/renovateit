@@ -45,8 +45,13 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private var sharedUrl by mutableStateOf<String?>(null)
+    private val storeShareReceiver=StoreShareReceiver()
     private fun receiveShare(value:Intent?){
-        if(value?.action==Intent.ACTION_SEND&&value.type=="text/plain")sharedUrl=SharedProductLink.fromText(value.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
+        if(value?.action==Intent.ACTION_SEND&&value.type=="text/plain"){
+            val url=SharedProductLink.fromText(value.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())?:return
+            val receiver=storeShareReceiver.receive
+            if(receiver!=null)receiver(url)else sharedUrl=url
+        }
     }
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);receiveShare(intent)}
     override fun onSaveInstanceState(outState:Bundle){super.onSaveInstanceState(outState);outState.putString("sharedProductUrl",sharedUrl)}
@@ -65,7 +70,7 @@ class MainActivity : ComponentActivity() {
             }
             // Localized configuration contexts are not Activity owners. Keep the actual host
             // for camera, document pickers and every editor's result launchers.
-            CompositionLocalProvider(LocalActivityResultRegistryOwner provides this@MainActivity,
+            CompositionLocalProvider(LocalStoreShareReceiver provides storeShareReceiver,LocalActivityResultRegistryOwner provides this@MainActivity,
                 LocalActivity provides this@MainActivity,
                 LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,

@@ -354,8 +354,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var wetUnit by rememberSaveable{mutableStateOf(initial?.wetUnit?.ifBlank{"KG"}?:"KG")}
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
-    val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
     var labelOpen by rememberSaveable{mutableStateOf(autoLabel)}
+    var scanSearch by rememberSaveable{mutableStateOf(initial==null&&MaterialLabelParser.gtin(barcode)!=null)}
+    val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw;scanSearch=MaterialLabelParser.gtin(raw)!=null}}
     var labelQuery by rememberSaveable{mutableStateOf("")}
     val k=CatalogKind.valueOf(kind)
     if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false}){result,selected->
@@ -368,8 +369,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(selected.kind==CatalogKind.WATERPROOFING){wetUnit=selected.wetUnit;color=selected.color}
             else color=selected.color
             price=selected.price;currency=selected.currency
-            width=selected.width;length=selected.length;pack=selected.pack
-            repeat=selected.repeat;offset=selected.offset;volume=selected.volume;rate=selected.rate
+            val exact=MaterialLabelParser.gtin(result.barcode)!=null&&MaterialLabelParser.sameCode(result.barcode,selected.barcode)
+            width=selected.width.ifBlank{if(exact)result.facts.width else ""};length=selected.length.ifBlank{if(exact)result.facts.length else ""};pack=selected.pack.ifBlank{if(exact)result.facts.pack else ""}
+            repeat=selected.repeat.ifBlank{if(exact)result.facts.repeat else ""};offset=selected.offset.ifBlank{if(exact)result.facts.offset else ""};volume=selected.volume.ifBlank{if(exact)result.facts.volume else ""};rate=selected.rate.ifBlank{if(exact)result.facts.rate else ""}
         }else{
             if(brand.isBlank())brand=result.facts.brand
             if(name.isBlank())name=result.facts.article.ifBlank{result.query.takeIf{MaterialLabelParser.gtin(it)==null}.orEmpty().take(120)}
@@ -405,6 +407,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         Column(Modifier.then(if(fullPage)Modifier.fillMaxWidth() else Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp)).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.catalog_draft_note),style=MaterialTheme.typography.bodySmall)
+            if(initial==null&&MaterialLabelParser.gtin(barcode)!=null&&sourceUrl.isBlank())Text(stringResource(R.string.store_product_not_found),color=MaterialTheme.colorScheme.error)
             if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             if(k==CatalogKind.TILE){
                 Text(stringResource(R.string.catalog_tile_use))
@@ -434,7 +437,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 code=v.barcode.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
                 price="";color="";photo="";sourceUrl=v.page.url
             }
-            EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=initial==null&&barcode.isNotBlank(),onProduct=::applyStoreCard){invalid=true}
+            EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
             RetailImportButton(k,!busy,code,::applyStoreCard)
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)

@@ -29,6 +29,11 @@ import kotlinx.coroutines.*
 import org.json.JSONTokener
 import java.util.UUID
 
+internal class StoreShareReceiver{
+    var receive:((String)->Unit)?=null
+}
+internal val LocalStoreShareReceiver=staticCompositionLocalOf<StoreShareReceiver?>{null}
+
 internal data class SelectedStorePage(val url:String,val title:String="",val html:String="")
 
 /** Import a single selected public product, never a search result or arbitrary host.
@@ -111,7 +116,8 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 Text(stringResource(R.string.store_choose_product_note),style=MaterialTheme.typography.bodySmall)
                 Button(enabled=!taking&&web!=null&&progress==100,onClick={
                     val view=web?:return@Button
-                    val url=runCatching{SharedProductLink.normalize(view.url.orEmpty())}.getOrNull()?:return@Button
+                    val rawUrl=view.url.orEmpty()
+                    val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
                     val title=view.title.orEmpty().take(120)
                     val allowed=runCatching{RetailProductSource.normalize(url)}.isSuccess||CatalogKind.entries.any{runCatching{OfficialProductSource.normalize(url,it)}.isSuccess}
                     taking=true
@@ -119,7 +125,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     else view.evaluateJavascript("(function(){return document.documentElement.outerHTML.slice(0,2000000);})()"){raw->
                         if(active){
                             taking=false
-                            if(view.url==url){
+                            if(view.url==rawUrl){
                                 val html=runCatching{JSONTokener(raw).nextValue() as? String}.getOrNull().orEmpty().take(2_000_000)
                                 current(SelectedStorePage(url,title,html))
                             }else failed=true
