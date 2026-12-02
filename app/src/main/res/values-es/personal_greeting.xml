@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">¡Buenos días!</string>
+    <string name="greeting_morning_name">¡Buenos días, %1$s!</string>
+    <string name="greeting_day">¡Buenas tardes!</string>
+    <string name="greeting_day_name">¡Buenas tardes, %1$s!</string>
+    <string name="greeting_evening">¡Buenas noches!</string>
+    <string name="greeting_evening_name">¡Buenas noches, %1$s!</string>
+    <string name="greeting_night">¡Hola!</string>
+    <string name="greeting_night_name">¡Hola, %1$s!</string>
+    <string name="greeting_preferred_name">Tu nombre</string>
+    <string name="greeting_set_name">Indicar nombre</string>
+    <string name="greeting_name_note">Opcional. Solo se usa para el saludo y se incluye en tu copia ZIP personal.</string>
+</resources>

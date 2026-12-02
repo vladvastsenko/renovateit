@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Labas rytas!</string>
+    <string name="greeting_morning_name">Labas rytas, %1$s!</string>
+    <string name="greeting_day">Laba diena!</string>
+    <string name="greeting_day_name">Laba diena, %1$s!</string>
+    <string name="greeting_evening">Labas vakaras!</string>
+    <string name="greeting_evening_name">Labas vakaras, %1$s!</string>
+    <string name="greeting_night">Labas!</string>
+    <string name="greeting_night_name">Labas, %1$s!</string>
+    <string name="greeting_preferred_name">Tavo vardas</string>
+    <string name="greeting_set_name">Įrašyk vardą</string>
+    <string name="greeting_name_note">Neprivaloma. Naudojama tik pasisveikinimui ir įrašoma į asmeninę ZIP kopiją.</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Tere hommikust!</string>
+    <string name="greeting_morning_name">Tere hommikust, %1$s!</string>
+    <string name="greeting_day">Tere päevast!</string>
+    <string name="greeting_day_name">Tere päevast, %1$s!</string>
+    <string name="greeting_evening">Tere õhtust!</string>
+    <string name="greeting_evening_name">Tere õhtust, %1$s!</string>
+    <string name="greeting_night">Tere!</string>
+    <string name="greeting_night_name">Tere, %1$s!</string>
+    <string name="greeting_preferred_name">Sinu nimi</string>
+    <string name="greeting_set_name">Lisa nimi</string>
+    <string name="greeting_name_note">Valikuline. Kasutatakse ainult tervituses ja salvestatakse isiklikku ZIP-varukoopiasse.</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Hyvää huomenta!</string>
+    <string name="greeting_morning_name">Hyvää huomenta, %1$s!</string>
+    <string name="greeting_day">Hyvää päivää!</string>
+    <string name="greeting_day_name">Hyvää päivää, %1$s!</string>
+    <string name="greeting_evening">Hyvää iltaa!</string>
+    <string name="greeting_evening_name">Hyvää iltaa, %1$s!</string>
+    <string name="greeting_night">Hei!</string>
+    <string name="greeting_night_name">Hei, %1$s!</string>
+    <string name="greeting_preferred_name">Nimesi</string>
+    <string name="greeting_set_name">Lisää nimi</string>
+    <string name="greeting_name_note">Valinnainen. Käytetään vain tervehdyksessä ja tallennetaan omaan ZIP-varmuuskopioon.</string>
+</resources>

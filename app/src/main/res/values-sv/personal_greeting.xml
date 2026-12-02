@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">God morgon!</string>
+    <string name="greeting_morning_name">God morgon, %1$s!</string>
+    <string name="greeting_day">God dag!</string>
+    <string name="greeting_day_name">God dag, %1$s!</string>
+    <string name="greeting_evening">God kväll!</string>
+    <string name="greeting_evening_name">God kväll, %1$s!</string>
+    <string name="greeting_night">Hej!</string>
+    <string name="greeting_night_name">Hej, %1$s!</string>
+    <string name="greeting_preferred_name">Ditt namn</string>
+    <string name="greeting_set_name">Ange namn</string>
+    <string name="greeting_name_note">Valfritt. Används bara i hälsningen och sparas i din personliga ZIP-säkerhetskopia.</string>
+</resources>

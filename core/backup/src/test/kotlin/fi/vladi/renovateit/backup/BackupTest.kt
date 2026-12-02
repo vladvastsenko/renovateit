@@ -34,6 +34,14 @@ class BackupTest{
         assertTrue(warnings.none{it.source=="Glue"})
         assertTrue(warnings.any{it.source=="Old glue"&&it.issue==Issue.STALE})
     }
+    @Test fun preferredNameRoundTripAndLegacySettings()=file{f->
+        for(name in listOf("Алекс","Anne-Marie","")){
+            val selected=data.copy(settings=data.settings.copy(storeCountry="EE",preferredName=name))
+            BackupArchive.write(selected,f.outputStream());assertEquals(selected,BackupArchive.read(f))
+        }
+        val old=data.copy(settings=data.settings.copy(storeCountry="EE"))
+        BackupArchive.write(old,f.outputStream());assertEquals(old,BackupArchive.read(f));assertNull(BackupArchive.read(f).settings.preferredName)
+    }
     @Test fun storeCountrySurvivesZipAndOldArchivesRemainReadable()=file{f->
         val selected=data.copy(settings=data.settings.copy(storeCountry="EE"))
         BackupArchive.write(selected,f.outputStream());assertEquals(selected,BackupArchive.read(f))

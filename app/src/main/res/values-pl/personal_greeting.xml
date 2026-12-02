@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Dzień dobry!</string>
+    <string name="greeting_morning_name">Dzień dobry, %1$s!</string>
+    <string name="greeting_day">Dzień dobry!</string>
+    <string name="greeting_day_name">Dzień dobry, %1$s!</string>
+    <string name="greeting_evening">Dobry wieczór!</string>
+    <string name="greeting_evening_name">Dobry wieczór, %1$s!</string>
+    <string name="greeting_night">Cześć!</string>
+    <string name="greeting_night_name">Cześć, %1$s!</string>
+    <string name="greeting_preferred_name">Twoje imię</string>
+    <string name="greeting_set_name">Podaj imię</string>
+    <string name="greeting_name_note">Opcjonalne. Używane tylko w powitaniu i zapisane w osobistej kopii ZIP.</string>
+</resources>

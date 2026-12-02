@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Labrīt!</string>
+    <string name="greeting_morning_name">Labrīt, %1$s!</string>
+    <string name="greeting_day">Labdien!</string>
+    <string name="greeting_day_name">Labdien, %1$s!</string>
+    <string name="greeting_evening">Labvakar!</string>
+    <string name="greeting_evening_name">Labvakar, %1$s!</string>
+    <string name="greeting_night">Sveiki!</string>
+    <string name="greeting_night_name">Sveiki, %1$s!</string>
+    <string name="greeting_preferred_name">Tavs vārds</string>
+    <string name="greeting_set_name">Norādi vārdu</string>
+    <string name="greeting_name_note">Nav obligāti. Izmanto tikai sveicienam un saglabā personīgajā ZIP dublējumā.</string>
+</resources>

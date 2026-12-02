@@ -83,7 +83,7 @@ import java.io.File
                 preview=null;selected=emptySet()
                 status=2
                 if(applySettings){
-                    try{preferences.restore(UserSettings(data.settings.language,data.settings.chosen,UnitSystem.valueOf(data.settings.units),storeCountry=data.settings.storeCountry.orEmpty()),restoreCountry=data.settings.storeCountry!=null)}
+                    try{preferences.restore(UserSettings(data.settings.language,data.settings.chosen,UnitSystem.valueOf(data.settings.units),storeCountry=data.settings.storeCountry.orEmpty(),preferredName=data.settings.preferredName.orEmpty()),restoreCountry=data.settings.storeCountry!=null,restoreName=data.settings.preferredName!=null)}
                     catch(e:CancellationException){throw e}catch(_:Exception){status=5}
                 }
             }catch(e:CancellationException){throw e}catch(_:Exception){status=3}finally{busy=false}

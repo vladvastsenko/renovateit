@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Good morning!</string>
+    <string name="greeting_morning_name">Good morning, %1$s!</string>
+    <string name="greeting_day">Good afternoon!</string>
+    <string name="greeting_day_name">Good afternoon, %1$s!</string>
+    <string name="greeting_evening">Good evening!</string>
+    <string name="greeting_evening_name">Good evening, %1$s!</string>
+    <string name="greeting_night">Hello!</string>
+    <string name="greeting_night_name">Hello, %1$s!</string>
+    <string name="greeting_preferred_name">Your name</string>
+    <string name="greeting_set_name">Set name</string>
+    <string name="greeting_name_note">Optional. Used only for the greeting and included in your personal ZIP backup.</string>
+</resources>

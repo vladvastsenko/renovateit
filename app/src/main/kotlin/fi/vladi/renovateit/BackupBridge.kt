@@ -6,7 +6,7 @@ import java.util.UUID
 
 internal object BackupBridge{
     fun export(snapshots:List<ProjectSnapshot>,settings:UserSettings)=BackupData(
-        BackupSettings(settings.language,settings.chosen,settings.units.name,settings.storeCountry),
+        BackupSettings(settings.language,settings.chosen,settings.units.name,settings.storeCountry,settings.preferredName),
         snapshots.map{p->BackupProject(p.project.id,p.project.name,p.project.createdAt,p.project.updatedAt,p.project.template,
             p.rooms.map{r->BackupRoom(r.room.id,r.room.name,r.plan,
                 r.tiles.map{BackupCalculation("tiles",it.surface,it.payload)}+r.calculations.map{BackupCalculation(it.kind,-1,it.payload)},

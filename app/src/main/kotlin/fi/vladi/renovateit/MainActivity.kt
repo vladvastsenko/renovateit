@@ -281,7 +281,7 @@ private enum class Screen(val title: Int) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter){
             when (page) {
-                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)})
+                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)},settings.preferredName)
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,RoomKind.valueOf(newRepairKind),{editorBusy=it}) { projectId,roomId,projectName,roomName ->
@@ -312,6 +312,7 @@ private enum class Screen(val title: Int) {
                     }
                     item { HorizontalDivider(); Text(stringResource(R.string.choose_language)); LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}} }
                     item { Text(stringResource(R.string.catalog_search_country)); StoreCountryChoice(settings.storeCountry){country->perform{preferences.setStoreCountry(country)}} }
+                    item { PreferredNameSetting(settings.preferredName){name->perform{preferences.setPreferredName(name)}} }
                     item {
                         HorizontalDivider()
                         Button(onClick={premiumOpen=true},modifier=Modifier.fillMaxWidth()){

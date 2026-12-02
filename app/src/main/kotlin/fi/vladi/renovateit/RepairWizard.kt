@@ -61,10 +61,10 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
         }
     }
 }
-@Composable internal fun RepairHome(start:(RoomKind)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit){
+@Composable internal fun RepairHome(start:(RoomKind)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,preferredName:String=""){
     val gap=if(compactWindow())8.dp else 12.dp
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(gap)){
-        Text(stringResource(R.string.repair_hello),style=MaterialTheme.typography.headlineMedium)
+        Text(localGreeting(preferredName),style=MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(gap)){
             HomeRoomCard(RoomKind.BATHROOM,R.drawable.home_bathroom,Modifier.weight(1f)){start(RoomKind.BATHROOM)}

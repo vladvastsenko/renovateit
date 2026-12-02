@@ -1,0 +1,13 @@
+<resources>
+    <string name="greeting_morning">Доброе утро!</string>
+    <string name="greeting_morning_name">Доброе утро, %1$s!</string>
+    <string name="greeting_day">Добрый день!</string>
+    <string name="greeting_day_name">Добрый день, %1$s!</string>
+    <string name="greeting_evening">Добрый вечер!</string>
+    <string name="greeting_evening_name">Добрый вечер, %1$s!</string>
+    <string name="greeting_night">Привет!</string>
+    <string name="greeting_night_name">Привет, %1$s!</string>
+    <string name="greeting_preferred_name">Ваше имя</string>
+    <string name="greeting_set_name">Указать имя</string>
+    <string name="greeting_name_note">Необязательно. Используется только для приветствия и сохраняется в личной копии ZIP.</string>
+</resources>
