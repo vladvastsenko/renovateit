@@ -16,6 +16,12 @@ class RenderedProductSourceTest{
         assertTrue(runCatching{RenderedProductSource.parse(url,CatalogKind.PAINT,html,"p","4006381333931")}.isFailure)
         assertTrue(runCatching{RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"gtin13\":\"4006559495249\"","\"gtin13\":\"4006559495249\",\"gtin\":\"4006381333931\""),"p")}.isFailure)
     }
+    @Test fun selectedProductImagesOnly(){
+        val withImage=html.replace("\"brand\":{\"name\":\"Brand\"}","\"image\":[\"/photos/paint.jpg\",\"https://cdn.example/paint.webp\",\"http://unsafe.example/photo.jpg\"],\"brand\":{\"name\":\"Brand\"}")
+            .replace("\"name\":\"Different paint 3 L\"","\"name\":\"Different paint 3 L\",\"image\":\"/wrong.jpg\"")
+        assertEquals(listOf("https://shop.example/photos/paint.jpg","https://cdn.example/paint.webp"),RenderedProductSource.imageUrls(url,withImage,"4006559495249"))
+        assertTrue(runCatching{RenderedProductSource.imageUrls(url,withImage,"4006381333931")}.isFailure)
+    }
     @Test fun ignoresShippingAndUnknownFields(){
         val v=RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"Coverage\"","\"Shipping volume\""),"p")
         assertEquals("",v.rate);assertFalse(v.readyForCalculation)

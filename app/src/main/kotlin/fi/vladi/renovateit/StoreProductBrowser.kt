@@ -37,7 +37,7 @@ internal class StoreShareReceiver{
 }
 internal val LocalStoreShareReceiver=staticCompositionLocalOf<StoreShareReceiver?>{null}
 
-internal data class SelectedStorePage(val url:String,val title:String="",val html:String="")
+internal data class SelectedStorePage(val url:String,val title:String="",val html:String="",val photo:String="")
 
 /** Import a single selected public product, never a search result or arbitrary host.
  * Rendered DOM is used only after the user presses Add; no injected JS bridge. */
@@ -161,12 +161,14 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
                     val title=view.title.orEmpty().take(120)
                     taking=true
-                    view.evaluateJavascript("(function(){var d=document; var h=Array.from(d.querySelectorAll(\'h1\')).slice(0,8).map(function(e){return e.outerHTML;}).join(\'\'); var j=Array.from(d.querySelectorAll(\'script[type=\\\"application/ld+json\\\"]\')).slice(0,30).map(function(e){return e.outerHTML;}).join(\'\'); return h.slice(0,40000)+j.slice(0,600000)+d.documentElement.outerHTML.slice(0,1300000);})()"){raw->
+                    view.evaluateJavascript("(function(){var d=document;var hs=Array.from(d.querySelectorAll('h1'));var h=hs.slice(0,8).map(function(e){return e.outerHTML;}).join('');var j=Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).map(function(e){return e.outerHTML;}).join('');var photo='';try{var names=hs.map(function(e){return e.textContent.trim().toLowerCase();}).filter(Boolean);var title=names.length&&names.every(function(n){return n===names[0];})?names[0]:'';var urls=[];function add(v){if(typeof v==='string'){try{urls.push(new URL(v,d.baseURI).href);}catch(e){}}else if(Array.isArray(v)){v.slice(0,12).forEach(add);}else if(v&&typeof v==='object'){add(v.contentUrl||v.url);}}function walk(v,depth){if(!v||depth>8)return;if(Array.isArray(v)){v.slice(0,100).forEach(function(x){walk(x,depth+1);});return;}if(typeof v!=='object')return;var t=Array.isArray(v['@type'])?v['@type']:[v['@type']];if(title&&t.some(function(x){return x==='Product'||x==='https://schema.org/Product'||x==='http://schema.org/Product';})&&String(v.name||'').trim().toLowerCase()===title&&(!v.url||new URL(v.url,d.baseURI).href.split('#')[0]===location.href.split('#')[0]))add(v.image);walk(v['@graph'],depth+1);walk(v.mainEntity,depth+1);}Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).forEach(function(e){try{if(e.textContent.length<500000)walk(JSON.parse(e.textContent),0);}catch(x){}});var og=d.querySelector('meta[property=\"og:image\"]');var ot=d.querySelector('meta[property=\"og:type\"]');if(!urls.length&&title&&og&&ot&&ot.content==='product')add(og.content);var imgs=Array.from(d.images);for(var n=0;n<urls.length&&!photo;n++){var im=imgs.find(function(x){return x.complete&&x.naturalWidth>=64&&x.naturalHeight>=64&&(x.currentSrc===urls[n]||x.src===urls[n]);});if(!im)continue;try{var cv=d.createElement('canvas');var scale=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',0.72);}catch(e){}}}catch(e){}return JSON.stringify({html:h.slice(0,40000)+j.slice(0,600000)+d.documentElement.outerHTML.slice(0,1300000),photo:photo});})()"){raw->
                         if(active){
                             taking=false
                             if(view.url==rawUrl){
-                                val html=runCatching{JSONTokener(raw).nextValue() as? String}.getOrNull().orEmpty().take(2_000_000)
-                                current(SelectedStorePage(url,title,html))
+                                val snapshot=runCatching{org.json.JSONObject(JSONTokener(raw).nextValue() as String)}.getOrNull()
+                                val html=snapshot?.optString("html").orEmpty().take(2_000_000)
+                                val photo=browserProductPhoto(snapshot?.optString("photo").orEmpty())
+                                current(SelectedStorePage(url,title,html,photo))
                             }else failed=true
                         }
                     }
@@ -195,7 +197,12 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         product=null;error=0
         if(kind.isNotBlank()){
             busy=true
-            try{product=runInterruptible(Dispatchers.IO){selectedProduct(page,CatalogKind.valueOf(kind),expectedBarcode,defaultCurrency)}}
+            try{product=runInterruptible(Dispatchers.IO){
+                val k=CatalogKind.valueOf(kind)
+                val v=selectedProduct(page,k,expectedBarcode,defaultCurrency)
+                val photo=page.photo.ifBlank{storeImage(page.url,page.html,k,v.barcode)}
+                v.copy(photo=photo)
+            }}
             catch(e:CancellationException){throw e}
             catch(_:ProductBarcodeMismatch){error=R.string.catalog_gtin_unconfirmed}
             catch(_:Exception){error=R.string.store_product_not_found}
@@ -210,6 +217,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
             product?.let{v->
+                CatalogPhoto(v.photo)
                 Text(v.displayName,style=MaterialTheme.typography.titleLarge)
                 if(v.barcode.isNotBlank())Text(v.barcode)
                 if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
@@ -221,7 +229,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             }
             if(!busy&&kind.isNotBlank()&&product==null)OutlinedButton(onClick={
                 // Keep only user-selected provenance. No unverified GTIN or measurements.
-                accept(CatalogMaterial(UUID.randomUUID().toString(),CatalogKind.valueOf(kind),page.title.trim().take(120).ifBlank{fallbackName},sourceUrl=page.url,currency=defaultCurrency,repeat=if(kind==CatalogKind.WALLPAPER.name)"" else "0",offset=if(kind==CatalogKind.WALLPAPER.name)"" else "0"))
+                accept(CatalogMaterial(UUID.randomUUID().toString(),CatalogKind.valueOf(kind),page.title.trim().take(120).ifBlank{fallbackName},sourceUrl=page.url,photo=if(error==R.string.catalog_gtin_unconfirmed)"" else page.photo,currency=defaultCurrency,repeat=if(kind==CatalogKind.WALLPAPER.name)"" else "0",offset=if(kind==CatalogKind.WALLPAPER.name)"" else "0"))
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
         }
     },confirmButton={TextButton(enabled=product?.kind?.name==kind&&!busy,onClick={product?.takeIf{it.kind.name==kind}?.let(accept)}){Text(stringResource(R.string.catalog_use_data))}},

@@ -10,7 +10,7 @@ import java.util.Locale
 /** Read public, structured Product data from the currently displayed page only.
  * Never fetch arbitrary hosts, follow JSON-LD URLs or interpret search results. */
 object RenderedProductSource{
-    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
+    private fun selected(url:String,html:String):Pair<String,JSONObject>{
         val page=SharedProductLink.normalize(url)
         require(html.length in 1..4_000_000)
         val d=Jsoup.parse(html,page)
@@ -51,6 +51,31 @@ object RenderedProductSource{
             if(raw.length in 1..500_000)runCatching{walk(JSONTokener(raw).nextValue(),0)}
         }
         val item=candidates.distinctBy{it.toString()}.singleOrNull()?:error("No unique visible structured product")
+        return page to item
+    }
+    private fun text(o:JSONObject,key:String)=o.opt(key)?.let{if(it is String||it is Number)it.toString().trim() else ""}.orEmpty().take(500)
+
+    /** Only images explicitly associated with the selected, matching Product object. */
+    fun imageUrls(url:String,html:String,expectedBarcode:String=""):List<String>{
+        val (page,item)=selected(url,html)
+        val codes=listOf("gtin","gtin8","gtin12","gtin13","gtin14").map{text(item,it)}
+        if(codes.mapNotNull(MaterialLabelParser::gtin).distinct().size>1)throw ProductBarcodeMismatch()
+        ProductBarcode.resolve(codes,expectedBarcode)
+        fun collect(value:Any?):List<String> = when(value){
+            is String->listOf(value)
+            is JSONObject->listOf(value.optString("contentUrl"),value.optString("url")).filter{it.isNotBlank()}
+            is JSONArray->(0 until minOf(value.length(),12)).flatMap{index->
+                val v=value.opt(index)
+                when(v){is String->listOf(v);is JSONObject->listOf(v.optString("contentUrl"),v.optString("url"));else->emptyList()}
+            }
+            else->emptyList()
+        }
+        return collect(item.opt("image")).filter{it.isNotBlank()}.mapNotNull{raw->
+            runCatching{SharedProductLink.normalize(URI(page).resolve(raw).toString())}.getOrNull()
+        }.distinct().take(6)
+    }
+    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
+        val (page,item)=selected(url,html)
         val name=text(item,"name").take(120)
         require(name.isNotBlank())
         val brandValue=item.opt("brand")

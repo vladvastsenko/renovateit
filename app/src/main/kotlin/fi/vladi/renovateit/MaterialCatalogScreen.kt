@@ -77,7 +77,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         error("Thumbnail too large")
     }finally{if(small!==bitmap)small.recycle()}
 }
-@Composable private fun CatalogPhoto(raw:String){
+@Composable internal fun CatalogPhoto(raw:String){
     if(raw.isBlank())return
     val bmp=remember(raw){runCatching{
         val bytes=Base64.getDecoder().decode(raw)
@@ -361,6 +361,12 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var sourceUrl by rememberSaveable{mutableStateOf(initial?.sourceUrl.orEmpty())}
     var wetUnit by rememberSaveable{mutableStateOf(initial?.wetUnit?.ifBlank{"KG"}?:"KG")}
     var invalid by remember{mutableStateOf(false)}
+    val photoContext=LocalContext.current
+    val photoScope=rememberCoroutineScope()
+    var photoBusy by remember{mutableStateOf(false)}
+    val picturePicker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
+        if(uri!=null){photoBusy=true;photoScope.launch{try{photo=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){val bitmap=readLabelBitmap(photoContext,uri);try{thumbnail(bitmap)}finally{bitmap.recycle()}}}catch(e:CancellationException){throw e}catch(_:Exception){invalid=true}finally{photoBusy=false}}}
+    }
     val prompt=stringResource(R.string.catalog_scan)
     var labelOpen by rememberSaveable{mutableStateOf(autoLabel)}
     var scanSearch by rememberSaveable{mutableStateOf(initial==null&&MaterialLabelParser.gtin(barcode)!=null)}
@@ -376,7 +382,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false}){result,selected->
         val sameLabel=StoreDraft.sameVerifiedCode(code,result.barcode)
         if(selected==null&&!sameLabel){name="";brand="";width="";length="";pack="";volume="";rate="";repeat="";offset="";color="";price="0";sourceUrl="";code=""}
-        photo=result.photo
+        photo=selected?.photo?.ifBlank{result.photo}?:result.photo
         if(result.barcode.isNotBlank())code=result.barcode
         labelQuery=result.query
         if(selected!=null){
@@ -414,6 +420,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 width=v.width.ifBlank{if(same)width else ""};length=v.length.ifBlank{if(same)length else ""};pack=v.pack.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))pack else ""}
                 volume=v.volume.ifBlank{if(same)volume else ""};rate=v.rate.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))rate else ""}
                 if(!same){price="0";color="";photo="";currency=v.currency}
+                if(v.photo.isNotBlank())photo=v.photo
                 if(k==CatalogKind.WALLPAPER){repeat=v.repeat;offset=v.offset}
                 if(k==CatalogKind.WATERPROOFING){if(v.wetUnit.isNotBlank())wetUnit=v.wetUnit else if(!same)wetUnit="KG"}
     }
@@ -473,6 +480,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
             OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)
+            OutlinedButton(enabled=!busy&&!photoBusy,onClick={try{picturePicker.launch("image/*")}catch(_:Exception){invalid=true}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_gallery)+" · "+stringResource(R.string.catalog_photo))}
+            if(photoBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(photo.isNotEmpty())TextButton(enabled=!busy,onClick={photo=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_photo))}
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
             OutlinedTextField(color,{color=it},label={Text(stringResource(if(k==CatalogKind.WATERPROOFING)R.string.wet_variant else if(liquid)R.string.paint_color else R.string.catalog_color))},enabled=!busy,singleLine=true)

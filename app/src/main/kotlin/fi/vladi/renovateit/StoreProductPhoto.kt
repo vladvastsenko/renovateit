@@ -1,0 +1,66 @@
+package fi.vladi.renovateit
+
+import android.graphics.BitmapFactory
+import fi.vladi.renovateit.math.*
+import java.net.URI
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import java.io.ByteArrayOutputStream
+
+/** No arbitrary URL fetch: only a public image on the exact approved site or
+ * its subdomain. No cookies, credentials, redirects or unbounded downloads. */
+internal fun storeImage(pageUrl:String,html:String,kind:CatalogKind,barcode:String):String{
+    val host=URI(pageUrl).host?.removePrefix("www.")?:return ""
+    val approved=runCatching{RetailProductSource.normalize(pageUrl)}.isSuccess||
+        runCatching{OfficialProductSource.normalize(pageUrl,kind)}.isSuccess
+    if(!approved)return ""
+    val urls=runCatching{RenderedProductSource.imageUrls(pageUrl,html,barcode)}.getOrDefault(emptyList())
+    for(url in urls.take(2)){
+        if(Thread.currentThread().isInterrupted)throw InterruptedException()
+        val imageHost=URI(url).host.orEmpty().removePrefix("www.")
+        if(imageHost!=host&&!imageHost.endsWith("."+host))continue
+        try{
+            val conn=URL(url).openConnection() as HttpsURLConnection
+            conn.instanceFollowRedirects=false
+            conn.connectTimeout=5000;conn.readTimeout=5000
+            conn.setRequestProperty("Accept","image/jpeg,image/png,image/webp")
+            try{
+                require(conn.responseCode==200)
+                require(conn.contentType.orEmpty().substringBefore(';').lowercase() in setOf("image/jpeg","image/png","image/webp"))
+                require(conn.contentLengthLong<=4_000_000L)
+                val out=ByteArrayOutputStream()
+                conn.inputStream.use{input->
+                    val buf=ByteArray(8192)
+                    while(true){
+                        if(Thread.currentThread().isInterrupted)throw InterruptedException()
+                        val n=input.read(buf);if(n<0)break
+                        require(n<=4_000_000-out.size());out.write(buf,0,n)
+                    }
+                }
+                val bytes=out.toByteArray()
+                val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+                BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+                require(bounds.outWidth in 64..12000&&bounds.outHeight in 64..12000)
+                var sample=1
+                while(maxOf(bounds.outWidth,bounds.outHeight)/sample>720)sample*=2
+                val bmp=requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample}))
+                try{return thumbnail(bmp)}finally{bmp.recycle()}
+            }finally{conn.disconnect()}
+        }catch(e:InterruptedException){throw e}
+        catch(_:Exception){}
+    }
+    return ""
+}
+
+/** Re-encode browser-provided JPEG data; never save raw arbitrary data or SVG. */
+internal fun browserProductPhoto(data:String):String{
+    if(!data.startsWith("data:image/jpeg;base64,")||data.length>160000)return ""
+    return runCatching{
+        val bytes=android.util.Base64.decode(data.substringAfter(','),android.util.Base64.DEFAULT)
+        val opts=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+        BitmapFactory.decodeByteArray(bytes,0,bytes.size,opts)
+        require(opts.outWidth in 64..360&&opts.outHeight in 64..360)
+        val bmp=requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+        try{thumbnail(bmp)}finally{bmp.recycle()}
+    }.getOrDefault("")
+}

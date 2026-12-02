@@ -61,7 +61,7 @@ private fun labelValues(text:String,barcode:String,photo:String,kind:CatalogKind
     return MaterialLabel(text.take(4000),query,barcode,photo,facts)
 }
 
-private fun readLabelBitmap(context:Context,uri:Uri):Bitmap{
+internal fun readLabelBitmap(context:Context,uri:Uri):Bitmap{
     val resolver=context.contentResolver
     if(Build.VERSION.SDK_INT>=28)return ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver,uri)){decoder,info,_->
         val scale=(2048.0/maxOf(info.size.width,info.size.height)).coerceAtMost(1.0)
