@@ -50,18 +50,9 @@ internal fun tileUseLabel(use:TileUse)=when(use){TileUse.FLOOR->R.string.tile_fl
 internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).divide(
     if(units==UnitSystem.METRIC)BigDecimal.ONE else BigDecimal("25.4"),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
-private fun ProductTemplate.card()=CatalogMaterial(
-    UUID.randomUUID().toString(),kind,name,brand,barcode,width=width,length=length,pack=pack,
-    repeat=repeat,offset=offset,sourceUrl=url)
 internal fun ImportedProduct.card()=CatalogMaterial(
     UUID.randomUUID().toString(),page.brand.kind,(name+if(article.isBlank())""else " · "+article).take(120),page.brand.display,barcode,
     width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url)
-/** Exact, validated catalog barcode only. Never infer a product from a prefix. */
-private fun builtinBarcodeCard(code:String,kind:CatalogKind):CatalogMaterial?{
-    if(MaterialLabelParser.gtin(code)==null)return null
-    return ManufacturerDirectory.products.filter{it.kind==kind&&MaterialLabelParser.sameCode(it.barcode,code)}
-        .singleOrNull()?.let{it.card()}
-}
 private fun scanOptions(prompt:String)=ScanOptions().apply{
     setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
     setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
@@ -159,14 +150,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             val matches=values.filter{MaterialLabelParser.sameCode(it.barcode,code)&&it.kind==k}
             val existing=matches.singleOrNull()
             if(matches.size>1){query=code;editId=null}
-            else {
-                val candidate=if(existing==null&&k!=null)builtinBarcodeCard(code,k) else null
-                if(candidate!=null){
-                    val use=if(candidate.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else candidate.tileUse
-                    importedDraft=CatalogCodec.encode(listOf(candidate.copy(tileUse=use)));newCode="";editId=""
-                }
-                else{newCode=if(existing==null)code else "";editId=existing?.id?:""}
-            }
+            else{newCode=if(existing==null)code else "";editId=existing?.id?:""}
         }
     }
     val id=editId
@@ -213,9 +197,6 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 }){failure=true}
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-                if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
-            if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
-                ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()){v->
                     importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;editId=""
@@ -288,9 +269,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(matches.size>1){query=raw;open=true}
             else if(v==null&&known.isNotEmpty()){error=true;open=false}
             else if(v==null){
-                val candidate=allowed.mapNotNull{builtinBarcodeCard(raw,it)}.singleOrNull()
-                query=raw;suggestedBrand="";suggestedKind=candidate?.kind?.name
-                editExisting=candidate?.let{if(it.kind==CatalogKind.TILE&&tileFloor!=null)it.copy(tileUse=if(tileFloor)TileUse.FLOOR else TileUse.WALL)else it}
+                query=raw;suggestedBrand="";suggestedKind=null;editExisting=null
                 code=raw;open=false
             }
             else{editExisting=v;code="";open=false}
@@ -315,13 +294,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
             // Product selection goes directly to real cards, not an empty brand form.
             EuropeanRetailSearch(query,!busy,allowed,onProduct=::reviewStoreCard){error=true}
             for(k in allowed)key(k){
-                ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
                 InternetMaterialSearchButton(k,!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty(),::reviewStoreCard)
                 OfficialImportButton(k,!busy){v->useCard(v.card())}
-            }
-            if(allowed.any{it==CatalogKind.PAINT||it==CatalogKind.PRIMER}){
-                BuiltinPaintPicker(allowed,!busy,::useCard)
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -451,20 +426,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
             if(advancedImport){
 
-            if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
-                name=v.name;brand=v.brand;pack=v.pack;rate=v.rate;wetUnit=v.wetUnit;color=v.color;code="";price="0";photo="";sourceUrl=v.sourceUrl
-            }
-            if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->
-                name=v.name;brand=v.brand;volume=v.volume;rate=v.rate;color=v.color;code="";price="0";sourceUrl=v.sourceUrl
-            }
             ManufacturerPicker(setOf(k),!busy){brand=it}
-            ManufacturerProductPicker(k,brand,!busy){v->
-                name=v.name;brand=v.brand;width=v.width;length=v.length
-                pack=v.pack
-                repeat=v.repeat;offset=v.offset
-                code=v.barcode
-                color="";price="";photo="";sourceUrl=runCatching{OfficialProductSource.normalize(v.url,k).url}.getOrDefault("")
-            }
             InternetMaterialSearchButton(k,!busy,code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},autoOpen=false,expectedBarcode=code){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length

@@ -40,7 +40,6 @@ import fi.vladi.renovateit.math.LabelFacts
 import fi.vladi.renovateit.math.StoreDraft
 import kotlinx.coroutines.*
 import java.io.File
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 internal data class MaterialLabel(val text:String,val query:String,val barcode:String,val photo:String,val facts:LabelFacts)
@@ -53,7 +52,7 @@ private class LabelCamera:ActivityResultContracts.TakePicture(){
 }
 
 private fun labelValues(text:String,barcode:String,photo:String,kind:CatalogKind):MaterialLabel{
-    val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+builtinPaintCards().filter{it.kind==kind}.map{it.brand}+
+    val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+
         if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER)listOf("Tikkurila","Teknos","Flügger","Jotun","Caparol","Dulux","Beckers") else if(kind==CatalogKind.WATERPROOFING)listOf("Kiilto","Mapei","ARDEX","SCHÖNOX","Weber") else emptyList()
     val facts=MaterialLabelParser.parse(text,kind,brands)
     val query=if(barcode.isNotBlank())barcode else listOf(facts.brand,facts.article,
@@ -97,12 +96,7 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
         if(label.barcode.isNotBlank()&&code.isNotBlank())return StoreDraft.sameVerifiedCode(label.barcode,code)
         return MaterialLabelParser.containsPhrase(label.text,brand)&&MaterialLabelParser.containsPhrase(label.text,name)
     }
-    val paints=builtinPaintCards().filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}
-    val others=ManufacturerDirectory.products.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}.map{
-        CatalogMaterial(UUID.randomUUID().toString(),it.kind,it.name,it.brand,it.barcode,width=it.width,length=it.length,pack=it.pack,repeat=it.repeat,offset=it.offset,sourceUrl=it.url)
-    }
-    val wet=if(kind==CatalogKind.WATERPROOFING)fi.vladi.renovateit.tiles.WetPersonalCatalog.templates().filter{match(it.name,it.brand,it.barcode)} else emptyList()
-    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).filter{StoreDraft.compatibleLabel(it,label.facts)}.distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate,it.currency)}.take(20)
+    return saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}.filter{StoreDraft.compatibleLabel(it,label.facts)}.distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate,it.currency)}.take(20)
 }
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to

@@ -92,10 +92,8 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
             failed=true
             val p=runCatching{OfficialProductSource.normalize(url,kind)}.getOrNull()
             if(p!=null){
-                // A failed live import must not prevent adding the chosen product to a local list.
-                val v=ManufacturerDirectory.products.firstOrNull{it.kind==kind&&runCatching{OfficialProductSource.normalize(it.url,kind).url==p.url}.getOrDefault(false)}
-                product=if(v!=null)ImportedProduct(p,v.name,v.width,v.length,v.repeat,v.offset,v.pack,v.packageArea,barcode=v.barcode)
-                else ImportedProduct(p,manualTitle.ifBlank{java.net.URI(p.url).path.trimEnd('/').substringAfterLast('/')}.take(120),"","")
+                // Retain the selected source as an editable draft, never substitute a preset.
+                product=ImportedProduct(p,manualTitle.ifBlank{java.net.URI(p.url).path.trimEnd('/').substringAfterLast('/')}.take(120),"","")
             }
         }finally{busy=false}}
     }
@@ -140,11 +138,6 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(failed){
                 Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
-                ManufacturerProductPicker(kind,"",!busy){v->
-                    runCatching{OfficialProductSource.normalize(v.url,kind)}.onSuccess{p->
-                        product=ImportedProduct(p,v.name,v.width,v.length,v.repeat,v.offset,v.pack,v.packageArea,barcode=v.barcode)
-                    }
-                }
             }
             product?.let{v->
                 Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)
