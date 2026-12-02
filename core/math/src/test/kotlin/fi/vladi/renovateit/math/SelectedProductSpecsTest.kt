@@ -69,6 +69,17 @@ class SelectedProductSpecsTest{
         val paper=SelectedProductSpecs.read("https://www.tapetenshop.de/grafisches-halbkreismuster-tapete-im-retro-70er-jahre-stil-beige-rosa-4011395401/",CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>","Format\n0.53x10.05 m\nRapport\nversetzter Ansatz 53/26 cm","p")
         assertEquals("530",paper.width);assertEquals("10050",paper.length);assertEquals("530",paper.repeat);assertEquals("260",paper.offset);assertTrue(paper.readyForCalculation)
     }
+    @Test fun multipleSourcesCannotReinstateConflictingFacts(){
+        val a=CatalogMaterial("a",CatalogKind.PARQUET,"Oak",width="200",length="1000",pack="6",sourceUrl="https://shop.example/wood")
+        val b=a.copy(id="b",width="220")
+        val c=a.copy(id="c")
+        val result=StoreSpecMerge.combineAll(listOf(a,b,c))
+        assertEquals("",result.width);assertEquals("",result.pack);assertFalse(result.readyForCalculation)
+        val blocked=mutableSetOf<String>()
+        val visible=SelectedProductSpecs.read(a.sourceUrl,a.kind,"<h1>Oak</h1>","Width: 200 mm\nLength: 1000 mm\nPieces per pack: 6\nBoards per pack: 7","v",conflicts=blocked)
+        assertTrue("pack" in blocked)
+        assertEquals("",StoreSpecMerge.combineAll(listOf(a,visible),blocked).pack)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
