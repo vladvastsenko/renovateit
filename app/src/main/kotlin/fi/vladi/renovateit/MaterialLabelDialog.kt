@@ -105,7 +105,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to
  * the external browser. No credentials, account, cloud OCR or paid service. */
-@Composable internal fun MaterialLabelDialog(kind:CatalogKind,close:()->Unit,accept:(MaterialLabel,CatalogMaterial?)->Unit){
+@Composable internal fun MaterialLabelDialog(kind:CatalogKind,close:()->Unit,candidateFilter:(CatalogMaterial)->Boolean={true},accept:(MaterialLabel,CatalogMaterial?)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
@@ -150,7 +150,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
     }
     val blocked=busy||pending!=null
     val found=result
-    val candidates=remember(found,kind,saved){found?.let{labelCandidates(kind,it,saved)}.orEmpty()}
+    val candidates=remember(found,kind,saved){found?.let{labelCandidates(kind,it,saved).filter(candidateFilter)}.orEmpty()}
     AlertDialog(onDismissRequest={if(!blocked)close()},title={Text(stringResource(R.string.material_label_photo))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.material_label_note),style=MaterialTheme.typography.bodySmall)

@@ -90,6 +90,12 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                     values=ArrayList(values).also{it[i]=selected.value};types=ArrayList(types).also{it[i]=selected.variant}
                     invalid=false
                 }
+                WetLabelImportButton(brand,p,types[i],grout){v->
+                    val selected=WetPersonalCatalog.select(v,brand,p,values[i],types[i],grout)
+                    packs=ArrayList(packs).also{it[i]=selected.pack};prices=ArrayList(prices).also{it[i]=selected.price}
+                    values=ArrayList(values).also{it[i]=selected.value};types=ArrayList(types).also{it[i]=selected.variant}
+                    invalid=false
+                }
                 val verifiedPacks=WetAudit.purchasePacks(grout,p,types[i])
                 if(verifiedPacks.isNotEmpty())Text(verifiedPacks.joinToString(" / "){it.toPlainString()}+" "+wetUnit(p.unit),style=MaterialTheme.typography.bodySmall)
                 OutlinedTextField(packs[i],{v->packs=ArrayList(packs).also{it[i]=v}},label={Text(packLabel+" ("+wetUnit(p.unit)+")")},singleLine=true,keyboardOptions=keyboard,modifier=Modifier.fillMaxWidth())

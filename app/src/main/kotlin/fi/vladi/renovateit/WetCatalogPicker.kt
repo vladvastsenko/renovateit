@@ -8,6 +8,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.math.CatalogKind
@@ -68,4 +71,33 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
             }
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
+}
+
+
+/** Photo entry for an already selected audited system product. The photograph
+ * cannot authorize a different brand, package or consumption outside the system. */
+@Composable internal fun WetLabelImportButton(brand:String,product:WetProduct,variant:String,grout:GroutChoice?=null,apply:(CatalogMaterial)->Unit){
+    val context=LocalContext.current
+    val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
+    val scope=rememberCoroutineScope()
+    var open by rememberSaveable{mutableStateOf(false)}
+    var failed by remember{mutableStateOf(false)}
+    var busy by remember{mutableStateOf(false)}
+    fun matches(v:CatalogMaterial)=WetPersonalCatalog.matches(listOf(v),brand,product,grout,variant).isNotEmpty()
+    OutlinedButton(enabled=!busy,onClick={failed=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
+    if(failed)Text(stringResource(R.string.wet_invalid),color=MaterialTheme.colorScheme.error)
+    if(open)MaterialLabelDialog(CatalogKind.WATERPROOFING,close={open=false},candidateFilter=::matches){label,selected->
+        open=false
+        if(selected==null){failed=true}
+        else{
+            val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=label.barcode.ifBlank{selected.barcode})
+            if(!matches(card))failed=true
+            else{
+                busy=true
+                scope.launch{try{repo.saveMaterial(card);apply(card)}
+                    catch(e:CancellationException){throw e}
+                    catch(_:Exception){failed=true}finally{busy=false}}
+            }
+        }
+    }
 }

@@ -97,6 +97,10 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
                         val selected=WetPersonalCatalog.select(v,brand,product,e.value,e.variant)
                         change(i,e.copy(pack=selected.pack,price=selected.price,value=selected.value,variant=selected.variant))
                     }
+                    WetLabelImportButton(brand,product,e.variant){v->
+                        val selected=WetPersonalCatalog.select(v,brand,product,e.value,e.variant)
+                        change(i,e.copy(pack=selected.pack,price=selected.price,value=selected.value,variant=selected.variant))
+                    }
                     val packs=WetAudit.waterproofPacks(brand,product,e.variant)
                     if(packs.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(pack in packs)FilterChip(selected=e.pack.toBigDecimalOrNull()?.compareTo(pack)==0,onClick={change(i,e.copy(pack=pack.toPlainString()))},label={Text(pack.toPlainString()+" "+wetUnit(product.unit))})
