@@ -19,6 +19,12 @@ class EuropeanRetailersTest{
             """<h1>Farba Luxens 10 l</h1><dl><dt>Marka produktu</dt><dd>LUXENS</dd><dt>Pojemność (w l)</dt><dd>10</dd><dt>Wydajność</dt><dd>8–12 m²/l</dd></dl>""","pl")
         assertEquals("10",pl.volume);assertEquals("",pl.rate);assertFalse(pl.readyForCalculation)
     }
+    @Test fun britishProductPage(){
+        val url="https://www.diy.com/departments/dulux-trade-essentials-white-matt-wall-contract-emulsion-10l/5010212674307_BQ.prd"
+        val p=RetailProductSource.parse(url,CatalogKind.PAINT,
+            """<h1>Dulux Trade Essentials White Matt Wall Contract emulsion paint, 10L</h1><table><tr><th>Brand</th><td>Dulux Trade</td></tr><tr><th>Product code</th><td>5010212674307</td></tr><tr><th>Volume</th><td>10000ml</td></tr><tr><th>Coverage per litre</th><td>13m²/L</td></tr><tr><th>Coverage</th><td>130m²</td></tr></table>""","gb")
+        assertEquals("10",p.volume);assertEquals("13",p.rate);assertEquals("0",p.price)
+    }
     @Test fun swedishAndFinnishRoutes(){
         val se=RetailProductSource.parse("https://www.bauhaus.se/vaggfarg-col-r-prfct-wall-mjukmossa-10l",CatalogKind.PAINT,
             """<h1>Väggfärg 10L</h1><table><tr><td>Varumärke</td><td>COL.R</td></tr><tr><td>Artikelnummer</td><td>1528878</td></tr><tr><td>EAN-nr</td><td>7319740101162</td></tr><tr><td>Volym (l)</td><td>10</td></tr></table>""","se")

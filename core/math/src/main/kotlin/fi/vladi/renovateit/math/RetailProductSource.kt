@@ -42,7 +42,7 @@ object RetailProductSource{
         for(dt in d.select("dt"))dt.nextElementSibling()?.takeIf{it.tagName()=="dd"}?.let{add(dt.text(),it.text())}
         fun field(vararg keys:String)=keys.flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct().singleOrNull().orEmpty()
         val brand=field("Tuotemerkki","Valmistaja","Brand","Manufacturer","Marke","Hersteller","Marque du produit","Marque","Marca del producto","Marca","Marka produktu","Marka","Varumärke","Märke","Mærke","Merke","Kaubamärk","Tootja","Prekės ženklas","Zīmols").take(100)
-        val article=field("Tuotenumero","Tuotekoodi","SKU","Article number","Artikelnummer","Artikelnr","Référence","Referencia","Numer artykułu","Kod produktu","Tootekood","Varenummer","Varenr").ifBlank{
+        val article=field("Tuotenumero","Tuotekoodi","SKU","Article number","Product code","Artikelnummer","Artikelnr","Référence","Referencia","Numer artykułu","Kod produktu","Tootekood","Varenummer","Varenr").ifBlank{
             val shop=requireNotNull(EuropeanRetailers.importShop(URI(page).host))
             if(shop.importRoute.startsWith("leroy"))URI(page).path.substringBeforeLast(".html").substringAfterLast("-") else ""
         }.take(40)
@@ -51,7 +51,7 @@ object RetailProductSource{
         // Require independent product evidence, not merely a title or a plausible URL.
         require(barcode.isNotBlank()||article.isNotBlank()&&brand.isNotBlank())
         val expectedKind=when(kind){
-            CatalogKind.PAINT->Regex("maali|paint|färg|farbe|peinture|pintura|farba|vernice|pittura|värv|krāsa|dažai|maling|maling|tinta",RegexOption.IGNORE_CASE)
+            CatalogKind.PAINT->Regex("maali|paint|färg|farbe|peinture|emulsion|pintura|farba|vernice|pittura|värv|krāsa|dažai|maling|maling|tinta",RegexOption.IGNORE_CASE)
             CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung|sous-couche|imprimación|grunt|podkładow|imprimatura|krunt|grundmaling|primário",RegexOption.IGNORE_CASE)
             CatalogKind.TILE->Regex("laatta|tile|klinker|fliese|carrelage|azulejo|baldosa|płytk|piastrell|plaat|flis|flise|plytel|flīz",RegexOption.IGNORE_CASE)
             CatalogKind.PARQUET->Regex("parketti|parquet|parkett|parket|parkiet|parchet",RegexOption.IGNORE_CASE)
@@ -70,8 +70,8 @@ object RetailProductSource{
         val tableVolume=scalarWithUnit("L","Capacité (en L)","Capacidad (en l)","Pojemność (w l)","Volym (l)","Inhalt (l)","Gebindegröße (l)","Tilavuus (l)","Maht (l)")
         val tableRate=scalarWithUnit("m²/L","Rendement (en m²/l)","Rendement (m²/l)","Rendimiento medio (m²/L)","Wydajność (w m²/l)","Wydajność (m²/L)","Ergiebigkeit (m²/l)","Täckförmåga (m²/l)")
         val explicitRates=d.select("li").map{it.text().trim()}.filter{it.length<=160&&Regex("^(Riittoisuus|Coverage|Menekki|Consumption)\\s*:",RegexOption.IGNORE_CASE).containsMatchIn(it)}.distinct().singleOrNull().orEmpty()
-        val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Package size","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
-            field("Riittoisuus","Coverage","Ergiebigkeit","Rendimiento","Wydajność","Täckförmåga","Katvus"),field("Menekki","Consumption","Verbrauch","Consommation","Consumo","Zużycie","Åtgång","Kulu"),explicitRates,tableVolume,tableRate,
+        val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Package size","Volume","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
+            field("Riittoisuus","Coverage","Ergiebigkeit","Rendimiento","Wydajność","Täckförmåga","Katvus"),field("Menekki","Consumption","Verbrauch","Consommation","Consumo","Zużycie","Åtgång","Kulu"),explicitRates,tableVolume,tableRate,field("Coverage per litre","Coverage per liter"),
             field("Kappaletta pakkauksessa","Pieces per pack","Stück pro Paket","Stück pro Karton","Nombre de pièces par paquet","Piezas por caja","Sztuk w opakowaniu","Antal per förpackning","Tk pakendis").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
             field("Raportti","Pattern repeat","Rapport","Raccord","Rapport du motif","Raport","Mustri kordus").let{if(it.isBlank())"" else "rapport: "+it},
             field("Kuvion siirtymä","Pattern offset","Versatz","Décalage","Desplazamiento","Przesunięcie","Nihke").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
