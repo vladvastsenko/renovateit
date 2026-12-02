@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Nufotografuok produkto etiketę. Programėlė įrenginyje atpažįsta tekstą ir matomą brūkšninį kodą.</string>
+    <string name="store_capture_review">Kataloge nėra tikslaus atitikmens. Patikrink duomenis ir užpildyk trūkstamus laukus.</string>
+</resources>

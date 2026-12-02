@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Photograph the product label. The app reads text and any visible barcode locally.</string>
+    <string name="store_capture_review">No exact catalogue match. Check the recognized details and complete the missing fields.</string>
+</resources>

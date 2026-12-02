@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Fotografiere das Produktetikett. Die App erkennt Text und sichtbaren Barcode auf dem Gerät.</string>
+    <string name="store_capture_review">Kein exakter Katalogtreffer. Prüfe die erkannten Angaben und ergänze fehlende Felder.</string>
+</resources>

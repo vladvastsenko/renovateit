@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Pildista toote etiketti. Rakendus tuvastab teksti ja nähtava vöötkoodi seadmes.</string>
+    <string name="store_capture_review">Täpset vastet kataloogis ei leitud. Kontrolli tuvastatud andmeid ja täida puuduvad väljad.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Kuvaa tuotteen etiketti. Sovellus tunnistaa tekstin ja näkyvän viivakoodin laitteella.</string>
+    <string name="store_capture_review">Tarkkaa osumaa luettelosta ei löytynyt. Tarkista tunnistetut tiedot ja täydennä puuttuvat kentät.</string>
+</resources>

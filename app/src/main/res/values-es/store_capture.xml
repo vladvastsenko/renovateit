@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Fotografía la etiqueta del producto. La aplicación lee el texto y el código de barras visible en el dispositivo.</string>
+    <string name="store_capture_review">No hay coincidencia exacta en el catálogo. Revisa los datos y completa los campos que falten.</string>
+</resources>

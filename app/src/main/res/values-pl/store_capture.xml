@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Zrób zdjęcie etykiety produktu. Aplikacja odczytuje tekst i widoczny kod kreskowy na urządzeniu.</string>
+    <string name="store_capture_review">Brak dokładnego dopasowania w katalogu. Sprawdź dane i uzupełnij brakujące pola.</string>
+</resources>

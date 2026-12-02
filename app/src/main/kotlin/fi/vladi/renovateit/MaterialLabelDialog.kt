@@ -86,10 +86,10 @@ private fun recognizeLabel(context:Context,uri:Uri,kind:CatalogKind):MaterialLab
     val client=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     val text=try{Tasks.await(client.process(InputImage.fromBitmap(bitmap,0)),25,TimeUnit.SECONDS).text}
         catch(e:InterruptedException){throw e}
-        catch(_:Exception){if(barcode.isBlank())throw IllegalStateException("Label recognition failed") else ""}
+        catch(_:Exception){""}
         finally{client.close()}
     val printed=Regex("""(?m)^\s*(\d{8}|\d{12,14})\s*$""").findAll(text).map{it.groupValues[1]}.filter{MaterialLabelParser.gtin(it)!=null}.distinct().toList().singleOrNull().orEmpty()
-    return labelValues(text,barcode.ifBlank{printed},thumbnail(bitmap),kind)
+    return try{labelValues(text,barcode.ifBlank{printed},thumbnail(bitmap),kind)}finally{bitmap.recycle()}
 }
 
 internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
@@ -107,7 +107,7 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to
  * the external browser. No credentials, account, cloud OCR or paid service. */
-@Composable internal fun MaterialLabelDialog(kind:CatalogKind,close:()->Unit,candidateFilter:(CatalogMaterial)->Boolean={true},accept:(MaterialLabel,CatalogMaterial?)->Unit){
+@Composable internal fun MaterialLabelDialog(kind:CatalogKind,close:()->Unit,candidateFilter:(CatalogMaterial)->Boolean={true},physicalStore:Boolean=false,autoCapture:Boolean=false,accept:(MaterialLabel,CatalogMaterial?)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
@@ -152,6 +152,12 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
         if(granted)capture()else error=R.string.photo_camera_permission
     }
+    fun requestCapture(){
+        if(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)capture()
+        else try{permission.launch(Manifest.permission.CAMERA)}catch(_:Exception){error=R.string.photo_camera_permission}
+    }
+    var autoStarted by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(autoCapture){if(autoCapture&&!autoStarted){autoStarted=true;requestCapture()}}
     val blocked=busy||pending!=null
     val found=result
     val candidates=remember(found,kind,saved){found?.let{labelCandidates(kind,it,saved).filter(candidateFilter)}.orEmpty()}
@@ -160,19 +166,17 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
     }
     AlertDialog(onDismissRequest={if(!blocked)close()},title={Text(stringResource(R.string.material_label_photo))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(stringResource(R.string.material_label_note),style=MaterialTheme.typography.bodySmall)
-            Button(enabled=!blocked,onClick={
-                if(ContextCompat.checkSelfPermission(context,Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)capture()
-                else try{permission.launch(Manifest.permission.CAMERA)}catch(_:Exception){error=R.string.photo_camera_permission}
-            },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
+            Text(stringResource(if(physicalStore)R.string.store_capture_note else R.string.material_label_note),style=MaterialTheme.typography.bodySmall)
+            Button(enabled=!blocked,onClick=::requestCapture,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_capture))}
             OutlinedButton(enabled=!blocked,onClick={try{gallery.launch("image/*")}catch(_:Exception){error=R.string.photo_read_failed}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_gallery))}
             if(blocked)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
             if(found!=null){
                 if(found.barcode.isNotBlank())Text(found.barcode)
-                OutlinedTextField(query,{query=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},modifier=Modifier.fillMaxWidth())
-                if(candidates.isEmpty())Text(stringResource(R.string.store_product_not_found),color=MaterialTheme.colorScheme.error)
-                EuropeanRetailSearch(query,!blocked,setOf(kind),expectedBarcode=found.barcode,onProduct={v->
+                if(physicalStore)CatalogPhoto(found.photo)
+                if(!physicalStore)OutlinedTextField(query,{query=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},modifier=Modifier.fillMaxWidth())
+                if(candidates.isEmpty())Text(stringResource(if(physicalStore)R.string.store_capture_review else R.string.store_product_not_found),color=MaterialTheme.colorScheme.secondary)
+                if(!physicalStore)EuropeanRetailSearch(query,!blocked,setOf(kind),expectedBarcode=found.barcode,onProduct={v->
                     if(candidateFilter(v))accept(found.copy(query=query.trim()),v)else error=R.string.catalog_import_failed
                 }){error=R.string.catalog_import_failed}
                 if(found.facts.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.volume+" L")
@@ -188,6 +192,6 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
                 Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
             }
         }
-    },confirmButton={TextButton(enabled=found!=null&&!blocked,onClick={found?.let{accept(it.copy(query=query.trim()),selected)}}){Text(stringResource(if(selected==null)R.string.store_manual_entry else R.string.catalog_use_data))}},
+    },confirmButton={TextButton(enabled=found!=null&&!blocked,onClick={found?.let{accept(it.copy(query=query.trim()),selected)}}){Text(stringResource(if(physicalStore||selected!=null)R.string.catalog_use_data else R.string.store_manual_entry))}},
         dismissButton={TextButton(enabled=!blocked,onClick=close){Text(stringResource(R.string.cancel))}})
 }

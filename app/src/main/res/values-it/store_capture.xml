@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Fotografa l’etichetta del prodotto. Il testo e il codice a barre visibile vengono letti sul dispositivo.</string>
+    <string name="store_capture_review">Nessuna corrispondenza esatta nel catalogo. Verifica i dati e completa i campi mancanti.</string>
+</resources>

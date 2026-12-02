@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_capture_note">Fotografér produktetiketten. Appen læser tekst og synlig stregkode på enheden.</string>
+    <string name="store_capture_review">Ingen præcis katalogmatch. Kontrollér oplysningerne og udfyld manglende felter.</string>
+</resources>

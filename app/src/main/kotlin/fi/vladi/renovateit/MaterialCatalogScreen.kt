@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -88,7 +89,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     }.getOrNull()}
     bmp?.let{Image(it.asImageBitmap(),contentDescription=stringResource(R.string.catalog_photo),modifier=Modifier.size(64.dp))}
 }
-@Composable private fun CatalogRow(v:CatalogMaterial,onClick:()->Unit){
+@Composable private fun CatalogRow(v:CatalogMaterial,onDelete:(()->Unit)?=null,deleteEnabled:Boolean=true,onClick:()->Unit){
     OutlinedCard(onClick=onClick,modifier=Modifier.fillMaxWidth()){
         Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
             CatalogPhoto(v.photo)
@@ -103,6 +104,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     CatalogKind.WATERPROOFING->v.pack+" "+catalogWetUnit(v.wetUnit)+(if(v.rate.isNotBlank())" · "+v.rate+" "+catalogWetUnit(v.wetUnit)+"/m²" else "")+(if(v.color.isNotBlank())" · "+v.color else "")
                     else->v.width+" × "+v.length+" mm · "+v.pack
                 }+" · "+v.price+" "+v.currency,style=MaterialTheme.typography.bodySmall)
+            }
+            if(onDelete!=null)IconButton(enabled=deleteEnabled,onClick=onDelete){
+                Icon(painterResource(R.drawable.ic_catalog_delete),contentDescription=stringResource(R.string.delete)+" · "+v.displayName,tint=MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -169,7 +173,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(id!=null&&k!=null){
         val initial=if(id.isEmpty()&&importedDraft.isNotBlank())CatalogCodec.decode(importedDraft).single()else values.firstOrNull{it.id==id}
         if(id.isEmpty()||initial!=null)key(id,k){
-            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;importedDraft="";failure=false},if(id.isEmpty())null else { {removeId=id} },fullPage=true,autoLabel=photoFirst,defaultTileUse=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)){v->
+            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;importedDraft="";failure=false},if(id.isEmpty())null else { {removeId=id} },fullPage=true,autoLabel=photoFirst,physicalStore=storeMode,defaultTileUse=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)){v->
                 busy=true;failure=false
                 scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});query="";savedName=v.displayName;editId=null;importedDraft="";if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")tileFilter=v.tileUse.name}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
             }
@@ -200,14 +204,15 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 Text(stringResource(kindLabel(k))+" · "+values.count{it.kind==k},style=MaterialTheme.typography.headlineSmall)
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
                 if(storeMode){
-                    Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-                    EuropeanRetailSearch(query,!busy,setOf(k),onProduct={v->
-                        importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;photoFirst=false;editId=""
-                    }){failure=true}
-                }
+                    Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){
+                        Text(stringResource(R.string.material_label_photo))
+                    }
+                }else{
+                EuropeanRetailSearch(query,!busy,setOf(k),onProduct={v->
+                    importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;photoFirst=false;editId=""
+                }){failure=true}
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
-                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(if(storeMode)R.string.store_manual_entry else R.string.catalog_add))}
-                if(!storeMode){
+                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -218,14 +223,14 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 }
-                OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
+                if(!storeMode)OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
                 if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
             }
             val filtered=values.filter{it.kind==k&&(k!=CatalogKind.TILE||tileFilter=="ALL"||it.tileUse==TileUse.valueOf(tileFilter))&&((it.displayName+" "+it.barcode+" "+it.color).contains(query,true)||MaterialLabelParser.sameCode(it.barcode,query))}
             if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
-            items(filtered,key={it.id}){v->CatalogRow(v){failure=false;importedDraft="";editId=v.id;newCode=""}}
+            items(filtered,key={it.id}){v->CatalogRow(v,onDelete={removeId=v.id},deleteEnabled=!busy){if(!busy){failure=false;importedDraft="";editId=v.id;newCode=""}}}
         }
     }
     removeId?.let{rid->AlertDialog(onDismissRequest={removeId=null},title={Text(stringResource(R.string.delete))},
@@ -341,7 +346,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,autoLabel:Boolean=false,defaultTileUse:TileUse=TileUse.BOTH,save:(CatalogMaterial)->Unit){
+@Composable internal fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,autoLabel:Boolean=false,defaultTileUse:TileUse=TileUse.BOTH,physicalStore:Boolean=false,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf((initial?.kind?:suggestedKind?.let(CatalogKind::valueOf)?.takeIf{it in allowed}?:allowed.first()).name)}
     var tileUse by rememberSaveable{mutableStateOf((initial?.tileUse?:defaultTileUse).name)}
@@ -381,10 +386,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
     }}
     var labelQuery by rememberSaveable{mutableStateOf("")}
     val k=CatalogKind.valueOf(kind)
-    if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false}){result,selected->
+    if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false},physicalStore=physicalStore,autoCapture=physicalStore){result,selected->
         val sameLabel=StoreDraft.sameVerifiedCode(code,result.barcode)
         if(selected==null&&!sameLabel){name="";brand="";width="";length="";pack="";volume="";rate="";repeat="";offset="";color="";price="0";sourceUrl="";code=""}
-        photo=selected?.photo?.ifBlank{result.photo}?:result.photo
+        photo=if(physicalStore)result.photo else selected?.photo?.ifBlank{result.photo}?:result.photo
         if(result.barcode.isNotBlank())code=result.barcode
         labelQuery=result.query
         if(selected!=null){
@@ -441,6 +446,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             OutlinedButton(enabled=!busy,onClick={labelOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
+            if(!physicalStore){
             EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch&&!labelOpen,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
             TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
             if(advancedImport){
@@ -475,12 +481,13 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 code=v.barcode;price="";color="";photo="";sourceUrl=v.page.url
             }
             }
+            }
             if(sourceUrl.isNotBlank()){
                 Text(sourceUrl,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={sourceUrl=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_product_link))}
             }
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
-            OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
+            if(!physicalStore)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)
             OutlinedButton(enabled=!busy&&!photoBusy,onClick={try{picturePicker.launch("image/*")}catch(_:Exception){invalid=true}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_gallery)+" · "+stringResource(R.string.catalog_photo))}
             if(photoBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
