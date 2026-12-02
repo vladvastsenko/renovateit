@@ -8,6 +8,12 @@ import org.jsoup.Jsoup
  * Host policy is independent of page content; callers must separately approve
  * the retailer/manufacturer product page before native network access. */
 object StoreImageLinks{
+    /** Specific verified storefront/CDN pair, not a general external-host permission. */
+    fun approvedExternalPage(page:String):Boolean=runCatching{
+        val uri=URI(SharedProductLink.normalize(page))
+        uri.host.lowercase(Locale.ROOT).removePrefix("www.")=="tapetenshop.de"&&
+            uri.path.matches(Regex("/[a-zA-Z0-9-]+-[0-9]{10}/?"))
+    }.getOrDefault(false)
     fun candidates(page:String,html:String,barcode:String=""):List<String>{
         val base=URI(SharedProductLink.normalize(page))
         val host=base.host.lowercase(Locale.ROOT).removePrefix("www.")
@@ -15,7 +21,10 @@ object StoreImageLinks{
         fun allowed(raw:String):String?=runCatching{
             val url=SharedProductLink.normalize(base.resolve(raw).toString())
             val h=URI(url).host.lowercase(Locale.ROOT).removePrefix("www.")
-            require(h==host||h.endsWith("."+host))
+            val target=URI(url)
+            val approvedCdn=approvedExternalPage(page)&&target.host.equals("cdn.new-walls.com",true)&&
+                target.rawPath.orEmpty().matches(Regex("""/media/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp)""",RegexOption.IGNORE_CASE))
+            require(h==host||h.endsWith("."+host)||approvedCdn)
             url
         }.getOrNull()
         val structured=try{RenderedProductSource.imageUrls(page,html,barcode)}
