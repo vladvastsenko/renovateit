@@ -14,6 +14,15 @@ class RetailPackageTest{
         assertEquals(card,divOnly)
         assertFalse(RetailProductSource.parse(url,CatalogKind.LAMINATE,html,"comet",visible=visible,quantityOne=false).readyForCalculation)
     }
+    @Test fun explicitQuantityMustAgreeWithPublishedArea(){
+        assertEquals(true,RetailPackage.agrees("327","1292","2.5349","6"))
+        assertEquals(true,RetailPackage.agrees("327","1292","2.53","6"))
+        assertEquals(true,RetailPackage.agrees("200","2390","3.346","7"))
+        assertEquals(false,RetailPackage.agrees("195","1288","2.30","9"))
+        val conflicts=mutableSetOf<String>()
+        val card=SelectedProductSpecs.read("https://shop.example/wood",CatalogKind.LAMINATE,"<h1>Laminate</h1>","Width: 195 mm\nLength: 1288 mm\nPieces per pack: 9\nPackage area: 2.30 m²","x",conflicts=conflicts)
+        assertEquals("",card.pack);assertFalse(card.readyForCalculation);assertTrue("pack" in conflicts)
+    }
     @Test fun roundedAreaOnlyWhenUnique(){
         assertEquals("9",RetailPackage.count("195","1288","2.26"))
         assertEquals("9",RetailPackage.count("195","1288","2,26"))
