@@ -100,7 +100,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
         CatalogMaterial(UUID.randomUUID().toString(),it.kind,it.name,it.brand,it.barcode,width=it.width,length=it.length,pack=it.pack,repeat=it.repeat,offset=it.offset,sourceUrl=it.url)
     }
     val wet=if(kind==CatalogKind.WATERPROOFING)fi.vladi.renovateit.tiles.WetPersonalCatalog.templates().filter{match(it.name,it.brand,it.barcode)} else emptyList()
-    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate)}.take(20)
+    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate,it.currency)}.take(20)
 }
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to

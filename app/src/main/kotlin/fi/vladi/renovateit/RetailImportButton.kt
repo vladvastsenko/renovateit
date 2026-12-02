@@ -36,9 +36,9 @@ import java.util.UUID
                     val v=runInterruptible(Dispatchers.IO){
                         val start=RetailProductSource.normalize(link)
                         val (url,html)=fetchHtml(start){RetailProductSource.redirect(start,it)}
-                        RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString())
+                        RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),expectedBarcode.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty())
                     }
-                    require(expectedBarcode.isBlank()||v.barcode.isBlank()||MaterialLabelParser.sameCode(expectedBarcode,v.barcode))
+                    if(MaterialLabelParser.gtin(expectedBarcode)!=null)ProductBarcode.verify(expectedBarcode,v.barcode)
                     product=v
                 }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}

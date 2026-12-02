@@ -9,10 +9,10 @@ object EuropeanRetailers{
         EuropeanShop("BAUHAUS","bauhaus.se","SE","bau"),EuropeanShop("HORNBACH","hornbach.se","SE","horn"),EuropeanShop("Byggmax","byggmax.se","SE"),
         EuropeanShop("BAUHAUS","bauhaus.dk","DK","bau"),EuropeanShop("Silvan","silvan.dk","DK"),EuropeanShop("STARK","stark.dk","DK"),
         EuropeanShop("BAUHAUS","bauhaus.no","NO","bau"),EuropeanShop("Obs BYGG","obsbygg.no","NO"),EuropeanShop("Montér","monter.no","NO"),
-        EuropeanShop("Espak","espak.ee","EE","espak"),EuropeanShop("Bauhof","bauhof.ee","EE"),EuropeanShop("K-Rauta","k-rauta.ee","EE"),
+        EuropeanShop("Espak","espak.ee","EE","espak"),EuropeanShop("Bauhof","bauhof.ee","EE","bauhof"),EuropeanShop("K-Rauta","k-rauta.ee","EE"),
         EuropeanShop("DEPO","depo.lv","LV"),EuropeanShop("Kurši","kursi.lv","LV"),EuropeanShop("K-Senukai","ksenukai.lv","LV"),
         EuropeanShop("Senukai","senukai.lt","LT"),EuropeanShop("Moki Veži","mokivezi.lt","LT"),EuropeanShop("Ermitažas","ermitazas.lt","LT"),
-        EuropeanShop("HORNBACH","hornbach.de","DE","horn"),EuropeanShop("BAUHAUS","bauhaus.info","DE","bauDe"),EuropeanShop("OBI","obi.de","DE"),EuropeanShop("toom","toom.de","DE"),EuropeanShop("hagebau","hagebau.de","DE"),
+        EuropeanShop("HORNBACH","hornbach.de","DE","horn"),EuropeanShop("BAUHAUS","bauhaus.info","DE","bauDe"),EuropeanShop("OBI","obi.de","DE","obi"),EuropeanShop("toom","toom.de","DE"),EuropeanShop("hagebau","hagebau.de","DE"),
         EuropeanShop("HORNBACH","hornbach.at","AT","horn"),EuropeanShop("BAUHAUS","bauhaus.at","AT","bauDe"),EuropeanShop("OBI","obi.at","AT"),
         EuropeanShop("HORNBACH","hornbach.ch","CH","horn"),EuropeanShop("JUMBO","jumbo.ch","CH"),
         EuropeanShop("Leroy Merlin","leroymerlin.fr","FR","leroyFr"),EuropeanShop("Castorama","castorama.fr","FR"),EuropeanShop("Brico Dépôt","bricodepot.fr","FR"),EuropeanShop("Bricomarché","bricomarche.com","FR"),EuropeanShop("Mr.Bricolage","mr-bricolage.fr","FR"),
@@ -31,7 +31,7 @@ object EuropeanRetailers{
         EuropeanShop("Leroy Merlin","leroymerlin.gr","GR"),EuropeanShop("Praktiker","praktiker.gr","GR"),
         EuropeanShop("BAUHAUS","bauhaus.hr","HR"),EuropeanShop("Pevex","pevex.hr","HR"),
         EuropeanShop("BAUHAUS","bauhaus.si","SI"),EuropeanShop("Merkur","merkur.si","SI"),
-        EuropeanShop("B&Q","diy.com","GB","bq"),EuropeanShop("Wickes","wickes.co.uk","GB"),
+        EuropeanShop("B&Q","diy.com","GB","bq"),EuropeanShop("Wickes","wickes.co.uk","GB","wickes"),
         EuropeanShop("Woodie's","woodies.ie","IE"),EuropeanShop("Chadwicks","chadwicks.ie","IE"),
         EuropeanShop("Superhome Center","superhome.com.cy","CY"),EuropeanShop("Homemate","homemate.com.mt","MT"),
         EuropeanShop("BYKO","byko.is","IS"),EuropeanShop("Húsasmiðjan","husa.is","IS"),
@@ -51,6 +51,9 @@ object EuropeanRetailers{
         "leroyFr"->path.matches(Regex("/produits/[A-Za-z0-9-]+-[0-9]{6,12}\\.html"))
         "leroyEs"->path.matches(Regex("/productos/[A-Za-z0-9-]+-[0-9]{6,12}\\.html"))
         "leroyPl"->path.matches(Regex("/produkty/[A-Za-z0-9-]+-[0-9]{6,12}\\.html"))
+        "obi"->path.matches(Regex("/p/[0-9]{5,12}/[A-Za-z0-9-]+/?"))
+        "bauhof"->path.matches(Regex("/et/p/[0-9]{5,12}/[A-Za-z0-9-]+/?"))
+        "wickes"->path.matches(Regex("/[A-Za-z0-9-]+/p/[0-9]{5,12}/?"))
         "bq"->path.matches(Regex("/departments/[A-Za-z0-9-]+/[0-9]{5,14}_BQ\\.prd"))
         "espak"->path.matches(Regex("/epood/toode/[A-Za-z0-9-]+/?"))
         else->false

@@ -170,7 +170,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
 /** Browser search is explicit and works for any material. Import is a separate
  * user-confirmed action limited to the already supported official product pages.
  * Neither search snippets nor an unknown barcode are treated as specifications. */
-@Composable internal fun InternetMaterialSearchButton(kind:CatalogKind,enabled:Boolean,initialQuery:String="",autoOpen:Boolean=false,onImport:(ImportedProduct)->Unit){
+@Composable internal fun InternetMaterialSearchButton(kind:CatalogKind,enabled:Boolean,initialQuery:String="",autoOpen:Boolean=false,expectedBarcode:String="",onImport:(ImportedProduct)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     var open by rememberSaveable{mutableStateOf(autoOpen)}
@@ -210,7 +210,10 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
                     busy=true;failed=false;product=null
                     job=scope.launch{try{
                         val page=OfficialProductSource.normalize(link,kind)
-                        product=runInterruptible(Dispatchers.IO){fetchProduct(page)}
+                        val v=runInterruptible(Dispatchers.IO){fetchProduct(page)}
+                        val expected=expectedBarcode.takeIf{MaterialLabelParser.gtin(it)!=null}?:query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
+                        ProductBarcode.verify(expected,v.barcode)
+                        product=v
                     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
             }

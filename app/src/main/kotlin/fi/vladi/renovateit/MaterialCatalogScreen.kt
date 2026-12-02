@@ -252,7 +252,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     fun useCard(card:CatalogMaterial){
         val use=if(card.kind==CatalogKind.TILE&&tileFloor!=null){if(tileFloor)TileUse.FLOOR else TileUse.WALL}else card.tileUse
         val candidate=card.copy(tileUse=use)
-        val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&it.width==candidate.width&&it.length==candidate.length&&it.pack==candidate.pack&&it.rate==candidate.rate&&it.repeat==candidate.repeat&&it.offset==candidate.offset&&it.color==candidate.color&&it.barcode==candidate.barcode&&accepts(it)}
+        val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&it.width==candidate.width&&it.length==candidate.length&&it.pack==candidate.pack&&it.rate==candidate.rate&&it.repeat==candidate.repeat&&it.offset==candidate.offset&&it.color==candidate.color&&it.barcode==candidate.barcode&&it.currency==candidate.currency&&accepts(it)}
         val v=existing?:candidate
         open=false;error=false
         if(!v.readyForCalculation){editExisting=v;code="";suggestedBrand="";suggestedKind=v.kind.name;return}
@@ -414,19 +414,19 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 code=v.barcode
                 color="";price="";photo="";sourceUrl=runCatching{OfficialProductSource.normalize(v.url,k).url}.getOrDefault("")
             }
-            InternetMaterialSearchButton(k,!busy,code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},autoOpen=initial==null&&barcode.isNotBlank()){v->
+            InternetMaterialSearchButton(k,!busy,code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},autoOpen=initial==null&&barcode.isNotBlank(),expectedBarcode=code){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length
                 repeat=v.repeat;offset=v.offset;pack=v.pack
-                code=v.barcode.ifBlank{code}
-                price="";color="";sourceUrl=v.page.url
+                code=v.barcode.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
+                price="";color="";photo="";sourceUrl=v.page.url
             }
             RetailImportButton(k,!busy,code){v->
                 val same=MaterialLabelParser.sameCode(code,v.barcode)&&MaterialLabelParser.gtin(code)!=null
                 name=v.name;brand=v.brand;code=v.barcode.ifBlank{if(same)code else ""};sourceUrl=v.sourceUrl
                 width=v.width.ifBlank{if(same)width else ""};length=v.length.ifBlank{if(same)length else ""};pack=v.pack.ifBlank{if(same)pack else ""}
                 volume=v.volume.ifBlank{if(same)volume else ""};rate=v.rate.ifBlank{if(same)rate else ""}
-                if(!same){price="0";color="";photo=""}
+                if(!same){price="0";color="";photo="";currency=v.currency}
                 if(k==CatalogKind.WALLPAPER){repeat=v.repeat;offset=v.offset}
                 if(k==CatalogKind.WATERPROOFING){if(v.wetUnit.isNotBlank())wetUnit=v.wetUnit else if(!same)wetUnit="KG"}
             }
