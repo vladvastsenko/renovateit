@@ -35,7 +35,7 @@ import java.math.RoundingMode
     }
     AlertDialog(onDismissRequest=close,title={Text(stringResource(when(shape){1->R.string.rectangle;2->R.string.l_shape;else->R.string.u_shape}))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
-            DimensionField(w,{w=it},R.string.tile_surface_w,units,4000)
+            DimensionField(w,{w=it},R.string.room_dimension_width,units,4000)
             DimensionField(d,{d=it},R.string.paint_depth,units,3000)
             DimensionField(h,{h=it},R.string.wall_height,units,2500)
             if(shape!=1){

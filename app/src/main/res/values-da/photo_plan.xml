@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Plantegning</string>
     <string name="photo_perspective_mode">Perspektiv</string>
     <string name="photo_perspective_note">Markér et rektangel med kendte mål i gulvplanet, for eksempel en flise. Tegn kun synlige gulvkanter. Kontrollér målene manuelt.</string>
-    <string name="photo_rectangle_note">Markér fire hjørner i rækkefølge: første side er bredde, næste dybde.</string>
-    <string name="photo_known_depth">Kendt dybde</string>
+    <string name="photo_rectangle_note">Markér fire hjørner i rækkefølge: første side er bredde, næste længde.</string>
+    <string name="photo_known_depth">Fladens længde</string>
+    <string name="room_dimension_width">Rummets bredde</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="paint_required">Nepieciešams ar rezervi</string>
     <string name="paint_bought">Iegādātais tilpums</string>
     <string name="paint_leftover">Atlikums</string>
-    <string name="paint_depth">Telpas dziļums</string>
+    <string name="paint_depth">Telpas garums</string>
     <string name="paint_openings">Atveres: sienas numurs x platums apakšas augstums augstums, viena rindā</string>
     <string name="paint_ceiling_exclude">Atņemt šķēršļus no griestiem</string>
     <string name="paint_assumptions">Izmantojiet faktisko patēriņu un iepakojumu cenas. Patēriņš metriskajās vienībās. Nejauciet dažādus produktus un krāsas.</string>

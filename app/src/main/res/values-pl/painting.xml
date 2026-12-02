@@ -8,7 +8,7 @@
     <string name="paint_required">Zapotrzebowanie z zapasem</string>
     <string name="paint_bought">Kupowana objętość</string>
     <string name="paint_leftover">Pozostałość</string>
-    <string name="paint_depth">Głębokość pomieszczenia</string>
+    <string name="paint_depth">Długość pomieszczenia</string>
     <string name="paint_openings">Otwory: numer ściany x szerokość wysokość dolna wysokość, jeden na wiersz</string>
     <string name="paint_ceiling_exclude">Odejmij przeszkody od sufitu</string>
     <string name="paint_assumptions">Użyj rzeczywistej wydajności i cen opakowań. Zużycie w jednostkach metrycznych. Nie mieszaj różnych produktów i kolorów.</string>

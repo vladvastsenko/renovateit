@@ -8,7 +8,7 @@
     <string name="paint_required">Behov inklusive reserv</string>
     <string name="paint_bought">Inköpt volym</string>
     <string name="paint_leftover">Rest</string>
-    <string name="paint_depth">Rumsdjup</string>
+    <string name="paint_depth">Rummets längd</string>
     <string name="paint_openings">Öppningar: väggnummer x bredd underkant höjd, en per rad</string>
     <string name="paint_ceiling_exclude">Dra av hinder från taket</string>
     <string name="paint_assumptions">Använd produktens faktiska åtgång och förpackningspriser. Åtgång anges i metriska enheter. Olika produkter och kulörer blandas inte.</string>

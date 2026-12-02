@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Plokščias planas</string>
     <string name="photo_perspective_mode">Perspektyva</string>
     <string name="photo_perspective_note">Pažymėkite žinomų matmenų stačiakampį grindų plokštumoje, pvz., plytelę. Apveskite tik matomus kraštus. Patikrinkite matmenis rankiniu būdu.</string>
-    <string name="photo_rectangle_note">Pažymėkite keturis kampus eilės tvarka: pirma kraštinė yra plotis, kita gylis.</string>
-    <string name="photo_known_depth">Žinomas gylis</string>
+    <string name="photo_rectangle_note">Pažymėkite keturis kampus eilės tvarka: pirma kraštinė yra plotis, kita ilgis.</string>
+    <string name="photo_known_depth">Paviršiaus ilgis</string>
+    <string name="room_dimension_width">Patalpos plotis</string>
 </resources>

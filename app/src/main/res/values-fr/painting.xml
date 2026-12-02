@@ -8,7 +8,7 @@
     <string name="paint_required">Besoin avec réserve</string>
     <string name="paint_bought">Volume acheté</string>
     <string name="paint_leftover">Reste</string>
-    <string name="paint_depth">Profondeur de pièce</string>
+    <string name="paint_depth">Longueur de la pièce</string>
     <string name="paint_openings">Ouvertures : numéro de mur x largeur allège hauteur, une par ligne</string>
     <string name="paint_ceiling_exclude">Déduire les obstacles du plafond</string>
     <string name="paint_assumptions">Utiliser le rendement réel et les prix des pots. Consommation en unités métriques. Ne pas mélanger produits et couleurs différents.</string>

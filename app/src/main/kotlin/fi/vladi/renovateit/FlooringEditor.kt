@@ -246,7 +246,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
                     values=ArrayList(values).also{it[3]=a;it[2]=b}
                 }
-                val labels=listOf(R.string.tile_surface_w,R.string.paint_depth,R.string.floor_board_length,R.string.tile_width,R.string.floor_gap,R.string.tile_kerf,R.string.floor_min_end,R.string.floor_min_width,R.string.floor_min_stagger,R.string.floor_offset,R.string.tile_angle,R.string.tile_shift_x,R.string.tile_shift_y,R.string.floor_per_pack,R.string.tile_reserve,R.string.tile_price,R.string.floor_underlay_pack,R.string.floor_underlay_price,R.string.floor_skirting_length,R.string.floor_skirting_price)
+                val labels=listOf(R.string.room_dimension_width,R.string.paint_depth,R.string.floor_board_length,R.string.tile_width,R.string.floor_gap,R.string.tile_kerf,R.string.floor_min_end,R.string.floor_min_width,R.string.floor_min_stagger,R.string.floor_offset,R.string.tile_angle,R.string.tile_shift_x,R.string.tile_shift_y,R.string.floor_per_pack,R.string.tile_reserve,R.string.tile_price,R.string.floor_underlay_pack,R.string.floor_underlay_price,R.string.floor_skirting_length,R.string.floor_skirting_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue

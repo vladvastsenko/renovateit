@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Plakans plāns</string>
     <string name="photo_perspective_mode">Perspektīva</string>
     <string name="photo_perspective_note">Atzīmējiet zināmu izmēru taisnstūri grīdas plaknē, piemēram, flīzi. Apvelciet tikai redzamās malas. Pārbaudiet izmērus manuāli.</string>
-    <string name="photo_rectangle_note">Atzīmējiet četrus stūrus secīgi: pirmā mala ir platums, nākamā dziļums.</string>
-    <string name="photo_known_depth">Zināms dziļums</string>
+    <string name="photo_rectangle_note">Atzīmējiet četrus stūrus secīgi: pirmā mala ir platums, nākamā garums.</string>
+    <string name="photo_known_depth">Virsmas garums</string>
+    <string name="room_dimension_width">Telpas platums</string>
 </resources>

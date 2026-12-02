@@ -8,7 +8,7 @@
     <string name="paint_required">Behov med reserve</string>
     <string name="paint_bought">Indkøbt volumen</string>
     <string name="paint_leftover">Rest</string>
-    <string name="paint_depth">Rumdybde</string>
+    <string name="paint_depth">Rummets længde</string>
     <string name="paint_openings">Åbninger: vægnummer x bredde underkant højde, én pr. linje</string>
     <string name="paint_ceiling_exclude">Fratræk forhindringer fra loftet</string>
     <string name="paint_assumptions">Brug produktets faktiske forbrug og pakkepriser. Forbrug angives metrisk. Forskellige produkter og farver blandes ikke.</string>

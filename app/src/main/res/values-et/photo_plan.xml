@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Tasaplaan</string>
     <string name="photo_perspective_mode">Perspektiiv</string>
     <string name="photo_perspective_note">Märgi põranda tasapinnal teadaolevate mõõtudega ristkülik, näiteks plaat. Jälgi ainult nähtavaid põranda servi. Kontrolli mõõte käsitsi.</string>
-    <string name="photo_rectangle_note">Märgi ristküliku neli nurka järjekorras: esimene külg on laius, järgmine sügavus.</string>
-    <string name="photo_known_depth">Teadaolev sügavus</string>
+    <string name="photo_rectangle_note">Märgi ristküliku neli nurka järjekorras: esimene külg on laius, järgmine pikkus.</string>
+    <string name="photo_known_depth">Pinna pikkus</string>
+    <string name="room_dimension_width">Ruumi laius</string>
 </resources>

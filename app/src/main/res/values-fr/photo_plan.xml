@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Plan plat</string>
     <string name="photo_perspective_mode">Perspective</string>
     <string name="photo_perspective_note">Marquez un rectangle de dimensions connues dans le plan du sol, par exemple un carreau. Tracez uniquement les bords visibles. Vérifiez les mesures manuellement.</string>
-    <string name="photo_rectangle_note">Marquez quatre angles dans l’ordre : premier côté largeur, suivant profondeur.</string>
-    <string name="photo_known_depth">Profondeur connue</string>
+    <string name="photo_rectangle_note">Marquez quatre angles dans l’ordre : premier côté largeur, suivant longueur.</string>
+    <string name="photo_known_depth">Longueur de la surface</string>
+    <string name="room_dimension_width">Largeur de la pièce</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="paint_required">Required including reserve</string>
     <string name="paint_bought">Purchased volume</string>
     <string name="paint_leftover">Leftover</string>
-    <string name="paint_depth">Room depth</string>
+    <string name="paint_depth">Room length</string>
     <string name="paint_openings">Openings: wall number x width sill height, one per line</string>
     <string name="paint_ceiling_exclude">Subtract obstacles from ceiling</string>
     <string name="paint_assumptions">Use actual product coverage and package prices. Rates are in metric units. Separate products and colours must not be mixed.</string>

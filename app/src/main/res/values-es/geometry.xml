@@ -11,10 +11,10 @@
     <string name="edit_plan">Editar plano</string>
     <string name="undo">Deshacer</string>
     <string name="redo">Rehacer</string>
-    <string name="plan_format">Unidad: %1$s. Un elemento por línea, separado por espacios. Vértices: x y. Obstáculos: x y ancho fondo. Huecos: número de pared (desde 1), distancia, ancho, altura inferior, altura, DOOR o WINDOW.</string>
+    <string name="plan_format">Unidad: %1$s. Un elemento por línea, separado por espacios. Vértices: x y. Obstáculos: x y ancho longitud. Huecos: número de pared (desde 1), distancia, ancho, altura inferior, altura, DOOR o WINDOW.</string>
     <string name="invalid_plan">Geometría o dimensiones no válidas.</string>
     <string name="wall_height">Altura de paredes</string>
     <string name="vertices">Vértices: x y</string>
-    <string name="obstacles">Obstáculos: x y ancho fondo</string>
+    <string name="obstacles">Obstáculos: x y ancho longitud</string>
     <string name="openings">Huecos</string>
 </resources>

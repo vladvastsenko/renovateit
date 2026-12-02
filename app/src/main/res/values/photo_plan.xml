@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Flat plan</string>
     <string name="photo_perspective_mode">Perspective</string>
     <string name="photo_perspective_note">Mark a known rectangle on the same floor plane, such as a tile. Trace only visible floor edges. Verify measurements manually.</string>
-    <string name="photo_rectangle_note">Tap four corners of the reference rectangle in order: first side is width, next side is depth.</string>
-    <string name="photo_known_depth">Known depth</string>
+    <string name="photo_rectangle_note">Tap four corners of the reference rectangle in order: first side is width, next side is length.</string>
+    <string name="photo_known_depth">Surface length</string>
+    <string name="room_dimension_width">Room width</string>
 </resources>

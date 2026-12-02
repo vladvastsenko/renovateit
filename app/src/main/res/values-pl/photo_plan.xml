@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Rzut płaski</string>
     <string name="photo_perspective_mode">Perspektywa</string>
     <string name="photo_perspective_note">Zaznacz prostokąt o znanych wymiarach w płaszczyźnie podłogi, np. płytkę. Obrysuj tylko widoczne krawędzie. Sprawdź wymiary ręcznie.</string>
-    <string name="photo_rectangle_note">Zaznacz cztery narożniki kolejno: pierwszy bok to szerokość, następny głębokość.</string>
-    <string name="photo_known_depth">Znana głębokość</string>
+    <string name="photo_rectangle_note">Zaznacz cztery narożniki kolejno: pierwszy bok to szerokość, następny długość.</string>
+    <string name="photo_known_depth">Długość powierzchni</string>
+    <string name="room_dimension_width">Szerokość pomieszczenia</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="paint_required">Fabbisogno con riserva</string>
     <string name="paint_bought">Volume acquistato</string>
     <string name="paint_leftover">Residuo</string>
-    <string name="paint_depth">Profondità stanza</string>
+    <string name="paint_depth">Lunghezza della stanza</string>
     <string name="paint_openings">Aperture: numero parete x larghezza quota inferiore altezza, una per riga</string>
     <string name="paint_ceiling_exclude">Sottrai ostacoli dal soffitto</string>
     <string name="paint_assumptions">Usare resa effettiva e prezzi delle confezioni. Consumo in unità metriche. Non mescolare prodotti e colori diversi.</string>

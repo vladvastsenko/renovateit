@@ -8,7 +8,7 @@
     <string name="paint_required">Bedarf mit Reserve</string>
     <string name="paint_bought">Kaufvolumen</string>
     <string name="paint_leftover">Restmenge</string>
-    <string name="paint_depth">Raumtiefe</string>
+    <string name="paint_depth">Raumlänge</string>
     <string name="paint_openings">Öffnungen: Wandnummer x Breite Unterkante Höhe, je eine Zeile</string>
     <string name="paint_ceiling_exclude">Hindernisse von der Decke abziehen</string>
     <string name="paint_assumptions">Tatsächliche Ergiebigkeit und Gebindepreise eingeben. Verbrauch in metrischen Einheiten. Verschiedene Produkte und Farben nicht mischen.</string>

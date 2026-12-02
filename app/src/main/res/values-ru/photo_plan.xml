@@ -15,4 +15,5 @@
     <string name="photo_perspective_note">Отметьте прямоугольник известного размера в плоскости пола, например плитку. Обведите только видимые края пола. Проверьте размеры вручную.</string>
     <string name="photo_rectangle_note">Отметьте четыре угла прямоугольника по порядку: первая сторона — ширина, вторая — длина.</string>
     <string name="photo_known_depth">Длина помещения</string>
+    <string name="room_dimension_width">Ширина помещения</string>
 </resources>

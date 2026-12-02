@@ -11,10 +11,10 @@
     <string name="edit_plan">Edit plan</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
-    <string name="plan_format">Units: %1$s. One row per item, separated by spaces. Vertices: x y. Obstacles: x y width depth. Openings: wall number (from 1), offset, width, sill, height, DOOR or WINDOW.</string>
+    <string name="plan_format">Units: %1$s. One row per item, separated by spaces. Vertices: x y. Obstacles: x y width length. Openings: wall number (from 1), offset, width, sill, height, DOOR or WINDOW.</string>
     <string name="invalid_plan">Invalid geometry or dimensions.</string>
     <string name="wall_height">Wall height</string>
     <string name="vertices">Vertices: x y</string>
-    <string name="obstacles">Obstacles: x y width depth</string>
+    <string name="obstacles">Obstacles: x y width length</string>
     <string name="openings">Openings</string>
 </resources>

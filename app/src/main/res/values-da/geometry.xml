@@ -11,10 +11,10 @@
     <string name="edit_plan">Rediger plan</string>
     <string name="undo">Fortryd</string>
     <string name="redo">Gentag</string>
-    <string name="plan_format">Enhed: %1$s. Ét element pr. linje adskilt af mellemrum. Hjørner: x y. Forhindringer: x y bredde dybde. Åbninger: vægnummer (fra 1), afstand, bredde, underkant, højde, DOOR eller WINDOW.</string>
+    <string name="plan_format">Enhed: %1$s. Ét element pr. linje adskilt af mellemrum. Hjørner: x y. Forhindringer: x y bredde længde. Åbninger: vægnummer (fra 1), afstand, bredde, underkant, højde, DOOR eller WINDOW.</string>
     <string name="invalid_plan">Ugyldig geometri eller mål.</string>
     <string name="wall_height">Væghøjde</string>
     <string name="vertices">Hjørner: x y</string>
-    <string name="obstacles">Forhindringer: x y bredde dybde</string>
+    <string name="obstacles">Forhindringer: x y bredde længde</string>
     <string name="openings">Åbninger</string>
 </resources>

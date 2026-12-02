@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Planbild</string>
     <string name="photo_perspective_mode">Perspektiv</string>
     <string name="photo_perspective_note">Markera en rektangel med kända mått i golvplanet, exempelvis en platta. Rita bara synliga golvkanter. Kontrollera måtten manuellt.</string>
-    <string name="photo_rectangle_note">Markera rektangelns fyra hörn i ordning: första sidan är bredd, nästa djup.</string>
-    <string name="photo_known_depth">Känt djup</string>
+    <string name="photo_rectangle_note">Markera rektangelns fyra hörn i ordning: första sidan är bredd, nästa längd.</string>
+    <string name="photo_known_depth">Ytans längd</string>
+    <string name="room_dimension_width">Rummets bredd</string>
 </resources>

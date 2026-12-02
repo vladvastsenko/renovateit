@@ -11,10 +11,10 @@
     <string name="edit_plan">Plan bearbeiten</string>
     <string name="undo">Rückgängig</string>
     <string name="redo">Wiederholen</string>
-    <string name="plan_format">Einheit: %1$s. Ein Element pro Zeile, mit Leerzeichen getrennt. Eckpunkte: x y. Hindernisse: x y Breite Tiefe. Öffnungen: Wandnummer (ab 1), Abstand, Breite, Unterkante, Höhe, DOOR oder WINDOW.</string>
+    <string name="plan_format">Einheit: %1$s. Ein Element pro Zeile, mit Leerzeichen getrennt. Eckpunkte: x y. Hindernisse: x y Breite Länge. Öffnungen: Wandnummer (ab 1), Abstand, Breite, Unterkante, Höhe, DOOR oder WINDOW.</string>
     <string name="invalid_plan">Ungültige Geometrie oder Maße.</string>
     <string name="wall_height">Wandhöhe</string>
     <string name="vertices">Eckpunkte: x y</string>
-    <string name="obstacles">Hindernisse: x y Breite Tiefe</string>
+    <string name="obstacles">Hindernisse: x y Breite Länge</string>
     <string name="openings">Öffnungen</string>
 </resources>

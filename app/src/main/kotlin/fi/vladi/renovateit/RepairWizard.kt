@@ -113,7 +113,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             PlanPick(p,-3,p.vertices.indices.toSet(),Modifier.fillMaxWidth().height(170.dp)){}
             TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
         }
-        DimensionField(w,{w=it},R.string.tile_surface_w,units,4000,!busy)
+        DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy)
         DimensionField(d,{d=it},R.string.photo_known_depth,units,3000,!busy)
         DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
         val preview=remember(w,d,h,raw,units){if(listOf(w,d,h).all{dimensionValid(it,units)})runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()else null}

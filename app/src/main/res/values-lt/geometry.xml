@@ -11,10 +11,10 @@
     <string name="edit_plan">Redaguoti planą</string>
     <string name="undo">Atšaukti</string>
     <string name="redo">Pakartoti</string>
-    <string name="plan_format">Vienetas: %1$s. Vienas elementas eilutėje, atskirtas tarpais. Viršūnės: x y. Kliūtys: x y plotis gylis. Angos: sienos numeris (nuo 1), atstumas, plotis, apačios aukštis, aukštis, DOOR arba WINDOW.</string>
+    <string name="plan_format">Vienetas: %1$s. Vienas elementas eilutėje, atskirtas tarpais. Viršūnės: x y. Kliūtys: x y plotis ilgis. Angos: sienos numeris (nuo 1), atstumas, plotis, apačios aukštis, aukštis, DOOR arba WINDOW.</string>
     <string name="invalid_plan">Netinkama geometrija arba matmenys.</string>
     <string name="wall_height">Sienų aukštis</string>
     <string name="vertices">Viršūnės: x y</string>
-    <string name="obstacles">Kliūtys: x y plotis gylis</string>
+    <string name="obstacles">Kliūtys: x y plotis ilgis</string>
     <string name="openings">Angos</string>
 </resources>

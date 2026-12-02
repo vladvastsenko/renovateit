@@ -11,10 +11,10 @@
     <string name="edit_plan">Muokkaa piirrosta</string>
     <string name="undo">Kumoa</string>
     <string name="redo">Tee uudelleen</string>
-    <string name="plan_format">Yksikkö: %1$s. Yksi kohde rivillä, välilyönnein eroteltuna. Kärjet: x y. Esteet: x y leveys syvyys. Aukot: seinän numero (alkaen 1), etäisyys, leveys, alareuna, korkeus, DOOR tai WINDOW.</string>
+    <string name="plan_format">Yksikkö: %1$s. Yksi kohde rivillä, välilyönnein eroteltuna. Kärjet: x y. Esteet: x y leveys pituus. Aukot: seinän numero (alkaen 1), etäisyys, leveys, alareuna, korkeus, DOOR tai WINDOW.</string>
     <string name="invalid_plan">Virheellinen geometria tai mitat.</string>
     <string name="wall_height">Seinän korkeus</string>
     <string name="vertices">Kärjet: x y</string>
-    <string name="obstacles">Esteet: x y leveys syvyys</string>
+    <string name="obstacles">Esteet: x y leveys pituus</string>
     <string name="openings">Aukot</string>
 </resources>

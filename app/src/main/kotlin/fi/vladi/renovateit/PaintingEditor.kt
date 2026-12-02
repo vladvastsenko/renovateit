@@ -206,7 +206,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(roomId==null){
                     Text(stringResource(R.string.units)+": "+unitLabel)
-                    DimensionField(w,{w=it},R.string.tile_surface_w,units,4000,!busy)
+                    DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy)
                     DimensionField(d,{d=it},R.string.paint_depth,units,3000,!busy)
                     DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paint_openings))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())

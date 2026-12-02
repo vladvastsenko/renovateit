@@ -13,6 +13,7 @@
     <string name="photo_flat_mode">Pianta piana</string>
     <string name="photo_perspective_mode">Prospettiva</string>
     <string name="photo_perspective_note">Segna un rettangolo di dimensioni note sul piano del pavimento, ad esempio una piastrella. Traccia solo i bordi visibili. Verifica le misure manualmente.</string>
-    <string name="photo_rectangle_note">Segna quattro angoli in ordine: primo lato larghezza, successivo profondità.</string>
-    <string name="photo_known_depth">Profondità nota</string>
+    <string name="photo_rectangle_note">Segna quattro angoli in ordine: primo lato larghezza, successivo lunghezza.</string>
+    <string name="photo_known_depth">Lunghezza della superficie</string>
+    <string name="room_dimension_width">Larghezza della stanza</string>
 </resources>

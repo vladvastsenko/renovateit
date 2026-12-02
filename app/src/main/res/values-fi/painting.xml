@@ -8,7 +8,7 @@
     <string name="paint_required">Tarve varoineen</string>
     <string name="paint_bought">Ostettava määrä</string>
     <string name="paint_leftover">Jäännös</string>
-    <string name="paint_depth">Huoneen syvyys</string>
+    <string name="paint_depth">Huoneen pituus</string>
     <string name="paint_openings">Aukot: seinän numero x leveys alareuna korkeus, yksi rivillä</string>
     <string name="paint_ceiling_exclude">Vähennä esteet katosta</string>
     <string name="paint_assumptions">Käytä tuotteen todellista menekkiä ja pakkaushintoja. Menekki annetaan metrisinä yksikköinä. Eri tuotteita ja värejä ei yhdistetä.</string>

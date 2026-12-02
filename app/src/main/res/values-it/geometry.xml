@@ -11,10 +11,10 @@
     <string name="edit_plan">Modifica pianta</string>
     <string name="undo">Annulla</string>
     <string name="redo">Ripeti</string>
-    <string name="plan_format">Unità: %1$s. Un elemento per riga, separato da spazi. Vertici: x y. Ostacoli: x y larghezza profondità. Aperture: numero parete (da 1), distanza, larghezza, quota inferiore, altezza, DOOR o WINDOW.</string>
+    <string name="plan_format">Unità: %1$s. Un elemento per riga, separato da spazi. Vertici: x y. Ostacoli: x y larghezza lunghezza. Aperture: numero parete (da 1), distanza, larghezza, quota inferiore, altezza, DOOR o WINDOW.</string>
     <string name="invalid_plan">Geometria o dimensioni non valide.</string>
     <string name="wall_height">Altezza pareti</string>
     <string name="vertices">Vertici: x y</string>
-    <string name="obstacles">Ostacoli: x y larghezza profondità</string>
+    <string name="obstacles">Ostacoli: x y larghezza lunghezza</string>
     <string name="openings">Aperture</string>
 </resources>
