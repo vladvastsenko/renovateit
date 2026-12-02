@@ -28,20 +28,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.*
-import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.shopping.*
 import fi.vladi.renovateit.database.CalculationHistoryEntity
 import kotlinx.coroutines.*
 import java.math.BigDecimal
-import java.math.RoundingMode
 import kotlin.math.roundToLong
 
 private fun readDim(s:String,u:UnitSystem)=roomLength(s,u)
 private fun writeDim(n:Long,u:UnitSystem)=roomLengthText(n,u)
 
-private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
-private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 private fun homeRoomLabel(kind:RoomKind)=when(kind){
     RoomKind.BATHROOM->R.string.room_bathroom
     RoomKind.TOILET->R.string.room_toilet
