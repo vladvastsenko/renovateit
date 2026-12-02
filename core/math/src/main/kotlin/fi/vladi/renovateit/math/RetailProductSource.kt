@@ -59,8 +59,9 @@ object RetailProductSource{
             CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha",RegexOption.IGNORE_CASE)
         }
         require(expectedKind.containsMatchIn(name))
+        val explicitRates=d.select("li").map{it.text().trim()}.filter{it.length<=160&&Regex("^(Riittoisuus|Coverage|Menekki|Consumption)\\s*:",RegexOption.IGNORE_CASE).containsMatchIn(it)}.distinct().singleOrNull().orEmpty()
         val label=listOf(name,field("Koko","Mitat","Size","Dimensions"),field("Pakkauksen koko","Package size"),
-            field("Riittoisuus","Coverage"),field("Menekki","Consumption"),
+            field("Riittoisuus","Coverage"),field("Menekki","Consumption"),explicitRates,
             field("Kappaletta pakkauksessa","Pieces per pack").let{if(it.matches(Regex("""\d+"""))"$it pcs/pack" else it},
             field("Raportti","Pattern repeat").let{if(it.isBlank())"" else "rapport: "+it},
             field("Kuvion siirtymä","Pattern offset").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")

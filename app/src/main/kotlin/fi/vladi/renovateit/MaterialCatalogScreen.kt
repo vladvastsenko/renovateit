@@ -355,7 +355,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
         if(selected!=null){
             name=selected.name;brand=selected.brand;sourceUrl=selected.sourceUrl
             if(code.isBlank())code=selected.barcode
-            if(selected.kind==CatalogKind.WATERPROOFING)wetUnit=selected.wetUnit
+            if(selected.kind==CatalogKind.WATERPROOFING){wetUnit=selected.wetUnit;color=selected.color}
+            else color=selected.color
+            price=selected.price
             width=selected.width;length=selected.length;pack=selected.pack
             repeat=selected.repeat;offset=selected.offset;volume=selected.volume;rate=selected.rate
         }else{
@@ -414,11 +416,13 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 price="";color="";sourceUrl=v.page.url
             }
             RetailImportButton(k,!busy,code){v->
-                name=v.name;brand=v.brand;code=v.barcode.ifBlank{code};sourceUrl=v.sourceUrl
-                width=v.width.ifBlank{width};length=v.length.ifBlank{length};pack=v.pack.ifBlank{pack}
-                volume=v.volume.ifBlank{volume};rate=v.rate.ifBlank{rate}
+                val same=MaterialLabelParser.sameCode(code,v.barcode)&&MaterialLabelParser.gtin(code)!=null
+                name=v.name;brand=v.brand;code=v.barcode.ifBlank{if(same)code else ""};sourceUrl=v.sourceUrl
+                width=v.width.ifBlank{if(same)width else ""};length=v.length.ifBlank{if(same)length else ""};pack=v.pack.ifBlank{if(same)pack else ""}
+                volume=v.volume.ifBlank{if(same)volume else ""};rate=v.rate.ifBlank{if(same)rate else ""}
+                if(!same){price="0";color="";photo=""}
                 if(k==CatalogKind.WALLPAPER){repeat=v.repeat;offset=v.offset}
-                if(k==CatalogKind.WATERPROOFING&&v.wetUnit.isNotBlank())wetUnit=v.wetUnit
+                if(k==CatalogKind.WATERPROOFING){if(v.wetUnit.isNotBlank())wetUnit=v.wetUnit else if(!same)wetUnit="KG"}
             }
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)

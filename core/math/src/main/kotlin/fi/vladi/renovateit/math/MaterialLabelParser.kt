@@ -51,8 +51,8 @@ object MaterialLabelParser{
             return LabelFacts(brand,article,volume,rate)
         }
         if(kind==CatalogKind.WATERPROOFING){
-            val rateMatches=Regex("""(?i)(?<![\d.,–-])($N)\s*(kg|l)\s*/\s*m[²2]\b""").findAll(text).toList()
-            val ranges=Regex("""(?i)$N\s*[-–]\s*$N\s*(?:kg|l)\s*/\s*m[²2]\b""").containsMatchIn(text)
+            val rateMatches=Regex("""(?i)(?<![\d.,–-])($N)\s*(kg|l)\s*/\s*m[²2](?![\p{L}\p{N}])""").findAll(text).toList()
+            val ranges=Regex("""(?i)$N\s*[-–]\s*$N\s*(?:kg|l)\s*/\s*m[²2](?![\p{L}\p{N}])""").containsMatchIn(text)
             val packs=Regex("""(?i)(?<![\d.,–-])($N)\s*(kg|g|l|ml)\b(?!\s*/)(?!\s*[-–])""").findAll(text).mapNotNull{m->
                 if(Regex("""\d\s*[-–]\s*$""").containsMatchIn(text.substring(0,m.range.first).takeLast(20)))return@mapNotNull null
                 val u=m.groupValues[2].lowercase(Locale.ROOT)
