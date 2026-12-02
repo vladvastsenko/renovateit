@@ -49,6 +49,14 @@ class SelectedProductSpecsTest{
         val wood=SelectedProductSpecs.read("https://www.hornbach.de/p/ter-huerne-parkett-lichtbeige-eiche-landhausdiele-gebuerstet-2390-x-200-x-13-mm/5743349/",CatalogKind.PARQUET,"<h1>Ter hürne Parkett 2390 x 200 x 13 mm</h1>","Breite: 200 mm\nLänge: 2390 mm\nDer Paketinhalt von 7 Stück entspricht 3,346 m².","h")
         assertEquals("200",wood.width);assertEquals("2390",wood.length);assertEquals("7",wood.pack);assertTrue(wood.readyForCalculation)
     }
+    @Test fun germanWallpaperShopSpecifications(){
+        val v=SelectedProductSpecs.read("https://www.bauhaus.info/vliestapeten/tadessi-vliestapete-m1-no11309/p/MP-000036285",CatalogKind.WALLPAPER,"<h1>Tadessi Vliestapete M1-No.11309</h1>","Länge\n10,05 m\nBreite\n0,53 m\nRapporthöhe\n64 cm\nVersatz\n32 cm\nMusteranschluss\nVersetzter Ansatz","de")
+        assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("640",v.repeat);assertEquals("320",v.offset);assertTrue(v.readyForCalculation)
+        val straight=SelectedProductSpecs.read("https://www.tapetenshop.de/karierte-vliestapete-mit-netz-motiv-rot-weiss-4011393802/",CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>","Breite: 0,53 m\nLänge: 10,05 m\nDer Rapport von 53 cm mit geradem Ansatz bedeutet, dass jedes Muster direkt passt.","st")
+        assertEquals("530",straight.repeat);assertEquals("0",straight.offset);assertTrue(straight.readyForCalculation)
+        val offset=SelectedProductSpecs.read("https://www.tapetenshop.de/waldszene-vliestapete-mit-feiner-strukturpraegung-und-dezent-glaenzendem-finish-creme-creme-grau-4004793171/",CatalogKind.WALLPAPER,"<h1>Waldszene Vliestapete</h1>","Breite: 0,53 m\nLänge: 10,05 m\nDank des versetzten Ansatzes von 64/32 cm wird das Anbringen unkompliziert.","off")
+        assertEquals("640",offset.repeat);assertEquals("320",offset.offset);assertTrue(offset.readyForCalculation)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
