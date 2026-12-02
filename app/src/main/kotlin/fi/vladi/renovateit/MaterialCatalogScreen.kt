@@ -270,7 +270,6 @@ internal fun thumbnail(bitmap:Bitmap):String{
     OutlinedButton(enabled=enabled&&!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
     if(scanShortcut){
         OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-        EuropeanRetailSearch(query,enabled&&!busy,allowed,onProduct=::reviewStoreCard){error=true}
         OutlinedButton(enabled=enabled&&!busy,onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
     }
     if(foreignPrice)Text(stringResource(R.string.catalog_price_currency_note)+" ("+targetCurrency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
@@ -282,10 +281,12 @@ internal fun thumbnail(bitmap:Bitmap):String{
             OutlinedButton(enabled=!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
             // Product selection goes directly to real cards, not an empty brand form.
+            if(!scanShortcut){
             EuropeanRetailSearch(query,!busy,allowed,onProduct=::reviewStoreCard){error=true}
             for(k in allowed)key(k){
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty(),::reviewStoreCard)
                 ManufacturerBrowserButton(setOf(k),!busy,onProduct=::reviewStoreCard)
+            }
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -299,7 +300,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
     code?.let{raw->key(editExisting?.id){
-        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind,autoLabel=photoFirst,defaultTileUse=tileFloor?.let{if(it)TileUse.FLOOR else TileUse.WALL}?:TileUse.BOTH){v->
+        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind,autoLabel=photoFirst,physicalStore=scanShortcut,defaultTileUse=tileFloor?.let{if(it)TileUse.FLOOR else TileUse.WALL}?:TileUse.BOTH){v->
             busy=true;error=false
             scope.launch{try{
                 if(v.readyForCalculation&&accepts(v)){
