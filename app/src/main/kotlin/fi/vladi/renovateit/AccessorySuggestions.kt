@@ -50,6 +50,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun AccessoryPurchase(item:RoomAccessory,close:()->Unit,add:(Extra)->Unit){
+    val currency=LocalProjectMarket.current.currency
     val s=item.suggestion
     val fallback=stringResource(accessoryLabel(s.kind))
     var name by remember{mutableStateOf(s.product.ifBlank{fallback})}
@@ -104,7 +105,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
             OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.shop_package_size)+" ("+helperUnit(purchaseUnit)+")")},singleLine=true)
             OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve)+" %")},singleLine=true)
             OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},singleLine=true)
-            if(parsed!=null)Text(stringResource(R.string.shop_buy)+": "+parsed.count+" · "+stringResource(R.string.tile_total)+": "+if(price.isBlank())stringResource(R.string.helper_price_unknown)else helperNum(parsed.price*BigDecimal.valueOf(parsed.count)))
+            if(parsed!=null)Text(stringResource(R.string.shop_buy)+": "+parsed.count+" · "+stringResource(R.string.tile_total)+" ("+currency+"): "+if(price.isBlank())stringResource(R.string.helper_price_unknown)else helperNum(parsed.price*BigDecimal.valueOf(parsed.count)))
         }
     },confirmButton={TextButton(enabled=parsed!=null,onClick={parsed?.let(add)}){Text(stringResource(R.string.catalog_add))}},dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
 }
