@@ -12,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import org.json.JSONObject
 import fi.vladi.renovateit.math.*
-import java.net.URI
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import java.io.ByteArrayOutputStream
@@ -20,22 +19,18 @@ import java.io.ByteArrayOutputStream
 /** No arbitrary URL fetch: only a public image on the exact approved site or
  * its subdomain. No cookies, credentials, redirects or unbounded downloads. */
 internal fun storeImage(pageUrl:String,html:String,kind:CatalogKind,barcode:String):String{
-    val host=URI(pageUrl).host?.removePrefix("www.")?:return ""
     val approved=runCatching{RetailProductSource.normalize(pageUrl)}.isSuccess||
         runCatching{OfficialProductSource.normalize(pageUrl,kind)}.isSuccess
     if(!approved)return ""
-    val structured=runCatching{RenderedProductSource.imageUrls(pageUrl,html,barcode)}.getOrDefault(emptyList())
-    val hints=if(barcode.isBlank()||structured.isNotEmpty())runCatching{Regex("""<img data-renovate-product-image="1" src="([^"]{1,2048})">""").findAll(html).take(6).mapNotNull{m->runCatching{SharedProductLink.normalize(URI(pageUrl).resolve(m.groupValues[1].replace("&amp;","&")).toString())}.getOrNull()}.toList()}.getOrDefault(emptyList())else emptyList()
-    val urls=(structured+hints).distinct()
-    for(url in urls.take(2)){
+    val urls=StoreImageLinks.candidates(pageUrl,html,barcode)
+    for(url in urls.take(3)){
         if(Thread.currentThread().isInterrupted)throw InterruptedException()
-        val imageHost=URI(url).host.orEmpty().removePrefix("www.")
-        if(imageHost!=host&&!imageHost.endsWith("."+host))continue
         try{
             val conn=URL(url).openConnection() as HttpsURLConnection
             conn.instanceFollowRedirects=false
             conn.connectTimeout=5000;conn.readTimeout=5000
             conn.setRequestProperty("Accept","image/jpeg,image/png,image/webp")
+            conn.setRequestProperty("Referer",pageUrl)
             try{
                 require(conn.responseCode==200)
                 require(conn.contentType.orEmpty().substringBefore(';').lowercase() in setOf("image/jpeg","image/png","image/webp"))
