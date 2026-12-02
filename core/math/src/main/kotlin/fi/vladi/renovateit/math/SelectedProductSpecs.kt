@@ -11,7 +11,7 @@ object SelectedProductSpecs{
     private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|kogus pakendis tk|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
     private val repeatKeys="pattern repeat|repeat|rapport|rapporthohe|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|mustrisamm|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
     private val offsetKeys="pattern offset|offset|drop|kuvion siirtyma|siirtyma|versatz|forskjutning|forskyvning|nihke|decalage|desplazamiento|sfalsamento|przesuniecie|смещение|смещение рисунка".split('|').toSet()
-    private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rollenmass|rollenmasse|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
+    private val sizeKeys="size|format|dimensions|board dimensions|roll dimensions|mitat|koko|rollenmass|rollenmasse|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
     private val matchKeys="pattern match|match type|kohdistus|kuviokohdistus|tasakohdistus|vuorokohdistus|ansatz|musteransatz|musteranschluss|musterpassung|passning|monsterpassning|mustri sobitamine|mustripaigutus|raccord|type de raccord|tipo de raccord|dopasowanie|подгонка|тип подгонки".split('|').toSet()
     private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys+matchKeys
     private fun key(raw:String):String{
@@ -54,6 +54,8 @@ object SelectedProductSpecs{
             if(kind==CatalogKind.WALLPAPER){
                 Regex("""(?i)\b(?:versetzten\s+(?:ansatzes|rapports)|versetzter\s+rapport)\s+von\s+(\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1])}
                 Regex("""(?i)\brapport\s+von\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\s+mit\s+geradem\s+ansatz\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1]);add("pattern match","gerader ansatz")}
+                Regex("""(?i)\bversetzter\s+ansatz\s+(\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1])}
+                Regex("""(?i)\brapport\s+(?:von\s+)?(\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1])}
                 // Finnish retailers may put the repeat and match type only in the description.
                 Regex("""(?i)\b(?:tapetin\s+)?kuviokorkeus\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1])}
                 // A standalone affirmative sentence is safe; an optional free/offset installation is not.
@@ -63,8 +65,8 @@ object SelectedProductSpecs{
                 Regex("""(?i)(?:rulli pikkus|rullis)\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("rulli pikkus",it.groupValues[1])}
                 Regex("""(?i)mustri jätkamine\s+(?:kohakuti|otse)\s*\(mustrisamm\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\)""").findAll(text).forEach{add("tasakohdistus",it.groupValues[1])}
             }else if(kind in setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL,CatalogKind.TILE)){
-                Regex("""(?i)(?:parketi|laudparketi)\s+mõõtmed\s+on\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("moodud",it.groupValues[1])}
-                Regex("""(?i)pakendis\s+(?:on\s+)?(\d{1,5})\s+paneeli\s+ehk\s+(\d+(?:[.,]\d+)?\s*m[²2])""").findAll(text).forEach{add("tk pakendis",it.groupValues[1]);add("pindala pakis",it.groupValues[2])}
+                Regex("""(?i)(?:(?:parketi|laudparketi)\s+mõõtmed\s+on|(?:laminaatparkett|vinüülparkett|laudparkett|parkett)\s+on\s+mõõtmetega)\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("moodud",it.groupValues[1])}
+                Regex("""(?i)(?:pakendis|pakis)\s+(?:on\s+)?(\d{1,5})\s+paneeli\s+ehk\s+(\d+(?:[.,]\d+)?\s*m[²2])""").findAll(text).forEach{add("tk pakendis",it.groupValues[1]);add("pindala pakis",it.groupValues[2])}
                 Regex("""(?i)paketinhalt\s+von\s+(\d{1,5})\s+stück\s+entspricht\s+(\d+(?:[.,]\d+)?\s*m[²2])""").findAll(text).forEach{add("stuck pro paket",it.groupValues[1]);add("flache pro paket",it.groupValues[2])}
             }
         }
@@ -81,14 +83,20 @@ object SelectedProductSpecs{
         val facts=MaterialLabelParser.parse((listOf(title)+values(sizeKeys)).joinToString("\n"),kind)
         // Wallpaper dimensions may be printed length first. Normalize the only
         // plausible roll orientation; for boards retain explicit named dimensions.
-        val pairs=if(paper&&facts.width.toDoubleOrNull()?.let{it>3000}==true&&facts.length.toDoubleOrNull()?.let{it<2000}==true)facts.length to facts.width else facts.width to facts.length
+        val plank=kind in setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
+        val first=facts.width.toBigDecimalOrNull();val second=facts.length.toBigDecimalOrNull()
+        // Flooring dimensions in unlabelled pairs are conventionally length × width or the reverse.
+        // Named dimensions always take precedence; do not reorder tiles.
+        val pairs=if(first!=null&&second!=null&&((paper&&first>java.math.BigDecimal("3000")&&second<java.math.BigDecimal("2000"))||(plank&&first>second)))facts.length to facts.width else facts.width to facts.length
         val width=if(values(widthKeys).isNotEmpty())dim(widthKeys)else pairs.first
         val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys)else pairs.second
-        val areas=values(areaKeys).map(RetailPackage::area).filter{it.isNotBlank()}
+        val areas=values(areaKeys).map(RetailPackage::area).filter{it.isNotBlank()}.map{it.replace(',','.')}.distinct()
         val area=if(areas.isNotEmpty())unique(areas)else if(java.net.URI(page).host.removePrefix("www.")=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
-        val direct=unique(values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{(it.toIntOrNull()?:0) in 1..100000}.orEmpty()})
-        val inferred=RetailPackage.count(width,length,area)
-        val pack=if(direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
+        val directValues=values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{(it.toIntOrNull()?:0) in 1..100000}.orEmpty()}.filter{it.isNotBlank()}.distinct()
+        val direct=directValues.singleOrNull().orEmpty()
+        val inferredCounts=(if(areas.isNotEmpty())areas else listOf(area)).map{RetailPackage.count(width,length,it)}.filter{it.isNotBlank()}.distinct()
+        val inferred=inferredCounts.singleOrNull().orEmpty()
+        val pack=if(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
         fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->
             if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
         })
