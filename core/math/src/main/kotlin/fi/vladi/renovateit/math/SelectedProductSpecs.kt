@@ -5,14 +5,14 @@ import java.util.UUID
 
 object SelectedProductSpecs{
     private fun norm(s:String)=MaterialLabelParser.normalized(s)
-    private val widthKeys="width|board width|plank width|roll width|leveys|laudan leveys|rullan leveys|tapetin leveys|breite|rollenbreite|bredd|rullbredd|bredde|laius|rulli laius|largeur|largeur du rouleau|anchura|ancho|ancho del rollo|larghezza|szerokosc|szerokosc rolki|plotis|platums|ширина|ширина рулона".split('|').toSet()
-    private val lengthKeys="length|board length|plank length|roll length|pituus|laudan pituus|rullan pituus|tapettirullan pituus|lange|rollenlange|langd|rullangd|laengd|lengde|pikkus|rulli pikkus|longueur|longueur du rouleau|longitud|largo|lunghezza|dlugosc|dlugosc rolki|ilgis|garums|длина|длина рулона".split('|').toSet()
-    private val areaKeys="package area|area per pack|coverage per pack|coverage per package|m2 per pack|pack coverage|pakkauksen pinta ala|pinta ala pakkauksessa|m2 paketissa|m2 pakkaus|pakkauskoko|pakkauskoko m2|myyntipakkaus|flache pro paket|paketinhalt|m2 pro paket|m2 per forpackning|yta per paket|m2 per pakke|pindala pakis|pakendi suurus|surface par paquet|surface par colis|m2 por caja|superficie per confezione|m2 w paczce|powierzchnia opakowania|plotas pakuoteje|platiba iepakojuma|площадь упаковки|м2 в упаковке".split('|').toSet()
-    private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
-    private val repeatKeys="pattern repeat|repeat|rapport|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
+    private val widthKeys="width|board width|plank width|roll width|leveys|laudan leveys|rullan leveys|tapetin leveys|breite|rollenbreite|bredd|rullbredd|bredde|laius|rulli laius|paani laius|toote laius|largeur|largeur du rouleau|anchura|ancho|ancho del rollo|larghezza|szerokosc|szerokosc rolki|plotis|platums|ширина|ширина рулона".split('|').toSet()
+    private val lengthKeys="length|board length|plank length|roll length|pituus|laudan pituus|rullan pituus|tapettirullan pituus|lange|rollenlange|langd|rullangd|laengd|lengde|pikkus|rulli pikkus|toote pikkus|toote sugavus|longueur|longueur du rouleau|longitud|largo|lunghezza|dlugosc|dlugosc rolki|ilgis|garums|длина|длина рулона".split('|').toSet()
+    private val areaKeys="package area|area per pack|coverage per pack|coverage per package|m2 per pack|pack coverage|pakkauksen pinta ala|pinta ala pakkauksessa|m2 paketissa|m2 pakkaus|pakkauskoko|pakkauskoko m2|myyntipakkaus|flache pro paket|paketinhalt|m2 pro paket|m2 per forpackning|yta per paket|m2 per pakke|pindala pakis|pakendi suurus|kogus pakendis m2|surface par paquet|surface par colis|m2 por caja|superficie per confezione|m2 w paczce|powierzchnia opakowania|plotas pakuoteje|platiba iepakojuma|площадь упаковки|м2 в упаковке".split('|').toSet()
+    private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|kogus pakendis tk|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
+    private val repeatKeys="pattern repeat|repeat|rapport|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|mustrisamm|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
     private val offsetKeys="pattern offset|offset|drop|kuvion siirtyma|siirtyma|versatz|forskjutning|forskyvning|nihke|decalage|desplazamiento|sfalsamento|przesuniecie|смещение|смещение рисунка".split('|').toSet()
     private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
-    private val matchKeys="pattern match|match type|kohdistus|kuviokohdistus|tasakohdistus|vuorokohdistus|ansatz|musteransatz|musterpassung|passning|monsterpassning|mustri sobitamine|raccord|type de raccord|tipo de raccord|dopasowanie|подгонка|тип подгонки".split('|').toSet()
+    private val matchKeys="pattern match|match type|kohdistus|kuviokohdistus|tasakohdistus|vuorokohdistus|ansatz|musteransatz|musterpassung|passning|monsterpassning|mustri sobitamine|mustripaigutus|raccord|type de raccord|tipo de raccord|dopasowanie|подгонка|тип подгонки".split('|').toSet()
     private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys+matchKeys
     private fun key(raw:String):String{
         val full=norm(raw.replace('²','2'))
@@ -48,6 +48,20 @@ object SelectedProductSpecs{
         val lines=visible.lineSequence().map{it.trim()}.filter{it.isNotBlank()}.take(2500).toList()
         val end=lines.indexOfFirst{norm(it) in setOf("similar products","related products","recommended products","samankaltaiset tuotteet","suosittelemme","muut ostivat myos","ahnliche produkte","sarnased tooted","produits similaires","productos relacionados","похожие товары")}
         val main=if(end>=0)lines.take(end)else lines
+        // A few explicit description formats used by European stores. Never scan shipping or unrelated generic dimensions.
+        for(line in main){
+            val text=line.take(1000)
+            if(kind==CatalogKind.WALLPAPER){
+                Regex("""(?i)(?:mustri kordus|mustrisamm)\s*[:=]?\s*(\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("mustri kordus",it.groupValues[1])}
+                Regex("""(?i)(?:paani|rulli)\s+laius\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("paani laius",it.groupValues[1])}
+                Regex("""(?i)(?:rulli pikkus|rullis)\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("rulli pikkus",it.groupValues[1])}
+                Regex("""(?i)mustri jätkamine\s+(?:kohakuti|otse)\s*\(mustrisamm\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\)""").findAll(text).forEach{add("tasakohdistus",it.groupValues[1])}
+            }else if(kind in setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL,CatalogKind.TILE)){
+                Regex("""(?i)(?:parketi|laudparketi)\s+mõõtmed\s+on\s+(\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("moodud",it.groupValues[1])}
+                Regex("""(?i)pakendis\s+(?:on\s+)?(\d{1,5})\s+paneeli\s+ehk\s+(\d+(?:[.,]\d+)?\s*m[²2])""").findAll(text).forEach{add("tk pakendis",it.groupValues[1]);add("pindala pakis",it.groupValues[2])}
+                Regex("""(?i)paketinhalt\s+von\s+(\d{1,5})\s+stück\s+entspricht\s+(\d+(?:[.,]\d+)?\s*m[²2])""").findAll(text).forEach{add("stuck pro paket",it.groupValues[1]);add("flache pro paket",it.groupValues[2])}
+            }
+        }
         for(i in main.indices){
             val line=main[i];val sep=line.indexOf(':')
             if(sep in 1..80)add(line.substring(0,sep),line.substring(sep+1))
@@ -77,13 +91,17 @@ object SelectedProductSpecs{
         val straight=paperDimension(setOf("tasakohdistus"))
         val paired=values(repeatKeys+matchKeys).mapNotNull{v->
             val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(v)?:return@mapNotNull null
-            val a=RetailPackage.dimension(m.groupValues[1]+" "+m.groupValues[3]);val b=RetailPackage.dimension(m.groupValues[2]+" "+m.groupValues[3])
+            val a=RetailPackage.dimension(m.groupValues[1]+" "+m.groupValues[3]);val b=if(m.groupValues[2].replace(',','.').toBigDecimal().signum()==0)"0" else RetailPackage.dimension(m.groupValues[2]+" "+m.groupValues[3])
             if(a.isNotBlank()&&b.isNotBlank()&&b.toBigDecimal()<a.toBigDecimal())a to b else null
         }.distinct().singleOrNull()
-        val explicitRepeat=paperDimension(repeatKeys).ifBlank{paired?.first.orEmpty()}
-        val explicitOffset=paperDimension(offsetKeys).ifBlank{paired?.second.orEmpty()}
-        val repeat=if(!paper)"0" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
-        val offset=if(!paper)"0" else explicitOffset.ifBlank{if(repeat=="0"||straight.isNotBlank()&&repeat==straight)"0"else ""}
+        val separateRepeat=paperDimension(repeatKeys)
+        val separateOffset=paperDimension(offsetKeys)
+        val repeatConflict=paired!=null&&separateRepeat.isNotBlank()&&separateRepeat!=paired.first
+        val offsetConflict=paired!=null&&separateOffset.isNotBlank()&&separateOffset!=paired.second
+        val explicitRepeat=if(repeatConflict)"" else separateRepeat.ifBlank{paired?.first.orEmpty()}
+        val explicitOffset=if(offsetConflict)"" else separateOffset.ifBlank{paired?.second.orEmpty()}
+        val repeat=if(!paper)"0" else if(repeatConflict)"" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
+        val offset=if(!paper)"0" else if(offsetConflict||repeatConflict)"" else explicitOffset.ifBlank{if(repeat=="0"||straight.isNotBlank()&&repeat==straight)"0"else ""}
         require(width.isNotBlank()||length.isNotBlank()||pack.isNotBlank()||repeat.isNotBlank()&&paper)
         // No guessed identity. A scanned GTIN must be confirmed by another parser.
         require(expectedBarcode.isBlank())

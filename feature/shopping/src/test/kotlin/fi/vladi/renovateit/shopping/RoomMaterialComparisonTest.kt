@@ -8,6 +8,19 @@ import org.junit.Test
 import java.math.BigDecimal
 class RoomMaterialComparisonTest{
     private val plan=RoomPlan.rectangle(4_000_000,3_000_000,2_500_000).copy(openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR)))
+    @Test fun importedFloorAndPaperReachCalculationsAfterCatalogRoundTrip(){
+        val wood=SelectedProductSpecs.read("https://shop.example/wood",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Board width: 182 mm\nBoard length: 2190 mm\nPieces per pack: 9","wood")
+        val paper=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Wallpaper</h1>","Roll width: 53 cm\nRoll length: 10.05 m\nPattern match: 64/32 cm","paper")
+        val restored=CatalogCodec.decode(CatalogCodec.encode(listOf(wood,paper)))
+        assertEquals(listOf(wood,paper),restored)
+        for(card in restored){
+            val surfaces=if(card.kind==CatalogKind.WALLPAPER)listOf(0)else listOf(-1)
+            val calculated=RoomMaterialComparison.calculate(plan,surfaces,card,CompareSettings())
+            assertTrue(calculated.packages>0)
+            val records=calculated.assignments.map{SavedCalculation("r","Room",it.kind,it.surface,it.payload!!)}
+            assertTrue(DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan),records))).demands.isNotEmpty())
+        }
+    }
     @Test fun foreignPriceNeverEntersAnyFinishCalculation(){
         val cards=listOf(
             CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4",price="250",currency="SEK"),

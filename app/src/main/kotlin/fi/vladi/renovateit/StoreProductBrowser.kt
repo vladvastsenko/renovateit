@@ -49,11 +49,12 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     val retail=runCatching{RetailProductSource.normalize(page.url)}.getOrNull()
     val official=runCatching{OfficialProductSource.normalize(page.url,kind)}.getOrNull()
     var partial:CatalogMaterial?=null
+    val dimensioned=kind in setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL,CatalogKind.TILE,CatalogKind.WALLPAPER)
     if(page.html.isNotBlank()){
         if(retail!=null){
             try{
                 val v=RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code,page.visible,page.quantityOne)
-                if(v.readyForCalculation)return v
+                if(v.readyForCalculation&&!dimensioned)return v
                 partial=v
             }catch(e:ProductBarcodeMismatch){throw e}
             catch(e:InterruptedException){throw e}
@@ -64,7 +65,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 val p=OfficialProductSource.parse(official,page.html)
                 ProductBarcode.verify(code,p.barcode)
                 val v=p.card()
-                if(v.readyForCalculation)return v
+                if(v.readyForCalculation&&!dimensioned)return v
                 partial=partial?:v
             }catch(e:ProductBarcodeMismatch){throw e}
             catch(e:InterruptedException){throw e}
@@ -73,18 +74,18 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         try{
             val v=RenderedProductSource.parse(page.url,kind,page.html,UUID.randomUUID().toString(),code,currency)
             val prior=partial
-            if(prior==null){if(v.readyForCalculation)return v;partial=v}
+            if(prior==null){if(v.readyForCalculation&&!dimensioned)return v;partial=v}
             if(prior!=null&&prior.barcode.isNotBlank()&&v.barcode.isNotBlank()&&!StoreDraft.sameVerifiedCode(prior.barcode,v.barcode))throw ProductBarcodeMismatch()
-            if(prior!=null&&v.readyForCalculation&&StoreDraft.sameVerifiedCode(prior.barcode,v.barcode))return v.copy(currency=prior.currency)
+            if(prior!=null&&StoreDraft.sameVerifiedCode(prior.barcode,v.barcode))partial=if(dimensioned)StoreSpecMerge.combine(prior,v.copy(sourceUrl=prior.sourceUrl))else if(v.readyForCalculation)v.copy(currency=prior.currency)else prior
         }catch(e:ProductBarcodeMismatch){throw e}
         catch(e:InterruptedException){throw e}
         catch(_:Exception){}
         try{
             val v=RetailProductSource.parseRendered(page.url,kind,page.html,UUID.randomUUID().toString(),code,page.visible,currency)
             val prior=partial
-            if(prior==null){if(v.readyForCalculation)return v;partial=v}
+            if(prior==null){if(v.readyForCalculation&&!dimensioned)return v;partial=v}
             if(prior!=null&&v.barcode.isNotBlank()&&prior.barcode.isNotBlank()&&!StoreDraft.sameVerifiedCode(v.barcode,prior.barcode))throw ProductBarcodeMismatch()
-            if(prior!=null&&v.readyForCalculation&&StoreDraft.sameVerifiedCode(v.barcode,prior.barcode))return v.copy(currency=prior.currency)
+            if(prior!=null&&StoreDraft.sameVerifiedCode(v.barcode,prior.barcode)&&!dimensioned&&v.readyForCalculation)return v.copy(currency=prior.currency)
         }catch(e:ProductBarcodeMismatch){if(partial==null)throw e}
         catch(e:InterruptedException){throw e}
         catch(_:Exception){}

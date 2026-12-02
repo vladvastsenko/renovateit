@@ -28,6 +28,14 @@ class SelectedProductSpecsTest{
         assertTrue(StoreSpecMerge.combine(a,b).readyForCalculation)
         assertFalse(StoreSpecMerge.combine(a,b.copy(width="200")).readyForCalculation)
     }
+    @Test fun bauhofRealProductFieldsAndDescriptions(){
+        val paper=SelectedProductSpecs.read("https://www.bauhof.ee/et/p/764638/tapeet-as-creation-396081-pintwalls-ii-0-53x10-05m",CatalogKind.WALLPAPER,"<h1>Tapeet AS Creation 396081 0,53X10,05M</h1><table><tr><th>Pakendi laius, cm</th><td>7.2</td></tr><tr><th>Paani laius</th><td>53 cm</td></tr><tr><th>Rulli pikkus, cm</th><td>1005.00</td></tr><tr><th>Mustrisamm, cm</th><td>64.00</td></tr></table>","Mustri kordus: 64 / 32 cm (nihkega sobitus).","p")
+        assertEquals("530",paper.width);assertEquals("10050",paper.length);assertEquals("640",paper.repeat);assertEquals("320",paper.offset);assertTrue(paper.readyForCalculation)
+        val wood=SelectedProductSpecs.read("https://www.bauhof.ee/et/p/725860/parkett-baltic-wood-3-lippi-saar-nature-valge-matt-lakk",CatalogKind.PARQUET,"<h1>Parkett Baltic Wood</h1><table><tr><th>Toote laius, cm</th><td>18.2</td></tr><tr><th>Toote sügavus, cm</th><td>219</td></tr><tr><th>Pakendi laius, cm</th><td>19</td></tr><tr><th>Pakendi sügavus, cm</th><td>220</td></tr><tr><th>Kogus pakendis, m2</th><td>3.587</td></tr><tr><th>Kogus pakendis, tk</th><td>9</td></tr></table>","Pakendis 9 paneeli ehk 3,587 m².","w")
+        assertEquals("182",wood.width);assertEquals("2190",wood.length);assertEquals("9",wood.pack);assertTrue(wood.readyForCalculation)
+        val straight=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Wallpaper 0,53 x 10,05 m</h1>","Pattern match: 53/0 cm","s")
+        assertEquals("530",straight.repeat);assertEquals("0",straight.offset);assertTrue(straight.readyForCalculation)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
