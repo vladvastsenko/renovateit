@@ -19,7 +19,7 @@ object SelectedProductSpecs{
         return if(full in all)full else full.replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
     }
     private fun unique(values:List<String>)=values.filter{it.isNotBlank()}.distinct().singleOrNull().orEmpty()
-    fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR",quantityOne:Boolean=false):CatalogMaterial{
+    fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR",quantityOne:Boolean=false,conflicts:MutableSet<String> = mutableSetOf()):CatalogMaterial{
         val page=SharedProductLink.normalize(url)
         require(html.length<=4_000_000&&visible.length<=100000)
         val d=Jsoup.parse(html,page)
@@ -76,7 +76,11 @@ object SelectedProductSpecs{
             if(i+1<main.size&&key(line) in all)add(line,main[i+1])
         }
         fun values(keys:Set<String>)=keys.flatMap{fields[it].orEmpty()}
-        fun dim(keys:Set<String>)=unique(values(keys).map(RetailPackage::dimension))
+        fun dim(keys:Set<String>,field:String):String{
+            val candidates=values(keys).map(RetailPackage::dimension).filter{it.isNotBlank()}.distinct()
+            if(candidates.size>1)conflicts.add(field)
+            return candidates.singleOrNull().orEmpty()
+        }
         val paper=kind==CatalogKind.WALLPAPER
         val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
         require(board||paper)
@@ -88,15 +92,16 @@ object SelectedProductSpecs{
         // Flooring dimensions in unlabelled pairs are conventionally length × width or the reverse.
         // Named dimensions always take precedence; do not reorder tiles.
         val pairs=if(first!=null&&second!=null&&((paper&&first>java.math.BigDecimal("3000")&&second<java.math.BigDecimal("2000"))||(plank&&first>second)))facts.length to facts.width else facts.width to facts.length
-        val width=if(values(widthKeys).isNotEmpty())dim(widthKeys)else pairs.first
-        val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys)else pairs.second
+        val width=if(values(widthKeys).isNotEmpty())dim(widthKeys,"width")else pairs.first
+        val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys,"length")else pairs.second
         val areas=values(areaKeys).map(RetailPackage::area).filter{it.isNotBlank()}.map{it.replace(',','.')}.distinct()
         val area=if(areas.isNotEmpty())unique(areas)else if(java.net.URI(page).host.removePrefix("www.")=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         val directValues=values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{(it.toIntOrNull()?:0) in 1..100000}.orEmpty()}.filter{it.isNotBlank()}.distinct()
         val direct=directValues.singleOrNull().orEmpty()
         val inferredCounts=(if(areas.isNotEmpty())areas else listOf(area)).map{RetailPackage.count(width,length,it)}.filter{it.isNotBlank()}.distinct()
         val inferred=inferredCounts.singleOrNull().orEmpty()
-        val pack=if(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
+        if(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)conflicts.add("pack")
+        val pack=if("pack" in conflicts)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
         fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->
             if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
         })
@@ -113,6 +118,8 @@ object SelectedProductSpecs{
         val separateOffset=paperDimension(offsetKeys)
         val repeatConflict=paired!=null&&separateRepeat.isNotBlank()&&separateRepeat!=paired.first
         val offsetConflict=paired!=null&&separateOffset.isNotBlank()&&separateOffset!=paired.second
+        if(repeatConflict)conflicts.add("repeat")
+        if(offsetConflict||repeatConflict)conflicts.add("offset")
         val explicitRepeat=if(repeatConflict)"" else separateRepeat.ifBlank{paired?.first.orEmpty()}
         val explicitOffset=if(offsetConflict)"" else separateOffset.ifBlank{paired?.second.orEmpty()}
         val repeat=if(!paper)"0" else if(repeatConflict)"" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
