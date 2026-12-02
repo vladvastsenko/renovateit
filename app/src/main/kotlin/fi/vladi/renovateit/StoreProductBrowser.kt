@@ -262,7 +262,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             try{product=runInterruptible(Dispatchers.IO){
                 val k=CatalogKind.valueOf(kind)
                 val v=selectedProduct(page,k,expectedBarcode,defaultCurrency)
-                val photo=page.photo.ifBlank{storeImage(page.url,page.html,k,v.barcode)}
+                val photo=page.photo.ifBlank{try{storeImage(page.url,page.html,k,v.barcode)}catch(e:InterruptedException){throw e}catch(e:CancellationException){throw e}catch(_:Exception){""}}
                 v.copy(photo=photo)
             }}
             catch(e:CancellationException){throw e}
@@ -318,7 +318,24 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         val draft=remember(raw){CatalogCodec.decode(raw).single()}
         CatalogEdit(draft,"",setOf(draft.kind),busy,error,close,null){v->
             busy=true;error=false
-            scope.launch{try{repo.saveMaterial(v);close()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+            scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});close()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
         }
     }
+}
+
+/** Manufacturer sites use the same rendered-page import as retailer sites. */
+@Composable internal fun ManufacturerBrowserButton(kinds:Set<CatalogKind>,enabled:Boolean,expectedBarcode:String="",onProduct:(CatalogMaterial)->Unit){
+    val manufacturers=remember(kinds){ManufacturerDirectory.forKinds(kinds)}
+    if(manufacturers.isEmpty())return
+    var choose by rememberSaveable{mutableStateOf(false)}
+    var browser by rememberSaveable{mutableStateOf("")}
+    var selected by remember{mutableStateOf<SelectedStorePage?>(null)}
+    OutlinedButton(enabled=enabled,onClick={choose=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_official))}
+    if(choose)AlertDialog(onDismissRequest={choose=false},title={Text(stringResource(R.string.catalog_official))},text={
+        Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState())){
+            for(m in manufacturers)TextButton(onClick={choose=false;browser=m.url;selected=null},modifier=Modifier.fillMaxWidth()){Text(m.name)}
+        }
+    },confirmButton={TextButton(onClick={choose=false}){Text(stringResource(R.string.cancel))}})
+    if(browser.isNotBlank())key(browser){StoreBrowser(browser,close={browser="";selected=null}){selected=it}}
+    selected?.let{page->StorePageReview(page,kinds,expectedBarcode,close={selected=null}){v->selected=null;browser="";onProduct(v)}}
 }

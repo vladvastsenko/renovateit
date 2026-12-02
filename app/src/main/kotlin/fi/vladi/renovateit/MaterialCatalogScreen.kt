@@ -120,18 +120,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
     var savedName by rememberSaveable{mutableStateOf("")}
     val k=category?.let(CatalogKind::valueOf)
-    fun saveSelected(v:CatalogMaterial){
-        if(storeMode||v.kind==CatalogKind.TILE||v.kind==CatalogKind.WATERPROOFING){
-            val use=if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse
-            importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=use)));newCode="";failure=false;editId="";return
-        }
-        busy=true;failure=false;savedName=""
-        scope.launch{try{
-            repo.saveMaterial(v)
-            // Confirm the same stored record is visible to every editor before showing success.
-            check(repo.catalogSnapshot().any{it==v})
-            query="";savedName=v.displayName
-        }catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
+    fun reviewImported(v:CatalogMaterial){
+        val use=if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse
+        importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=use)));newCode="";failure=false;photoFirst=false;editId=""
     }
     fun back():Boolean{
         if(busy)return true
@@ -197,11 +188,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 }){failure=true}
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
-                if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()){v->
                     importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;editId=""
                 }
-                OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                ManufacturerBrowserButton(setOf(k),!busy,onProduct=::reviewImported)
                 OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 }
                 if(!storeMode)OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -294,9 +284,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
             // Product selection goes directly to real cards, not an empty brand form.
             EuropeanRetailSearch(query,!busy,allowed,onProduct=::reviewStoreCard){error=true}
             for(k in allowed)key(k){
-                InternetMaterialSearchButton(k,!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty(),::reviewStoreCard)
-                OfficialImportButton(k,!busy){v->useCard(v.card())}
+                ManufacturerBrowserButton(setOf(k),!busy,onProduct=::reviewStoreCard)
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -314,7 +303,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             busy=true;error=false
             scope.launch{try{
                 if(v.readyForCalculation&&accepts(v)){
-                    repo.saveMaterial(v);useInProject(v);chosen=v.displayName;code=null;editExisting=null
+                    repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});useInProject(v);chosen=v.displayName;code=null;editExisting=null
                 }else{error=true}
             }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
         }
@@ -397,7 +386,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         labelOpen=false
     }
     fun applyStoreCard(v:CatalogMaterial){
-                val same=StoreDraft.sameVerifiedCode(code,v.barcode)
+                val same=StoreDraft.sameVerifiedCode(code,v.barcode)||code.isBlank()&&v.barcode.isBlank()&&sourceUrl.isNotBlank()&&sourceUrl==v.sourceUrl&&MaterialLabelParser.normalized(name)==MaterialLabelParser.normalized(v.name)
                 name=v.name;brand=v.brand;code=v.barcode.ifBlank{if(same)code else ""};sourceUrl=v.sourceUrl
                 width=v.width.ifBlank{if(same)width else ""};length=v.length.ifBlank{if(same)length else ""};pack=v.pack.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))pack else ""}
                 volume=v.volume.ifBlank{if(same)volume else ""};rate=v.rate.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))rate else ""}
@@ -427,21 +416,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(advancedImport){
 
             ManufacturerPicker(setOf(k),!busy){brand=it}
-            InternetMaterialSearchButton(k,!busy,code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},autoOpen=false,expectedBarcode=code){v->
-                name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
-                brand=v.page.brand.display;width=v.width;length=v.length
-                repeat=v.repeat;offset=v.offset;pack=v.pack
-                code=v.barcode.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
-                price="";color="";photo="";sourceUrl=v.page.url
-            }
-
             RetailImportButton(k,!busy,code,::applyStoreCard)
-            OfficialImportButton(k,!busy){v->
-                name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
-                brand=v.page.brand.display;width=v.width;length=v.length
-                repeat=v.repeat;offset=v.offset;pack=v.pack
-                code=v.barcode;price="";color="";photo="";sourceUrl=v.page.url
-            }
+            ManufacturerBrowserButton(setOf(k),!busy,expectedBarcode=code,onProduct=::applyStoreCard)
             }
             }
             if(sourceUrl.isNotBlank()){
