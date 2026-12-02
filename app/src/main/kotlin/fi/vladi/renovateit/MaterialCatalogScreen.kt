@@ -111,6 +111,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     // Encode the small import draft so rotation preserves the selected product and intended surface.
     var importedDraft by rememberSaveable{mutableStateOf("")}
     var newCode by rememberSaveable{mutableStateOf("")}
+    var photoFirst by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(editId){if(editId==null)photoFirst=false}
     var failure by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
@@ -153,7 +155,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(id!=null&&k!=null){
         val initial=if(id.isEmpty()&&importedDraft.isNotBlank())CatalogCodec.decode(importedDraft).single()else values.firstOrNull{it.id==id}
         if(id.isEmpty()||initial!=null)key(id,k){
-            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;importedDraft="";failure=false},if(id.isEmpty())null else { {removeId=id} },fullPage=true,defaultTileUse=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)){v->
+            CatalogEdit(initial,newCode,setOf(k),busy,failure,{editId=null;importedDraft="";failure=false},if(id.isEmpty())null else { {removeId=id} },fullPage=true,autoLabel=photoFirst,defaultTileUse=if(tileFilter=="ALL")TileUse.BOTH else TileUse.valueOf(tileFilter)){v->
                 busy=true;failure=false
                 scope.launch{try{repo.saveMaterial(v);check(repo.catalogSnapshot().any{it==v});query="";savedName=v.displayName;editId=null;importedDraft="";if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")tileFilter=v.tileUse.name}catch(e:CancellationException){throw e}catch(_:Exception){failure=true}finally{busy=false}}
             }
@@ -187,7 +189,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                     InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 }
-                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+                OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
+                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -219,6 +222,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var open by rememberSaveable{mutableStateOf(false)}
     var query by rememberSaveable{mutableStateOf("")}
     var code by rememberSaveable{mutableStateOf<String?>(null)}
+    var photoFirst by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(code){if(code==null)photoFirst=false}
     var chosen by rememberSaveable{mutableStateOf("")}
     var editExisting by remember{mutableStateOf<CatalogMaterial?>(null)}
     var suggestedBrand by rememberSaveable{mutableStateOf("")}
@@ -254,6 +259,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
         }
     }
     OutlinedButton(enabled=enabled&&!busy,onClick={query="";error=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_choose))}
+    fun startPhoto(){editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=true;code="";open=false;error=false}
+    OutlinedButton(enabled=enabled&&!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
     if(scanShortcut){
         OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
         for(k in allowed)key(k){InternetMaterialSearchButton(k,enabled&&!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}}
@@ -263,7 +270,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-            OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            OutlinedButton(enabled=!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
+            OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
             // Product selection goes directly to real cards, not an empty brand form.
             for(k in allowed)key(k){
                 ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
@@ -285,7 +293,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         }
     },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
     code?.let{raw->key(editExisting?.id){
-        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind,defaultTileUse=tileFloor?.let{if(it)TileUse.FLOOR else TileUse.WALL}?:TileUse.BOTH){v->
+        CatalogEdit(editExisting,raw,allowed,busy,error,{code=null;editExisting=null;error=false},null,suggestedBrand,suggestedKind,autoLabel=photoFirst,defaultTileUse=tileFloor?.let{if(it)TileUse.FLOOR else TileUse.WALL}?:TileUse.BOTH){v->
             busy=true;error=false
             scope.launch{try{
                 repo.saveMaterial(v)
@@ -296,7 +304,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     }}
 }
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,defaultTileUse:TileUse=TileUse.BOTH,save:(CatalogMaterial)->Unit){
+@Composable private fun CatalogEdit(initial:CatalogMaterial?,barcode:String,allowed:Set<CatalogKind>,busy:Boolean,saveError:Boolean,close:()->Unit,remove:(()->Unit)?,suggestedBrand:String="",suggestedKind:String?=null,fullPage:Boolean=false,autoLabel:Boolean=false,defaultTileUse:TileUse=TileUse.BOTH,save:(CatalogMaterial)->Unit){
     val id=rememberSaveable{initial?.id?:UUID.randomUUID().toString()}
     var kind by rememberSaveable{mutableStateOf((initial?.kind?:suggestedKind?.let(CatalogKind::valueOf)?.takeIf{it in allowed}?:allowed.first()).name)}
     var tileUse by rememberSaveable{mutableStateOf((initial?.tileUse?:defaultTileUse).name)}
@@ -318,7 +326,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
-    var labelOpen by rememberSaveable{mutableStateOf(false)}
+    var labelOpen by rememberSaveable{mutableStateOf(autoLabel)}
     var labelQuery by rememberSaveable{mutableStateOf("")}
     val k=CatalogKind.valueOf(kind)
     if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false}){result,selected->
