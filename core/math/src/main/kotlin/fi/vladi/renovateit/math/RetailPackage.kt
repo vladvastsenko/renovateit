@@ -17,6 +17,16 @@ object RetailPackage{
         val hi=a.add(half).divide(piece,0,RoundingMode.CEILING).subtract(BigDecimal.ONE)
         return if(lo==hi&&lo<=BigDecimal("100000")&&piece.multiply(lo).setScale(a.scale(),RoundingMode.HALF_UP).compareTo(a)==0)lo.toPlainString() else ""
     }
+    /** Compare an explicit quantity with a published area at its displayed precision. */
+    fun agrees(width:String,length:String,area:String,quantity:String):Boolean?{
+        val w=width.toBigDecimalOrNull()?:return null
+        val l=length.toBigDecimalOrNull()?:return null
+        val a=area.trim().replace(',','.').toBigDecimalOrNull()?:return null
+        val n=quantity.toIntOrNull()?:return null
+        if(w.signum()<=0||l.signum()<=0||a.signum()<=0||a.scale() !in 0..6||n !in 1..100000)return null
+        return w.multiply(l).multiply(BigDecimal.valueOf(n.toLong())).movePointLeft(6)
+            .setScale(a.scale(),RoundingMode.HALF_UP).compareTo(a)==0
+    }
     fun area(raw:String):String=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*m[²2]\s*(?:/\s*(?:pakkaus|pkt|pack|box|paket|karton))?\s*$""").matchEntire(raw.replace('\u00a0',' '))?.groupValues?.get(1).orEmpty()
     fun dimension(raw:String):String{
         val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(raw.replace('\u00a0',' '))?:return ""
