@@ -52,6 +52,10 @@ object SelectedProductSpecs{
         for(line in main){
             val text=line.take(1000)
             if(kind==CatalogKind.WALLPAPER){
+                // Finnish retailers may put the repeat and match type only in the description.
+                Regex("""(?i)\b(?:tapetin\s+)?kuviokorkeus\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("pattern repeat",it.groupValues[1])}
+                // A standalone affirmative sentence is safe; an optional free/offset installation is not.
+                if(Regex("""(?i)(?:^|[.!?]\s+)vapaa kohdistus\s*[.!?]?(?=\s*$|\s+[A-ZÄÖ])""").containsMatchIn(text))add("pattern match","vapaa kohdistus")
                 Regex("""(?i)(?:mustri kordus|mustrisamm)\s*[:=]?\s*(\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("mustri kordus",it.groupValues[1])}
                 Regex("""(?i)(?:paani|rulli)\s+laius\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("paani laius",it.groupValues[1])}
                 Regex("""(?i)(?:rulli pikkus|rullis)\s+(?:on\s+)?(\d+(?:[.,]\d+)?\s*(?:mm|cm|m))\b""").findAll(text).forEach{add("rulli pikkus",it.groupValues[1])}
