@@ -118,8 +118,9 @@ object RenderedProductSource{
         }
         val facts=MaterialLabelParser.parse(fields.joinToString("\n"),kind)
         val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
-        val width=if(board&&widths.isNotEmpty())widths.singleOrNull().orEmpty()else facts.width
-        val length=if(board&&lengths.isNotEmpty())lengths.singleOrNull().orEmpty()else facts.length
+        val dimensioned=board||kind==CatalogKind.WALLPAPER
+        val width=if(dimensioned&&widths.isNotEmpty())widths.singleOrNull().orEmpty()else facts.width
+        val length=if(dimensioned&&lengths.isNotEmpty())lengths.singleOrNull().orEmpty()else facts.length
         val inferred=if(board)RetailPackage.count(width,length,areas.singleOrNull().orEmpty())else ""
         val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
         // The user selected the material category. Keep price unknown (unit of sale

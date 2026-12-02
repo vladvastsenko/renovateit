@@ -1,0 +1,76 @@
+package fi.vladi.renovateit.math
+
+import org.jsoup.Jsoup
+import java.util.UUID
+
+object SelectedProductSpecs{
+    private fun norm(s:String)=MaterialLabelParser.normalized(s)
+    private val widthKeys="width|board width|plank width|roll width|leveys|laudan leveys|rullan leveys|tapetin leveys|breite|rollenbreite|bredd|rullbredd|bredde|laius|rulli laius|largeur|largeur du rouleau|anchura|ancho|ancho del rollo|larghezza|szerokosc|szerokosc rolki|plotis|platums|ширина|ширина рулона".split('|').toSet()
+    private val lengthKeys="length|board length|plank length|roll length|pituus|laudan pituus|rullan pituus|tapettirullan pituus|lange|rollenlange|langd|rullangd|laengd|lengde|pikkus|rulli pikkus|longueur|longueur du rouleau|longitud|largo|lunghezza|dlugosc|dlugosc rolki|ilgis|garums|длина|длина рулона".split('|').toSet()
+    private val areaKeys="package area|area per pack|coverage per pack|coverage per package|m2 per pack|pack coverage|pakkauksen pinta ala|pinta ala pakkauksessa|m2 paketissa|m2 pakkaus|pakkauskoko|pakkauskoko m2|myyntipakkaus|flache pro paket|paketinhalt|m2 pro paket|m2 per forpackning|yta per paket|m2 per pakke|pindala pakis|pakendi suurus|surface par paquet|surface par colis|m2 por caja|superficie per confezione|m2 w paczce|powierzchnia opakowania|plotas pakuoteje|platiba iepakojuma|площадь упаковки|м2 в упаковке".split('|').toSet()
+    private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
+    private val repeatKeys="pattern repeat|repeat|rapport|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
+    private val offsetKeys="pattern offset|offset|drop|kuvion siirtyma|siirtyma|versatz|forskjutning|forskyvning|nihke|decalage|desplazamiento|sfalsamento|przesuniecie|смещение|смещение рисунка".split('|').toSet()
+    private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rullakoko|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
+    private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys
+    private fun key(raw:String):String=norm(raw).replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
+    private fun unique(values:List<String>)=values.filter{it.isNotBlank()}.distinct().singleOrNull().orEmpty()
+    fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
+        val page=SharedProductLink.normalize(url)
+        require(html.length<=4_000_000&&visible.length<=100000)
+        val d=Jsoup.parse(html,page)
+        val title=d.select("h1").map{it.text().trim()}.filter{it.isNotBlank()}.distinctBy(::norm).singleOrNull()?:error("No unique heading")
+        val fields=mutableMapOf<String,MutableList<String>>()
+        fun add(k:String,v:String){
+            val n=key(k)
+            if(n !in all||v.isBlank()||v.length>150)return
+            val unit=Regex("""(?i)\((mm|cm|m|m²|m2)\)\s*$""").find(k)?.groupValues?.get(1)
+            val value=if(unit!=null&&v.matches(Regex("""\d+(?:[.,]\d+)?""")))v+" "+unit else v
+            fields.getOrPut(n){mutableListOf()}.add(value.trim())
+        }
+        for(row in d.select("tr")){
+            val cells=row.children().filter{it.tagName() in setOf("th","td")}
+            if(cells.size==2)add(cells[0].text(),cells[1].text())
+        }
+        for(dt in d.select("dt"))dt.nextElementSibling()?.takeIf{it.tagName()=="dd"}?.let{add(dt.text(),it.text())}
+        // Short adjacent label/value elements, including div-based specification tables.
+        for(el in d.select("div,span,li,p")){
+            val line=el.ownText().trim()
+            val sep=line.indexOf(':')
+            if(sep in 1..80)add(line.substring(0,sep),line.substring(sep+1))
+            if(key(line) in all&&el.childrenSize()==0)el.nextElementSibling()?.let{add(line,it.text())}
+        }
+        val lines=visible.lineSequence().map{it.trim()}.filter{it.isNotBlank()}.take(2500).toList()
+        val end=lines.indexOfFirst{norm(it) in setOf("similar products","related products","recommended products","samankaltaiset tuotteet","suosittelemme","muut ostivat myos","ahnliche produkte","sarnased tooted","produits similaires","productos relacionados","похожие товары")}
+        val main=if(end>=0)lines.take(end)else lines
+        for(i in main.indices){
+            val line=main[i];val sep=line.indexOf(':')
+            if(sep in 1..80)add(line.substring(0,sep),line.substring(sep+1))
+            if(i+1<main.size&&key(line) in all)add(line,main[i+1])
+        }
+        fun values(keys:Set<String>)=keys.flatMap{fields[it].orEmpty()}
+        fun dim(keys:Set<String>)=unique(values(keys).map(RetailPackage::dimension))
+        val paper=kind==CatalogKind.WALLPAPER
+        val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
+        require(board||paper)
+        val facts=MaterialLabelParser.parse((listOf(title)+values(sizeKeys)).joinToString("\n"),kind)
+        // Wallpaper dimensions may be printed length first. Normalize the only
+        // plausible roll orientation; for boards retain explicit named dimensions.
+        val pairs=if(paper&&facts.width.toDoubleOrNull()?.let{it>3000}==true&&facts.length.toDoubleOrNull()?.let{it<2000}==true)facts.length to facts.width else facts.width to facts.length
+        val width=if(values(widthKeys).isNotEmpty())dim(widthKeys)else pairs.first
+        val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys)else pairs.second
+        val area=unique(values(areaKeys).map(RetailPackage::area))
+        val direct=unique(values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{it.toIntOrNull() in 1..100000}.orEmpty()})
+        val inferred=RetailPackage.count(width,length,area)
+        val pack=if(direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
+        fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->
+            if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
+        })
+        val repeat=if(paper)paperDimension(repeatKeys)else "0"
+        val offset=if(paper)paperDimension(offsetKeys).ifBlank{if(repeat=="0")"0"else ""}else "0"
+        require(width.isNotBlank()||length.isNotBlank()||pack.isNotBlank()||repeat.isNotBlank()&&paper)
+        // No guessed identity. A scanned GTIN must be confirmed by another parser.
+        require(expectedBarcode.isBlank())
+        return CatalogMaterial(id,kind,title.take(120),width=width,length=length,pack=if(board)pack else "",repeat=repeat,offset=offset,sourceUrl=page,currency=currency)
+    }
+}

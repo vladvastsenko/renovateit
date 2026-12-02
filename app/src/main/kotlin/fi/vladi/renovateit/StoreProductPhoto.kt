@@ -81,7 +81,7 @@ internal fun visibleProductPhoto(view:WebView,rect:JSONObject?):String{
         require(listOf(vw,vh,x,y,w,h).all{it.isFinite()})
         require(vw>0&&vh>0&&w>=64&&h>=64&&x>=0&&y>=0&&x+w<=vw&&y+h<=vh)
         val scale=view.width/vw
-        require(scale>0&&kotlin.math.abs(view.height-vh*scale)<=32*scale)
+        require(scale>0&&x*scale+w*scale<=view.width+1&&y*scale+h*scale<=view.height+1)
         val factor=minOf(1.0,360.0/maxOf(w*scale,h*scale))
         val out=Bitmap.createBitmap((w*scale*factor).toInt().coerceIn(1,360),(h*scale*factor).toInt().coerceIn(1,360),Bitmap.Config.ARGB_8888)
         try{

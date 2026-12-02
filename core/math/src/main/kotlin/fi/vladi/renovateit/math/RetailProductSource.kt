@@ -127,8 +127,8 @@ object RetailProductSource{
             field("Kuvion siirtymä","Pattern offset","Versatz","Décalage","Desplazamiento","Przesunięcie","Nihke").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
         val facts=MaterialLabelParser.parse(label,kind)
         val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
-        val explicitWidth=if(board)RetailPackage.dimension(scalarWithUnit("mm","Leveys","Width","Breite","Bredd","Laius","Largeur","Anchura","Szerokość"))else ""
-        val explicitLength=if(board)RetailPackage.dimension(scalarWithUnit("mm","Pituus","Length","Länge","Längd","Pikkus","Longueur","Longitud","Długość"))else ""
+        val explicitWidth=if(board||kind==CatalogKind.WALLPAPER)RetailPackage.dimension(scalarWithUnit("mm","Leveys","Rullan leveys","Roll width","Width","Breite","Bredd","Laius","Largeur","Anchura","Szerokość"))else ""
+        val explicitLength=if(board||kind==CatalogKind.WALLPAPER)RetailPackage.dimension(scalarWithUnit("mm","Pituus","Rullan pituus","Roll length","Length","Länge","Längd","Pikkus","Longueur","Longitud","Długość"))else ""
         // Separately named width/length beat ambiguous thickness × width × length titles.
         val width=explicitWidth.ifBlank{facts.width}
         val length=explicitLength.ifBlank{facts.length}
