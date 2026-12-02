@@ -11,9 +11,10 @@ object SelectedProductSpecs{
     private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
     private val repeatKeys="pattern repeat|repeat|rapport|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
     private val offsetKeys="pattern offset|offset|drop|kuvion siirtyma|siirtyma|versatz|forskjutning|forskyvning|nihke|decalage|desplazamiento|sfalsamento|przesuniecie|смещение|смещение рисунка".split('|').toSet()
-    private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rullakoko|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
-    private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys
-    private fun key(raw:String):String=norm(raw).replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
+    private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
+    private val matchKeys="pattern match|match type|kohdistus|kuviokohdistus|tasakohdistus|vuorokohdistus|ansatz|musteransatz|musterpassung|passning|monsterpassning|mustri sobitamine|raccord|type de raccord|tipo de raccord|dopasowanie|подгонка|тип подгонки".split('|').toSet()
+    private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys+matchKeys
+    private fun key(raw:String):String=norm(raw.replace('²','2')).replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
     private fun unique(values:List<String>)=values.filter{it.isNotBlank()}.distinct().singleOrNull().orEmpty()
     fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
         val page=SharedProductLink.normalize(url)
@@ -66,8 +67,13 @@ object SelectedProductSpecs{
         fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->
             if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
         })
-        val repeat=if(paper)paperDimension(repeatKeys)else "0"
-        val offset=if(paper)paperDimension(offsetKeys).ifBlank{if(repeat=="0")"0"else ""}else "0"
+        val match=values(matchKeys).map(::norm).distinct()
+        val free=match.isNotEmpty()&&match.all{it in setOf("vapaa","vapaa kohdistus","free match","free","no match","random match","ansatzfrei","ohne ansatz","utan passning","vaba","sans raccord","sin raccord","без подгонки","без раппорта")}
+        val straight=paperDimension(setOf("tasakohdistus"))
+        val explicitRepeat=paperDimension(repeatKeys)
+        val explicitOffset=paperDimension(offsetKeys)
+        val repeat=if(!paper)"0" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
+        val offset=if(!paper)"0" else explicitOffset.ifBlank{if(repeat=="0"||straight.isNotBlank()&&repeat==straight)"0"else ""}
         require(width.isNotBlank()||length.isNotBlank()||pack.isNotBlank()||repeat.isNotBlank()&&paper)
         // No guessed identity. A scanned GTIN must be confirmed by another parser.
         require(expectedBarcode.isBlank())

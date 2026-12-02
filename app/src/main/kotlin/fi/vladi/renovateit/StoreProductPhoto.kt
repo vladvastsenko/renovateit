@@ -24,7 +24,9 @@ internal fun storeImage(pageUrl:String,html:String,kind:CatalogKind,barcode:Stri
     val approved=runCatching{RetailProductSource.normalize(pageUrl)}.isSuccess||
         runCatching{OfficialProductSource.normalize(pageUrl,kind)}.isSuccess
     if(!approved)return ""
-    val urls=runCatching{RenderedProductSource.imageUrls(pageUrl,html,barcode)}.getOrDefault(emptyList())
+    val structured=runCatching{RenderedProductSource.imageUrls(pageUrl,html,barcode)}.getOrDefault(emptyList())
+    val hints=if(barcode.isBlank()||structured.isNotEmpty())runCatching{Regex("""<img data-renovate-product-image="1" src="([^"]{1,2048})">""").findAll(html).take(6).mapNotNull{m->runCatching{SharedProductLink.normalize(URI(pageUrl).resolve(m.groupValues[1].replace("&amp;","&")).toString())}.getOrNull()}.toList()}.getOrDefault(emptyList())else emptyList()
+    val urls=(structured+hints).distinct()
     for(url in urls.take(2)){
         if(Thread.currentThread().isInterrupted)throw InterruptedException()
         val imageHost=URI(url).host.orEmpty().removePrefix("www.")
