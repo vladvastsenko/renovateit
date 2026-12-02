@@ -57,6 +57,18 @@ class SelectedProductSpecsTest{
         val offset=SelectedProductSpecs.read("https://www.tapetenshop.de/waldszene-vliestapete-mit-feiner-strukturpraegung-und-dezent-glaenzendem-finish-creme-creme-grau-4004793171/",CatalogKind.WALLPAPER,"<h1>Waldszene Vliestapete</h1>","Breite: 0,53 m\nLänge: 10,05 m\nDank des versetzten Ansatzes von 64/32 cm wird das Anbringen unkompliziert.","off")
         assertEquals("640",offset.repeat);assertEquals("320",offset.offset);assertTrue(offset.readyForCalculation)
     }
+    @Test fun bauhofDescriptionOnlyAndEquivalentAreaFormats(){
+        val wood=SelectedProductSpecs.read("https://www.bauhof.ee/et/p/789264/laudparkett-boen-14mm-tamm-alamo-vivo-1-l-olivaha-3-04m-pakis",CatalogKind.PARQUET,"<h1>Boen Alamo Vivo</h1><table><tr><th>Kogus pakendis, m2</th><td>3.04</td></tr><tr><th>Kogus pakendis, tk</th><td>10</td></tr></table>","Laudparketi mõõtmed on 138 x 2200 mm. Pakendis on 10 paneeli ehk 3,04 m².","boen")
+        assertEquals("138",wood.width);assertEquals("2200",wood.length);assertEquals("10",wood.pack)
+        val laminate=SelectedProductSpecs.read("https://www.bauhof.ee/et/p/766787/laminaatparkett-egger-7-5mm-liivabeez-titaniit-1-lipp-2-53m-pakis",CatalogKind.LAMINATE,"<h1>Egger laminate</h1>","Laminaatparkett on mõõtmetega 1292 x 327 mm. Pakis on 6 paneeli ehk 2,5349 m².","egger")
+        assertEquals("327",laminate.width);assertEquals("1292",laminate.length);assertEquals("6",laminate.pack)
+        val conflict=SelectedProductSpecs.read("https://shop.example/wood",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Board width: 200 mm\nBoard length: 1000 mm\nPieces per pack: 6\nBoards per pack: 7\nPackage area: 1.2 m²","c")
+        assertEquals("",conflict.pack);assertFalse(conflict.readyForCalculation)
+    }
+    @Test fun tapetenshopFormatAndRapportWithTextPrefix(){
+        val paper=SelectedProductSpecs.read("https://www.tapetenshop.de/grafisches-halbkreismuster-tapete-im-retro-70er-jahre-stil-beige-rosa-4011395401/",CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>","Format\n0.53x10.05 m\nRapport\nversetzter Ansatz 53/26 cm","p")
+        assertEquals("530",paper.width);assertEquals("10050",paper.length);assertEquals("530",paper.repeat);assertEquals("260",paper.offset);assertTrue(paper.readyForCalculation)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
