@@ -14,9 +14,12 @@ object SelectedProductSpecs{
     private val sizeKeys="size|dimensions|board dimensions|roll dimensions|mitat|koko|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
     private val matchKeys="pattern match|match type|kohdistus|kuviokohdistus|tasakohdistus|vuorokohdistus|ansatz|musteransatz|musterpassung|passning|monsterpassning|mustri sobitamine|raccord|type de raccord|tipo de raccord|dopasowanie|подгонка|тип подгонки".split('|').toSet()
     private val all=widthKeys+lengthKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys+matchKeys
-    private fun key(raw:String):String=norm(raw.replace('²','2')).replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
+    private fun key(raw:String):String{
+        val full=norm(raw.replace('²','2'))
+        return if(full in all)full else full.replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
+    }
     private fun unique(values:List<String>)=values.filter{it.isNotBlank()}.distinct().singleOrNull().orEmpty()
-    fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
+    fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR",quantityOne:Boolean=false):CatalogMaterial{
         val page=SharedProductLink.normalize(url)
         require(html.length<=4_000_000&&visible.length<=100000)
         val d=Jsoup.parse(html,page)
@@ -25,7 +28,7 @@ object SelectedProductSpecs{
         fun add(k:String,v:String){
             val n=key(k)
             if(n !in all||v.isBlank()||v.length>150)return
-            val unit=Regex("""(?i)\((mm|cm|m|m²|m2)\)\s*$""").find(k)?.groupValues?.get(1)
+            val unit=Regex("""(?i)(?:\((mm|cm|m|m²|m2)\)|\s+(mm|cm|m|m²|m2))\s*$""").find(k)?.let{it.groupValues[1].ifBlank{it.groupValues[2]}}
             val value=if(unit!=null&&v.matches(Regex("""\d+(?:[.,]\d+)?""")))v+" "+unit else v
             fields.getOrPut(n){mutableListOf()}.add(value.trim())
         }
@@ -60,7 +63,8 @@ object SelectedProductSpecs{
         val pairs=if(paper&&facts.width.toDoubleOrNull()?.let{it>3000}==true&&facts.length.toDoubleOrNull()?.let{it<2000}==true)facts.length to facts.width else facts.width to facts.length
         val width=if(values(widthKeys).isNotEmpty())dim(widthKeys)else pairs.first
         val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys)else pairs.second
-        val area=unique(values(areaKeys).map(RetailPackage::area))
+        val areas=values(areaKeys).map(RetailPackage::area).filter{it.isNotBlank()}
+        val area=if(areas.isNotEmpty())unique(areas)else if(java.net.URI(page).host.removePrefix("www.")=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         val direct=unique(values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{(it.toIntOrNull()?:0) in 1..100000}.orEmpty()})
         val inferred=RetailPackage.count(width,length,area)
         val pack=if(direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
@@ -70,8 +74,13 @@ object SelectedProductSpecs{
         val match=values(matchKeys).map(::norm).distinct()
         val free=match.isNotEmpty()&&match.all{it in setOf("vapaa","vapaa kohdistus","free match","free","no match","random match","ansatzfrei","ohne ansatz","utan passning","vaba","sans raccord","sin raccord","без подгонки","без раппорта")}
         val straight=paperDimension(setOf("tasakohdistus"))
-        val explicitRepeat=paperDimension(repeatKeys)
-        val explicitOffset=paperDimension(offsetKeys)
+        val paired=values(repeatKeys+matchKeys).mapNotNull{v->
+            val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(v)?:return@mapNotNull null
+            val a=RetailPackage.dimension(m.groupValues[1]+" "+m.groupValues[3]);val b=RetailPackage.dimension(m.groupValues[2]+" "+m.groupValues[3])
+            if(a.isNotBlank()&&b.isNotBlank()&&b.toBigDecimal()<a.toBigDecimal())a to b else null
+        }.distinct().singleOrNull()
+        val explicitRepeat=paperDimension(repeatKeys).ifBlank{paired?.first.orEmpty()}
+        val explicitOffset=paperDimension(offsetKeys).ifBlank{paired?.second.orEmpty()}
         val repeat=if(!paper)"0" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
         val offset=if(!paper)"0" else explicitOffset.ifBlank{if(repeat=="0"||straight.isNotBlank()&&repeat==straight)"0"else ""}
         require(width.isNotBlank()||length.isNotBlank()||pack.isNotBlank()||repeat.isNotBlank()&&paper)

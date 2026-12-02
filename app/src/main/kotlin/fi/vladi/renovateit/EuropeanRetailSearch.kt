@@ -55,7 +55,7 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
     var other by rememberSaveable{mutableStateOf("")}
     val shareReceiver=LocalStoreShareReceiver.current
     DisposableEffect(browserUrl,shareReceiver){
-        val handler:(String)->Unit={url->browserUrl="";mode="";selectPage(SelectedStorePage(url))}
+        val handler:(String)->Unit={url->clearPage();mode="";browserUrl=url}
         if(browserUrl.isNotBlank())shareReceiver?.receive=handler
         onDispose{shareReceiver?.let{if(it.receive===handler)it.receive=null}}
     }
@@ -72,7 +72,7 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
     OutlinedButton(enabled=enabled,onClick={open("other")},modifier=Modifier.fillMaxWidth()){
         Text(stringResource(R.string.store_other))
     }
-    if(browserUrl.isNotBlank())StoreBrowser(browserUrl,close={browserUrl="";clearPage()}){v->selectPage(v)}
+    if(browserUrl.isNotBlank())key(browserUrl){StoreBrowser(browserUrl,close={browserUrl="";clearPage()}){v->selectPage(v)}}
     if(selectedUrl.isNotBlank())StorePageReview(SelectedStorePage(selectedUrl,selectedTitle,selectedHtml,selectedPhoto,selectedVisible,selectedQuantityOne),kinds,expectedBarcode.ifBlank{text.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()},close={val back=selectedUrl;clearPage();if(browserUrl.isBlank())browserUrl=back}){card->browserUrl="";clearPage();onProduct(card)}
     if(mode.isNotEmpty())AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(if(mode=="other")R.string.store_other else R.string.catalog_store_search))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){

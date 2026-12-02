@@ -16,6 +16,18 @@ class SelectedProductSpecsTest{
         val partial=SelectedProductSpecs.read("https://www.bauhaus.fi/kuitutapetti-rantaniitty-pensas-valkoinen",CatalogKind.WALLPAPER,"<h1>Kuitutapetti Rantaniitty Pensas Valkoinen</h1>","Rullan mitat: 0,53 x 11,20 m\nVuorokohdistus: 53 cm\nPituus\n11.2 m\nLeveys\n0.53 m","p")
         assertEquals("530",partial.width);assertEquals("11200",partial.length);assertFalse(partial.readyForCalculation)
     }
+    @Test fun paradorQuantityAndCombinedWallpaperMatch(){
+        val v=SelectedProductSpecs.read("https://www.bauhaus.fi/parketti-parador-basic-11-5-european-maple-white-matt",CatalogKind.PARQUET,"<h1>Parketti Parador Basic 11-5 European Maple White M</h1>","Määrä\n2.20 M2\nPituus\n1080 mm\nLeveys\n185 mm","p",quantityOne=true)
+        assertEquals("185",v.width);assertEquals("1080",v.length);assertEquals("11",v.pack)
+        val paper=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","Roll width (cm): 53\nRoll length (m): 10.05\nPattern match: 64/32 cm","p")
+        assertEquals("530",paper.width);assertEquals("10050",paper.length);assertEquals("640",paper.repeat);assertEquals("320",paper.offset);assertTrue(paper.readyForCalculation)
+    }
+    @Test fun mergeConflictsCannotBecomeReady(){
+        val a=CatalogMaterial("a",CatalogKind.PARQUET,"Oak",width="185",length="1080",sourceUrl="https://shop.example/oak")
+        val b=a.copy(id="b",pack="11")
+        assertTrue(StoreSpecMerge.combine(a,b).readyForCalculation)
+        assertFalse(StoreSpecMerge.combine(a,b.copy(width="200")).readyForCalculation)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
