@@ -206,9 +206,6 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(if(storeMode)R.string.store_manual_entry else R.string.catalog_add))}
                 if(!storeMode){
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
-                EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch&&!labelOpen,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
-            TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
-            if(advancedImport){
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -423,6 +420,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
             OutlinedButton(enabled=!busy,onClick={labelOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
+            EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch&&!labelOpen,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
+            TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
+            if(advancedImport){
+
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
                 name=v.name;brand=v.brand;pack=v.pack;rate=v.rate;wetUnit=v.wetUnit;color=v.color;code="";price="0";photo="";sourceUrl=v.sourceUrl
             }
