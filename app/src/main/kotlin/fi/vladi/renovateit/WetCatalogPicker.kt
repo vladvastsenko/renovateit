@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.math.CatalogKind
 import fi.vladi.renovateit.math.CatalogMaterial
+import fi.vladi.renovateit.math.CatalogCodec
 import fi.vladi.renovateit.math.MaterialLabelParser
 import fi.vladi.renovateit.tiles.*
 import java.util.UUID
@@ -87,23 +88,29 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
     var open by rememberSaveable{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
+    var draftRaw by rememberSaveable{mutableStateOf("")}
+    fun review(card:CatalogMaterial){failed=false;draftRaw=CatalogCodec.encode(listOf(card))}
     fun matches(v:CatalogMaterial)=WetPersonalCatalog.matches(listOf(v),brand,product,grout,variant).isNotEmpty()
     fun useCard(card:CatalogMaterial){
         if(!matches(card)){failed=true;return}
         busy=true;failed=false
-        scope.launch{try{repo.saveMaterial(card);apply(card)}
+        scope.launch{try{repo.saveMaterial(card);apply(card);draftRaw=""}
             catch(e:CancellationException){throw e}
             catch(_:Exception){failed=true}finally{busy=false}}
     }
     OutlinedButton(enabled=!busy,onClick={failed=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
-    EuropeanRetailSearch(brand+" "+product.name,!busy,setOf(CatalogKind.WATERPROOFING),onProduct=::useCard){failed=true}
+    EuropeanRetailSearch(brand+" "+product.name,!busy,setOf(CatalogKind.WATERPROOFING),onProduct=::review){failed=true}
     if(failed)Text(stringResource(R.string.wet_invalid),color=MaterialTheme.colorScheme.error)
+    if(draftRaw.isNotBlank()){
+        val draft=remember(draftRaw){CatalogCodec.decode(draftRaw).single()}
+        CatalogEdit(draft,"",setOf(CatalogKind.WATERPROOFING),busy,failed,{draftRaw="";failed=false},null,save=::useCard)
+    }
     if(open)MaterialLabelDialog(CatalogKind.WATERPROOFING,close={open=false},candidateFilter=::matches){label,selected->
         open=false
         if(selected==null){failed=true}
         else{
             val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=if(MaterialLabelParser.sameCode(label.barcode,selected.barcode))label.barcode else selected.barcode)
-            useCard(card)
+            review(card)
         }
     }
 }

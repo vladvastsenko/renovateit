@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -111,7 +112,9 @@ internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cat
     val scope=rememberCoroutineScope()
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val saved by repo.materials.collectAsState(initial=emptyList())
-    var result by remember{mutableStateOf<MaterialLabel?>(null)}
+    var result by rememberSaveable(stateSaver=Saver<MaterialLabel?,ArrayList<String>>(save={v->
+        if(v==null)arrayListOf()else arrayListOf(v.text,v.query,v.barcode,v.photo,v.facts.brand,v.facts.article,v.facts.volume,v.facts.rate,v.facts.width,v.facts.length,v.facts.pack,v.facts.repeat,v.facts.offset,v.facts.wetUnit)
+    },restore={v->if(v.size!=14)null else MaterialLabel(v[0],v[1],v[2],v[3],LabelFacts(v[4],v[5],v[6],v[7],v[8],v[9],v[10],v[11],v[12],v[13]))})){mutableStateOf<MaterialLabel?>(null)}
     var selected by remember{mutableStateOf<CatalogMaterial?>(null)}
     var query by rememberSaveable{mutableStateOf("")}
     var pending by rememberSaveable{mutableStateOf<String?>(null)}
