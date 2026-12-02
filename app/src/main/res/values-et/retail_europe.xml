@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_store_search">Otsi kauplustest</string>
+    <string name="catalog_search_country">Vali riik</string>
+</resources>

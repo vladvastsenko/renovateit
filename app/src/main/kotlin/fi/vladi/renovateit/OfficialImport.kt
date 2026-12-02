@@ -202,6 +202,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
                     context.startActivity(Intent(Intent.ACTION_VIEW,url));failed=false
                 }catch(_:Exception){failed=true}
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
+            EuropeanRetailSearch(query,!busy){failed=true}
             Text(stringResource(if(canImport)R.string.catalog_internet_note else R.string.catalog_internet_manual),style=MaterialTheme.typography.bodySmall)
             if(canImport){
                 OutlinedTextField(link,{link=it.take(2048);product=null;failed=false},label={Text(stringResource(R.string.catalog_product_link))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())

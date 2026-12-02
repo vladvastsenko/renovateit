@@ -1,0 +1,4 @@
+<resources>
+    <string name="catalog_store_search">Поиск по магазинам</string>
+    <string name="catalog_search_country">Выберите страну</string>
+</resources>

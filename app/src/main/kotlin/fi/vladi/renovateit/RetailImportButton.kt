@@ -24,7 +24,7 @@ import java.util.UUID
     var job by remember{mutableStateOf<Job?>(null)}
     fun close(){job?.cancel();busy=false;open=false}
     OutlinedButton(enabled=enabled,onClick={open=true;product=null;failed=false},modifier=Modifier.fillMaxWidth()){
-        Text(stringResource(R.string.catalog_load_product)+" · K-Rauta / BAUHAUS / STARK")
+        Text(stringResource(R.string.catalog_load_product)+" · "+stringResource(R.string.catalog_store_search))
     }
     if(open)AlertDialog(onDismissRequest=::close,title={Text(stringResource(R.string.catalog_load_product))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){

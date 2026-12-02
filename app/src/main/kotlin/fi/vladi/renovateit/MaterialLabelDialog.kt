@@ -171,15 +171,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
                         context.startActivity(Intent(Intent.ACTION_VIEW,url))
                     }catch(_:Exception){error=R.string.catalog_import_failed}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
-                // Optional user-initiated searches scoped to Finnish retailers; no scraping.
-                for((shop,domain) in listOf("K-Rauta" to "k-rauta.fi","BAUHAUS" to "bauhaus.fi","STARK" to "stark-suomi.fi")){
-                    TextButton(enabled=query.isNotBlank()&&!blocked,onClick={
-                        try{
-                            val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q","site:"+domain+" "+query.trim()).build()
-                            context.startActivity(Intent(Intent.ACTION_VIEW,url))
-                        }catch(_:Exception){error=R.string.catalog_import_failed}
-                    }){Text(shop)}
-                }
+                EuropeanRetailSearch(query,!blocked){error=R.string.catalog_import_failed}
                 if(found.facts.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.volume+" L")
                 if(found.facts.rate.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.rate+" m²/L")
                 if(found.facts.brand.isNotBlank())Text(found.facts.brand)

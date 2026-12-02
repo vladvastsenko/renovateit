@@ -7,16 +7,15 @@ import java.util.Locale
 /** Import only one explicitly selected public product page. No scraping search
  * engines, cookies, account, API key, background crawl, or arbitrary hosts. */
 object RetailProductSource{
-    private val hosts=setOf("www.bauhaus.fi","bauhaus.fi","www.k-rauta.fi","k-rauta.fi","www.stark-suomi.fi","stark-suomi.fi")
     fun normalize(input:String):String{
         require(input.length in 1..2048)
         val u=URI(input.trim())
         val host=requireNotNull(u.host).lowercase(Locale.ROOT)
-        require(u.scheme=="https"&&host in hosts&&u.userInfo==null&&u.port==-1)
+        require(u.scheme=="https"&&u.userInfo==null&&u.port==-1)
+        val shop=requireNotNull(EuropeanRetailers.importShop(host))
         val path=u.rawPath.orEmpty()
-        require(path.matches(Regex("""/[A-Za-z0-9_/-]+"""))&&!path.contains("//"))
-        require(if(host.endsWith("bauhaus.fi"))path.trim('/').matches(Regex("[A-Za-z0-9]+(?:-[A-Za-z0-9]+){2,}"))
-            else path.startsWith("/tuote/")&&path.trim('/').substringAfter('/').isNotBlank())
+        require(path.matches(Regex("""/[A-Za-z0-9_./-]+"""))&&!path.contains("//")&&path.split('/').none{it=="."||it==".."})
+        require(EuropeanRetailers.productPath(shop,path))
         return "https://"+host+path
     }
     fun redirect(start:String,next:String):String{
@@ -42,29 +41,32 @@ object RetailProductSource{
         }
         for(dt in d.select("dt"))dt.nextElementSibling()?.takeIf{it.tagName()=="dd"}?.let{add(dt.text(),it.text())}
         fun field(vararg keys:String)=keys.flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct().singleOrNull().orEmpty()
-        val brand=field("Tuotemerkki","Valmistaja","Brand","Manufacturer").take(100)
-        val article=field("Tuotenumero","Tuotekoodi","SKU","Article number").take(40)
-        val codes=listOf("EAN","GTIN","EAN-koodi","Viivakoodi","GTIN-13").flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct()
+        val brand=field("Tuotemerkki","Valmistaja","Brand","Manufacturer","Marke","Hersteller","Marque du produit","Marque","Marca","Marka","Varumärke","Märke","Mærke","Merke","Kaubamärk","Tootja","Prekės ženklas","Zīmols").take(100)
+        val article=field("Tuotenumero","Tuotekoodi","SKU","Article number","Artikelnummer","Artikelnr","Référence","Referencia","Numer artykułu","Kod produktu","Tootekood","Varenummer","Varenr").ifBlank{
+            val shop=requireNotNull(EuropeanRetailers.importShop(URI(page).host))
+            if(shop.importRoute.startsWith("leroy"))URI(page).path.substringBeforeLast(".html").substringAfterLast("-") else ""
+        }.take(40)
+        val codes=listOf("EAN","GTIN","EAN-koodi","Viivakoodi","GTIN-13","EAN-Code","EAN-nummer","Streckkod","Vöötkood","Code EAN","Código EAN","Kod EAN").flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct()
         val barcode=codes.singleOrNull()?.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
         // Require independent product evidence, not merely a title or a plausible URL.
         require(barcode.isNotBlank()||article.isNotBlank()&&brand.isNotBlank())
         val expectedKind=when(kind){
-            CatalogKind.PAINT->Regex("maali|paint|färg|farbe",RegexOption.IGNORE_CASE)
-            CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung",RegexOption.IGNORE_CASE)
-            CatalogKind.TILE->Regex("laatta|tile|klinker|fliese",RegexOption.IGNORE_CASE)
-            CatalogKind.PARQUET->Regex("parketti|parquet|parkett",RegexOption.IGNORE_CASE)
-            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat",RegexOption.IGNORE_CASE)
-            CatalogKind.VINYL->Regex("vinyyli|vinyl",RegexOption.IGNORE_CASE)
-            CatalogKind.WALLPAPER->Regex("tapetti|wallpaper|tapet",RegexOption.IGNORE_CASE)
-            CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha",RegexOption.IGNORE_CASE)
+            CatalogKind.PAINT->Regex("maali|paint|färg|farbe|peinture|pintura|farba|vernice|pittura|värv|krāsa|dažai|maling|maling|tinta",RegexOption.IGNORE_CASE)
+            CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung|sous-couche|imprimación|grunt|podkładow|imprimatura|krunt|grundmaling|primário",RegexOption.IGNORE_CASE)
+            CatalogKind.TILE->Regex("laatta|tile|klinker|fliese|carrelage|azulejo|baldosa|płytk|piastrell|plaat|flis|flise|plytel|flīz",RegexOption.IGNORE_CASE)
+            CatalogKind.PARQUET->Regex("parketti|parquet|parkett|parket|parkiet|parchet",RegexOption.IGNORE_CASE)
+            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowany|lamineeritud",RegexOption.IGNORE_CASE)
+            CatalogKind.VINYL->Regex("vinyyli|vinyl|vinyle|vinilo|vinil|winyl",RegexOption.IGNORE_CASE)
+            CatalogKind.WALLPAPER->Regex("tapetti|wallpaper|tapet|papier peint|papel pintado|tapeta|carta da parati|tapeet",RegexOption.IGNORE_CASE)
+            CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha|abdichtung|fliesenkleber|fugenmörtel|étanchéité|mortier|imperméabil|impermeabil|adhesivo|hydroizol|zapraw|silikon|hüdroisol|segu",RegexOption.IGNORE_CASE)
         }
         require(expectedKind.containsMatchIn(name))
         val explicitRates=d.select("li").map{it.text().trim()}.filter{it.length<=160&&Regex("^(Riittoisuus|Coverage|Menekki|Consumption)\\s*:",RegexOption.IGNORE_CASE).containsMatchIn(it)}.distinct().singleOrNull().orEmpty()
-        val label=listOf(name,field("Koko","Mitat","Size","Dimensions"),field("Pakkauksen koko","Package size"),
-            field("Riittoisuus","Coverage"),field("Menekki","Consumption"),explicitRates,
-            field("Kappaletta pakkauksessa","Pieces per pack").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
-            field("Raportti","Pattern repeat").let{if(it.isBlank())"" else "rapport: "+it},
-            field("Kuvion siirtymä","Pattern offset").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
+        val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Package size","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
+            field("Riittoisuus","Coverage","Ergiebigkeit","Rendement (m²/l)","Rendimiento","Wydajność","Täckförmåga","Katvus"),field("Menekki","Consumption","Verbrauch","Consommation","Consumo","Zużycie","Åtgång","Kulu"),explicitRates,
+            field("Kappaletta pakkauksessa","Pieces per pack","Stück pro Paket","Stück pro Karton","Nombre de pièces par paquet","Piezas por caja","Sztuk w opakowaniu","Antal per förpackning","Tk pakendis").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
+            field("Raportti","Pattern repeat","Rapport","Raccord","Rapport du motif","Raport","Mustri kordus").let{if(it.isBlank())"" else "rapport: "+it},
+            field("Kuvion siirtymä","Pattern offset","Versatz","Décalage","Desplazamiento","Przesunięcie","Nihke").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
         val facts=MaterialLabelParser.parse(label,kind)
         return CatalogMaterial(id,kind,(name+if(article.isBlank())"" else " · "+article).take(120),brand,barcode,
             width=facts.width,length=facts.length,pack=facts.pack,volume=facts.volume,rate=facts.rate,
