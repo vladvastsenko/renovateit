@@ -54,6 +54,12 @@ private fun ProductTemplate.card()=CatalogMaterial(
 private fun ImportedProduct.card()=CatalogMaterial(
     UUID.randomUUID().toString(),page.brand.kind,(name+if(article.isBlank())""else " · "+article).take(120),page.brand.display,barcode,
     width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url)
+/** Exact, validated catalog barcode only. Never infer a product from a prefix. */
+private fun builtinBarcodeCard(code:String,kind:CatalogKind):CatalogMaterial?{
+    if(MaterialLabelParser.gtin(code)==null)return null
+    return ManufacturerDirectory.products.filter{it.kind==kind&&MaterialLabelParser.sameCode(it.barcode,code)}
+        .singleOrNull()?.let{it.card()}
+}
 private fun scanOptions(prompt:String)=ScanOptions().apply{
     setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
     setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
@@ -148,7 +154,14 @@ internal fun thumbnail(bitmap:Bitmap):String{
             val matches=values.filter{MaterialLabelParser.sameCode(it.barcode,code)&&it.kind==k}
             val existing=matches.singleOrNull()
             if(matches.size>1){query=code;editId=null}
-            else {newCode=if(existing==null)code else "";editId=existing?.id?:""}
+            else {
+                val candidate=if(existing==null&&k!=null)builtinBarcodeCard(code,k) else null
+                if(candidate!=null){
+                    val use=if(candidate.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else candidate.tileUse
+                    importedDraft=CatalogCodec.encode(listOf(candidate.copy(tileUse=use)));newCode="";editId=""
+                }
+                else{newCode=if(existing==null)code else "";editId=existing?.id?:""}
+            }
         }
     }
     val id=editId
@@ -253,7 +266,12 @@ internal fun thumbnail(bitmap:Bitmap):String{
             val v=matches.singleOrNull()
             if(matches.size>1){query=raw;open=true}
             else if(v==null&&known.isNotEmpty()){error=true;open=false}
-            else if(v==null){query=raw;editExisting=null;suggestedBrand="";suggestedKind=null;code=raw;open=false}
+            else if(v==null){
+                val candidate=allowed.mapNotNull{builtinBarcodeCard(raw,it)}.singleOrNull()
+                query=raw;suggestedBrand="";suggestedKind=candidate?.kind?.name
+                editExisting=candidate?.let{if(it.kind==CatalogKind.TILE&&tileFloor!=null)it.copy(tileUse=if(tileFloor)TileUse.FLOOR else TileUse.WALL)else it}
+                code=raw;open=false
+            }
             else if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
             else{editExisting=v;code="";open=false}
         }

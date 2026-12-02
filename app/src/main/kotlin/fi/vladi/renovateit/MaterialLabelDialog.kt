@@ -51,7 +51,8 @@ private class LabelCamera:ActivityResultContracts.TakePicture(){
 }
 
 private fun labelValues(text:String,barcode:String,photo:String,kind:CatalogKind):MaterialLabel{
-    val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+builtinPaintCards().filter{it.kind==kind}.map{it.brand}
+    val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+builtinPaintCards().filter{it.kind==kind}.map{it.brand}+
+        if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER)listOf("Tikkurila","Teknos","Flügger","Jotun","Caparol","Dulux","Beckers") else emptyList()
     val facts=MaterialLabelParser.parse(text,kind,brands)
     val query=if(barcode.isNotBlank())barcode else listOf(facts.brand,facts.article,
         text.lineSequence().map{it.trim()}.filter{it.any(Char::isLetter)}.take(3).joinToString(" ")).filter{it.isNotBlank()}.distinct().joinToString(" ").take(240)
@@ -82,8 +83,11 @@ private fun recognizeLabel(context:Context,uri:Uri,kind:CatalogKind):MaterialLab
         .getOrDefault("").takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
     val client=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     val text=try{Tasks.await(client.process(InputImage.fromBitmap(bitmap,0)),25,TimeUnit.SECONDS).text}
+        catch(e:InterruptedException){throw e}
+        catch(_:Exception){if(barcode.isBlank())throw IllegalStateException("Label recognition failed") else ""}
         finally{client.close()}
-    return labelValues(text,barcode,thumbnail(bitmap),kind)
+    val printed=Regex("""(?m)^\s*(\d{8}|\d{12,14})\s*$""").findAll(text).map{it.groupValues[1]}.filter{MaterialLabelParser.gtin(it)!=null}.distinct().toList().singleOrNull().orEmpty()
+    return labelValues(text,barcode.ifBlank{printed},thumbnail(bitmap),kind)
 }
 
 private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
@@ -166,6 +170,15 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
                         context.startActivity(Intent(Intent.ACTION_VIEW,url))
                     }catch(_:Exception){error=R.string.catalog_import_failed}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
+                // Optional user-initiated searches scoped to Finnish retailers; no scraping.
+                for((shop,domain) in listOf("K-Rauta" to "k-rauta.fi","BAUHAUS" to "bauhaus.fi","STARK" to "stark-suomi.fi")){
+                    TextButton(enabled=query.isNotBlank()&&!blocked,onClick={
+                        try{
+                            val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q","site:"+domain+" "+query.trim()).build()
+                            context.startActivity(Intent(Intent.ACTION_VIEW,url))
+                        }catch(_:Exception){error=R.string.catalog_import_failed}
+                    }){Text(shop)}
+                }
                 if(found.facts.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.volume+" L")
                 if(found.facts.rate.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.rate+" m²/L")
                 if(found.facts.brand.isNotBlank())Text(found.facts.brand)
