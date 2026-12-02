@@ -1,0 +1,3 @@
+<resources>
+    <string name="catalog_gtin_unconfirmed">La pagina del prodotto non conferma il codice a barre scansionato. Verifica la confezione o aggiungi il materiale manualmente.</string>
+</resources>

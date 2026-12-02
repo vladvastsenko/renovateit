@@ -154,7 +154,7 @@ private fun issue(i:Issue)=when(i){
         scope.launch{try{runInterruptible(Dispatchers.IO){
             if(pdf)writeProjectPdf(context,uri,p,r,units)
             else context.contentResolver.openOutputStream(uri,"wt")?.use{out->
-                out.write(("\uFEFF"+ShoppingCsv.encode(ShoppingCsv.report(r,names,header,totalLabel,remainingLabel,warningLabel,warnings))).toByteArray(Charsets.UTF_8))
+                out.write(("\uFEFF"+ShoppingCsv.encode(ShoppingCsv.reportInCurrency(r,names,header.mapIndexed{i,v->if(i==6||i==7)v.removeSuffix(" ("+state.market.currency+")")else v},totalLabel.removeSuffix(" ("+state.market.currency+")"),remainingLabel.removeSuffix(" ("+state.market.currency+")"),warningLabel,warnings,state.market))).toByteArray(Charsets.UTF_8))
             }?:kotlin.error("No stream")
         };if(pdf)(context.applicationContext as RenovateApplication).completedAdEvent()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }

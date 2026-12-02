@@ -180,6 +180,11 @@ object ShoppingEngine {
     }
 }
 object ShoppingCsv {
+    fun reportInCurrency(result:ShoppingResult,names:Map<String,String>,header:List<String>,totalLabel:String,remainingLabel:String,warningLabel:String,warnings:List<String>,market:fi.vladi.renovateit.math.ProjectMarket):List<List<String>>{
+        require(header.size==10)
+        val suffix=" ("+market.currency+")"
+        return report(result,names,header.mapIndexed{i,v->if(i==6||i==7)v+suffix else v},totalLabel+suffix,remainingLabel+suffix,warningLabel,warnings)
+    }
     // One row per package type; demand/stock appear only once per material.
     // Summary and warning records are padded to the same ten-column schema.
     fun report(result:ShoppingResult,names:Map<String,String>,header:List<String>,totalLabel:String,remainingLabel:String,warningLabel:String,warnings:List<String>):List<List<String>>{

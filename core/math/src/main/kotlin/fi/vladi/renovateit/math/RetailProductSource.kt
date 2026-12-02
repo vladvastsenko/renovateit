@@ -46,6 +46,20 @@ object RetailProductSource{
             val colon=line.indexOf(':')
             if(colon in 1..60&&line.length<=220)add(line.substring(0,colon),line.substring(colon+1))
         }
+        val scope=d.select("[itemscope][itemtype]").filter{it.attr("itemtype").split(' ').any{v->v in setOf("https://schema.org/Product","http://schema.org/Product")}}.singleOrNull()
+        if(scope!=null){
+            fun property(key:String,field:String){
+                for(el in scope.select("[itemprop=$key]")){
+                    // Avoid properties from nested/recommended products.
+                    val owner=el.parents().firstOrNull{it.hasAttr("itemscope")&&it.attr("itemtype").endsWith("/Product")}
+                    if(owner!=scope)continue
+                    val value=el.attr("content").ifBlank{el.text()}
+                    add(field,value)
+                }
+            }
+            property("gtin","GTIN");property("gtin8","GTIN");property("gtin12","GTIN");property("gtin13","GTIN");property("gtin14","GTIN")
+            property("sku","SKU")
+        }
         fun field(vararg keys:String)=keys.flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct().singleOrNull().orEmpty()
         val brand=field("Tuotemerkki","Valmistaja","Brand","Brand Name","Manufacturer","Marke","Hersteller","Marque du produit","Marque","Marca del producto","Marca","Marka produktu","Marka","Varumärke","Märke","Mærke","Merke","Kaubamärk","Tootja","Prekės ženklas","Zīmols").take(100)
         val article=field("Tuotenumero","Tuotekoodi","SKU","Article number","Product code","Artikelnummer","Artikelnr","Référence","Referencia","Numer artykułu","Kod produktu","Tootekood","Varenummer","Varenr").ifBlank{

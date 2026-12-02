@@ -178,20 +178,21 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
     var link by rememberSaveable{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
+    var mismatch by remember{mutableStateOf(false)}
     var product by remember{mutableStateOf<ImportedProduct?>(null)}
     var job by remember{mutableStateOf<Job?>(null)}
     val canImport=OfficialBrand.entries.any{it.kind==kind}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
-        result.contents?.let{query=it.take(240);failed=false;product=null}
+        result.contents?.let{query=it.take(240);failed=false;mismatch=false;product=null}
     }
     fun close(){job?.cancel();busy=false;open=false}
     OutlinedButton(enabled=enabled,onClick={
-        query=initialQuery.take(240);link="";product=null;failed=false;open=true
+        query=initialQuery.take(240);link="";product=null;failed=false;mismatch=false;open=true
     },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
     if(open)AlertDialog(onDismissRequest=::close,title={Text(stringResource(R.string.catalog_internet_search))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            OutlinedTextField(query,{query=it.take(240);product=null;failed=false},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(query,{query=it.take(240);product=null;failed=false;mismatch=false},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedButton(enabled=!busy,onClick={
                 try{scanner.launch(ScanOptions().apply{setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES);setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)})}
                 catch(_:Exception){failed=true}
@@ -199,25 +200,26 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
             Button(enabled=!busy&&query.isNotBlank(),onClick={
                 try{
                     val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q",query.trim()).build()
-                    context.startActivity(Intent(Intent.ACTION_VIEW,url));failed=false
+                    context.startActivity(Intent(Intent.ACTION_VIEW,url));failed=false;mismatch=false
                 }catch(_:Exception){failed=true}
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
             EuropeanRetailSearch(query,!busy){failed=true}
             Text(stringResource(if(canImport)R.string.catalog_internet_note else R.string.catalog_internet_manual),style=MaterialTheme.typography.bodySmall)
             if(canImport){
-                OutlinedTextField(link,{link=it.take(2048);product=null;failed=false},label={Text(stringResource(R.string.catalog_product_link))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                OutlinedTextField(link,{link=it.take(2048);product=null;failed=false;mismatch=false},label={Text(stringResource(R.string.catalog_product_link))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(enabled=!busy&&link.isNotBlank(),onClick={
-                    busy=true;failed=false;product=null
+                    busy=true;failed=false;mismatch=false;product=null
                     job=scope.launch{try{
                         val page=OfficialProductSource.normalize(link,kind)
                         val v=runInterruptible(Dispatchers.IO){fetchProduct(page)}
                         val expected=expectedBarcode.takeIf{MaterialLabelParser.gtin(it)!=null}?:query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
                         ProductBarcode.verify(expected,v.barcode)
                         product=v
-                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
+                    }catch(e:CancellationException){throw e}catch(_:ProductBarcodeMismatch){mismatch=true}catch(_:Exception){failed=true}finally{busy=false}}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
             }
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(mismatch)Text(stringResource(R.string.catalog_gtin_unconfirmed),color=MaterialTheme.colorScheme.error)
             if(failed)Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
             product?.let{v->
                 Text(v.page.brand.display+" · "+v.name,style=MaterialTheme.typography.titleMedium)

@@ -10,6 +10,13 @@ class ProductBarcodeTest{
         assertEquals("4006381333931",ProductBarcode.resolve(listOf("4006559495249, 4006381333931"),"4006381333931"))
         assertEquals("",ProductBarcode.resolve(listOf("4006381333932")))
     }
+    @Test fun singleProductMicrodataNotRecommendations(){
+        val url="https://www.obi.de/p/8564627/obi-wandfarbe-arcticweiss-weiss-matt-10-l"
+        val html="""<h1>Wandfarbe 10 l</h1><div itemscope itemtype="https://schema.org/Product"><meta itemprop="gtin13" content="4006559495249"></div>"""
+        assertEquals("4006559495249",RetailProductSource.parse(url,CatalogKind.PAINT,html,"one","4006559495249").barcode)
+        val ambiguous=html+"""<div itemscope itemtype="https://schema.org/Product"><meta itemprop="gtin13" content="4006381333931"></div>"""
+        assertTrue(runCatching{RetailProductSource.parse(url,CatalogKind.PAINT,ambiguous,"ambiguous","4006559495249")}.isFailure)
+    }
     @Test fun obiPageAndBarcode(){
         val url="https://www.obi.de/p/8564627/obi-wandfarbe-arcticweiss-weiss-matt-10-l"
         val html="""<h1>OBI Wandfarbe Arcticweiss Weiß Matt 10 l</h1><p>EAN(s): 4006559495249</p><table><tr><th>Inhalt (l)</th><td>10.0 l</td></tr></table>"""

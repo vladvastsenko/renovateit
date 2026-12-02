@@ -87,6 +87,14 @@ class ShoppingTest {
         val fresh=DemandEngine.collect(listOf(SourceRoom("r","Kitchen",PlanCodec.encode(p),listOf(c))))
         assertEquals(0,b("16").compareTo(fresh.demands.single().need))
     }
+    @Test fun csvMoneyColumnsAndSummariesDeclareProjectCurrency(){
+        val result=ShoppingEngine.calculate(source,ShoppingState())
+        val names=result.rows.associate{it.id to "Material"}
+        val rows=ShoppingCsv.reportInCurrency(result,names,List(10){"Header"},"Total","Remaining","Warning",emptyList(),fi.vladi.renovateit.math.ProjectMarket("SE","PLN"))
+        assertEquals("Header (PLN)",rows.first()[6]);assertEquals("Header (PLN)",rows.first()[7])
+        assertEquals("Total (PLN)",rows[rows.size-2][0]);assertEquals("Remaining (PLN)",rows.last()[0])
+        assertEquals("40",rows[rows.size-2][7]);assertTrue(rows.all{it.size==10})
+    }
     @Test fun csvEscapes(){assertEquals("\"'=2+2\";\"a\"\"b\"\r\n",ShoppingCsv.encode(listOf(listOf("=2+2","a\"b"))))}
     @Test fun stateRoundTrip(){
         val s=ShoppingState(mapOf("a" to ItemEdit("Плитка | 1","ABC")),mapOf("id" to RowEdit(b("1.25"),true)),listOf(Extra("x","Кисть",2,b("5.5"),true)))

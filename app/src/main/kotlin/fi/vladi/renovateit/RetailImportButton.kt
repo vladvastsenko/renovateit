@@ -19,19 +19,20 @@ import java.util.UUID
     var link by rememberSaveable{mutableStateOf("")}
     var product by remember{mutableStateOf<CatalogMaterial?>(null)}
     var failed by remember{mutableStateOf(false)}
+    var mismatch by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     var job by remember{mutableStateOf<Job?>(null)}
     fun close(){job?.cancel();busy=false;open=false}
-    OutlinedButton(enabled=enabled,onClick={open=true;product=null;failed=false},modifier=Modifier.fillMaxWidth()){
+    OutlinedButton(enabled=enabled,onClick={open=true;product=null;failed=false;mismatch=false},modifier=Modifier.fillMaxWidth()){
         Text(stringResource(R.string.catalog_load_product)+" · "+stringResource(R.string.catalog_store_search))
     }
     if(open)AlertDialog(onDismissRequest=::close,title={Text(stringResource(R.string.catalog_load_product))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
-            OutlinedTextField(link,{link=it.take(2048);product=null;failed=false},enabled=!busy,label={Text(stringResource(R.string.catalog_product_link))},modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(link,{link=it.take(2048);product=null;failed=false;mismatch=false},enabled=!busy,label={Text(stringResource(R.string.catalog_product_link))},modifier=Modifier.fillMaxWidth())
             Button(enabled=!busy&&link.isNotBlank(),onClick={
-                busy=true;failed=false;product=null
+                busy=true;failed=false;mismatch=false;product=null
                 job=scope.launch{try{
                     val v=runInterruptible(Dispatchers.IO){
                         val start=RetailProductSource.normalize(link)
@@ -40,9 +41,10 @@ import java.util.UUID
                     }
                     if(MaterialLabelParser.gtin(expectedBarcode)!=null)ProductBarcode.verify(expectedBarcode,v.barcode)
                     product=v
-                }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}}
+                }catch(e:CancellationException){throw e}catch(_:ProductBarcodeMismatch){mismatch=true}catch(_:Exception){failed=true}finally{busy=false}}
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_load_product))}
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(mismatch)Text(stringResource(R.string.catalog_gtin_unconfirmed),color=MaterialTheme.colorScheme.error)
             if(failed)Text(stringResource(R.string.catalog_import_failed),color=MaterialTheme.colorScheme.error)
             product?.let{v->
                 Text(v.displayName,style=MaterialTheme.typography.titleMedium)
