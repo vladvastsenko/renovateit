@@ -28,17 +28,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import fi.vladi.renovateit.math.DecimalInput
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import androidx.compose.ui.platform.LocalConfiguration
 
-private fun factor(units: UnitSystem) = if (units == UnitSystem.METRIC) 1000L else 25400L
-private fun readLength(value: String, units: UnitSystem): Long =
-    DecimalInput.parse(value).multiply(BigDecimal.valueOf(factor(units))).setScale(0, RoundingMode.HALF_UP).longValueExact()
-private fun writeLength(value: Long, units: UnitSystem): String =
-    BigDecimal.valueOf(value).divide(BigDecimal.valueOf(factor(units)), 7, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+private fun factor(units: UnitSystem)=roomLengthFactor(units)
+private fun readLength(value: String, units: UnitSystem)=roomLength(value,units)
+private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,units)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit, onFlooring: () -> Unit, onWallpaper: () -> Unit, onPaint: () -> Unit) {
@@ -157,16 +154,16 @@ private fun writeLength(value: Long, units: UnitSystem): String =
         AlertDialog(onDismissRequest={if(!busy) edit=false},title={Text(stringResource(R.string.edit_plan))},
             text={
                 Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.plan_format,if(units==UnitSystem.METRIC) "mm" else "in"))
+                    Text(stringResource(R.string.plan_format,roomLengthUnit(units)))
                     if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     if(failed) Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
-                    DimensionField(height,{height=it},R.string.wall_height,units,2500,!busy)
+                    DimensionField(height,{height=it},R.string.wall_height,units,2500,!busy,roomDimension=true)
                     OutlinedTextField(vertices,{vertices=it},label={Text(stringResource(R.string.vertices))},supportingText=if(vertices.isBlank()){{Text(stringResource(R.string.dimension_enter,stringResource(R.string.vertices)))}}else null,minLines=3,enabled=!busy)
                     OutlinedTextField(obstacles,{obstacles=it},label={Text(stringResource(R.string.obstacles))},minLines=2,enabled=!busy)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.openings))},minLines=2,enabled=!busy)
                 }
             },
-            confirmButton={TextButton(enabled=!busy&&dimensionValid(height,units)&&vertices.isNotBlank(),onClick={
+            confirmButton={TextButton(enabled=!busy&&dimensionValid(height,units,roomDimension=true)&&vertices.isNotBlank(),onClick={
                 try { persist(parse()) } catch (_: Exception) { invalid=true }
             }) { Text(stringResource(R.string.save)) }},
             dismissButton={TextButton(enabled=!busy,onClick={edit=false}) { Text(stringResource(R.string.cancel)) }})
@@ -252,7 +249,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
             val a=p(v.x.toDouble(),v.y.toDouble());val end=p(b.x.toDouble(),b.y.toDouble())
             drawCircle(outlineColor,if(vertexMode) 6.dp.toPx() else 3.dp.toPx(),a)
             val len=kotlin.math.hypot((b.x-v.x).toDouble(),(b.y-v.y).toDouble())
-            val label="${i+1}: "+BigDecimal.valueOf(len/factor(units)).setScale(if(units==UnitSystem.METRIC) 0 else 2,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+            val label="${i+1}: "+BigDecimal.valueOf(len/factor(units)).setScale(if(units==UnitSystem.METRIC) 1 else 2,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()+" "+roomLengthUnit(units)
             if((end-a).getDistance()>textPaint.measureText(label)+10.dp.toPx()) {
                 val mid=(a+end)/2f
                 drawContext.canvas.nativeCanvas.drawText(label,mid.x,mid.y-7.dp.toPx(),textPaint)
@@ -273,20 +270,20 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     val title=if(editIndex!=null)R.string.room_edit_opening else when(kind){1->R.string.room_add_door;2->R.string.room_add_window;else->R.string.room_add_obstacle}
     AlertDialog(onDismissRequest=onDismiss,title={Text(stringResource(title))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
+            Text(stringResource(R.string.units)+": "+roomLengthUnit(units))
             if(invalid) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
             if(kind!=3){
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(i in plan.vertices.indices) FilterChip(selected=edge==i,onClick={edge=i},label={Text(stringResource(R.string.tile_wall,i+1))})
                 }
-                Text(stringResource(R.string.tile_wall,edge+1)+" · "+writeLength(RoomGeometry.edgeLength(plan,edge).toLong(),units)+" × "+writeLength(plan.wallHeight,units),style=MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.tile_wall,edge+1)+" · "+writeLength(RoomGeometry.edgeLength(plan,edge).toLong(),units)+" × "+writeLength(plan.wallHeight,units)+" "+roomLengthUnit(units),style=MaterialTheme.typography.bodySmall)
             }
-            DimensionField(a,{a=it},if(kind==3)R.string.dimension_x else R.string.room_offset,units,if(kind==3)500 else 100,allowZero=true,allowNegative=kind==3)
-            DimensionField(b,{b=it},if(kind==3)R.string.dimension_y else R.string.tile_surface_w,units,if(kind==3)500 else 900,allowZero=kind==3,allowNegative=kind==3)
-            if(kind!=1) DimensionField(c,{c=it},if(kind==3)R.string.tile_surface_w else R.string.room_sill,units,if(kind==3)300 else 900,allowZero=kind!=3)
-            DimensionField(d,{d=it},if(kind==3)R.string.paint_depth else R.string.tile_surface_h,units,if(kind==3)300 else if(kind==1)2100 else 1000)
+            DimensionField(a,{a=it},if(kind==3)R.string.dimension_x else R.string.room_offset,units,if(kind==3)500 else 100,allowZero=true,allowNegative=kind==3,roomDimension=true)
+            DimensionField(b,{b=it},if(kind==3)R.string.dimension_y else R.string.tile_surface_w,units,if(kind==3)500 else 900,allowZero=kind==3,allowNegative=kind==3,roomDimension=true)
+            if(kind!=1) DimensionField(c,{c=it},if(kind==3)R.string.tile_surface_w else R.string.room_sill,units,if(kind==3)300 else 900,allowZero=kind!=3,roomDimension=true)
+            DimensionField(d,{d=it},if(kind==3)R.string.paint_depth else R.string.tile_surface_h,units,if(kind==3)300 else if(kind==1)2100 else 1000,roomDimension=true)
         }
-    },confirmButton={TextButton(enabled=dimensionValid(a,units,true,kind==3)&&dimensionValid(b,units,kind==3,kind==3)&&(kind==1||dimensionValid(c,units,kind!=3))&&dimensionValid(d,units),onClick={
+    },confirmButton={TextButton(enabled=dimensionValid(a,units,true,kind==3,roomDimension=true)&&dimensionValid(b,units,kind==3,kind==3,roomDimension=true)&&(kind==1||dimensionValid(c,units,kind!=3,roomDimension=true))&&dimensionValid(d,units,roomDimension=true),onClick={
         try {
             fun n(v:String)=readLength(v,units)
             val next=if(kind==3) plan.copy(obstacles=plan.obstacles+Obstacle(n(a),n(b),n(c),n(d))) else
@@ -302,7 +299,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     var kind by rememberSaveable{mutableIntStateOf(0)}
     var editIndex by rememberSaveable{mutableIntStateOf(-1)}
     var deleteIndex by rememberSaveable{mutableIntStateOf(-1)}
-    val unit=if(units==UnitSystem.METRIC)"mm" else "in"
+    val unit=roomLengthUnit(units)
     fun closeEdit(){kind=0;editIndex=-1}
     OutlinedButton(enabled=enabled,onClick={open=true},modifier=Modifier.fillMaxWidth()){
         Text(stringResource(R.string.openings)+" · "+plan.openings.size)

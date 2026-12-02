@@ -34,14 +34,10 @@ import fi.vladi.renovateit.math.CatalogKind
 import fi.vladi.renovateit.math.CatalogIdentity
 import fi.vladi.renovateit.math.CatalogIdentityCodec
 import java.math.BigDecimal
-import java.math.RoundingMode
 import java.text.NumberFormat
 import kotlinx.coroutines.*
 
-private fun paintFactor(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
-private fun paintDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(paintFactor(u)),7,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 private fun pd(s:String)=DecimalInput.parse(s)
-private fun pl(s:String,u:UnitSystem)=pd(s).multiply(BigDecimal.valueOf(paintFactor(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun hex(rgb:Int)=String.format(java.util.Locale.ROOT,"%06X",rgb)
 private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_finish else R.string.paint_primer
 
@@ -77,7 +73,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     val ceiling=stringResource(R.string.paint_ceiling)
     val wallPrefix=stringResource(R.string.tile_wall,1).substringBeforeLast('1').trim()
     val listTitle=stringResource(R.string.paint_materials)
-    val unitLabel=if(units==UnitSystem.METRIC)"mm" else "in"
+    val unitLabel=roomLengthUnit(units)
     val areaUnit=if(units==UnitSystem.METRIC)"m²" else "ft²"
     val areaFactor=if(units==UnitSystem.METRIC)1.0 else 0.09290304
     val r=result
@@ -162,15 +158,15 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
     }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}}
     fun plan():RoomPlan{
         if(roomId!=null)return requireNotNull(room)
-        val x=pl(w,units);val y=pl(d,units);val z=pl(h,units);require(x>0&&y>0&&z>0)
+        val x=roomLength(w,units);val y=roomLength(d,units);val z=roomLength(h,units);require(x>0&&y>0&&z>0)
         val list=openings.lineSequence().filter{it.isNotBlank()}.map{line->
             val a=line.trim().split(Regex("\\s+"));require(a.size==5)
-            val sill=pl(a[3],units)
-            Opening(a[0].toInt()-1,pl(a[1],units),pl(a[2],units),sill,pl(a[4],units),if(sill==0L)OpeningKind.DOOR else OpeningKind.WINDOW)
+            val sill=roomLength(a[3],units)
+            Opening(a[0].toInt()-1,roomLength(a[1],units),roomLength(a[2],units),sill,roomLength(a[4],units),if(sill==0L)OpeningKind.DOOR else OpeningKind.WINDOW)
         }.toList()
         return RoomPlan.rectangle(x,y,z).copy(openings=list)
     }
-    val dimensionsReady=roomId!=null||listOf(w,d,h).all{dimensionValid(it,units)}
+    val dimensionsReady=roomId!=null||listOf(w,d,h).all{dimensionValid(it,units,roomDimension=true)}
     fun calculate(groups:List<Coating> = groupList,focus:Int?=null){
         if(busy||!dimensionsReady)return
         busy=true;failed=false;notice=0;result=null
@@ -207,9 +203,9 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(roomId==null){
                     Text(stringResource(R.string.units)+": "+unitLabel)
-                    DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy)
-                    DimensionField(d,{d=it},R.string.paint_depth,units,3000,!busy)
-                    DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
+                    DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy,roomDimension=true)
+                    DimensionField(d,{d=it},R.string.paint_depth,units,3000,!busy,roomDimension=true)
+                    DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy,roomDimension=true)
                     OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paint_openings))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }else OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(exclude,{exclude=it},enabled=!busy);Text(stringResource(R.string.paint_ceiling_exclude))}

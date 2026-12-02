@@ -181,7 +181,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         set(18,s.skirtingLength);a[19]=s.skirtingPrice.toPlainString();values=a
         material=s.material.name;connection=s.connection.name;pattern=s.pattern.name
     }
-    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units)})
+    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
         if(busy||!dimensionsReady)return
         if(pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
@@ -190,7 +190,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
             try{
                 val s=overrideSpec?:formSpec()
                 val p=if(roomId==null) {
-                    val w=len(values[0],units);val h=len(values[1],units);require(w>0 && h>0)
+                    val w=roomLength(values[0],units);val h=roomLength(values[1],units);require(w>0 && h>0)
                     RoomPlan.rectangle(w,h,2_500_000)
                 } else requireNotNull(room)
                 variants=runInterruptible(Dispatchers.Default){if(compare)FloorEngine.compare(p,s) else listOf(FloorEngine.layout(p,s))}
@@ -251,7 +251,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
-                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy)
+                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy,roomDimension=i<2)
                     else OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==10)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(a in listOf("0","45","90"))AssistChip(onClick={values=ArrayList(values).also{it[10]=a}},label={Text(a+"°")},enabled=!busy)

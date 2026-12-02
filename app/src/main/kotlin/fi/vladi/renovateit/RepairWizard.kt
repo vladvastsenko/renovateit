@@ -37,7 +37,9 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.roundToLong
 
-private fun scale(u:UnitSystem)=if(u==UnitSystem.METRIC)1000L else 25400L
+private fun readDim(s:String,u:UnitSystem)=roomLength(s,u)
+private fun writeDim(n:Long,u:UnitSystem)=roomLengthText(n,u)
+
 private fun readDim(s:String,u:UnitSystem)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(scale(u))).setScale(0,RoundingMode.HALF_UP).longValueExact()
 private fun writeDim(n:Long,u:UnitSystem)=BigDecimal.valueOf(n).divide(BigDecimal.valueOf(scale(u)),3,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 private fun homeRoomLabel(kind:RoomKind)=when(kind){
@@ -94,7 +96,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     val p=remember(raw){raw.takeIf{it.isNotEmpty()}?.let{runCatching{PlanCodec.decode(it)}.getOrNull()}}
-    val suffix=if(units==UnitSystem.METRIC)"mm" else "in"
+    val suffix=roomLengthUnit(units)
     fun model():RoomPlan{
         val width=readDim(w,units);val depth=readDim(d,units);val height=readDim(h,units)
         require(width in 1..MAX_COORD&&depth in 1..MAX_COORD)
@@ -113,10 +115,10 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             PlanPick(p,-3,p.vertices.indices.toSet(),Modifier.fillMaxWidth().height(170.dp)){}
             TextButton(enabled=!busy,onClick={raw=""}){Text(stringResource(R.string.rectangle))}
         }
-        DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy)
-        DimensionField(d,{d=it},R.string.photo_known_depth,units,3000,!busy)
-        DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy)
-        val preview=remember(w,d,h,raw,units){if(listOf(w,d,h).all{dimensionValid(it,units)})runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()else null}
+        DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,!busy,roomDimension=true)
+        DimensionField(d,{d=it},R.string.photo_known_depth,units,3000,!busy,roomDimension=true)
+        DimensionField(h,{h=it},R.string.wall_height,units,2500,!busy,roomDimension=true)
+        val preview=remember(w,d,h,raw,units){if(listOf(w,d,h).all{dimensionValid(it,units,roomDimension=true)})runCatching{model().also{RoomGeometry.metrics(it)}}.getOrNull()else null}
         if(preview!=null){
             val metrics=remember(preview){RoomGeometry.metrics(preview)}
             val area=if(units==UnitSystem.METRIC)metrics.netFloorM2 else metrics.netFloorM2*10.7639104167

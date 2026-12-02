@@ -35,11 +35,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.geometry.*
-import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.*
-import java.math.BigDecimal
-import java.math.RoundingMode
 import kotlin.math.roundToInt
 
 /** Explicit URI grants also support camera apps which inspect ClipData. */
@@ -74,7 +71,7 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
     var perspective by remember{mutableStateOf(false)}
     val requiredPoints=if(perspective)4 else 2
     var pendingFile by rememberSaveable{mutableStateOf<String?>(null)}
-    var height by remember{mutableStateOf(if(units==UnitSystem.METRIC)"2500" else "98.4252")}
+    var height by remember{mutableStateOf(roomLengthText(2_500_000L,units))}
     var failed by remember{mutableStateOf(false)}
     var photoError by rememberSaveable{mutableIntStateOf(0)}
     var awaitingPermission by rememberSaveable{mutableStateOf(false)}
@@ -146,9 +143,9 @@ private fun fit(w:Float,h:Float,b:Bitmap):PhotoFit{
     }
     LaunchedEffect(autoCapture){if(autoCapture){onAutoCapture();capture()}}
     val captureBusy=loading||awaitingPermission||pendingFile!=null
-    fun physical(s:String)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(if(units==UnitSystem.METRIC)1000L else 25400L)).setScale(0,RoundingMode.HALF_UP).longValueExact()
+    fun physical(s:String)=roomLength(s,units)
     val b=bitmap
-    val measure=if(units==UnitSystem.METRIC)"mm" else "in"
+    val measure=roomLengthUnit(units)
     AlertDialog(onDismissRequest={if(!captureBusy)close()},title={Text(stringResource(R.string.photo_plan))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)){

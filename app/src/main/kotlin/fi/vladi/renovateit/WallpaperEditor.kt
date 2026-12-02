@@ -185,15 +185,15 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         existing=s.existing.joinToString("\n"){dim(it.length,units)+" "+dim(it.phase,units)}
     }
     fun quickPlan():RoomPlan{
-        val w=len(values[0],units);val h=len(values[1],units);require(w>0&&h>0)
+        val w=roomLength(values[0],units);val h=roomLength(values[1],units);require(w>0&&h>0)
         val list=openings.lineSequence().filter{it.isNotBlank()}.map{line->
             val a=line.trim().split(Regex("\\s+"));require(a.size==4)
-            val x=len(a[0],units);val width=len(a[1],units);val sill=len(a[2],units);val height=len(a[3],units)
+            val x=roomLength(a[0],units);val width=roomLength(a[1],units);val sill=roomLength(a[2],units);val height=roomLength(a[3],units)
             Opening(0,x,width,sill,height,if(sill==0L)OpeningKind.DOOR else OpeningKind.WINDOW)
         }.toList()
         return RoomPlan.rectangle(w,1_000_000,h).copy(openings=list)
     }
-    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units)})
+    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
     fun calculate(compare:Boolean,replacement:PaperSpec?=null){
         if(busy||!dimensionsReady)return
         busy=true;failed=false;notice=0;variants=emptyList()
@@ -266,11 +266,11 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     if(i<2&&roomId!=null)continue
                     if(i in listOf(4,8,9)&&match==Match.FREE.name)continue
                     if(i==5&&match!=Match.OFFSET.name)continue
-                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,2500L,530L,10050L)[i],!busy)
+                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,2500L,530L,10050L)[i],!busy,roomDimension=i<2)
                     else OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i]))},singleLine=true,keyboardOptions=if(i==10)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                 }
                 OutlinedTextField(existing,{existing=it},label={Text(stringResource(R.string.paper_existing_input))},minLines=2,enabled=!busy,modifier=Modifier.fillMaxWidth())
-                if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings))},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
+                if(roomId==null)OutlinedTextField(openings,{openings=it},label={Text(stringResource(R.string.paper_quick_openings)+" ("+roomLengthUnit(units)+")")},minLines=3,enabled=!busy,modifier=Modifier.fillMaxWidth())
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 Button(onClick={calculate(false)},enabled=!busy&&dimensionsReady&&(roomId==null||selected.isNotEmpty())){Text(stringResource(R.string.tile_calculate))}

@@ -10,10 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.geometry.*
-import fi.vladi.renovateit.math.DecimalInput
 import fi.vladi.renovateit.settings.UnitSystem
-import java.math.BigDecimal
-import java.math.RoundingMode
 
 @Composable internal fun RoomShapeDimensions(shape:Int,units:UnitSystem,close:()->Unit,accept:(RoomPlan)->Unit){
     var w by rememberSaveable{mutableStateOf("")}
@@ -21,10 +18,10 @@ import java.math.RoundingMode
     var h by rememberSaveable{mutableStateOf("")}
     var x by rememberSaveable{mutableStateOf("")}
     var y by rememberSaveable{mutableStateOf("")}
-    val ready=listOf(w,d,h).all{dimensionValid(it,units)}&&(shape==1||listOf(x,y).all{dimensionValid(it,units)})
+    val ready=listOf(w,d,h).all{dimensionValid(it,units,roomDimension=true)}&&(shape==1||listOf(x,y).all{dimensionValid(it,units,roomDimension=true)})
     val preview=remember(w,d,h,x,y,shape,units){
         if(!ready)null else runCatching{
-            fun n(s:String)=DecimalInput.parse(s).multiply(BigDecimal.valueOf(if(units==UnitSystem.METRIC)1000L else 25400L)).setScale(0,RoundingMode.HALF_UP).longValueExact()
+            fun n(s:String)=roomLength(s,units)
             val plan=when(shape){
                 1->RoomPlan.rectangle(n(w),n(d),n(h))
                 2->RoomPlan.lShape(n(w),n(d),n(h),n(x),n(y))
@@ -35,12 +32,12 @@ import java.math.RoundingMode
     }
     AlertDialog(onDismissRequest=close,title={Text(stringResource(when(shape){1->R.string.rectangle;2->R.string.l_shape;else->R.string.u_shape}))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
-            DimensionField(w,{w=it},R.string.room_dimension_width,units,4000)
-            DimensionField(d,{d=it},R.string.paint_depth,units,3000)
-            DimensionField(h,{h=it},R.string.wall_height,units,2500)
+            DimensionField(w,{w=it},R.string.room_dimension_width,units,4000,roomDimension=true)
+            DimensionField(d,{d=it},R.string.paint_depth,units,3000,roomDimension=true)
+            DimensionField(h,{h=it},R.string.wall_height,units,2500,roomDimension=true)
             if(shape!=1){
-                DimensionField(x,{x=it},if(shape==2)R.string.dimension_cut_width else R.string.dimension_arm_width,units,1000)
-                DimensionField(y,{y=it},R.string.dimension_cut_depth,units,1000)
+                DimensionField(x,{x=it},if(shape==2)R.string.dimension_cut_width else R.string.dimension_arm_width,units,1000,roomDimension=true)
+                DimensionField(y,{y=it},R.string.dimension_cut_depth,units,1000,roomDimension=true)
             }
             if(ready&&preview==null)Text(stringResource(R.string.dimension_invalid),color=MaterialTheme.colorScheme.error)
         }

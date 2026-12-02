@@ -148,7 +148,7 @@ private fun drawPlanOpenings(d:OverviewDraw,plan:RoomPlan,project:(P2)->PointF){
 }
 private fun corners(f:Face)=listOf(f.origin,P2(f.origin.x+f.width,f.origin.y),P2(f.origin.x+f.width,f.origin.y+f.height),P2(f.origin.x,f.origin.y+f.height))
 private fun title(context:Context,id:Int)=when(id){FLOOR->context.getString(R.string.tile_floor);CEILING->context.getString(R.string.paint_ceiling);else->context.getString(R.string.tile_wall,id+1)}
-private fun dim(v:Double,units:UnitSystem):String=java.math.BigDecimal.valueOf(v/(if(units==UnitSystem.METRIC)1000.0 else 25400.0)).setScale(1,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+private fun dim(v:Double,units:UnitSystem):String=java.math.BigDecimal.valueOf(v/roomLengthFactor(units)).setScale(1,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String,page:Int){
     d.c.drawColor(Color.WHITE);d.text("RenovateIt — "+heading,24f,29f,17f)
     d.text(name,24f,48f,13f);d.text(note,24f,65f,10f)
@@ -211,7 +211,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         if(i !in visible){d.line(p,q,0xff46545e.toInt(),1.7f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+14,10f,40f,true)}
     }
     drawPlanOpenings(d,plan,::floorPoint)
-    val unit=if(units==UnitSystem.METRIC)"mm"else"in"
+    val unit=roomLengthUnit(units)
     d.text(context.getString(R.string.wall_height)+": "+dim(plan.wallHeight.toDouble(),units)+" "+unit,615f,97f,11f,200f)
     d.text(context.getString(R.string.pdf_surface_key),615f,118f,12f,200f)
     // Full list is provided on the following elevations, so large polygons do not overflow the legend.
@@ -220,7 +220,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
     }
 }
 private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null){
-    val unit=if(units==UnitSystem.METRIC)"mm"else"in"
+    val unit=roomLengthUnit(units)
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
     val scale=minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)

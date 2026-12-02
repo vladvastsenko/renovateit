@@ -229,7 +229,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             finally{busy=false}
         }
     }
-    val dimensionsReady=listOf(tileW,tileH).all{dimensionValid(it,units)}&&(roomId!=null||listOf(surfaceW,surfaceH).all{dimensionValid(it,units)})
+    val dimensionsReady=listOf(tileW,tileH).all{dimensionValid(it,units)}&&(roomId!=null||listOf(surfaceW,surfaceH).all{dimensionValid(it,units,roomDimension=true)})
     fun calculate(compare:Boolean, overridePlacement:Placement?=null) {
         if(busy || unsuitable || !dimensionsReady) return
         if(pattern==TilePattern.HERRINGBONE.name&&runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false)){error=false;return}
@@ -242,8 +242,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val placement=if(floorStart)Placement(TilePattern.valueOf(pattern),centered=true,floorAnchor=requireNotNull(room).wallHeight)
                     else overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 val p=room
-                val w=if(roomId==null) length(surfaceW,units) else 0L
-                val h=if(roomId==null) length(surfaceH,units) else 0L
+                val w=if(roomId==null) roomLength(surfaceW,units) else 0L
+                val h=if(roomId==null) roomLength(surfaceH,units) else 0L
                 if(allWalls){
                     val plan=requireNotNull(p)
                     val computed=runInterruptible(Dispatchers.Default){
@@ -283,8 +283,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         FilterChip(selected=quickFloor,onClick={quickFloor=true},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
                         FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
                     }
-                    DimensionField(surfaceW,{surfaceW=it},if(quickFloor)R.string.room_dimension_width else R.string.tile_surface_w,units,4000,!busy)
-                    DimensionField(surfaceH,{surfaceH=it},if(quickFloor)R.string.paint_depth else R.string.tile_surface_h,units,3000,!busy)
+                    DimensionField(surfaceW,{surfaceW=it},if(quickFloor)R.string.room_dimension_width else R.string.tile_surface_w,units,4000,!busy,roomDimension=true)
+                    DimensionField(surfaceH,{surfaceH=it},if(quickFloor)R.string.paint_depth else R.string.tile_surface_h,units,3000,!busy,roomDimension=true)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
