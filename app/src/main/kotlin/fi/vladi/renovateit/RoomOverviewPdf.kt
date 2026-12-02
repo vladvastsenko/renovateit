@@ -232,7 +232,7 @@ private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:Unit
         val middle=project(P2(o.offset+o.width/2.0,f.height-o.sill-o.height/2.0))
         val available=(o.width*scale).toFloat()-4f
         if(available>=25f && o.height*scale>=20){
-            d.text(dim(o.width.toDouble(),units)+" × "+dim(o.height.toDouble(),units),middle.x,middle.y,9f,available,center=true)
+            d.text(roomLengthText(o.width,units)+" × "+roomLengthText(o.height,units)+" "+unit,middle.x,middle.y,9f,available,center=true)
         }
     }
 }
