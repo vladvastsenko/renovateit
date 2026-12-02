@@ -21,6 +21,19 @@ class RoomMaterialComparisonTest{
             assertTrue(DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan),records))).demands.isNotEmpty())
         }
     }
+    @Test fun realEuropeanProductSpecsSurviveCalculationAndSavedEditorPayload(){
+        val wood=SelectedProductSpecs.read("https://www.hornbach.de/p/ter-huerne-parkett-lichtbeige-eiche-landhausdiele-gebuerstet-2390-x-200-x-13-mm/5743349/",CatalogKind.PARQUET,"<h1>Ter hürne Parkett</h1>","Breite: 200 mm\nLänge: 2390 mm\nDer Paketinhalt von 7 Stück entspricht 3,346 m².","wood-de")
+        val paper=SelectedProductSpecs.read("https://www.bauhaus.info/vliestapeten/tadessi-vliestapete-m1-no11309/p/MP-000036285",CatalogKind.WALLPAPER,"<h1>Tadessi Vliestapete M1-No.11309</h1>","Breite: 0,53 m\nLänge: 10,05 m\nRapporthöhe: 64 cm\nVersatz: 32 cm","paper-de")
+        val (floorCard,paperCard)=CatalogCodec.decode(CatalogCodec.encode(listOf(wood,paper)))
+        val floor=RoomMaterialComparison.calculate(plan,listOf(-1),floorCard,CompareSettings())
+        val f=FloorSavedCodec.decode(floor.assignments.single().payload!!).spec
+        assertEquals(2_390_000L,f.length);assertEquals(200_000L,f.width);assertEquals(7,f.perPack)
+        val wall=RoomMaterialComparison.calculate(plan,listOf(0),paperCard,CompareSettings())
+        val w=fi.vladi.renovateit.wallpaper.PaperSavedCodec.decode(wall.assignments.single().payload!!).spec
+        assertEquals(530_000L,w.width);assertEquals(10_050_000L,w.rollLength);assertEquals(640_000L,w.repeat);assertEquals(320_000L,w.offset)
+        assertEquals(fi.vladi.renovateit.wallpaper.Match.OFFSET,w.match)
+        assertTrue(floor.packages>0);assertTrue(wall.packages>0)
+    }
     @Test fun foreignPriceNeverEntersAnyFinishCalculation(){
         val cards=listOf(
             CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4",price="250",currency="SEK"),
