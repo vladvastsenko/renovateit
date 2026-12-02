@@ -144,7 +144,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                                 p.canvas.drawText(label+" · "+skirtingLabel+" · "+unitLabel,24f,28f,paint)
                                 paint.textSize=10f
                                 for((j,c) in group.withIndex()){
-                                    val line=wallLabel+" "+(c.wall+1)+" @ "+dim(c.offset,units)+" · "+dim(c.length,units)+" → #"+c.stock+" @ "+dim(c.from,units)
+                                    val line=wallLabel+" "+(c.wall+1)+" @ "+roomLengthText(c.offset,units)+" "+roomLengthUnit(units)+" · "+dim(c.length,units)+" "+unitLabel+" → #"+c.stock+" @ "+dim(c.from,units)+" "+unitLabel
                                     p.canvas.drawText(line,24f,49f+j*16f,paint)
                                 }
                                 doc.finishPage(p)
@@ -307,7 +307,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         if(r.skirtingCuts.isNotEmpty()){
             item{HorizontalDivider();Text(skirtingLabel,style=MaterialTheme.typography.titleMedium)}
             items(r.skirtingCuts.size){i->val c=r.skirtingCuts[i]
-                Text(wallLabel+" "+(c.wall+1)+" @ "+dim(c.offset,units)+" · "+dim(c.length,units)+" → #"+c.stock+" @ "+dim(c.from,units))
+                Text(wallLabel+" "+(c.wall+1)+" @ "+roomLengthText(c.offset,units)+" "+roomLengthUnit(units)+" · "+dim(c.length,units)+" "+unitLabel+" → #"+c.stock+" @ "+dim(c.from,units)+" "+unitLabel)
             }
         }
         }
