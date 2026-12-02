@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Pridėti medžiagą</string>
+    <string name="store_choose_product_note">Atverkite tinkamo produkto puslapį ir paspauskite Pridėti medžiagą.</string>
+    <string name="store_external_browser">Atverti naršyklėje</string>
+    <string name="store_browser_failed">Nepavyko įkelti puslapio. Atverkite jį naršyklėje ir bendrinkite nuorodą su RenovateIt.</string>
+    <string name="store_product_not_found">Patvirtintas produktas nerastas. Ieškokite dar kartą arba įveskite duomenis rankiniu būdu.</string>
+</resources>

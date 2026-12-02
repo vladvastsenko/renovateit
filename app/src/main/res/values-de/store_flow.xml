@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Material hinzufügen</string>
+    <string name="store_choose_product_note">Öffnen Sie die richtige Produktseite und tippen Sie auf Material hinzufügen.</string>
+    <string name="store_external_browser">Im Browser öffnen</string>
+    <string name="store_browser_failed">Die Seite konnte nicht geladen werden. Öffnen Sie sie im Browser und teilen Sie den Produktlink mit RenovateIt.</string>
+    <string name="store_product_not_found">Kein bestätigtes Produkt gefunden. Suchen Sie erneut oder ergänzen Sie die Daten manuell.</string>
+</resources>

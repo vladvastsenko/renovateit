@@ -1,6 +1,8 @@
 package fi.vladi.renovateit
 
+import android.content.Intent
 import android.content.res.Configuration
+import fi.vladi.renovateit.math.SharedProductLink
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -42,8 +44,15 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    private var sharedUrl by mutableStateOf<String?>(null)
+    private fun receiveShare(value:Intent?){
+        if(value?.action==Intent.ACTION_SEND&&value.type=="text/plain")sharedUrl=SharedProductLink.fromText(value.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
+    }
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);receiveShare(intent)}
+    override fun onSaveInstanceState(outState:Bundle){super.onSaveInstanceState(outState);outState.putString("sharedProductUrl",sharedUrl)}
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if(savedInstanceState!=null)sharedUrl=savedInstanceState.getString("sharedProductUrl")else receiveShare(intent)
         enableEdgeToEdge()
         val app = application as RenovateApplication
         setContent {
@@ -82,6 +91,7 @@ class MainActivity : ComponentActivity() {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
                                 modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = 0.24f)
                             RenovateScreen(requireNotNull(current), app.settings, app.projects)
+                            sharedUrl?.let{url->key(url){SharedMaterialImport(url,app.settings){sharedUrl=null}}}
                         }
                     }
                 }

@@ -1,0 +1,195 @@
+package fi.vladi.renovateit
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceError
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebSettings
+import android.webkit.PermissionRequest
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import fi.vladi.renovateit.math.*
+import kotlinx.coroutines.*
+import org.json.JSONTokener
+import java.util.UUID
+
+internal data class SelectedStorePage(val url:String,val title:String="",val html:String="")
+
+/** Import a single selected public product, never a search result or arbitrary host.
+ * Rendered DOM is used only after the user presses Add; no injected JS bridge. */
+internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:String):CatalogMaterial{
+    val code=expected.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
+    val retail=runCatching{RetailProductSource.normalize(page.url)}.getOrNull()
+    if(retail!=null){
+        if(page.html.isNotBlank()){
+            try{return RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code)}
+            catch(e:ProductBarcodeMismatch){throw e}
+            catch(e:InterruptedException){throw e}
+            catch(_:Exception){/* static source may contain missing fields */}
+        }
+        val (url,html)=fetchHtml(retail){RetailProductSource.redirect(retail,it)}
+        return RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),code)
+    }
+    val official=OfficialProductSource.normalize(page.url,kind)
+    val product=if(page.html.isNotBlank())runCatching{OfficialProductSource.parse(official,page.html)}.getOrNull()?:fetchProduct(official) else fetchProduct(official)
+    ProductBarcode.verify(code,product.barcode)
+    return product.card()
+}
+
+/** Ephemeral browsing, no account integration, file access, downloads,
+ * JavaScript interface, camera or location permission. HTTPS navigation only. */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable internal fun StoreBrowser(start:String,close:()->Unit,select:(SelectedStorePage)->Unit){
+    val context=LocalContext.current
+    var web by remember{mutableStateOf<WebView?>(null)}
+    var address by rememberSaveable{mutableStateOf(start)}
+    var progress by remember{mutableIntStateOf(0)}
+    var failed by remember{mutableStateOf(false)}
+    var taking by remember{mutableStateOf(false)}
+    var active by remember{mutableStateOf(true)}
+    val current by rememberUpdatedState(select)
+    fun external(){
+        runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(address)))}
+    }
+    DisposableEffect(Unit){onDispose{active=false;web?.stopLoading();web?.destroy();web=null}}
+    Dialog(onDismissRequest={if(!taking)close()},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=false,dismissOnClickOutside=false)){
+        Surface(Modifier.fillMaxSize()){
+            Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(8.dp)){
+                Text(address,style=MaterialTheme.typography.bodySmall,maxLines=2)
+                Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    TextButton(onClick={if(web?.canGoBack()==true)web?.goBack()else close()},enabled=!taking){Text(stringResource(R.string.back))}
+                    TextButton(onClick={external()},enabled=!taking){Text(stringResource(R.string.store_external_browser))}
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick=close,enabled=!taking){Text(stringResource(R.string.cancel))}
+                }
+                if(progress<100)LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(failed)Text(stringResource(R.string.store_browser_failed),color=MaterialTheme.colorScheme.error)
+                AndroidView(factory={ctx->
+                    WebView(ctx).apply{
+                        settings.javaScriptEnabled=true
+                        settings.domStorageEnabled=true
+                        settings.allowFileAccess=false
+                        settings.allowContentAccess=false
+                        settings.mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        settings.setGeolocationEnabled(false)
+                        settings.setSupportMultipleWindows(false)
+                        settings.javaScriptCanOpenWindowsAutomatically=false
+                        CookieManager.getInstance().setAcceptThirdPartyCookies(this,false)
+                        webViewClient=object:WebViewClient(){
+                            override fun shouldOverrideUrlLoading(view:WebView,request:WebResourceRequest):Boolean{
+                                if(!request.isForMainFrame)return false
+                                return runCatching{SharedProductLink.normalize(request.url.toString())}.isFailure
+                            }
+                            override fun onPageStarted(view:WebView,url:String,favicon:android.graphics.Bitmap?){address=url;failed=false}
+                            override fun onPageFinished(view:WebView,url:String){address=url}
+                            override fun onReceivedError(view:WebView,request:WebResourceRequest,error:WebResourceError){if(request.isForMainFrame)failed=true}
+                        }
+                        webChromeClient=object:WebChromeClient(){
+                            override fun onProgressChanged(view:WebView,newProgress:Int){progress=newProgress}
+                            override fun onPermissionRequest(request:PermissionRequest){request.deny()}
+                        }
+                        web=this
+                        loadUrl(address)
+                    }
+                },modifier=Modifier.weight(1f).fillMaxWidth())
+                Text(stringResource(R.string.store_choose_product_note),style=MaterialTheme.typography.bodySmall)
+                Button(enabled=!taking&&web!=null&&progress==100,onClick={
+                    val view=web?:return@Button
+                    val url=runCatching{SharedProductLink.normalize(view.url.orEmpty())}.getOrNull()?:return@Button
+                    val title=view.title.orEmpty().take(120)
+                    val allowed=runCatching{RetailProductSource.normalize(url)}.isSuccess||CatalogKind.entries.any{runCatching{OfficialProductSource.normalize(url,it)}.isSuccess}
+                    taking=true
+                    if(!allowed){taking=false;current(SelectedStorePage(url,title))}
+                    else view.evaluateJavascript("(function(){return document.documentElement.outerHTML.slice(0,2000000);})()"){raw->
+                        if(active){
+                            taking=false
+                            if(view.url==url){
+                                val html=runCatching{JSONTokener(raw).nextValue() as? String}.getOrNull().orEmpty().take(2_000_000)
+                                current(SelectedStorePage(url,title,html))
+                            }else failed=true
+                        }
+                    }
+                },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_add_selected))}
+            }
+        }
+    }
+}
+
+/** A store selection is not a saved product. Require an explicit review, then
+ * the ordinary editable catalog form. Failed extraction cannot invent specs. */
+@Composable internal fun StorePageReview(page:SelectedStorePage,kinds:Set<CatalogKind>,expectedBarcode:String="",close:()->Unit,accept:(CatalogMaterial)->Unit){
+    var kind by rememberSaveable(page.url){mutableStateOf(kinds.singleOrNull()?.name.orEmpty())}
+    var product by remember{mutableStateOf<CatalogMaterial?>(null)}
+    var busy by remember{mutableStateOf(false)}
+    var error by remember{mutableIntStateOf(0)}
+    val defaultCurrency=LocalProjectMarket.current.currency
+    val fallbackName=stringResource(kindLabel(kind.takeIf{it.isNotBlank()}?.let(CatalogKind::valueOf)?:kinds.first()))
+    LaunchedEffect(kind,page.url){
+        product=null;error=0
+        if(kind.isNotBlank()){
+            busy=true
+            try{product=runInterruptible(Dispatchers.IO){selectedProduct(page,CatalogKind.valueOf(kind),expectedBarcode)}}
+            catch(e:CancellationException){throw e}
+            catch(_:ProductBarcodeMismatch){error=R.string.catalog_gtin_unconfirmed}
+            catch(_:Exception){error=R.string.store_product_not_found}
+            finally{busy=false}
+        }
+    }
+    AlertDialog(onDismissRequest=close,title={Text(stringResource(R.string.store_add_selected))},text={
+        Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(page.url,style=MaterialTheme.typography.bodySmall)
+            if(kind.isBlank())for(k in kinds)OutlinedButton(onClick={kind=k.name},modifier=Modifier.fillMaxWidth()){Text(stringResource(kindLabel(k)))}
+            if(kinds.size>1&&kind.isNotBlank())TextButton(onClick={kind=""}){Text(stringResource(kindLabel(CatalogKind.valueOf(kind)))+" · "+stringResource(R.string.edit_plan))}
+            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
+            product?.let{v->
+                Text(v.displayName,style=MaterialTheme.typography.titleLarge)
+                if(v.barcode.isNotBlank())Text(v.barcode)
+                if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
+                if(v.pack.isNotBlank())Text(stringResource(R.string.shop_package_size)+": "+v.pack+" "+v.wetUnit)
+                if(v.volume.isNotBlank())Text(v.volume+" L")
+                if(v.rate.isNotBlank())Text(v.rate+" "+if(v.wetUnit.isBlank())"m²/L" else v.wetUnit+"/m²")
+                if(!v.readyForCalculation)Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
+            }
+            if(!busy&&kind.isNotBlank()&&product==null)OutlinedButton(onClick={
+                // Keep only user-selected provenance. No unverified GTIN or measurements.
+                accept(CatalogMaterial(UUID.randomUUID().toString(),CatalogKind.valueOf(kind),page.title.trim().take(120).ifBlank{fallbackName},sourceUrl=page.url,currency=defaultCurrency,repeat=if(kind==CatalogKind.WALLPAPER.name)"" else "0",offset=if(kind==CatalogKind.WALLPAPER.name)"" else "0"))
+            },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
+        }
+    },confirmButton={TextButton(enabled=product!=null&&!busy,onClick={product?.let(accept)}){Text(stringResource(R.string.catalog_use_data))}},
+        dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
+}
+
+/** Android share opens a review without navigating away from an existing editor. */
+@Composable internal fun SharedMaterialImport(url:String,repo:fi.vladi.renovateit.settings.SettingsRepository,close:()->Unit){
+    val scope=rememberCoroutineScope()
+    var raw by rememberSaveable(url){mutableStateOf("")}
+    var busy by remember{mutableStateOf(false)}
+    var error by remember{mutableStateOf(false)}
+    if(raw.isBlank()){
+        StorePageReview(SelectedStorePage(url),CatalogKind.entries.toSet(),close=close){v->raw=CatalogCodec.encode(listOf(v))}
+    }else{
+        val draft=remember(raw){CatalogCodec.decode(raw).single()}
+        CatalogEdit(draft,"",setOf(draft.kind),busy,error,close,null){v->
+            busy=true;error=false
+            scope.launch{try{repo.saveMaterial(v);close()}catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
+        }
+    }
+}

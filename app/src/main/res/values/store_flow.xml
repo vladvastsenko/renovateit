@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Add material</string>
+    <string name="store_choose_product_note">Select the exact product on the website, then tap Add material.</string>
+    <string name="store_external_browser">Open in browser</string>
+    <string name="store_browser_failed">The page could not be loaded. Open it in your browser and share the product link with RenovateIt.</string>
+    <string name="store_product_not_found">No verified product found. Search again or enter the missing details manually.</string>
+</resources>

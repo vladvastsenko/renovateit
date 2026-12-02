@@ -171,7 +171,10 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
                         context.startActivity(Intent(Intent.ACTION_VIEW,url))
                     }catch(_:Exception){error=R.string.catalog_import_failed}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
-                EuropeanRetailSearch(query,!blocked){error=R.string.catalog_import_failed}
+                if(candidates.isEmpty())Text(stringResource(R.string.store_product_not_found),color=MaterialTheme.colorScheme.error)
+                EuropeanRetailSearch(query,!blocked,setOf(kind),expectedBarcode=found.barcode,onProduct={v->
+                    if(candidateFilter(v))accept(found.copy(query=query.trim()),v)else error=R.string.catalog_import_failed
+                }){error=R.string.catalog_import_failed}
                 if(found.facts.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.volume+" L")
                 if(found.facts.rate.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.rate+" m²/L")
                 if(found.facts.brand.isNotBlank())Text(found.facts.brand)
@@ -185,6 +188,6 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
                 Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
             }
         }
-    },confirmButton={TextButton(enabled=found!=null&&!blocked,onClick={found?.let{accept(it.copy(query=query.trim()),selected)}}){Text(stringResource(R.string.catalog_use_data))}},
+    },confirmButton={TextButton(enabled=found!=null&&!blocked,onClick={found?.let{accept(it.copy(query=query.trim()),selected)}}){Text(stringResource(if(selected==null)R.string.store_manual_entry else R.string.catalog_use_data))}},
         dismissButton={TextButton(enabled=!blocked,onClick=close){Text(stringResource(R.string.cancel))}})
 }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Lägg till material</string>
+    <string name="store_choose_product_note">Öppna rätt produktsida och tryck på Lägg till material.</string>
+    <string name="store_external_browser">Öppna i webbläsaren</string>
+    <string name="store_browser_failed">Sidan kunde inte laddas. Öppna den i webbläsaren och dela produktlänken med RenovateIt.</string>
+    <string name="store_product_not_found">Ingen verifierad produkt hittades. Sök igen eller fyll i uppgifterna manuellt.</string>
+</resources>

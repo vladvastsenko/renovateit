@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Lisää materiaali</string>
+    <string name="store_choose_product_note">Avaa oikean tuotteen sivu ja paina Lisää materiaali.</string>
+    <string name="store_external_browser">Avaa selaimessa</string>
+    <string name="store_browser_failed">Sivua ei voitu ladata. Avaa se selaimessa ja jaa tuotelinkki RenovateItiin.</string>
+    <string name="store_product_not_found">Vahvistettua tuotetta ei löytynyt. Hae uudelleen tai täytä puuttuvat tiedot käsin.</string>
+</resources>

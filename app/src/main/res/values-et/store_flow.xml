@@ -1,0 +1,7 @@
+<resources>
+    <string name="store_add_selected">Lisa materjal</string>
+    <string name="store_choose_product_note">Ava õige toote leht ja vajuta Lisa materjal.</string>
+    <string name="store_external_browser">Ava brauseris</string>
+    <string name="store_browser_failed">Lehte ei saanud laadida. Ava see brauseris ja jaga tootelinki RenovateItiga.</string>
+    <string name="store_product_not_found">Kinnitatud toodet ei leitud. Otsi uuesti või täida puuduvad andmed käsitsi.</string>
+</resources>
