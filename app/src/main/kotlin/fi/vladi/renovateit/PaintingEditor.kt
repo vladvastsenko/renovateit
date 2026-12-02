@@ -47,6 +47,7 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun PaintingEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int?=null,initialWalls:List<Int> = emptyList()){
+    val currency=LocalProjectMarket.current.currency
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -96,10 +97,10 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
             stringResource(R.string.paint_base)+": "+nf.format(m.baseL)+" L",
             stringResource(R.string.paint_required)+": "+nf.format(m.requiredL)+" L · "+stringResource(R.string.paint_bought)+": "+nf.format(m.purchase.purchasedL)+" L · "+stringResource(R.string.paint_leftover)+": "+nf.format(m.purchase.leftoverL)+" L",
             m.purchase.counts.joinToString(" + "){nf.format(BigDecimal.valueOf(it.can.ml,3))+" L × "+it.count},
-            stringResource(R.string.tile_total)+": "+nf.format(m.purchase.cost)+" · "+stringResource(if(m.coating.goal==Goal.COST)R.string.paint_min_cost else R.string.paint_min_leftover),
+            stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(m.purchase.cost)+" · "+stringResource(if(m.coating.goal==Goal.COST)R.string.paint_min_cost else R.string.paint_min_leftover),
             stringResource(if(m.coating.goal==Goal.COST)R.string.paint_min_leftover else R.string.paint_min_cost)+": "+nf.format(m.alternative.purchasedL)+" L · "+nf.format(m.alternative.cost)+" · "+m.alternative.counts.joinToString(" + "){nf.format(BigDecimal.valueOf(it.can.ml,3))+" L × "+it.count})
     }?:emptyList()
-    val totalText=stringResource(R.string.tile_total)+": "+nf.format(r?.total?:BigDecimal.ZERO)
+    val totalText=stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(r?.total?:BigDecimal.ZERO)
     fun export(uri:android.net.Uri?,format:String){
         val q=r?:return;val current=surface?:return
         if(uri==null)return

@@ -50,6 +50,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun FlooringEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialMaterial:String = "LAMINATE") {
+    val currency=LocalProjectMarket.current.currency
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -104,7 +105,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         stringResource(R.string.floor_short)+": "+q.short+" · "+stringResource(R.string.tile_narrow_count)+": "+q.narrow,
         stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations,
         stringResource(R.string.tile_review)+": "+q.review,
-        stringResource(R.string.tile_total)+": "+nf.format(q.total)
+        stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(q.total)
     )}
     val summary=variantRows.getOrNull(index).orEmpty()
     fun export(uri:android.net.Uri?,format:String) {

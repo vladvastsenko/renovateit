@@ -48,6 +48,16 @@ class ShoppingTest {
         val rows=ShoppingEngine.calculate(r,ShoppingState()).rows
         assertEquals(2,rows.size);assertTrue(rows.all{it.sku==product.barcode})
     }
+    @Test fun marketMetadataSurvivesPruneAndCodec(){
+        val market=fi.vladi.renovateit.math.ProjectMarket("GB","GBP")
+        val s=ShoppingState(market=market)
+        val raw=ShoppingCodec.encode(s)
+        assertEquals(s,ShoppingCodec.decode(raw))
+        assertEquals(market,ShoppingEngine.prune(source,ShoppingEngine.calculate(source,s),s).market)
+        assertEquals("EUR",ShoppingCodec.decode("1").market.currency)
+        assertTrue(runCatching{ShoppingCodec.decode("1\nM|GB|GBP\nM|DE|EUR")}.isFailure)
+        assertTrue(runCatching{ShoppingCodec.decode("1\nM|GB|XYZ")}.isFailure)
+    }
     @Test fun noImplicitMerge(){assertEquals(b("40"),ShoppingEngine.calculate(source,ShoppingState()).total)}
     @Test fun confirmedMergeBeforeRounding(){
         val s=ShoppingState(edits=mapOf("a" to ItemEdit("","sku"),"b" to ItemEdit("","sku")))

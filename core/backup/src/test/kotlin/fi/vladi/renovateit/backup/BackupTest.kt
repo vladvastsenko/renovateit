@@ -142,6 +142,19 @@ class BackupTest{
         assertTrue(stale.demands.isEmpty())
         assertTrue(stale.warnings.any{it.issue==Issue.STALE})
     }
+    @Test fun marketAndCatalogCurrencySurviveZipAndCopy()=file{f->
+        val market=fi.vladi.renovateit.math.ProjectMarket("SE","SEK")
+        val state=ShoppingState(market=market)
+        val card=fi.vladi.renovateit.math.CatalogMaterial("swedish",fi.vladi.renovateit.math.CatalogKind.PAINT,"Paint",volume="10",rate="8",price="250",currency="SEK")
+        val snapshot=data.copy(projects=listOf(data.projects.single().copy(shopping=ShoppingCodec.encode(state))),
+            catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(card)))
+        BackupArchive.write(snapshot,f.outputStream())
+        val restored=BackupArchive.read(f)
+        assertEquals(snapshot,restored)
+        assertEquals(market,ShoppingCodec.decode(BackupRemap.copy(restored.projects.single()).shopping!!).market)
+        assertEquals(card,fi.vladi.renovateit.math.CatalogCodec.decode(restored.catalog!!).single())
+        assertEquals("0",card.priceIn("EUR"));assertEquals("250",card.priceIn("SEK"))
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val membrane=fi.vladi.renovateit.math.CatalogMaterial("wet-membrane",fi.vladi.renovateit.math.CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="15",rate="0.75",wetUnit="L",price="90")

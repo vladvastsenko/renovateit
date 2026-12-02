@@ -337,7 +337,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var length by rememberSaveable{mutableStateOf(initial?.length.orEmpty())}
     var pack by rememberSaveable{mutableStateOf(initial?.pack.orEmpty())}
     var price by rememberSaveable{mutableStateOf(initial?.price?:"0")}
-    var currency by rememberSaveable{mutableStateOf(initial?.currency?:"EUR")}
+    val defaultCurrency=LocalProjectMarket.current.currency
+    var currency by rememberSaveable{mutableStateOf(initial?.currency?:defaultCurrency)}
     var volume by rememberSaveable{mutableStateOf(initial?.volume.orEmpty())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate.orEmpty())}
     var repeat by rememberSaveable{mutableStateOf(initial?.repeat?:"0")}

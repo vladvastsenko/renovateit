@@ -166,6 +166,7 @@ private enum class Screen(val title: Int) {
     var loadedMarket by remember(selectedProject){mutableStateOf<ProjectMarket?>(null)}
     var marketFailed by remember(selectedProject){mutableStateOf(false)}
     var marketOpen by rememberSaveable{mutableStateOf(false)}
+    var marketBusy by remember{mutableStateOf(false)}
     LaunchedEffect(selectedProject){selectedProject?.let{id->try{loadedMarket=repository.snapshot(id).shopping?.let(ShoppingCodec::decode)?.market?:ProjectMarket()}catch(e:CancellationException){throw e}catch(_:Exception){marketFailed=true}}}
     val activeMarket=if(projectPage)loadedMarket?:ProjectMarket() else ProjectMarket()
     val monetization=rememberMonetization()
@@ -199,7 +200,7 @@ private enum class Screen(val title: Int) {
     }
     fun open(target: Screen) { screen = target.name }
     fun back() {
-        if(pdfBusy)return
+        if(pdfBusy||marketBusy)return
         if(page==Screen.MATERIALS&&catalogBack[0]?.invoke()==true)return
         if ((page == Screen.ROOM_EDITOR || page == Screen.BACKUP || page == Screen.NEW_REPAIR || page == Screen.FINISH_ROOM) && editorBusy) return
         when (page) {
@@ -220,11 +221,12 @@ private enum class Screen(val title: Int) {
     MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy)
     if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
-    val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
+    val backBlocked=pdfBusy || marketBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
     if(marketOpen&&selectedProject!=null&&loadedMarket!=null)ProjectMarketDialog(loadedMarket!!,close={marketOpen=false}){value->
-        marketOpen=false
-        scope.launch{try{repository.setMarket(requireNotNull(selectedProject),value);loadedMarket=value}catch(e:CancellationException){throw e}catch(_:Exception){snackbar.showSnackbar(context.getString(R.string.project_currency_locked))}}
+        marketOpen=false;marketBusy=true
+        val id=requireNotNull(selectedProject)
+        scope.launch{try{repository.setMarket(id,value);loadedMarket=value}catch(e:CancellationException){throw e}catch(_:Exception){snackbar.showSnackbar(context.getString(R.string.project_currency_locked))}finally{marketBusy=false}}
     }
     BackHandler(enabled = showBack) { back() }
     Scaffold(
@@ -237,7 +239,7 @@ private enum class Screen(val title: Int) {
                     if(monetization.bannerAllowed&&!monetization.checkout.adsBlocked&&adPlacement in setOf(fi.vladi.renovateit.ads.Placement.HOME,fi.vladi.renovateit.ads.Placement.PROJECT_LIST)&&!premiumOpen&&!editorBusy&&!pdfBusy)AdBanner(monetization)
                     if(showBack)Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
                         RenovateBackButton(enabled=!backBlocked,onClick=::back,modifier=Modifier.widthIn(min=88.dp))
-                        if(showProjectPdf)Button(enabled=!pdfBusy&&!editorBusy&&exportProject==null,onClick={
+                        if(showProjectPdf)Button(enabled=!pdfBusy&&!editorBusy&&!marketBusy&&exportProject==null,onClick={
                             exportProject=selectedProject
                             pdfLauncher.launch("renovateit-project.pdf")
                         },modifier=Modifier.weight(1f)){Text(stringResource(if(pdfBusy)R.string.project_pdf_creating else R.string.create_project_pdf))}
@@ -256,7 +258,7 @@ private enum class Screen(val title: Int) {
     ) { padding ->
         CompositionLocalProvider(LocalProjectMarket provides activeMarket){
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
-            if(projectPage&&loadedMarket==null){if(marketFailed)Text(stringResource(R.string.operation_failed))else LinearProgressIndicator(Modifier.fillMaxWidth())}
+            if(projectPage&&(loadedMarket==null||marketBusy)){if(marketFailed)Text(stringResource(R.string.operation_failed))else LinearProgressIndicator(Modifier.fillMaxWidth())}
             else {
             if(projectPage){
                 if(page in setOf(Screen.ROOMS,Screen.FINISH_ROOM))TextButton(enabled=!editorBusy&&!pdfBusy,onClick={marketOpen=true}){Text(stringResource(R.string.project_market)+" · "+marketDisplay(activeMarket))}

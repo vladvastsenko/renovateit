@@ -49,6 +49,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun WallpaperEditor(repository:ProjectRepository,roomId:String?,units:UnitSystem,initialSurface:Int = -1,initialWalls:List<Int> = emptyList()) {
+    val currency=LocalProjectMarket.current.currency
     var room by remember(roomId){mutableStateOf<RoomPlan?>(null)}
     var loaded by remember(roomId){mutableStateOf(roomId==null)}
     var busy by remember{mutableStateOf(false)}
@@ -108,7 +109,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
         skipLabel+": "+dim(q.phaseWaste,units)+" "+unitLabel,
         remainingLabel+": "+dim(q.remaining,units)+" "+unitLabel,
         stringResource(R.string.paper_glue)+": "+nf.format(q.glueKg)+" kg · "+q.gluePacks+" "+stringResource(R.string.tile_packs),
-        stringResource(R.string.tile_total)+": "+nf.format(q.total)
+        stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(q.total)
     )}
     val summary=variantRows.getOrNull(index).orEmpty()
     fun export(uri:android.net.Uri?,format:String){

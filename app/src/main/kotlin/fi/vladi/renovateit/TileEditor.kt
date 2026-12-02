@@ -50,6 +50,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun TileEditor(repository:ProjectRepository, roomId:String?, units:UnitSystem,initialSurface:Int = -1,initialWalls:List<Int> = emptyList()) {
+    val currency=LocalProjectMarket.current.currency
     var room by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var loaded by remember(roomId) { mutableStateOf(roomId==null) }
     var savedNotice by remember { mutableIntStateOf(0) }
@@ -120,9 +121,9 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_angle)+": "+nf.format(it.placement.angle),
         stringResource(R.string.tile_reserve)+": "+nf.format(it.spec.reserve)+"%",
         stringResource(R.string.tile_per_pack)+": "+it.spec.perPack,
-        stringResource(R.string.tile_price)+": "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
+        stringResource(R.string.tile_price)+" ("+currency+"): "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
-        stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+": "+nf.format(it.price),
+        stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(it.price),
         stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.placement.floorAnchor!=null)listOf(floorStartLabel)else emptyList())+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels }
     val variantRows=variants.map{rowsFor(it,surfaceLabel)}
     val wallRows=wallVariants.map{group->group.map{(i,r)->rowsFor(r,stringResource(R.string.tile_wall,i+1))}}
@@ -363,7 +364,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 }
             }
             if(allWalls){
-                Text(allWallsLabel+" · "+stringResource(R.string.tile_stock)+": "+wallGroup.sumOf{it.second.stock}+" · "+stringResource(R.string.tile_packs)+": "+wallGroup.sumOf{it.second.packs}+" · "+stringResource(R.string.tile_total)+": "+nf.format(wallGroup.fold(BigDecimal.ZERO){a,b->a+b.second.price}))
+                Text(allWallsLabel+" · "+stringResource(R.string.tile_stock)+": "+wallGroup.sumOf{it.second.stock}+" · "+stringResource(R.string.tile_packs)+": "+wallGroup.sumOf{it.second.packs}+" · "+stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(wallGroup.fold(BigDecimal.ZERO){a,b->a+b.second.price}))
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     items(wallGroup.size){i->FilterChip(selected=wallView==i,onClick={wallView=i},label={Text(wallLabels[wallGroup[i].first])})}
                 }
@@ -372,7 +373,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             Text(stringResource(R.string.tile_area_min)+": "+result.theoreticalMinimum+"  ·  "+stringResource(R.string.tile_installed)+": "+nf.format(result.installedM2*(if(units==UnitSystem.METRIC) 1.0 else 10.7639104167))+" "+if(units==UnitSystem.METRIC) "m²" else "ft²")
             Text(stringResource(R.string.tile_full)+": "+result.full+"  ·  "+stringResource(R.string.tile_cut)+": "+result.trimmed)
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
-            Text(stringResource(R.string.tile_total)+": "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
+            Text(stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
             groutLabels.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             if(result.belowHalf>0) Text(stringResource(R.string.tile_half_warning)+": "+result.belowHalf,color=MaterialTheme.colorScheme.error)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)

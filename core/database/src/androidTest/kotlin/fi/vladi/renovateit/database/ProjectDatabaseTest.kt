@@ -8,6 +8,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProjectDatabaseTest {
+    @Test fun currencyCannotRelabelSavedCalculation()=runBlocking{
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        val db=Room.inMemoryDatabaseBuilder(ctx,ProjectDatabase::class.java).build()
+        try{
+            val repo=ProjectRepository(db.projects())
+            val p=repo.create("Apartment")
+            val market=fi.vladi.renovateit.math.ProjectMarket("PL","PLN")
+            repo.setMarket(p,market);repo.addRoom(p,"Kitchen")
+            val r=repo.rooms(p).first().single().id
+            repo.saveTileCalculation(r,-1,"floor")
+            assertTrue(runCatching{repo.setMarket(p,market.copy(currency="EUR"))}.isFailure)
+            repo.setMarket(p,market.copy(country="DE"))
+            val copy=repo.duplicateProject(p,"Copy")
+            assertEquals(repo.snapshot(p).shopping,repo.snapshot(copy).shopping)
+            val another=repo.create("EUR")
+            assertTrue(runCatching{repo.duplicateRoom(r,another,"Invalid copy")}.isFailure)
+        }finally{db.close()}
+    }
     @Test fun createRenameAndCascade() = runBlocking {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val db = Room.inMemoryDatabaseBuilder(ctx, ProjectDatabase::class.java).build()
@@ -49,8 +67,8 @@ class ProjectDatabaseTest {
             assertEquals(1,repo.currentCalculations(r).size)
             repo.restoreHistory(repo.history(r).first{it.payload=="first"}.id)
             assertEquals("first",repo.loadTileCalculation(r,-1))
-            repo.saveShopping(p,"state")
-            val snap=repo.snapshot(p);assertEquals("state",snap.shopping);assertEquals("first",snap.rooms.single().tiles.single().payload)
+            repo.saveShopping(p,"1")
+            val snap=repo.snapshot(p);assertEquals("1",snap.shopping);assertEquals("first",snap.rooms.single().tiles.single().payload)
             val copy=repo.duplicateProject(p,"Template",true);val copied=repo.snapshot(copy)
             assertTrue(copied.project.template);assertNull(copied.shopping)
             val cr=copied.rooms.single().room.id;assertNotEquals(r,cr)
@@ -67,7 +85,7 @@ class ProjectDatabaseTest {
             val p=repo.create("Existing");repo.addRoom(p,"Kitchen");val r=repo.rooms(p).first().single().id
             val plan=RoomPlan.rectangle(2_000_000,3_000_000,2_500_000)
             repo.savePlan(r,plan);repo.saveTileCalculation(r,-1,"old");repo.saveTileCalculation(r,-1,"new")
-            repo.saveShopping(p,"state")
+            repo.saveShopping(p,"1")
             val original=repo.backupSnapshots().single();assertEquals("old",original.rooms.single().history.single().payload)
             val copy=ProjectSnapshot(original.project.copy(id="copy"),original.rooms.map{v->
                 RoomSnapshot(v.room.copy(id="roomcopy",projectId="copy"),v.plan,v.tiles.map{it.copy(roomId="roomcopy")},emptyList(),v.history.map{it.copy(id="historycopy",roomId="roomcopy")})
