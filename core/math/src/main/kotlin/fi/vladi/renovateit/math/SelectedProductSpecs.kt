@@ -29,7 +29,8 @@ object SelectedProductSpecs{
             val n=key(k)
             if(n !in all||v.isBlank()||v.length>150)return
             val unit=Regex("""(?i)(?:\((mm|cm|m|m²|m2)\)|\s+(mm|cm|m|m²|m2))\s*$""").find(k)?.let{it.groupValues[1].ifBlank{it.groupValues[2]}}
-            val value=if(unit!=null&&v.matches(Regex("""\d+(?:[.,]\d+)?""")))v+" "+unit else v
+            val clean=v.trim().replace('\u00a0',' ')
+            val value=if(unit!=null&&clean.matches(Regex("""\d+(?:[.,]\d+)?""")))clean+" "+unit else clean
             fields.getOrPut(n){mutableListOf()}.add(value.trim())
         }
         for(row in d.select("tr")){
