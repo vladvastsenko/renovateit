@@ -80,6 +80,18 @@ class SelectedProductSpecsTest{
         assertTrue("pack" in blocked)
         assertEquals("",StoreSpecMerge.combineAll(listOf(a,visible),blocked).pack)
     }
+    @Test fun conflictingWallpaperFieldsCannotBeReinstated(){
+        val url="https://www.tapetenshop.de/grafisches-halbkreismuster-tapete-im-retro-70er-jahre-stil-beige-rosa-4011395401/"
+        val base="Roll width: 53 cm\nRoll length: 10.05 m\n"
+        val blocked=mutableSetOf<String>()
+        val v=SelectedProductSpecs.read(url,CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>",base+"Pattern match: 53/26 cm\nRapport: 64/32 cm","p",conflicts=blocked)
+        assertEquals("",v.repeat);assertEquals("",v.offset);assertFalse(v.readyForCalculation)
+        assertTrue(blocked.containsAll(listOf("repeat","offset")))
+        val straight=SelectedProductSpecs.read(url,CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>",base+"Pattern repeat: 53 cm\nPattern offset: 26 cm\nPattern match: Straight match","s")
+        assertEquals("530",straight.repeat);assertEquals("",straight.offset);assertFalse(straight.readyForCalculation)
+        val free=SelectedProductSpecs.read(url,CatalogKind.WALLPAPER,"<h1>Vliestapete</h1>",base+"Pattern repeat: 53 cm\nPattern match: Free match","f")
+        assertEquals("",free.repeat);assertEquals("",free.offset)
+    }
     @Test fun noGuessing(){
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","","p")}.isFailure)
         assertTrue(runCatching{SelectedProductSpecs.read("https://shop.example/item",CatalogKind.PARQUET,"<h1>Oak parquet</h1>","Width: 180 mm","p","4006559495249")}.isFailure)
