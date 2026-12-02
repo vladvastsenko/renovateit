@@ -65,7 +65,7 @@ object RetailProductSource{
         val start=lines.indexOfFirst{MaterialLabelParser.normalized(it) in setOf("tekniset tiedot","technical specifications","technical data","tehnilised andmed","technische daten","teknisk information","tekniska data")}
         if(start>=0){
             val block=lines.drop(start+1).take(160).takeWhile{MaterialLabelParser.normalized(it) !in setOf("arvostelut","tuotetiedot","ohjeet ja liitteet","samankaltaiset tuotteet","muut ostivat myos","reviews","product description","similar products")}
-            val keys=setOf("ean","gtin","tuotenumero","tuotekoodi","tuotenimi","tuotemerkki","valmistaja","mitat","leveys","pituus","pakkauksen koko","kappaletta pakkauksessa","pinta ala pakkauksessa","m2 paketissa","riittoisuus","menekki","tilavuus","width","length","size","pieces per pack","package area","coverage","volume","brand","sku","tootekood","laius","pikkus","moodud","tk pakendis","katvus","maht")
+            val keys=setOf("ean","gtin","tuotenumero","tuotekoodi","tuotenimi","tuotemerkki","valmistaja","mitat","leveys","pituus","pakkauksen koko","kappaletta pakkauksessa","pinta ala pakkauksessa","pakkauksen pinta ala","m2 paketissa","pakkauskoko","riittoisuus","menekki","tilavuus","width","length","size","pieces per pack","package area","coverage","volume","brand","sku","tootekood","laius","pikkus","moodud","tk pakendis","katvus","maht")
             for(i in block.indices){
                 val row=block[i].split(Regex("[\\t|]"),limit=2)
                 if(row.size==2&&MaterialLabelParser.normalized(row[0]) in keys)add(row[0],row[1])
@@ -113,7 +113,7 @@ object RetailProductSource{
             if(v.matches(Regex("""(?i)\d+(?:[.,]\d+)?\s*m[²2]""")))v+"/L" else ""
         }else ""
         val explicitRates=d.select("li").map{it.text().trim()}.filter{it.length<=160&&Regex("^(Riittoisuus|Coverage|Menekki|Consumption)\\s*:",RegexOption.IGNORE_CASE).containsMatchIn(it)}.distinct().singleOrNull().orEmpty()
-        val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Package size","Volume","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
+        val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Pakkauskoko","Tilavuus","Package size","Volume","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
             field("Riittoisuus","Coverage","Ergiebigkeit","Rendimiento","Wydajność","Täckförmåga","Katvus"),field("Menekki","Consumption","Verbrauch","Consommation","Consumo","Zużycie","Åtgång","Kulu"),explicitRates,tableVolume,tableRate,separateVolume,wickesCoverage,field("Coverage per litre","Coverage per liter"),
             field("Kappaletta pakkauksessa","Pieces per pack","Stück pro Paket","Stück pro Karton","Nombre de pièces par paquet","Piezas por caja","Sztuk w opakowaniu","Antal per förpackning","Tk pakendis").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
             field("Raportti","Pattern repeat","Rapport","Raccord","Rapport du motif","Raport","Mustri kordus").let{if(it.isBlank())"" else "rapport: "+it},
@@ -125,7 +125,7 @@ object RetailProductSource{
         // Separately named width/length beat ambiguous thickness × width × length titles.
         val width=explicitWidth.ifBlank{facts.width}
         val length=explicitLength.ifBlank{facts.length}
-        val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
+        val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","Pakkauskoko (m²)","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
             if(shop.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         }else ""
         val inferred=if(board)RetailPackage.count(width,length,packageArea)else ""
