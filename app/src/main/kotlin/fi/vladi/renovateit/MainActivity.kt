@@ -256,7 +256,7 @@ private enum class Screen(val title: Int) {
                 })
         }
     ) { padding ->
-        CompositionLocalProvider(LocalProjectMarket provides activeMarket){
+        CompositionLocalProvider(LocalProjectMarket provides activeMarket,LocalStoreCountry provides settings.storeCountry){
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             if(projectPage&&(loadedMarket==null||marketBusy)){if(marketFailed)Text(stringResource(R.string.operation_failed))else LinearProgressIndicator(Modifier.fillMaxWidth())}
             else {
@@ -296,6 +296,7 @@ private enum class Screen(val title: Int) {
                         }
                     }
                     item { HorizontalDivider(); Text(stringResource(R.string.choose_language)); LanguageDropdown(settings.language){tag->perform{preferences.chooseLanguage(tag)}} }
+                    item { Text(stringResource(R.string.catalog_search_country)); StoreCountryChoice(settings.storeCountry){country->perform{preferences.setStoreCountry(country)}} }
                     item {
                         HorizontalDivider()
                         Button(onClick={premiumOpen=true},modifier=Modifier.fillMaxWidth()){

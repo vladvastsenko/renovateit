@@ -3,6 +3,7 @@ package fi.vladi.renovateit.settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import fi.vladi.renovateit.math.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -23,10 +24,19 @@ class MaterialPersistenceTest {
                 CatalogMaterial("draft",CatalogKind.TILE,"Imported without package",width="600",length="600",pack="")
             for(v in cards)first.saveMaterial(v)
             first.chooseLanguage("ru")
+            first.setStoreCountry("EE")
+            first.chooseLanguage("fi")
+            assertEquals("EE",first.settings.first().storeCountry)
+            assertEquals("fi",first.settings.first().language)
             assertEquals(cards,first.catalogSnapshot())
             scope.coroutineContext[Job]!!.cancelAndJoin()
             scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
             val second=repo()
+            assertEquals("EE",second.settings.first().storeCountry)
+            second.restore(UserSettings(language="ru"),restoreCountry=false)
+            assertEquals("EE",second.settings.first().storeCountry)
+            second.restore(UserSettings(language="ru",storeCountry="DE"))
+            assertEquals("DE",second.settings.first().storeCountry)
             assertEquals(cards,second.catalogSnapshot())
             val completed=cards.last().copy(pack="4")
             second.saveMaterial(completed)

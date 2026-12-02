@@ -34,6 +34,11 @@ class BackupTest{
         assertTrue(warnings.none{it.source=="Glue"})
         assertTrue(warnings.any{it.source=="Old glue"&&it.issue==Issue.STALE})
     }
+    @Test fun storeCountrySurvivesZipAndOldArchivesRemainReadable()=file{f->
+        val selected=data.copy(settings=data.settings.copy(storeCountry="EE"))
+        BackupArchive.write(selected,f.outputStream());assertEquals(selected,BackupArchive.read(f))
+        BackupArchive.write(data,f.outputStream());assertNull(BackupArchive.read(f).settings.storeCountry)
+    }
     @Test fun readLegacyV1Archive()=file{f->
         BackupArchive.write(data.copy(catalog=null),f.outputStream())
         val old=java.util.zip.ZipFile(f).use{z->z.getInputStream(z.getEntry("projects.bin")).use{it.readBytes()}}

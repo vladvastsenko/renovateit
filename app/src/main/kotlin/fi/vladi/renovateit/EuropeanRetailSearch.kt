@@ -16,28 +16,65 @@ import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.math.EuropeanRetailers
 import java.util.Locale
 
+/** Search preference only: never changes the saved project market or currency. */
+internal val LocalStoreCountry=staticCompositionLocalOf{""}
+
+@Composable internal fun StoreCountryChoice(country:String,onChange:(String)->Unit){
+    val locale=LocalConfiguration.current.locales[0]
+    val all=stringResource(R.string.store_country_all)
+    fun name(code:String)=if(code.isEmpty())all else Locale("",code).getDisplayCountry(locale)
+    var open by rememberSaveable{mutableStateOf(false)}
+    OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth()){Text(name(country)+" ▾")}
+    if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_search_country))},text={
+        Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrollState())){
+            for(code in listOf("")+EuropeanRetailers.countries.sortedBy{ name(it).lowercase(locale) }){
+                TextButton(onClick={open=false;onChange(code)},modifier=Modifier.fillMaxWidth()){
+                    Text(name(code)+(if(code==country)" ✓" else ""))
+                }
+            }
+        }
+    },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
+}
+
+/** Other shops are searched through the browser only; arbitrary hosts are
+ * never downloaded by the app. Existing allowlisted product import is unchanged. */
 @Composable internal fun EuropeanRetailSearch(query:String,enabled:Boolean,onError:()->Unit){
     val context=LocalContext.current
     val locale=LocalConfiguration.current.locales[0]
-    val defaultCountry=LocalProjectMarket.current.country.ifBlank{Locale.getDefault().country.takeIf{it in EuropeanRetailers.countries}.orEmpty()}
-    var country by rememberSaveable{mutableStateOf(defaultCountry)}
-    var open by rememberSaveable{mutableStateOf(false)}
-    fun countryName(code:String)=Locale("",code).getDisplayCountry(locale)
-    OutlinedButton(enabled=enabled&&query.isNotBlank(),onClick={open=true},modifier=Modifier.fillMaxWidth()){
-        Text(stringResource(R.string.catalog_store_search))
+    val country=LocalStoreCountry.current
+    val countryName=if(country.isEmpty())stringResource(R.string.store_country_all) else Locale("",country).getDisplayCountry(locale)
+    val shops=remember(country){if(country.isEmpty())EuropeanRetailers.shops else EuropeanRetailers.forCountry(country)}
+    var mode by rememberSaveable{mutableStateOf("")}
+    var text by rememberSaveable{mutableStateOf("")}
+    var other by rememberSaveable{mutableStateOf("")}
+    fun launchSearch(value:String){
+        try{
+            val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q",value.trim()).build()
+            context.startActivity(Intent(Intent.ACTION_VIEW,url))
+        }catch(_:Exception){onError()}
     }
-    if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_store_search))},text={
+    fun open(value:String){text=query.take(240);other="";mode=value}
+    OutlinedButton(enabled=enabled,onClick={open("shops")},modifier=Modifier.fillMaxWidth()){
+        Text(stringResource(R.string.catalog_store_search)+" · "+countryName)
+    }
+    OutlinedButton(enabled=enabled,onClick={open("other")},modifier=Modifier.fillMaxWidth()){
+        Text(stringResource(R.string.store_other))
+    }
+    if(mode.isNotEmpty())AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(if(mode=="other")R.string.store_other else R.string.catalog_store_search))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
-            Text(stringResource(R.string.catalog_search_country))
-            if(country.isNotBlank()){
-                TextButton(onClick={country=""}){Text(countryName(country)+" · "+stringResource(R.string.back))}
-                for(shop in EuropeanRetailers.forCountry(country))OutlinedButton(enabled=query.isNotBlank(),onClick={
-                    try{
-                        val url=Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q","site:"+shop.domain+" "+query.trim()).build()
-                        context.startActivity(Intent(Intent.ACTION_VIEW,url))
-                    }catch(_:Exception){onError()}
-                },modifier=Modifier.fillMaxWidth()){Text(shop.name+" · "+shop.domain)}
-            }else for(code in EuropeanRetailers.countries)TextButton(onClick={country=code},modifier=Modifier.fillMaxWidth()){Text(countryName(code)+" ("+code+")")}
+            OutlinedTextField(text,{text=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,modifier=Modifier.fillMaxWidth())
+            if(mode=="other"){
+                OutlinedTextField(other,{other=it.take(120)},label={Text(stringResource(R.string.store_name_or_site))},singleLine=true,modifier=Modifier.fillMaxWidth())
+                Button(enabled=text.isNotBlank(),onClick={launchSearch(listOf(text.trim(),other.trim()).filter{it.isNotBlank()}.joinToString(" "))},modifier=Modifier.fillMaxWidth()){
+                    Text(stringResource(R.string.catalog_internet_search))
+                }
+            }else{
+                Text(countryName,style=MaterialTheme.typography.bodySmall)
+                for(shop in shops)OutlinedButton(enabled=text.isNotBlank(),onClick={launchSearch("site:"+shop.domain+" "+text.trim())},modifier=Modifier.fillMaxWidth()){
+                    Text(shop.name+" · "+shop.domain)
+                }
+                TextButton(onClick={mode="other"},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_other))}
+            }
         }
-    },confirmButton={TextButton(onClick={open=false}){Text(stringResource(R.string.cancel))}})
+    },confirmButton={TextButton(onClick={mode=""}){Text(stringResource(R.string.cancel))}})
 }

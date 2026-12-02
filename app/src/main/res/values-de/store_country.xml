@@ -1,0 +1,6 @@
+<resources>
+    <string name="store_country_all">Ganz Europa</string>
+    <string name="store_other">Anderes Geschäft</string>
+    <string name="store_name_or_site">Name oder Website des Geschäfts</string>
+    <string name="store_manual_entry">Material manuell hinzufügen</string>
+</resources>

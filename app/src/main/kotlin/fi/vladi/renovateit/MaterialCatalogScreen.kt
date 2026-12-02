@@ -200,10 +200,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
                 if(storeMode){
                     Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-                    InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                    EuropeanRetailSearch(query,!busy){failure=true}
                 }
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
-                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+                Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(if(storeMode)R.string.store_manual_entry else R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
                 if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -288,7 +288,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     OutlinedButton(enabled=enabled&&!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
     if(scanShortcut){
         OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-        for(k in allowed)key(k){InternetMaterialSearchButton(k,enabled&&!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}}
+        EuropeanRetailSearch(query,enabled&&!busy){error=true}
     }
     if(foreignPrice)Text(stringResource(R.string.catalog_price_currency_note)+" ("+targetCurrency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
     if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
@@ -297,7 +297,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
             OutlinedButton(enabled=!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
-            OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
+            OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
             // Product selection goes directly to real cards, not an empty brand form.
             for(k in allowed)key(k){
                 ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}

@@ -1,0 +1,6 @@
+<resources>
+    <string name="store_country_all">Hele Europa</string>
+    <string name="store_other">Annen butikk</string>
+    <string name="store_name_or_site">Butikkens navn eller nettsted</string>
+    <string name="store_manual_entry">Legg til materiale manuelt</string>
+</resources>

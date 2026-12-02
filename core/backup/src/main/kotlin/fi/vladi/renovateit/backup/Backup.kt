@@ -14,8 +14,8 @@ import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
 import java.util.zip.*
 
-data class BackupSettings(val language:String,val chosen:Boolean,val units:String){
-    init { require(language in setOf("en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv") && units in setOf("METRIC","IMPERIAL")) }
+data class BackupSettings(val language:String,val chosen:Boolean,val units:String,val storeCountry:String?=null){
+    init { require(language in setOf("en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv") && units in setOf("METRIC","IMPERIAL")); require(storeCountry==null||storeCountry.isEmpty()||storeCountry in fi.vladi.renovateit.math.EuropeanRetailers.countries) }
 }
 data class BackupCalculation(val kind:String,val surface:Int,val payload:String)
 data class BackupHistory(val calculation:BackupCalculation,val savedAt:Long)
@@ -23,7 +23,8 @@ data class BackupRoom(val id:String,val name:String,val plan:String?,val calcula
 data class BackupProject(val id:String,val name:String,val createdAt:Long,val updatedAt:Long,val template:Boolean,val rooms:List<BackupRoom>,val shopping:String?)
 data class BackupData(val settings:BackupSettings,val projects:List<BackupProject>,val catalog:String?=null)
 object BackupArchive {
-    const val VERSION=2
+    const val VERSION=3
+    private fun version(data:BackupData)=if(data.settings.storeCountry==null)2 else 3
     const val MAX_BYTES=32*1024*1024
     private const val MAX_PROJECTS=500
     private const val MAX_ROOMS=5000
@@ -88,7 +89,8 @@ object BackupArchive {
         validate(data)
         val out=LimitedOutput()
         DataOutputStream(out).use{d->
-            d.writeInt(VERSION);d.str(data.settings.language);d.writeBoolean(data.settings.chosen);d.str(data.settings.units)
+            val v=version(data);d.writeInt(v);d.str(data.settings.language);d.writeBoolean(data.settings.chosen);d.str(data.settings.units)
+            if(v>=3)d.str(requireNotNull(data.settings.storeCountry))
             d.writeInt(data.projects.size)
             for(p in data.projects){
                 d.str(p.id);d.str(p.name);d.writeLong(p.createdAt);d.writeLong(p.updatedAt);d.writeBoolean(p.template);d.optional(p.shopping)
@@ -105,7 +107,7 @@ object BackupArchive {
     private fun decode(bytes:ByteArray,manifestVersion:Int):BackupData{
         DataInputStream(ByteArrayInputStream(bytes)).use{d->
             val version=d.readInt();require(version==manifestVersion && version in 1..VERSION)
-            val settings=BackupSettings(d.str(),d.flag(),d.str())
+            val settings=BackupSettings(d.str(),d.flag(),d.str(),if(version>=3)d.str()else null)
             var rooms=0;var records=0
             val projects=List(d.count(MAX_PROJECTS)){
                 val id=d.str();val name=d.str();val created=d.readLong();val updated=d.readLong();val template=d.flag();val shopping=d.optional()
@@ -125,7 +127,7 @@ object BackupArchive {
     // STORED entries permit exact bounds and reject data descriptors, compression bombs and trailing data.
     fun write(data:BackupData,out:OutputStream){
         val bytes=encode(data)
-        val manifest="RenovateIt\n$VERSION\n${bytes.size}\n${sha(bytes)}\n".toByteArray(Charsets.US_ASCII)
+        val manifest="RenovateIt\n${version(data)}\n${bytes.size}\n${sha(bytes)}\n".toByteArray(Charsets.US_ASCII)
         ZipOutputStream(out).use{z->
             for((name,b) in listOf("manifest.txt" to manifest,"projects.bin" to bytes)){
                 val entry=ZipEntry(name);entry.method=ZipEntry.STORED;entry.size=b.size.toLong();entry.compressedSize=entry.size;entry.crc=CRC32().apply{update(b)}.value
