@@ -37,7 +37,7 @@ internal class StoreShareReceiver{
 }
 internal val LocalStoreShareReceiver=staticCompositionLocalOf<StoreShareReceiver?>{null}
 
-internal data class SelectedStorePage(val url:String,val title:String="",val html:String="",val photo:String="")
+internal data class SelectedStorePage(val url:String,val title:String="",val html:String="",val photo:String="",val visible:String="",val quantityOne:Boolean=false)
 
 /** Import a single selected public product, never a search result or arbitrary host.
  * Rendered DOM is used only after the user presses Add; no injected JS bridge. */
@@ -49,7 +49,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     if(page.html.isNotBlank()){
         if(retail!=null){
             try{
-                val v=RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code)
+                val v=RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code,page.visible,page.quantityOne)
                 if(v.readyForCalculation)return v
                 partial=v
             }catch(e:ProductBarcodeMismatch){throw e}
@@ -80,7 +80,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     }
     if(retail!=null){
         val (url,html)=fetchHtml(retail){RetailProductSource.redirect(retail,it)}
-        return RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),code)
+        return RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),code,page.visible,page.quantityOne)
     }
     // Only the existing allowlisted manufacturer fetch may access the network.
     val product=fetchProduct(requireNotNull(official))
@@ -161,14 +161,14 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
                     val title=view.title.orEmpty().take(120)
                     taking=true
-                    view.evaluateJavascript("(function(){var d=document;var hs=Array.from(d.querySelectorAll('h1'));var h=hs.slice(0,8).map(function(e){return e.outerHTML;}).join('');var j=Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).map(function(e){return e.outerHTML;}).join('');var photo='';try{var names=hs.map(function(e){return e.textContent.trim().toLowerCase();}).filter(Boolean);var title=names.length&&names.every(function(n){return n===names[0];})?names[0]:'';var urls=[];function add(v){if(typeof v==='string'){try{urls.push(new URL(v,d.baseURI).href);}catch(e){}}else if(Array.isArray(v)){v.slice(0,12).forEach(add);}else if(v&&typeof v==='object'){add(v.contentUrl||v.url);}}function walk(v,depth){if(!v||depth>8)return;if(Array.isArray(v)){v.slice(0,100).forEach(function(x){walk(x,depth+1);});return;}if(typeof v!=='object')return;var t=Array.isArray(v['@type'])?v['@type']:[v['@type']];if(title&&t.some(function(x){return x==='Product'||x==='https://schema.org/Product'||x==='http://schema.org/Product';})&&String(v.name||'').trim().toLowerCase()===title&&(!v.url||new URL(v.url,d.baseURI).href.split('#')[0]===location.href.split('#')[0]))add(v.image);walk(v['@graph'],depth+1);walk(v.mainEntity,depth+1);}Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).forEach(function(e){try{if(e.textContent.length<500000)walk(JSON.parse(e.textContent),0);}catch(x){}});var og=d.querySelector('meta[property=\"og:image\"]');var ot=d.querySelector('meta[property=\"og:type\"]');if(!urls.length&&title&&og&&ot&&ot.content==='product')add(og.content);var imgs=Array.from(d.images);for(var n=0;n<urls.length&&!photo;n++){var im=imgs.find(function(x){return x.complete&&x.naturalWidth>=64&&x.naturalHeight>=64&&(x.currentSrc===urls[n]||x.src===urls[n]);});if(!im)continue;try{var cv=d.createElement('canvas');var scale=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',0.72);}catch(e){}}}catch(e){}return JSON.stringify({html:h.slice(0,40000)+j.slice(0,600000)+d.documentElement.outerHTML.slice(0,1300000),photo:photo});})()"){raw->
+                    view.evaluateJavascript("(function(){var d=document;var hs=Array.from(d.querySelectorAll('h1'));var h=hs.slice(0,8).map(function(e){return e.outerHTML;}).join('');var j=Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).map(function(e){return e.outerHTML;}).join('');var photo='';try{var names=hs.map(function(e){return e.textContent.trim().toLowerCase();}).filter(Boolean);var title=names.length&&names.every(function(n){return n===names[0];})?names[0]:'';var urls=[];function add(v){if(typeof v==='string'){try{urls.push(new URL(v,d.baseURI).href);}catch(e){}}else if(Array.isArray(v)){v.slice(0,12).forEach(add);}else if(v&&typeof v==='object'){add(v.contentUrl||v.url);}}function walk(v,depth){if(!v||depth>8)return;if(Array.isArray(v)){v.slice(0,100).forEach(function(x){walk(x,depth+1);});return;}if(typeof v!=='object')return;var t=Array.isArray(v['@type'])?v['@type']:[v['@type']];if(title&&t.some(function(x){return x==='Product'||x==='https://schema.org/Product'||x==='http://schema.org/Product';})&&String(v.name||'').trim().toLowerCase()===title&&(!v.url||new URL(v.url,d.baseURI).href.split('#')[0]===location.href.split('#')[0]))add(v.image);walk(v['@graph'],depth+1);walk(v.mainEntity,depth+1);}Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).forEach(function(e){try{if(e.textContent.length<500000)walk(JSON.parse(e.textContent),0);}catch(x){}});var og=d.querySelector('meta[property=\"og:image\"]');var ot=d.querySelector('meta[property=\"og:type\"]');if(!urls.length&&title&&og&&ot&&ot.content==='product')add(og.content);var imgs=Array.from(d.images);for(var n=0;n<urls.length&&!photo;n++){var im=imgs.find(function(x){return x.complete&&x.naturalWidth>=64&&x.naturalHeight>=64&&(x.currentSrc===urls[n]||x.src===urls[n]);});if(!im)continue;try{var cv=d.createElement('canvas');var scale=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',0.72);}catch(e){}}}catch(e){}var visible=(d.body?d.body.innerText:'').slice(0,100000);var inputs=Array.from(d.querySelectorAll('input')).filter(function(e){var marker=[e.name,e.id,e.getAttribute('aria-label'),e.getAttribute('data-testid')].join(' ').toLowerCase();return /qty|quantity|maara|määrä/.test(marker)&&e.getClientRects().length>0;});var one=inputs.length>0&&inputs.every(function(e){return Number(e.value)===1;});var rows=Array.from(d.querySelectorAll('tr,dl,table')).slice(0,250).map(function(e){return e.outerHTML;}).join('');return JSON.stringify({html:h.slice(0,40000)+j.slice(0,500000)+rows.slice(0,500000)+d.documentElement.outerHTML.slice(0,900000),photo:photo,visible:visible,quantityOne:one});})()"){raw->
                         if(active){
                             taking=false
                             if(view.url==rawUrl){
                                 val snapshot=runCatching{org.json.JSONObject(JSONTokener(raw).nextValue() as String)}.getOrNull()
                                 val html=snapshot?.optString("html").orEmpty().take(2_000_000)
                                 val photo=browserProductPhoto(snapshot?.optString("photo").orEmpty())
-                                current(SelectedStorePage(url,title,html,photo))
+                                current(SelectedStorePage(url,title,html,photo,snapshot?.optString("visible").orEmpty().take(100000),snapshot?.optBoolean("quantityOne")==true))
                             }else failed=true
                         }
                     }
@@ -221,7 +221,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 Text(v.displayName,style=MaterialTheme.typography.titleLarge)
                 if(v.barcode.isNotBlank())Text(v.barcode)
                 if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
-                if(v.pack.isNotBlank())Text(stringResource(R.string.shop_package_size)+": "+v.pack+" "+v.wetUnit)
+                if(v.pack.isNotBlank())Text(stringResource(if(v.kind==CatalogKind.WATERPROOFING)R.string.shop_package_size else R.string.tile_per_pack)+": "+v.pack+" "+v.wetUnit)
                 if(v.volume.isNotBlank())Text(v.volume+" L")
                 if(v.rate.isNotBlank())Text(v.rate+" "+if(v.wetUnit.isBlank())"m²/L" else v.wetUnit+"/m²")
                 if(!v.readyForCalculation)Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error)

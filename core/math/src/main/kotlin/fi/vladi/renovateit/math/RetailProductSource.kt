@@ -24,7 +24,7 @@ object RetailProductSource{
         require(a.path.trimEnd('/')==b.path.trimEnd('/'))
         return b.toASCIIString()
     }
-    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String=""):CatalogMaterial{
+    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",visible:String="",quantityOne:Boolean=false):CatalogMaterial{
         val page=normalize(url)
         require(html.length in 1..4_000_000)
         val d=Jsoup.parse(html,page)
@@ -59,6 +59,18 @@ object RetailProductSource{
             }
             property("gtin","GTIN");property("gtin8","GTIN");property("gtin12","GTIN");property("gtin13","GTIN");property("gtin14","GTIN")
             property("sku","SKU")
+        }
+        // Some storefronts render technical labels in divs instead of table cells.
+        val lines=visible.lineSequence().map{it.trim()}.filter{it.isNotBlank()}.take(2500).toList()
+        val start=lines.indexOfFirst{MaterialLabelParser.normalized(it) in setOf("tekniset tiedot","technical specifications","technical data","tehnilised andmed","technische daten","teknisk information","tekniska data")}
+        if(start>=0){
+            val block=lines.drop(start+1).take(160).takeWhile{MaterialLabelParser.normalized(it) !in setOf("arvostelut","tuotetiedot","ohjeet ja liitteet","samankaltaiset tuotteet","muut ostivat myos","reviews","product description","similar products")}
+            val keys=setOf("ean","gtin","tuotenumero","tuotekoodi","tuotenimi","tuotemerkki","valmistaja","mitat","leveys","pituus","pakkauksen koko","kappaletta pakkauksessa","pinta ala pakkauksessa","m2 paketissa","riittoisuus","menekki","tilavuus","width","length","size","pieces per pack","package area","coverage","volume","brand","sku","tootekood","laius","pikkus","moodud","tk pakendis","katvus","maht")
+            for(i in block.indices){
+                val row=block[i].split(Regex("[\\t|]"),limit=2)
+                if(row.size==2&&MaterialLabelParser.normalized(row[0]) in keys)add(row[0],row[1])
+                else if(i+1<block.size&&MaterialLabelParser.normalized(block[i]) in keys&&MaterialLabelParser.normalized(block[i+1]) !in keys)add(block[i],block[i+1])
+            }
         }
         fun field(vararg keys:String)=keys.flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct().singleOrNull().orEmpty()
         val brand=field("Tuotemerkki","Valmistaja","Brand","Brand Name","Manufacturer","Marke","Hersteller","Marque du produit","Marque","Marca del producto","Marca","Marka produktu","Marka","Varumärke","Märke","Mærke","Merke","Kaubamärk","Tootja","Prekės ženklas","Zīmols").take(100)
@@ -107,8 +119,19 @@ object RetailProductSource{
             field("Raportti","Pattern repeat","Rapport","Raccord","Rapport du motif","Raport","Mustri kordus").let{if(it.isBlank())"" else "rapport: "+it},
             field("Kuvion siirtymä","Pattern offset","Versatz","Décalage","Desplazamiento","Przesunięcie","Nihke").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
         val facts=MaterialLabelParser.parse(label,kind)
+        val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
+        val explicitWidth=if(board)RetailPackage.dimension(scalarWithUnit("mm","Leveys","Width","Breite","Bredd","Laius","Largeur","Anchura","Szerokość"))else ""
+        val explicitLength=if(board)RetailPackage.dimension(scalarWithUnit("mm","Pituus","Length","Länge","Längd","Pikkus","Longueur","Longitud","Długość"))else ""
+        // Separately named width/length beat ambiguous thickness × width × length titles.
+        val width=explicitWidth.ifBlank{facts.width}
+        val length=explicitLength.ifBlank{facts.length}
+        val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
+            if(shop.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
+        }else ""
+        val inferred=if(board)RetailPackage.count(width,length,packageArea)else ""
+        val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
         return CatalogMaterial(id,kind,(name+if(article.isBlank())"" else " · "+article).take(120),brand,barcode,
-            width=facts.width,length=facts.length,pack=facts.pack,volume=facts.volume,rate=facts.rate,
+            width=width,length=length,pack=pack,volume=facts.volume,rate=facts.rate,
             repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",
             sourceUrl=page,wetUnit=facts.wetUnit,currency=when(shop.country){"GB"->"GBP";"SE"->"SEK";"NO"->"NOK";"DK"->"DKK";"PL"->"PLN";"CZ"->"CZK";"CH"->"CHF";else->"EUR"})

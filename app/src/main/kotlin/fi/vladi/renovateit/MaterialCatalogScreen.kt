@@ -201,7 +201,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(k==CatalogKind.TILE)TileUseFilter(tileFilter){tileFilter=it}
                 if(storeMode){
                     Button(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
-                    EuropeanRetailSearch(query,!busy,setOf(k),onProduct={v->saveSelected(v)}){failure=true}
+                    EuropeanRetailSearch(query,!busy,setOf(k),onProduct={v->
+                        importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;photoFirst=false;editId=""
+                    }){failure=true}
                 }
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(if(storeMode)R.string.store_manual_entry else R.string.catalog_add))}
