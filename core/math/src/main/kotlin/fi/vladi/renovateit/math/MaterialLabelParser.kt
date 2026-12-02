@@ -40,12 +40,12 @@ object MaterialLabelParser{
         val article=Regex("""(?im)(?:^|\s)(?:art(?:icle|ikel|ikla)?\.?(?:\s*(?:no|nr|number)\.?)?|sku|tuotenumero|tuotekoodi|tootekood|артикул)\s*[:#]\s*([A-Z0-9][A-Z0-9._/-]{2,39})\b""")
             .findAll(text).map{it.groupValues[1]}.distinct().toList().singleOrNull().orEmpty()
         if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER){
-            val volume=unique(Regex("""(?im)(?<![\d.,–-])($N)\s*(l|ml|litres?|liters?)\b(?!\s*/\s*(?:m[²2]|kg)\b)(?!\s*[-–])""")
+            val volume=unique(Regex("""(?im)(?<![\d.,–-])($N)\s*(l|ml|litres?|liters?|litros?|litri|liter|л|мл)\b(?!\s*/\s*(?:m[²2]|kg)\b)(?!\s*[-–])""")
                 .findAll(text).filter{m->
                     val prefix=text.substring(0,m.range.first).takeLast(25)
                     !Regex("""(?i)m[²2]\s*/\s*$""").containsMatchIn(prefix)&&
                     !Regex("""\d\s*[-–]\s*$""").containsMatchIn(prefix)
-                }.map{number(it.groupValues[1],if(it.groupValues[2].equals("ml",true))"0.001" else "1")}.toList())
+                }.map{number(it.groupValues[1],if(it.groupValues[2].lowercase(Locale.ROOT) in setOf("ml","мл"))"0.001" else "1")}.toList())
             val rate=if(Regex("""(?i)$N\s*[-–]\s*$N\s*m[²2]\s*/\s*l\b""").containsMatchIn(text))"" else
                 unique(Regex("""(?i)(?<![\d.,–-])($N)\s*m[²2]\s*/\s*l\b""").findAll(text).map{number(it.groupValues[1])}.toList())
             return LabelFacts(brand,article,volume,rate)
@@ -74,7 +74,7 @@ object MaterialLabelParser{
         fun paperValue(key:String)=unique(Regex("""(?i)(?:$key)\s*[:=]\s*($N)\s*(mm|cm|m|мм|см|м)\b""").findAll(text)
             .map{number(it.groupValues[1],factor(it.groupValues[2]))}.toList())
         return LabelFacts(brand,article,width=pairs?.first.orEmpty(),length=pairs?.second.orEmpty(),pack=pack,
-            repeat=if(kind==CatalogKind.WALLPAPER)paperValue("rapport|repeat|raportti|раппорт")else "",
-            offset=if(kind==CatalogKind.WALLPAPER)paperValue("offset|drop|siirtymä|смещение")else "")
+            repeat=if(kind==CatalogKind.WALLPAPER)paperValue("rapport|repeat|raportti|раппорт|raccord|raport|mustri kordus")else "",
+            offset=if(kind==CatalogKind.WALLPAPER)paperValue("offset|drop|siirtymä|смещение|versatz|décalage|desplazamiento|przesunięcie|nihke")else "")
     }
 }
