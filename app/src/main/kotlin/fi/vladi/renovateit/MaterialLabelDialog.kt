@@ -52,7 +52,7 @@ private class LabelCamera:ActivityResultContracts.TakePicture(){
 
 private fun labelValues(text:String,barcode:String,photo:String,kind:CatalogKind):MaterialLabel{
     val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+builtinPaintCards().filter{it.kind==kind}.map{it.brand}+
-        if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER)listOf("Tikkurila","Teknos","Flügger","Jotun","Caparol","Dulux","Beckers") else emptyList()
+        if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER)listOf("Tikkurila","Teknos","Flügger","Jotun","Caparol","Dulux","Beckers") else if(kind==CatalogKind.WATERPROOFING)listOf("Kiilto","Mapei","ARDEX","SCHÖNOX","Weber") else emptyList()
     val facts=MaterialLabelParser.parse(text,kind,brands)
     val query=if(barcode.isNotBlank())barcode else listOf(facts.brand,facts.article,
         text.lineSequence().map{it.trim()}.filter{it.any(Char::isLetter)}.take(3).joinToString(" ")).filter{it.isNotBlank()}.distinct().joinToString(" ").take(240)
@@ -99,7 +99,8 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
     val others=ManufacturerDirectory.products.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}.map{
         CatalogMaterial(UUID.randomUUID().toString(),it.kind,it.name,it.brand,it.barcode,width=it.width,length=it.length,pack=it.pack,repeat=it.repeat,offset=it.offset,sourceUrl=it.url)
     }
-    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack)}.take(20)
+    val wet=if(kind==CatalogKind.WATERPROOFING)fi.vladi.renovateit.tiles.WetPersonalCatalog.templates().filter{match(it.name,it.brand,it.barcode)} else emptyList()
+    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack)}.take(20)
 }
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to
@@ -184,7 +185,8 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
                 if(found.facts.brand.isNotBlank())Text(found.facts.brand)
                 if(found.facts.article.isNotBlank())Text(found.facts.article)
                 if(found.facts.width.isNotBlank()&&found.facts.length.isNotBlank())Text(found.facts.width+" × "+found.facts.length+" mm")
-                if(found.facts.pack.isNotBlank())Text(stringResource(R.string.tile_per_pack)+": "+found.facts.pack)
+                if(found.facts.pack.isNotBlank())Text(stringResource(if(kind==CatalogKind.WATERPROOFING)R.string.shop_package_size else R.string.tile_per_pack)+": "+found.facts.pack+" "+found.facts.wetUnit)
+                if(kind==CatalogKind.WATERPROOFING&&found.facts.rate.isNotBlank())Text(found.facts.rate+" "+found.facts.wetUnit+"/m²")
                 if(found.facts.repeat.isNotBlank())Text(stringResource(R.string.paper_repeat)+": "+found.facts.repeat+" mm")
                 if(found.facts.offset.isNotBlank())Text(stringResource(R.string.paper_drop)+": "+found.facts.offset+" mm")
                 for(v in candidates)FilterChip(selected=selected?.id==v.id,onClick={selected=if(selected?.id==v.id)null else v},label={Text(v.displayName+" "+listOf(v.volume,v.width,v.length).filter{it.isNotBlank()}.joinToString(" "))})

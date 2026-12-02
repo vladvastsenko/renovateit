@@ -8,7 +8,7 @@ import java.util.Locale
  * Only explicit units are accepted. Conflicting values and ranges stay blank. */
 data class LabelFacts(
     val brand:String="",val article:String="",val volume:String="",val rate:String="",
-    val width:String="",val length:String="",val pack:String="",val repeat:String="",val offset:String=""
+    val width:String="",val length:String="",val pack:String="",val repeat:String="",val offset:String="",val wetUnit:String=""
 )
 object MaterialLabelParser{
     fun normalized(text:String)=Normalizer.normalize(text,Normalizer.Form.NFD)
@@ -34,7 +34,7 @@ object MaterialLabelParser{
             .takeIf{it.signum()>0&&it<=BigDecimal("1000000")&&it.scale()<=6}?.toPlainString()
     }.getOrNull()
     private fun unique(values:List<String?>)=values.filterNotNull().distinct().singleOrNull().orEmpty()
-    private fun factor(unit:String)=when(unit.lowercase(Locale.ROOT)){"m"->"1000";"cm"->"10";else->"1"}
+    private fun factor(unit:String)=when(unit.lowercase(Locale.ROOT)){"m","м"->"1000";"cm","см"->"10";else->"1"}
     fun parse(text:String,kind:CatalogKind,brands:List<String> = emptyList()):LabelFacts{
         val brand=brands.distinctBy(::normalized).filter{containsPhrase(text,it)}.singleOrNull().orEmpty()
         val article=Regex("""(?im)(?:^|\s)(?:art(?:icle|ikel|ikla)?\.?(?:\s*(?:no|nr|number)\.?)?|sku|tuotenumero|tuotekoodi|tootekood|артикул)\s*[:#]\s*([A-Z0-9][A-Z0-9._/-]{2,39})\b""")
@@ -50,17 +50,28 @@ object MaterialLabelParser{
                 unique(Regex("""(?i)(?<![\d.,–-])($N)\s*m[²2]\s*/\s*l\b""").findAll(text).map{number(it.groupValues[1])}.toList())
             return LabelFacts(brand,article,volume,rate)
         }
-        if(kind==CatalogKind.WATERPROOFING)return LabelFacts(brand,article)
-        val pairs=Regex("""(?i)(?<![\d.,])($N)\s*(mm|cm|m)?\s*[x×]\s*($N)\s*(mm|cm|m)\b(?![²2³3/])""")
+        if(kind==CatalogKind.WATERPROOFING){
+            val rateMatches=Regex("""(?i)(?<![\d.,–-])($N)\s*(kg|l)\s*/\s*m[²2]\b""").findAll(text).toList()
+            val ranges=Regex("""(?i)$N\s*[-–]\s*$N\s*(?:kg|l)\s*/\s*m[²2]\b""").containsMatchIn(text)
+            val packs=Regex("""(?i)(?<![\d.,–-])($N)\s*(kg|g|l|ml)\b(?!\s*/)(?!\s*[-–])""").findAll(text).mapNotNull{m->
+                if(Regex("""\d\s*[-–]\s*$""").containsMatchIn(text.substring(0,m.range.first).takeLast(20)))return@mapNotNull null
+                val u=m.groupValues[2].lowercase(Locale.ROOT)
+                number(m.groupValues[1],if(u in setOf("g","ml"))"0.001" else "1")?.let{it to if(u in setOf("kg","g"))"KG" else "L"}
+            }.distinct().toList()
+            val pack=packs.singleOrNull()
+            val rate=if(ranges||pack==null)"" else unique(rateMatches.filter{it.groupValues[2].uppercase(Locale.ROOT)==pack.second}.map{number(it.groupValues[1])})
+            return LabelFacts(brand,article,rate=rate,pack=pack?.first.orEmpty(),wetUnit=pack?.second.orEmpty())
+        }
+        val pairs=Regex("""(?i)(?<![\d.,])($N)\s*(mm|cm|m|мм|см|м)?\s*[x×]\s*($N)\s*(mm|cm|m|мм|см|м)\b(?![²2³3/])""")
             .findAll(text).mapNotNull{m->
                 val a=number(m.groupValues[1],factor(m.groupValues[2].ifBlank{m.groupValues[4]}))
                 val b=number(m.groupValues[3],factor(m.groupValues[4]))
                 if(a!=null&&b!=null)a to b else null
             }.distinct().toList().singleOrNull()
         val pack=if(kind==CatalogKind.WALLPAPER)"" else unique(
-            Regex("""(?i)(?<![\d.,])(\d+)\s*(?:pcs|pieces|pc|kpl|tk|st|stk|szt|шт)\.?\s*(?:/|per\s+)(?:pack|box|carton|pkt|pakkaus|pakk|förp|karton|упак)""")
+            Regex("""(?i)(?<![\d.,])(\d+)\s*(?:pcs|pieces|pc|kpl|tk|st|stk|szt|шт|Stück)\.?\s*(?:/|per\s+)(?:pack|box|carton|pkt|pakkaus|pakk|förp|karton|упак|короб)""")
                 .findAll(text).map{number(it.groupValues[1])?.takeIf{v->(v.toIntOrNull()?:0) in 1..100000}}.toList())
-        fun paperValue(key:String)=unique(Regex("""(?i)(?:$key)\s*[:=]\s*($N)\s*(mm|cm|m)\b""").findAll(text)
+        fun paperValue(key:String)=unique(Regex("""(?i)(?:$key)\s*[:=]\s*($N)\s*(mm|cm|m|мм|см|м)\b""").findAll(text)
             .map{number(it.groupValues[1],factor(it.groupValues[2]))}.toList())
         return LabelFacts(brand,article,width=pairs?.first.orEmpty(),length=pairs?.second.orEmpty(),pack=pack,
             repeat=if(kind==CatalogKind.WALLPAPER)paperValue("rapport|repeat|raportti|раппорт")else "",

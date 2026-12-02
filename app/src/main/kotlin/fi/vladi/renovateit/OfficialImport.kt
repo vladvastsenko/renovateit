@@ -25,7 +25,7 @@ import java.io.ByteArrayOutputStream
 
 /** One user-initiated read of an official page. No bulk crawl, cookies,
  * authentication, JavaScript execution, automatic retries or off-site redirects. */
-private fun fetchHtml(start:String,redirect:(String)->String):Pair<String,String> {
+internal fun fetchHtml(start:String,redirect:(String)->String):Pair<String,String> {
     var current=start
     repeat(3){
         if(Thread.currentThread().isInterrupted)throw InterruptedException()

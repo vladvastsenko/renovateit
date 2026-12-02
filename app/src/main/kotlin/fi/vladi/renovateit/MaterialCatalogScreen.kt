@@ -123,9 +123,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var busy by remember{mutableStateOf(false)}
     var removeId by rememberSaveable{mutableStateOf<String?>(null)}
     var savedName by rememberSaveable{mutableStateOf("")}
-    val k=category?.let(CatalogKind::valueOf)?.takeUnless{it==CatalogKind.WATERPROOFING}
+    val k=category?.let(CatalogKind::valueOf)
     fun saveSelected(v:CatalogMaterial){
-        if(storeMode||v.kind==CatalogKind.TILE){
+        if(storeMode||v.kind==CatalogKind.TILE||v.kind==CatalogKind.WATERPROOFING){
             val use=if(v.kind==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse
             importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=use)));newCode="";failure=false;editId="";return
         }
@@ -182,7 +182,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     OutlinedButton(onClick={storeMode=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.back))}
                 }else Button(onClick={storeMode=true;query="";tileFilter="ALL";savedName="";failure=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
             }
-            items(CatalogKind.entries.filter{it!=CatalogKind.WATERPROOFING}){kind->
+            items(CatalogKind.entries.toList()){kind->
                 OutlinedCard(onClick={category=kind.name;query="";tileFilter="ALL";failure=false},modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
                         Text(stringResource(kindLabel(kind)),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
@@ -205,6 +205,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_add))}
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
+                if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
@@ -363,7 +364,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER){
                 if(volume.isBlank())volume=result.facts.volume
                 if(rate.isBlank())rate=result.facts.rate
-            }else if(k!=CatalogKind.WATERPROOFING){
+            }else if(k==CatalogKind.WATERPROOFING){
+                if(pack.isBlank()&&result.facts.wetUnit.isNotBlank()){wetUnit=result.facts.wetUnit;pack=result.facts.pack;if(rate.isBlank())rate=result.facts.rate}
+            }else{
                 if(width.isBlank())width=result.facts.width
                 if(length.isBlank())length=result.facts.length
                 if(pack.isBlank())pack=result.facts.pack
@@ -409,6 +412,13 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 repeat=v.repeat;offset=v.offset;pack=v.pack
                 code=v.barcode.ifBlank{code}
                 price="";color="";sourceUrl=v.page.url
+            }
+            RetailImportButton(k,!busy,code){v->
+                name=v.name;brand=v.brand;code=v.barcode.ifBlank{code};sourceUrl=v.sourceUrl
+                width=v.width.ifBlank{width};length=v.length.ifBlank{length};pack=v.pack.ifBlank{pack}
+                volume=v.volume.ifBlank{volume};rate=v.rate.ifBlank{rate}
+                if(k==CatalogKind.WALLPAPER){repeat=v.repeat;offset=v.offset}
+                if(k==CatalogKind.WATERPROOFING&&v.wetUnit.isNotBlank())wetUnit=v.wetUnit
             }
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
