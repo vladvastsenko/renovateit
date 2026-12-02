@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/private-ad-test.yml'
+      - 'app/build.gradle.kts'
 permissions:
   contents: read
 jobs:
@@ -28,12 +28,12 @@ jobs:
         run: python3 tools/check_translations.py
       - name: Verify original branding assets
         run: |
-          cmp renovateiticon1.png app/src/main/res/mipmap-nodpi/renovateiticon.png
+          cmp renovateiticon2.png app/src/main/res/mipmap-nodpi/renovateiticon.png
           cmp renovateitwelcome.png app/src/main/res/drawable-nodpi/renovateitwelcome.png
           python3 - <<'PY'
           import struct
           from pathlib import Path
-          for name in ('renovateiticon1.png', 'renovateitwelcome.png'):
+          for name in ('renovateiticon2.png', 'renovateitwelcome.png'):
               raw = Path(name).read_bytes()
               assert raw[:8] == b'\x89PNG\r\n\x1a\n' and raw[12:16] == b'IHDR', name
               w, h = struct.unpack('>II', raw[16:24])
