@@ -31,7 +31,8 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
         if(expanded){
             Text(stringResource(R.string.helper_accessories_note),style=MaterialTheme.typography.bodySmall)
             for(item in items)key(item.key){
-                val s=item.suggestion
+                val currency=LocalProjectMarket.current.currency
+    val s=item.suggestion
                 val label=s.product.ifBlank{stringResource(accessoryLabel(s.kind))}
                 Row(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
                     Column(Modifier.weight(1f)){
@@ -102,7 +103,7 @@ private fun accessoryLabel(kind:AccessoryKind)=when(kind){
             OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.helper_rate)+" ("+(if(coverage)helperUnit(s.unit)+"/"+helperUnit(purchaseUnit)else helperUnit(purchaseUnit)+"/"+helperUnit(s.unit))+")")},singleLine=true)
             OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.shop_package_size)+" ("+helperUnit(purchaseUnit)+")")},singleLine=true)
             OutlinedTextField(reserve,{reserve=it},label={Text(stringResource(R.string.tile_reserve)+" %")},singleLine=true)
-            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))},singleLine=true)
+            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},singleLine=true)
             if(parsed!=null)Text(stringResource(R.string.shop_buy)+": "+parsed.count+" · "+stringResource(R.string.tile_total)+": "+if(price.isBlank())stringResource(R.string.helper_price_unknown)else helperNum(parsed.price*BigDecimal.valueOf(parsed.count)))
         }
     },confirmButton={TextButton(enabled=parsed!=null,onClick={parsed?.let(add)}){Text(stringResource(R.string.catalog_add))}},dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})

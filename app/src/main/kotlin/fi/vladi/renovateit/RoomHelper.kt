@@ -70,6 +70,7 @@ private fun compareKind(k:CatalogKind)=when(k){
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun CompareRoomMaterials(plan:RoomPlan,targets:List<Int>,storeMode:Boolean,busySaving:Boolean,excludeCeilingObstacles:Boolean=false,close:()->Unit,accept:(ComparedMaterial)->Unit){
+    val currency=LocalProjectMarket.current.currency
     val allowed=when{
         targets==listOf(-1)->listOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
         targets==listOf(-2)->listOf(CatalogKind.PAINT,CatalogKind.PRIMER)
@@ -138,12 +139,12 @@ private fun compareKind(k:CatalogKind)=when(k){
                     val priceValue=runCatching{if(priceDraft.isBlank())BigDecimal.ZERO else DecimalInput.parse(priceDraft)}.getOrNull()?.takeIf{it>=BigDecimal.ZERO&&it<=BigDecimal("1000000")&&it.scale()<=6}
                     val priceChanged=priceValue!=null&&priceValue.compareTo(BigDecimal(card.price))!=0
                     Row(verticalAlignment=Alignment.CenterVertically){
-                        OutlinedTextField(priceDraft,{priceDraft=it.take(24)},label={Text(stringResource(R.string.tile_price))},singleLine=true,isError=priceValue==null,enabled=!busySaving,modifier=Modifier.weight(1f))
+                        OutlinedTextField(priceDraft,{priceDraft=it.take(24)},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},singleLine=true,isError=priceValue==null,enabled=!busySaving,modifier=Modifier.weight(1f))
                         TextButton(enabled=!busySaving&&priceChanged,onClick={raw=CatalogCodec.encode(cards.map{if(it.id==card.id)it.copy(price=priceValue!!.stripTrailingZeros().toPlainString())else it})}){Text(stringResource(R.string.tile_calculate))}
                     }
                     if(r==null)Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
                     else{
-                        Text(stringResource(R.string.tile_packs)+": "+r.packages+" · "+stringResource(R.string.tile_total)+": "+(r.cost?.let(::helperNum)?:stringResource(R.string.helper_price_unknown)))
+                        Text(stringResource(R.string.tile_packs)+": "+r.packages+" · "+stringResource(R.string.tile_total)+" ("+currency+"): "+(r.cost?.let(::helperNum)?:stringResource(R.string.helper_price_unknown)))
                         Text(stringResource(R.string.tile_installed)+": "+helperNum(r.area)+" m² · "+stringResource(R.string.helper_unused)+": "+helperNum(r.unused)+" "+helperUnit(r.unit))
                         if(r.review)Text(stringResource(R.string.tile_review),color=MaterialTheme.colorScheme.error)
                         var surface by remember(r){mutableIntStateOf(0)}

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.math.CatalogKind
 import fi.vladi.renovateit.math.CatalogMaterial
+import fi.vladi.renovateit.math.MaterialLabelParser
 import fi.vladi.renovateit.tiles.*
 import java.util.UUID
 
@@ -93,7 +94,7 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
         open=false
         if(selected==null){failed=true}
         else{
-            val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=label.barcode.ifBlank{selected.barcode})
+            val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=if(MaterialLabelParser.sameCode(label.barcode,selected.barcode))label.barcode else selected.barcode)
             if(!matches(card))failed=true
             else{
                 busy=true

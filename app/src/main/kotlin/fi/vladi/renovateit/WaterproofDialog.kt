@@ -117,7 +117,7 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
                 preview?.let{v->
                     val needs=remember(v){WaterproofEngine.calculate(plan,v)}
                     for(n in needs.filter{it.count>0})Text(n.name+" · "+nf.format(n.required)+" "+wetUnit(n.product.unit)+" · "+n.count+" × "+nf.format(n.pack))
-                    Text(stringResource(R.string.tile_total)+": "+nf.format(needs.fold(BigDecimal.ZERO){a,b->a+b.cost}))
+                    Text(stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(needs.fold(BigDecimal.ZERO){a,b->a+b.cost}))
                 }
             }
             if(error)Text(stringResource(R.string.wet_invalid),color=MaterialTheme.colorScheme.error)

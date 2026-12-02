@@ -8,6 +8,30 @@ import org.junit.Test
 import java.math.BigDecimal
 class RoomMaterialComparisonTest{
     private val plan=RoomPlan.rectangle(4_000_000,3_000_000,2_500_000).copy(openings=listOf(Opening(0,0,1_000_000,0,2_000_000,OpeningKind.DOOR)))
+    @Test fun foreignPriceNeverEntersAnyFinishCalculation(){
+        val cards=listOf(
+            CatalogMaterial("tile",CatalogKind.TILE,"Tile",width="500",length="500",pack="4",price="250",currency="SEK"),
+            CatalogMaterial("parquet",CatalogKind.PARQUET,"Wood",width="200",length="1000",pack="5",price="250",currency="SEK"),
+            CatalogMaterial("laminate",CatalogKind.LAMINATE,"Laminate",width="200",length="1000",pack="5",price="250",currency="SEK"),
+            CatalogMaterial("vinyl",CatalogKind.VINYL,"Vinyl",width="200",length="1000",pack="5",price="250",currency="SEK"),
+            CatalogMaterial("paper",CatalogKind.WALLPAPER,"Paper",width="500",length="10000",price="250",currency="SEK"),
+            CatalogMaterial("paint",CatalogKind.PAINT,"Paint",volume="3",rate="10",price="250",currency="SEK"),
+            CatalogMaterial("primer",CatalogKind.PRIMER,"Primer",volume="3",rate="10",price="250",currency="SEK")
+        )
+        for(card in cards){
+            val surfaces=if(card.kind in setOf(CatalogKind.WALLPAPER,CatalogKind.PAINT,CatalogKind.PRIMER))listOf(0)else listOf(-1)
+            val converted=card.copy(price=card.priceIn("EUR"),currency="EUR")
+            val r=RoomMaterialComparison.calculate(plan,surfaces,converted,CompareSettings())
+            val original=RoomMaterialComparison.calculate(plan,surfaces,card,CompareSettings())
+            assertEquals(card.kind.name,original.packages,r.packages)
+            assertNull(r.cost)
+            val records=r.assignments.map{SavedCalculation("r","Room",it.kind,it.surface,it.payload!!)}
+            val source=DemandEngine.collect(listOf(SourceRoom("r","Room",PlanCodec.encode(plan),records)))
+            assertTrue(source.demands.isNotEmpty())
+            assertTrue(source.demands.all{d->d.packs.all{it.price.signum()==0}})
+            assertEquals(0,ShoppingEngine.calculate(source,ShoppingState()).total.signum())
+        }
+    }
     @Test fun ceilingUsesMeasuredRoomAndUnknownPriceIsNotFree(){
         val card=CatalogMaterial("p",CatalogKind.PAINT,"Paint",volume="3",rate="10")
         val r=RoomMaterialComparison.calculate(plan,listOf(-2),card,CompareSettings())

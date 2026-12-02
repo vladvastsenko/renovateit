@@ -92,7 +92,7 @@ private fun recognizeLabel(context:Context,uri:Uri,kind:CatalogKind):MaterialLab
 
 private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
     fun match(name:String,brand:String,code:String):Boolean{
-        if(label.barcode.isNotBlank()&&code.isNotBlank())return MaterialLabelParser.sameCode(label.barcode,code)
+        if(label.barcode.isNotBlank()&&code.isNotBlank())return MaterialLabelParser.gtin(code)!=null&&MaterialLabelParser.sameCode(label.barcode,code)
         return MaterialLabelParser.containsPhrase(label.text,brand)&&MaterialLabelParser.containsPhrase(label.text,name)
     }
     val paints=builtinPaintCards().filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}

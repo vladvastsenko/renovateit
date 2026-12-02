@@ -208,6 +208,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
+                RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()){v->
+                    importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;editId=""
+                }
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -299,6 +302,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             for(k in allowed)key(k){
                 ManufacturerProductPicker(k,"",!busy){v->useCard(v.card())}
                 InternetMaterialSearchButton(k,!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}
+                RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()){v->useCard(v)}
                 OfficialImportButton(k,!busy){v->useCard(v.card())}
             }
             if(allowed.any{it==CatalogKind.PAINT||it==CatalogKind.PRIMER}){
@@ -360,7 +364,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         labelQuery=result.query
         if(selected!=null){
             name=selected.name;brand=selected.brand;sourceUrl=selected.sourceUrl
-            if(code.isBlank())code=selected.barcode
+            code=if(result.barcode.isNotBlank()&&MaterialLabelParser.sameCode(result.barcode,selected.barcode))result.barcode else selected.barcode
             if(selected.kind==CatalogKind.WATERPROOFING){wetUnit=selected.wetUnit;color=selected.color}
             else color=selected.color
             price=selected.price;currency=selected.currency
