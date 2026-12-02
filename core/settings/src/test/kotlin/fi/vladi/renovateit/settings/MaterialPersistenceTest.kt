@@ -25,6 +25,8 @@ class MaterialPersistenceTest {
                 (1..4).map{CatalogMaterial("paint-$it",CatalogKind.PAINT,"Paint $it",volume="9",rate="10")}+
                 CatalogMaterial("wet-1",CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="5",rate="0.75",wetUnit="L",price="44.9")+
                 CatalogMaterial("wet-2",CatalogKind.WATERPROOFING,"ARDEX 8","ARDEX",pack="20",rate="0.75",wetUnit="KG")+
+                CatalogMaterial("import-parquet",CatalogKind.PARQUET,"Imported parquet",width="200",length="2390",pack="7",photo=jpeg,sourceUrl="https://shop.example/parquet/123")+
+                CatalogMaterial("import-paper",CatalogKind.WALLPAPER,"Imported wallpaper",width="530",length="10050",repeat="640",offset="320",photo=jpeg,sourceUrl="https://shop.example/paper/123")+
                 CatalogMaterial("draft",CatalogKind.TILE,"Imported without package",width="600",length="600",pack="",photo=jpeg,sourceUrl="https://shop.example/tile/123")
             for(v in cards)first.saveMaterial(v)
             first.chooseLanguage("ru")
