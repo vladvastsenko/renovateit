@@ -102,26 +102,30 @@ object SelectedProductSpecs{
         val inferred=inferredCounts.singleOrNull().orEmpty()
         if(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)conflicts.add("pack")
         val pack=if("pack" in conflicts)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
-        fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->
+        fun paperDimensions(keys:Set<String>):List<String> = values(keys).map{v->
             if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
-        })
+        }.filter{it.isNotBlank()}.distinct()
         val match=values(matchKeys).map(::norm).distinct()
         val free=match.isNotEmpty()&&match.all{it in setOf("vapaa","vapaa kohdistus","free match","free","no match","random match","ansatzfrei","ohne ansatz","ansatzlos","utan passning","vaba","sans raccord","sin raccord","без подгонки","без раппорта")}
-        val straight=paperDimension(setOf("tasakohdistus"))
+        val straightValues=paperDimensions(setOf("tasakohdistus"))
+        val straight=straightValues.singleOrNull().orEmpty()
         val straightMatch=match.any{it in setOf("gerader ansatz","straight match","tasakohdistus")} && match.none{it in setOf("versetzter ansatz","offset match","vuorokohdistus")}
-        val paired=values(repeatKeys+matchKeys).mapNotNull{v->
+        val pairsFound=values(repeatKeys+matchKeys).mapNotNull{v->
             val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(v)?:return@mapNotNull null
             val a=RetailPackage.dimension(m.groupValues[1]+" "+m.groupValues[3]);val b=if(m.groupValues[2].replace(',','.').toBigDecimal().signum()==0)"0" else RetailPackage.dimension(m.groupValues[2]+" "+m.groupValues[3])
             if(a.isNotBlank()&&b.isNotBlank()&&b.toBigDecimal()<a.toBigDecimal())a to b else null
-        }.distinct().singleOrNull()
-        val separateRepeat=paperDimension(repeatKeys)
-        val separateOffset=paperDimension(offsetKeys)
-        val repeatConflict=paired!=null&&separateRepeat.isNotBlank()&&separateRepeat!=paired.first
-        val offsetConflict=paired!=null&&separateOffset.isNotBlank()&&separateOffset!=paired.second
-        if(repeatConflict)conflicts.add("repeat")
-        if(offsetConflict||repeatConflict)conflicts.add("offset")
-        val explicitRepeat=if(repeatConflict)"" else separateRepeat.ifBlank{paired?.first.orEmpty()}
-        val explicitOffset=if(offsetConflict)"" else separateOffset.ifBlank{paired?.second.orEmpty()}
+        }.distinct()
+        val repeats=(paperDimensions(repeatKeys)+straightValues+pairsFound.map{it.first}).distinct()
+        val offsets=(paperDimensions(offsetKeys)+pairsFound.map{it.second}).distinct()
+        val separateRepeat=repeats.singleOrNull().orEmpty()
+        val separateOffset=offsets.singleOrNull().orEmpty()
+        val repeatConflict=repeats.size>1||free&&repeats.any{it!="0"}
+        val offsetConflict=offsets.size>1||(free||straightMatch||straight.isNotBlank())&&offsets.any{it!="0"}||
+            separateOffset.isNotBlank()&&separateRepeat.isNotBlank()&&separateOffset!="0"&&separateOffset.toBigDecimal()>=separateRepeat.toBigDecimal()
+        if(paper&&repeatConflict)conflicts.add("repeat")
+        if(paper&&(offsetConflict||repeatConflict))conflicts.add("offset")
+        val explicitRepeat=if(repeatConflict)"" else separateRepeat
+        val explicitOffset=if(offsetConflict)"" else separateOffset
         val repeat=if(!paper)"0" else if(repeatConflict)"" else if(free&&explicitRepeat.isBlank()&&explicitOffset.isBlank())"0" else explicitRepeat.ifBlank{straight}
         val offset=if(!paper)"0" else if(offsetConflict||repeatConflict)"" else explicitOffset.ifBlank{if(repeat=="0"||straight.isNotBlank()&&repeat==straight||straightMatch&&repeat.isNotBlank())"0"else ""}
         require(width.isNotBlank()||length.isNotBlank()||pack.isNotBlank()||repeat.isNotBlank()&&paper)
