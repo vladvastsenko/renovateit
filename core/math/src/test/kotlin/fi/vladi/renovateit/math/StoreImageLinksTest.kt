@@ -8,6 +8,15 @@ class StoreImageLinksTest{
         val html="""<h1>Wallpaper</h1><img data-renovate-product-image="1" src="$image"><img data-renovate-product-image="1" src="https://bauhof.ee.evil.example/photo.jpg"><img data-renovate-product-image="1" src="https://127.0.0.1/photo.jpg"><img src="https://www.bauhof.ee/logo.jpg">"""
         assertEquals(listOf(image),StoreImageLinks.candidates(page,html,"4006559495249"))
     }
+    @Test fun verifiedWallpaperCdnButNotOtherHosts(){
+        val page="https://www.tapetenshop.de/botanisches-blattmuster-vliestapete-mit-leichter-struktur-und-mattem-finish-creme-creme-gruen-4004793202/"
+        val image="https://cdn.new-walls.com/media/8f/30/a7/1788948288/51948eb0ba6f9f1f0fa0328e3892ee45.jpg?ts=1788951544&width=3000"
+        val html="""<h1>Wallpaper</h1><img data-renovate-product-image="1" src="$image"><img data-renovate-product-image="1" src="https://cdn.new-walls.com.evil.example/media/other.jpg"><img data-renovate-product-image="1" src="https://cdn.new-walls.com/api/test.jpg">"""
+        assertTrue(StoreImageLinks.approvedExternalPage(page))
+        assertEquals(listOf(image),StoreImageLinks.candidates(page,html))
+        assertTrue(StoreImageLinks.candidates("https://tapetenshop.de/search",html).isEmpty())
+        assertTrue(StoreImageLinks.candidates("https://other.example/product-4004793202/",html).isEmpty())
+    }
     @Test fun mismatchNeverFallsBackToPhotoHint(){
         val page="https://shop.example/p"
         val html="""<h1>Wallpaper</h1><script type="application/ld+json">{"@type":"Product","name":"Wallpaper","gtin13":"4006559495249","image":"https://shop.example/photo.jpg"}</script><img data-renovate-product-image="1" src="https://shop.example/hint.jpg">"""
