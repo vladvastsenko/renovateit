@@ -36,6 +36,7 @@ import fi.vladi.renovateit.math.CatalogKind
 import fi.vladi.renovateit.math.CatalogMaterial
 import fi.vladi.renovateit.math.MaterialLabelParser
 import fi.vladi.renovateit.math.LabelFacts
+import fi.vladi.renovateit.math.StoreDraft
 import kotlinx.coroutines.*
 import java.io.File
 import java.util.UUID
@@ -90,9 +91,9 @@ private fun recognizeLabel(context:Context,uri:Uri,kind:CatalogKind):MaterialLab
     return labelValues(text,barcode.ifBlank{printed},thumbnail(bitmap),kind)
 }
 
-private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
+internal fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
     fun match(name:String,brand:String,code:String):Boolean{
-        if(label.barcode.isNotBlank()&&code.isNotBlank())return MaterialLabelParser.gtin(code)!=null&&MaterialLabelParser.sameCode(label.barcode,code)
+        if(label.barcode.isNotBlank()&&code.isNotBlank())return StoreDraft.sameVerifiedCode(label.barcode,code)
         return MaterialLabelParser.containsPhrase(label.text,brand)&&MaterialLabelParser.containsPhrase(label.text,name)
     }
     val paints=builtinPaintCards().filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}
@@ -100,7 +101,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
         CatalogMaterial(UUID.randomUUID().toString(),it.kind,it.name,it.brand,it.barcode,width=it.width,length=it.length,pack=it.pack,repeat=it.repeat,offset=it.offset,sourceUrl=it.url)
     }
     val wet=if(kind==CatalogKind.WATERPROOFING)fi.vladi.renovateit.tiles.WetPersonalCatalog.templates().filter{match(it.name,it.brand,it.barcode)} else emptyList()
-    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate,it.currency)}.take(20)
+    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others+wet).filter{StoreDraft.compatibleLabel(it,label.facts)}.distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack,it.color,it.wetUnit,it.rate,it.currency)}.take(20)
 }
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to
@@ -151,6 +152,9 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<Cata
     val blocked=busy||pending!=null
     val found=result
     val candidates=remember(found,kind,saved){found?.let{labelCandidates(kind,it,saved).filter(candidateFilter)}.orEmpty()}
+    LaunchedEffect(found,candidates){
+        if(selected==null&&found!=null)selected=candidates.filter{StoreDraft.sameVerifiedCode(found.barcode,it.barcode)}.singleOrNull()
+    }
     AlertDialog(onDismissRequest={if(!blocked)close()},title={Text(stringResource(R.string.material_label_photo))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.material_label_note),style=MaterialTheme.typography.bodySmall)

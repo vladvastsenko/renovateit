@@ -2,6 +2,7 @@ package fi.vladi.renovateit
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import androidx.activity.compose.LocalActivity
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -62,6 +63,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
 @SuppressLint("SetJavaScriptEnabled")
 @Composable internal fun StoreBrowser(start:String,close:()->Unit,select:(SelectedStorePage)->Unit){
     val context=LocalContext.current
+    val activity=LocalActivity.current
     var web by remember{mutableStateOf<WebView?>(null)}
     var address by rememberSaveable{mutableStateOf(start)}
     var progress by remember{mutableIntStateOf(0)}
@@ -70,7 +72,10 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     var active by remember{mutableStateOf(true)}
     val current by rememberUpdatedState(select)
     fun external(){
-        runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(address)))}
+        runCatching{
+            val intent=Intent(Intent.ACTION_VIEW,Uri.parse(SharedProductLink.normalize(address)))
+            if(activity!=null)activity.startActivity(intent)else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure{failed=true}
     }
     DisposableEffect(Unit){onDispose{active=false;web?.stopLoading();web?.destroy();web=null}}
     Dialog(onDismissRequest={if(!taking)close()},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=false,dismissOnClickOutside=false)){
@@ -83,7 +88,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick=close,enabled=!taking){Text(stringResource(R.string.cancel))}
                 }
-                if(progress<100)LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(progress<100&&!failed)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(failed)Text(stringResource(R.string.store_browser_failed),color=MaterialTheme.colorScheme.error)
                 AndroidView(factory={ctx->
                     WebView(ctx).apply{
@@ -114,7 +119,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     }
                 },modifier=Modifier.weight(1f).fillMaxWidth())
                 Text(stringResource(R.string.store_choose_product_note),style=MaterialTheme.typography.bodySmall)
-                Button(enabled=!taking&&web!=null&&progress==100,onClick={
+                Button(enabled=!taking&&!failed&&web!=null&&progress==100,onClick={
                     val view=web?:return@Button
                     val rawUrl=view.url.orEmpty()
                     val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
@@ -146,7 +151,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     var error by remember{mutableIntStateOf(0)}
     val defaultCurrency=LocalProjectMarket.current.currency
     val fallbackName=stringResource(kindLabel(kind.takeIf{it.isNotBlank()}?.let(CatalogKind::valueOf)?:kinds.first()))
-    LaunchedEffect(kind,page.url){
+    LaunchedEffect(kind,page.url,expectedBarcode){
         product=null;error=0
         if(kind.isNotBlank()){
             busy=true
@@ -161,7 +166,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(page.url,style=MaterialTheme.typography.bodySmall)
             if(kind.isBlank())for(k in kinds)OutlinedButton(onClick={kind=k.name},modifier=Modifier.fillMaxWidth()){Text(stringResource(kindLabel(k)))}
-            if(kinds.size>1&&kind.isNotBlank())TextButton(onClick={kind=""}){Text(stringResource(kindLabel(CatalogKind.valueOf(kind)))+" · "+stringResource(R.string.edit_plan))}
+            if(kinds.size>1&&kind.isNotBlank())TextButton(enabled=!busy,onClick={product=null;error=0;kind=""}){Text(stringResource(kindLabel(CatalogKind.valueOf(kind)))+" · "+stringResource(R.string.edit_plan))}
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
             product?.let{v->
@@ -179,7 +184,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 accept(CatalogMaterial(UUID.randomUUID().toString(),CatalogKind.valueOf(kind),page.title.trim().take(120).ifBlank{fallbackName},sourceUrl=page.url,currency=defaultCurrency,repeat=if(kind==CatalogKind.WALLPAPER.name)"" else "0",offset=if(kind==CatalogKind.WALLPAPER.name)"" else "0"))
             },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
         }
-    },confirmButton={TextButton(enabled=product!=null&&!busy,onClick={product?.let(accept)}){Text(stringResource(R.string.catalog_use_data))}},
+    },confirmButton={TextButton(enabled=product?.kind?.name==kind&&!busy,onClick={product?.takeIf{it.kind.name==kind}?.let(accept)}){Text(stringResource(R.string.catalog_use_data))}},
         dismissButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
 }
 

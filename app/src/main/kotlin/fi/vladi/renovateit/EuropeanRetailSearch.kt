@@ -70,7 +70,7 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
         Text(stringResource(R.string.store_other))
     }
     if(browserUrl.isNotBlank())StoreBrowser(browserUrl,close={browserUrl=""}){v->browserUrl="";selectPage(v)}
-    if(selectedUrl.isNotBlank())StorePageReview(SelectedStorePage(selectedUrl,selectedTitle,selectedHtml),kinds,expectedBarcode.ifBlank{text.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()},close=::clearPage){card->clearPage();onProduct(card)}
+    if(selectedUrl.isNotBlank())StorePageReview(SelectedStorePage(selectedUrl,selectedTitle,selectedHtml),kinds,expectedBarcode.ifBlank{text.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()},close={val back=selectedUrl;clearPage();browserUrl=back}){card->clearPage();onProduct(card)}
     if(mode.isNotEmpty())AlertDialog(onDismissRequest={mode=""},title={Text(stringResource(if(mode=="other")R.string.store_other else R.string.catalog_store_search))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
             OutlinedTextField(text,{text=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,modifier=Modifier.fillMaxWidth())
