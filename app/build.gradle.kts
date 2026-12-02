@@ -71,6 +71,7 @@ android {
 dependencies {
     implementation(project(":core:math"))
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation(project(":feature:tiles"))
     implementation(project(":feature:flooring"))
     implementation(project(":feature:wallpaper"))

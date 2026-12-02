@@ -1,0 +1,4 @@
+<resources>
+    <string name="material_label_photo">Fotografiar la etiqueta del material</string>
+    <string name="material_label_note">Reconocimiento de texto gratuito en el dispositivo. Revise la búsqueda y los valores sugeridos. Busque el producto exacto en el navegador e introduzca los datos que faltan.</string>
+</resources>

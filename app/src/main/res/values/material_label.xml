@@ -1,0 +1,4 @@
+<resources>
+    <string name="material_label_photo">Photograph material label</string>
+    <string name="material_label_note">Free on-device text recognition. Review the search text and suggested values. Use the browser to find the exact product; unknown values must be entered manually.</string>
+</resources>

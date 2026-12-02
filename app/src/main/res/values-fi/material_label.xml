@@ -1,0 +1,4 @@
+<resources>
+    <string name="material_label_photo">Kuvaa materiaalin etiketti</string>
+    <string name="material_label_note">Maksuton tekstintunnistus laitteella. Tarkista hakuteksti ja ehdotetut arvot. Etsi tarkka tuote selaimella; täytä puuttuvat tiedot käsin.</string>
+</resources>

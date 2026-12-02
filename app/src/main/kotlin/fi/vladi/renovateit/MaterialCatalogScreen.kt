@@ -58,7 +58,7 @@ private fun scanOptions(prompt:String)=ScanOptions().apply{
     setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
     setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
 }
-private fun thumbnail(bitmap:Bitmap):String{
+internal fun thumbnail(bitmap:Bitmap):String{
     val scale=minOf(1f,360f/maxOf(bitmap.width,bitmap.height))
     val small=Bitmap.createScaledBitmap(bitmap,(bitmap.width*scale).toInt().coerceAtLeast(1),(bitmap.height*scale).toInt().coerceAtLeast(1),true)
     return try{
@@ -318,7 +318,27 @@ private fun thumbnail(bitmap:Bitmap):String{
     var invalid by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw}}
+    var labelOpen by rememberSaveable{mutableStateOf(false)}
+    var labelQuery by rememberSaveable{mutableStateOf("")}
     val k=CatalogKind.valueOf(kind)
+    if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false}){result,selected->
+        photo=result.photo
+        if(result.barcode.isNotBlank())code=result.barcode
+        labelQuery=result.query
+        if(selected!=null){
+            name=selected.name;brand=selected.brand;sourceUrl=selected.sourceUrl
+            if(code.isBlank())code=selected.barcode
+            width=selected.width;length=selected.length;pack=selected.pack
+            repeat=selected.repeat;offset=selected.offset;volume=selected.volume;rate=selected.rate
+        }else{
+            if(name.isBlank())name=result.query.take(120)
+            if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER){
+                if(volume.isBlank())volume=result.volume
+                if(rate.isBlank())rate=result.rate
+            }
+        }
+        labelOpen=false
+    }
     fun decimal(v:String)=if(v.isBlank())""else DecimalInput.parse(v).stripTrailingZeros().toPlainString()
     val defaultName=stringResource(kindLabel(k))
     val fields:@Composable ()->Unit={
@@ -330,6 +350,7 @@ private fun thumbnail(bitmap:Bitmap):String{
                 Text(stringResource(R.string.catalog_tile_use))
                 TileUseFilter(tileUse,includeAll=false,enabled=!busy){tileUse=it}
             }
+            OutlinedButton(enabled=!busy,onClick={labelOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
             if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->
@@ -346,12 +367,12 @@ private fun thumbnail(bitmap:Bitmap):String{
                 code=v.barcode
                 color="";price="";photo="";sourceUrl=runCatching{OfficialProductSource.normalize(v.url,k).url}.getOrDefault("")
             }
-            InternetMaterialSearchButton(k,!busy,code.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}){v->
+            InternetMaterialSearchButton(k,!busy,code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},autoOpen=initial==null&&barcode.isNotBlank()){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length
                 repeat=v.repeat;offset=v.offset;pack=v.pack
-                code=v.barcode
-                price="";color="";photo="";sourceUrl=v.page.url
+                code=v.barcode.ifBlank{code}
+                price="";color="";sourceUrl=v.page.url
             }
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)

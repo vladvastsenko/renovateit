@@ -1,0 +1,4 @@
+<resources>
+    <string name="material_label_photo">Fotografér materialets etiket</string>
+    <string name="material_label_note">Gratis tekstgenkendelse på enheden. Kontrollér søgeteksten og foreslåede værdier. Find det præcise produkt i browseren, og indtast manglende oplysninger manuelt.</string>
+</resources>

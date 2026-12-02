@@ -170,11 +170,11 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
 /** Browser search is explicit and works for any material. Import is a separate
  * user-confirmed action limited to the already supported official product pages.
  * Neither search snippets nor an unknown barcode are treated as specifications. */
-@Composable internal fun InternetMaterialSearchButton(kind:CatalogKind,enabled:Boolean,initialQuery:String="",onImport:(ImportedProduct)->Unit){
+@Composable internal fun InternetMaterialSearchButton(kind:CatalogKind,enabled:Boolean,initialQuery:String="",autoOpen:Boolean=false,onImport:(ImportedProduct)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
-    var open by rememberSaveable{mutableStateOf(false)}
-    var query by rememberSaveable{mutableStateOf("")}
+    var open by rememberSaveable{mutableStateOf(autoOpen)}
+    var query by rememberSaveable{mutableStateOf(initialQuery.take(240))}
     var link by rememberSaveable{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
