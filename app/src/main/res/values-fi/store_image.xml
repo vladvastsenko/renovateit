@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Valitse tuotekuva manuaalisesti painamalla sitä pitkään.</string>
+    <string name="store_image_missing">Kuvaa ei saatu. Palaa tuotesivulle ja paina kuvaa pitkään tai lisää kuva galleriasta myöhemmin.</string>
+</resources>

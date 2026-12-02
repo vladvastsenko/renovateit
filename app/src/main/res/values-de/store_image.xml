@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Halte das Produktbild gedrückt, um es manuell auszuwählen.</string>
+    <string name="store_image_missing">Kein Bild erfasst. Kehre zur Produktseite zurück und halte das Bild gedrückt oder füge später eines aus der Galerie hinzu.</string>
+</resources>

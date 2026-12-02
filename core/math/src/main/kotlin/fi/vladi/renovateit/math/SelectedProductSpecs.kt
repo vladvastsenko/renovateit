@@ -60,7 +60,7 @@ object SelectedProductSpecs{
         val width=if(values(widthKeys).isNotEmpty())dim(widthKeys)else pairs.first
         val length=if(values(lengthKeys).isNotEmpty())dim(lengthKeys)else pairs.second
         val area=unique(values(areaKeys).map(RetailPackage::area))
-        val direct=unique(values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{it.toIntOrNull() in 1..100000}.orEmpty()})
+        val direct=unique(values(countKeys).map{v->Regex("""(?i)^\s*(\d{1,5})\s*(?:pcs|pieces|kpl|tk|st|stk|szt|шт|stück|vnt|gab)?\.?\s*$""").matchEntire(v)?.groupValues?.get(1)?.takeIf{(it.toIntOrNull()?:0) in 1..100000}.orEmpty()})
         val inferred=RetailPackage.count(width,length,area)
         val pack=if(direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
         fun paperDimension(keys:Set<String>):String=unique(values(keys).map{v->

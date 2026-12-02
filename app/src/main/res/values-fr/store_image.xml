@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Maintenez le doigt sur la photo du produit pour la sélectionner.</string>
+    <string name="store_image_missing">Image non récupérée. Revenez à la fiche et maintenez le doigt sur la photo ou ajoutez-en une depuis la galerie.</string>
+</resources>

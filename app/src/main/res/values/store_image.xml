@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Hold the product image to select it manually.</string>
+    <string name="store_image_missing">No image captured. Return to the product page and hold its image, or add one from the gallery later.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Håll ned produktbilden för att välja den manuellt.</string>
+    <string name="store_image_missing">Ingen bild hämtades. Gå tillbaka och håll ned produktbilden eller lägg till en från galleriet senare.</string>
+</resources>

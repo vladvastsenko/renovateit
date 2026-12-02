@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Hold produktbilledet nede for at vælge det manuelt.</string>
+    <string name="store_image_missing">Intet billede hentet. Gå tilbage og hold produktbilledet nede, eller tilføj et fra galleriet senere.</string>
+</resources>

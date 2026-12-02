@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Mantén pulsada la imagen del producto para seleccionarla manualmente.</string>
+    <string name="store_image_missing">No se obtuvo una imagen. Vuelve a la ficha y mantén pulsada la imagen o añade una desde la galería después.</string>
+</resources>

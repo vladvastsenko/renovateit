@@ -5,6 +5,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.webkit.WebView
+import android.view.Window
+import android.view.PixelCopy
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
 import org.json.JSONObject
 import fi.vladi.renovateit.math.*
 import java.net.URI
@@ -92,4 +97,32 @@ internal fun visibleProductPhoto(view:WebView,rect:JSONObject?):String{
             thumbnail(out)
         }finally{out.recycle()}
     }.getOrDefault("")
+}
+
+
+internal fun copyVisibleProductPhoto(view:WebView,window:Window?,rect:JSONObject?,done:(String)->Unit){
+    if(window==null||rect==null){done(visibleProductPhoto(view,rect));return}
+    val prepared=runCatching{
+        val vw=rect.getDouble("viewportWidth")
+        val vh=rect.getDouble("viewportHeight")
+        val x=rect.getDouble("left");val y=rect.getDouble("top")
+        val w=rect.getDouble("width");val h=rect.getDouble("height")
+        require(listOf(vw,vh,x,y,w,h).all{it.isFinite()})
+        require(vw>0&&vh>0&&w>=64&&h>=64&&x>=0&&y>=0&&x+w<=vw&&y+h<=vh)
+        val scale=view.width/vw
+        require(scale>0&&y*scale+h*scale<=view.height+1)
+        val loc=IntArray(2);view.getLocationInWindow(loc)
+        val bounds=Rect(loc[0]+(x*scale).toInt(),loc[1]+(y*scale).toInt(),loc[0]+((x+w)*scale).toInt(),loc[1]+((y+h)*scale).toInt())
+        require(bounds.width()>0&&bounds.height()>0)
+        val factor=minOf(1.0,360.0/maxOf(bounds.width(),bounds.height()))
+        bounds to Bitmap.createBitmap((bounds.width()*factor).toInt().coerceAtLeast(1),(bounds.height()*factor).toInt().coerceAtLeast(1),Bitmap.Config.ARGB_8888)
+    }.getOrNull()
+    if(prepared==null){done("");return}
+    val (bounds,bitmap)=prepared
+    try{
+        PixelCopy.request(window,bounds,bitmap,{status->
+            val result=try{if(status==PixelCopy.SUCCESS)runCatching{thumbnail(bitmap)}.getOrDefault("")else ""}finally{bitmap.recycle()}
+            done(result.ifBlank{visibleProductPhoto(view,rect)})
+        },Handler(Looper.getMainLooper()))
+    }catch(_:Exception){bitmap.recycle();done(visibleProductPhoto(view,rect))}
 }

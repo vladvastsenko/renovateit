@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Pildi käsitsi valimiseks hoia tootepilti all.</string>
+    <string name="store_image_missing">Pilti ei saadud. Mine tagasi tootelehele ja hoia pilti all või lisa see hiljem galeriist.</string>
+</resources>

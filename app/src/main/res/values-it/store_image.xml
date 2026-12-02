@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Tieni premuta la foto del prodotto per selezionarla manualmente.</string>
+    <string name="store_image_missing">Immagine non acquisita. Torna alla pagina e tieni premuta la foto oppure aggiungine una dalla galleria.</string>
+</resources>

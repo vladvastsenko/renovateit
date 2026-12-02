@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Przytrzymaj zdjęcie produktu, aby wybrać je ręcznie.</string>
+    <string name="store_image_missing">Nie pobrano obrazu. Wróć do strony i przytrzymaj zdjęcie lub dodaj je później z galerii.</string>
+</resources>

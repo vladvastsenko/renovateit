@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Palaikyk nuspaudęs produkto nuotrauką, kad ją pasirinktum rankiniu būdu.</string>
+    <string name="store_image_missing">Nuotrauka negauta. Grįžk į produkto puslapį ir palaikyk nuotrauką arba vėliau pridėk iš galerijos.</string>
+</resources>

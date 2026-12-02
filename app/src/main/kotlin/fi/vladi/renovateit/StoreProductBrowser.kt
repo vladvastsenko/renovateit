@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import android.view.MotionEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -125,6 +128,9 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     var failed by remember{mutableStateOf(false)}
     var taking by remember{mutableStateOf(false)}
     var active by remember{mutableStateOf(true)}
+    var chosenPhoto by rememberSaveable{mutableStateOf("")}
+    var chosenPhotoUrl by rememberSaveable{mutableStateOf("")}
+    var photoFailed by remember{mutableStateOf(false)}
     val current by rememberUpdatedState(select)
     fun external(){
         runCatching{
@@ -134,6 +140,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     }
     DisposableEffect(Unit){onDispose{active=false;web?.stopLoading();web?.destroy();web=null}}
     Dialog(onDismissRequest={if(!taking)goBack()},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=true,dismissOnClickOutside=false)){
+        val dialogWindow=(LocalView.current.parent as? DialogWindowProvider)?.window
         Surface(Modifier.fillMaxSize()){
             Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(8.dp)){
                 Text(address,style=MaterialTheme.typography.bodySmall,maxLines=2)
@@ -171,10 +178,37 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                             override fun onProgressChanged(view:WebView,newProgress:Int){progress=newProgress;syncHistory(view)}
                             override fun onPermissionRequest(request:PermissionRequest){request.deny()}
                         }
+                        var touchX=0f;var touchY=0f
+                        setOnTouchListener{_,event->
+                            if(event.actionMasked==MotionEvent.ACTION_DOWN){touchX=event.x;touchY=event.y}
+                            false
+                        }
+                        setOnLongClickListener{
+                            val hit=hitTestResult
+                            if(taking||width<=0||hit.type !in setOf(WebView.HitTestResult.IMAGE_TYPE,WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE))false
+                            else{
+                                val source=url.orEmpty()
+                                taking=true;photoFailed=false
+                                val x=touchX/width
+                                val y=touchY/width
+                                evaluateJavascript("(function(){try{var e=document.elementFromPoint("+x+"*innerWidth,"+y+"*innerWidth);var im=e&&e.closest('img');if(!im||!im.complete||im.naturalWidth<64||im.naturalHeight<64)return '';var r=im.getBoundingClientRect();var crop=null;var l=Math.max(0,r.left),t=Math.max(0,r.top),rr=Math.min(innerWidth,r.right),bb=Math.min(innerHeight,r.bottom);if(rr-l>=64&&bb-t>=64)crop={left:l,top:t,width:rr-l,height:bb-t,viewportWidth:innerWidth,viewportHeight:innerHeight};var photo='';try{var c=document.createElement('canvas'),s=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',0.6);}catch(e){}return JSON.stringify({photo:photo,crop:crop});}catch(e){return '';}})()"){raw->
+                                    if(active&&url==source){
+                                        val obj=runCatching{org.json.JSONObject(JSONTokener(raw).nextValue() as String)}.getOrNull()
+                                        fun finish(value:String){if(active&&url==source){taking=false;photoFailed=value.isBlank();if(value.isNotBlank()){chosenPhoto=value;chosenPhotoUrl=source}}}
+                                        val direct=browserProductPhoto(obj?.optString("photo").orEmpty())
+                                        if(direct.isNotBlank())finish(direct)else copyVisibleProductPhoto(this,dialogWindow,obj?.optJSONObject("crop"),::finish)
+                                    }else if(active)taking=false
+                                }
+                                true
+                            }
+                        }
                         web=this
                         loadUrl(address)
                     }
                 },modifier=Modifier.weight(1f).fillMaxWidth())
+                if(chosenPhoto.isNotBlank()&&chosenPhotoUrl==address)Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){CatalogPhoto(chosenPhoto);TextButton(onClick={chosenPhoto="";chosenPhotoUrl=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_photo))}}
+                if(photoFailed)Text(stringResource(R.string.photo_read_failed),color=MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.store_image_hold),style=MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.store_choose_product_note),style=MaterialTheme.typography.bodySmall)
                 Button(enabled=!taking&&!failed&&web!=null&&progress==100,onClick={
                     val view=web?:return@Button
@@ -184,13 +218,21 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     taking=true
                     view.evaluateJavascript("(function(){try{var d=document;var esc=function(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};var hs=Array.from(d.querySelectorAll('h1')).slice(0,8);var h=hs.map(function(e){return '<h1>'+esc(e.innerText||e.textContent)+'</h1>';}).join('');var j='';Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).forEach(function(e){var t=e.textContent||'';if(t.length<55000&&j.length+t.length<75000)j+='<script type=\"application/ld+json\">'+t+'</script>';});var rows='';Array.from(d.querySelectorAll('tr,dt,dd,li,p,div,span,[itemprop]')).slice(0,14000).forEach(function(e){if(rows.length>52000)return;var t=(e.innerText||e.textContent||'').trim();if(t.length>200||!t)return;if(e.tagName==='TR'){var c=Array.from(e.children);if(c.length===2)rows+='<tr><th>'+esc(c[0].textContent)+'</th><td>'+esc(c[1].textContent)+'</td></tr>';}else if(e.tagName==='DT'&&e.nextElementSibling&&e.nextElementSibling.tagName==='DD'){rows+='<tr><th>'+esc(t)+'</th><td>'+esc(e.nextElementSibling.textContent)+'</td></tr>';}else if(e.children.length===0&&t.length<90&&e.nextElementSibling){var v=(e.nextElementSibling.innerText||'').trim();if(v&&v.length<150)rows+='<tr><th>'+esc(t)+'</th><td>'+esc(v)+'</td></tr>';}if(t.indexOf(':')>0&&e.children.length===0)rows+='<p>'+esc(t)+'</p>';});var visible=(d.body?d.body.innerText:'').slice(0,36000);var urls=[];var title=hs.length?hs[0].textContent.trim().toLowerCase():'';function add(v){if(typeof v==='string'){try{urls.push(new URL(v,d.baseURI).href);}catch(e){}}else if(Array.isArray(v)){v.slice(0,12).forEach(add);}else if(v&&typeof v==='object'){add(v.contentUrl||v.url);}}function walk(v,depth){if(!v||depth>8)return;if(Array.isArray(v)){v.slice(0,100).forEach(function(x){walk(x,depth+1);});return;}if(typeof v!=='object')return;var t=Array.isArray(v['@type'])?v['@type']:[v['@type']];if(t.some(function(x){return x==='Product'||String(x).endsWith('/Product');})&&title&&String(v.name||'').trim().toLowerCase()===title)add(v.image);walk(v['@graph'],depth+1);walk(v.mainEntity,depth+1);}Array.from(d.querySelectorAll('script[type=\"application/ld+json\"]')).slice(0,30).forEach(function(e){try{if(e.textContent.length<200000)walk(JSON.parse(e.textContent),0);}catch(x){}});var og=d.querySelector('meta[property=\"og:image\"]');var ot=d.querySelector('meta[property=\"og:type\"]');if(og&&ot&&ot.content==='product')add(og.content);var imgs=Array.from(d.images).filter(function(x){return x.complete&&x.naturalWidth>=100&&x.naturalHeight>=100;});var matches=imgs.filter(function(x){return urls.includes(x.currentSrc)||urls.includes(x.src);});if(!matches.length&&title)matches=imgs.filter(function(x){var alt=(x.alt||'').trim().toLowerCase();return alt.length>5&&(alt===title||alt.includes(title)||title.includes(alt));});if(!matches.length){var gallery=imgs.filter(function(x){return !!x.closest('[class*=\"product-gallery\"],[class*=\"product-image\"],[class*=\"product.media\"],[class*=\"product-media\"],[data-gallery-role]');});if(gallery.length===1)matches=gallery;}var photo='',crop=null;for(var n=0;n<matches.length&&!photo;n++){var im=matches[n];var r=im.getBoundingClientRect();var vw=window.innerWidth,vh=window.innerHeight;if(!crop&&r.width>=64&&r.height>=64&&r.left>=0&&r.top>=0&&r.right<=vw&&r.bottom<=vh&&d.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2)===im)crop={left:r.left,top:r.top,width:r.width,height:r.height,viewportWidth:vw,viewportHeight:vh};try{var cv=d.createElement('canvas');var scale=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.max(1,Math.round(im.naturalWidth*scale));cv.height=Math.max(1,Math.round(im.naturalHeight*scale));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);photo=cv.toDataURL('image/jpeg',0.6);if(photo.length>65000)photo='';}catch(e){}}var inputs=Array.from(d.querySelectorAll('input,[role=spinbutton]')).filter(function(e){return e.getClientRects().length&&/qty|quantity|maara|määrä/i.test([e.name,e.id,e.className,e.getAttribute('aria-label')].join(' '));});var one=inputs.length>0&&inputs.every(function(e){return Number(e.value||e.getAttribute('aria-valuenow'))===1;});return JSON.stringify({html:h+j+'<table>'+rows+'</table>',visible:visible,photo:photo,crop:crop,quantityOne:one});}catch(e){return JSON.stringify({html:'',visible:'',photo:'',error:String(e).slice(0,100)});}})()"){raw->
                         if(active){
-                            taking=false
                             if(view.url==rawUrl){
                                 val snapshot=runCatching{org.json.JSONObject(JSONTokener(raw).nextValue() as String)}.getOrNull()
                                 val html=snapshot?.optString("html").orEmpty().take(2_000_000)
-                                val photo=browserProductPhoto(snapshot?.optString("photo").orEmpty()).ifBlank{visibleProductPhoto(view,snapshot?.optJSONObject("crop"))}
-                                if(snapshot==null||html.isBlank()){failed=true}else current(SelectedStorePage(url,title,html,photo,snapshot.optString("visible").take(100000),snapshot.optBoolean("quantityOne")))
-                            }else failed=true
+                                if(snapshot==null||html.isBlank()){taking=false;failed=true}
+                                else{
+                                    fun finish(photo:String){
+                                        if(active){
+                                            taking=false
+                                            if(view.url==rawUrl)current(SelectedStorePage(url,title,html,photo,snapshot.optString("visible").take(100000),snapshot.optBoolean("quantityOne")))else failed=true
+                                        }
+                                    }
+                                    val direct=chosenPhoto.takeIf{chosenPhotoUrl==rawUrl}.orEmpty().ifBlank{browserProductPhoto(snapshot.optString("photo"))}
+                                    if(direct.isNotBlank())finish(direct)else copyVisibleProductPhoto(view,dialogWindow,snapshot.optJSONObject("crop"),::finish)
+                                }
+                            }else{taking=false;failed=true}
                         }
                     }
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_add_selected))}
@@ -239,10 +281,15 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             if(error!=0)Text(stringResource(error),color=MaterialTheme.colorScheme.error)
             product?.let{v->
                 CatalogPhoto(v.photo)
+                if(v.photo.isBlank())Text(stringResource(R.string.store_image_missing),style=MaterialTheme.typography.bodySmall)
                 Text(v.displayName,style=MaterialTheme.typography.titleLarge)
                 if(v.barcode.isNotBlank())Text(v.barcode)
                 if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
                 if(v.pack.isNotBlank())Text(stringResource(if(v.kind==CatalogKind.WATERPROOFING)R.string.shop_package_size else R.string.tile_per_pack)+": "+v.pack+" "+v.wetUnit)
+                if(v.kind==CatalogKind.WALLPAPER){
+                    if(v.repeat.isNotBlank())Text(stringResource(R.string.paper_repeat)+": "+v.repeat+" mm")
+                    if(v.offset.isNotBlank())Text(stringResource(R.string.paper_drop)+": "+v.offset+" mm")
+                }
                 if(v.volume.isNotBlank())Text(v.volume+" L")
                 if(v.rate.isNotBlank())Text(v.rate+" "+if(v.wetUnit.isBlank())"m²/L" else v.wetUnit+"/m²")
                 if(!v.readyForCalculation)Text(stringResource(R.string.catalog_incomplete),color=MaterialTheme.colorScheme.error)

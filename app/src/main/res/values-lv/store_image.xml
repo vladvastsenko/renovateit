@@ -1,0 +1,4 @@
+<resources>
+    <string name="store_image_hold">Turi nospiestu preces attēlu, lai to izvēlētos manuāli.</string>
+    <string name="store_image_missing">Attēls nav iegūts. Atgriezies preces lapā un turi attēlu nospiestu vai vēlāk pievieno no galerijas.</string>
+</resources>
