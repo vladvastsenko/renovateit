@@ -41,21 +41,49 @@ internal data class SelectedStorePage(val url:String,val title:String="",val htm
 
 /** Import a single selected public product, never a search result or arbitrary host.
  * Rendered DOM is used only after the user presses Add; no injected JS bridge. */
-internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:String):CatalogMaterial{
+internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:String,currency:String):CatalogMaterial{
     val code=expected.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
     val retail=runCatching{RetailProductSource.normalize(page.url)}.getOrNull()
-    if(retail!=null){
-        if(page.html.isNotBlank()){
-            try{return RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code)}
-            catch(e:ProductBarcodeMismatch){throw e}
+    val official=runCatching{OfficialProductSource.normalize(page.url,kind)}.getOrNull()
+    var partial:CatalogMaterial?=null
+    if(page.html.isNotBlank()){
+        if(retail!=null){
+            try{
+                val v=RetailProductSource.parse(retail,kind,page.html,UUID.randomUUID().toString(),code)
+                if(v.readyForCalculation)return v
+                partial=v
+            }catch(e:ProductBarcodeMismatch){throw e}
             catch(e:InterruptedException){throw e}
-            catch(_:Exception){/* static source may contain missing fields */}
+            catch(_:Exception){/* try the public structured product */}
         }
+        if(official!=null){
+            try{
+                val p=OfficialProductSource.parse(official,page.html)
+                ProductBarcode.verify(code,p.barcode)
+                val v=p.card()
+                if(v.readyForCalculation)return v
+                partial=partial?:v
+            }catch(e:ProductBarcodeMismatch){throw e}
+            catch(e:InterruptedException){throw e}
+            catch(_:Exception){}
+        }
+        try{
+            val v=RenderedProductSource.parse(page.url,kind,page.html,UUID.randomUUID().toString(),code,currency)
+            val prior=partial
+            if(prior==null)return v
+            if(prior.barcode.isNotBlank()&&v.barcode.isNotBlank()&&!StoreDraft.sameVerifiedCode(prior.barcode,v.barcode))throw ProductBarcodeMismatch()
+            if(v.readyForCalculation&&StoreDraft.sameVerifiedCode(prior.barcode,v.barcode))return v.copy(currency=prior.currency)
+        }catch(e:ProductBarcodeMismatch){throw e}
+        catch(e:InterruptedException){throw e}
+        catch(_:Exception){}
+        partial?.let{return it}
+    }
+    if(retail!=null){
         val (url,html)=fetchHtml(retail){RetailProductSource.redirect(retail,it)}
         return RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),code)
     }
-    val official=OfficialProductSource.normalize(page.url,kind)
-    val product=if(page.html.isNotBlank())runCatching{OfficialProductSource.parse(official,page.html)}.getOrNull()?:fetchProduct(official) else fetchProduct(official)
+    // Only the existing allowlisted manufacturer fetch may access the network.
+    val product=fetchProduct(requireNotNull(official))
     ProductBarcode.verify(code,product.barcode)
     return product.card()
 }
@@ -133,7 +161,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
                     val title=view.title.orEmpty().take(120)
                     taking=true
-                    view.evaluateJavascript("(function(){return document.documentElement.outerHTML.slice(0,2000000);})()"){raw->
+                    view.evaluateJavascript("(function(){var d=document; var h=Array.from(d.querySelectorAll(\'h1\')).slice(0,8).map(function(e){return e.outerHTML;}).join(\'\'); var j=Array.from(d.querySelectorAll(\'script[type=\\\"application/ld+json\\\"]\')).slice(0,30).map(function(e){return e.outerHTML;}).join(\'\'); return h.slice(0,40000)+j.slice(0,600000)+d.documentElement.outerHTML.slice(0,1300000);})()"){raw->
                         if(active){
                             taking=false
                             if(view.url==rawUrl){
@@ -167,7 +195,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         product=null;error=0
         if(kind.isNotBlank()){
             busy=true
-            try{product=runInterruptible(Dispatchers.IO){selectedProduct(page,CatalogKind.valueOf(kind),expectedBarcode)}}
+            try{product=runInterruptible(Dispatchers.IO){selectedProduct(page,CatalogKind.valueOf(kind),expectedBarcode,defaultCurrency)}}
             catch(e:CancellationException){throw e}
             catch(_:ProductBarcodeMismatch){error=R.string.catalog_gtin_unconfirmed}
             catch(_:Exception){error=R.string.store_product_not_found}

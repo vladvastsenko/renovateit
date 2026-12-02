@@ -1,0 +1,94 @@
+package fi.vladi.renovateit.math
+
+import org.jsoup.Jsoup
+import org.json.JSONArray
+import org.json.JSONObject
+import org.json.JSONTokener
+import java.net.URI
+import java.util.Locale
+
+/** Read public, structured Product data from the currently displayed page only.
+ * Never fetch arbitrary hosts, follow JSON-LD URLs or interpret search results. */
+object RenderedProductSource{
+    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
+        val page=SharedProductLink.normalize(url)
+        require(html.length in 1..4_000_000)
+        val d=Jsoup.parse(html,page)
+        val headings=d.select("h1").map{MaterialLabelParser.normalized(it.text())}.filter{it.isNotBlank()}.distinct()
+        val h=headings.singleOrNull()
+        fun pageMatches(raw:String):Boolean=runCatching{
+            val target=URI(page).resolve(raw)
+            val actual=URI(page)
+            target.scheme=="https"&&target.userInfo==null&&target.host.equals(actual.host,true)&&
+                target.port==actual.port&&target.path.trimEnd('/')==actual.path.trimEnd('/')&&target.rawQuery==actual.rawQuery
+        }.getOrDefault(false)
+        fun text(o:JSONObject,key:String)=o.opt(key)?.let{if(it is String||it is Number)it.toString().trim() else ""}.orEmpty().take(500)
+        fun nameMatches(value:String):Boolean{
+            val n=MaterialLabelParser.normalized(value)
+            return h!=null&&n.length>=3&&n==h
+        }
+        val candidates=mutableListOf<JSONObject>()
+        fun walk(value:Any?,depth:Int){
+            if(depth>8||candidates.size>=60)return
+            when(value){
+                is JSONArray->for(i in 0 until minOf(value.length(),100))walk(value.opt(i),depth+1)
+                is JSONObject->{
+                    val type=value.opt("@type")
+                    val types=if(type is JSONArray)(0 until type.length()).map{type.optString(it)}else listOf(type?.toString().orEmpty())
+                    if(types.any{it=="Product"||it=="https://schema.org/Product"||it=="http://schema.org/Product"}){
+                        val name=text(value,"name");val productUrl=text(value,"url")
+                        // A single visible, matching heading identifies the selected item.
+                        // A mismatched explicit URL excludes a recommendation or another variant.
+                        if(nameMatches(name)&&(productUrl.isBlank()||pageMatches(productUrl)))candidates.add(value)
+                    }
+                    walk(value.opt("@graph"),depth+1)
+                    walk(value.opt("mainEntity"),depth+1)
+                }
+            }
+        }
+        for(script in d.select("script[type=application/ld+json]").take(30)){
+            val raw=script.data()
+            if(raw.length in 1..500_000)runCatching{walk(JSONTokener(raw).nextValue(),0)}
+        }
+        val item=candidates.distinctBy{it.toString()}.singleOrNull()?:error("No unique visible structured product")
+        val name=text(item,"name").take(120)
+        require(name.isNotBlank())
+        val brandValue=item.opt("brand")
+        val brand=(when(brandValue){is JSONObject->text(brandValue,"name");is String->brandValue;else->""}).take(100)
+        val codeValues=listOf("gtin","gtin8","gtin12","gtin13","gtin14").map{text(item,it)}.filter{it.isNotBlank()}
+        val valid=codeValues.mapNotNull(MaterialLabelParser::gtin).distinct()
+        if(valid.size>1)throw ProductBarcodeMismatch()
+        val barcode=ProductBarcode.resolve(codeValues,expectedBarcode)
+        val sku=text(item,"sku").take(40)
+        require(barcode.isNotBlank()||brand.isNotBlank()&&sku.isNotBlank())
+        val acceptedKeys=setOf("size","dimensions","dimension","mitat","koko","moodud","masse","abmessungen","wymiary","maat",
+            "volume","capacity","package size","pakkauksen koko","tilavuus","maht","inhalt","contenance","capacidad","pojemnosc",
+            "coverage","coverage per litre","coverage per liter","riittoisuus","katvus","ergiebigkeit","rendement","wydajnosc",
+            "consumption","menekki","kulu","verbrauch","consommation","zuzycie",
+            "pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu",
+            "pattern repeat","rapport","raportti","raport","mustri kordus","pattern offset","offset","siirtyma","versatz","nihke")
+        val fields=mutableListOf(name)
+        fun property(p:JSONObject){
+            val key=MaterialLabelParser.normalized(text(p,"name"))
+            if(key !in acceptedKeys)return
+            var value=text(p,"value")
+            val unit=text(p,"unitText")
+            if(value.matches(Regex("""\d+(?:[.,]\d+)?"""))&&unit.isNotBlank())value+=" "+unit
+            if(value.isBlank()||value.length>160)return
+            if(key in setOf("pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu")&&value.matches(Regex("""\d+""")))value+=" pcs/pack"
+            if(key in setOf("pattern repeat","rapport","raportti","raport","mustri kordus"))value="rapport: "+value
+            if(key in setOf("pattern offset","offset","siirtyma","versatz","nihke"))value="offset: "+value
+            fields.add(value)
+        }
+        when(val additional=item.opt("additionalProperty")){
+            is JSONArray->for(i in 0 until minOf(additional.length(),100))additional.optJSONObject(i)?.let(::property)
+            is JSONObject->property(additional)
+        }
+        val facts=MaterialLabelParser.parse(fields.joinToString("\n"),kind)
+        // The user selected the material category. Keep price unknown (unit of sale
+        // is not guaranteed by schema.org offers), and never invent missing specs.
+        return CatalogMaterial(id,kind,name,brand,barcode,width=facts.width,length=facts.length,
+            pack=facts.pack,volume=facts.volume,rate=facts.rate,repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
+            offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",wetUnit=facts.wetUnit,sourceUrl=page,currency=currency)
+    }
+}
