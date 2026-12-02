@@ -62,11 +62,23 @@ object MaterialLabelParser{
             val rate=if(ranges||pack==null)"" else unique(rateMatches.filter{it.groupValues[2].uppercase(Locale.ROOT)==pack.second}.map{number(it.groupValues[1])})
             return LabelFacts(brand,article,rate=rate,pack=pack?.first.orEmpty(),wetUnit=pack?.second.orEmpty())
         }
-        val pairs=Regex("""(?i)(?<![\d.,])($N)\s*(mm|cm|m|мм|см|м)?\s*[x×]\s*($N)\s*(mm|cm|m|мм|см|м)\b(?![²2³3/])""")
+        val plank=kind in setOf(CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
+        val pairs=Regex("""(?i)(?<![\d.,])($N)\s*(mm|cm|m|мм|см|м)?\s*[x×]\s*($N)\s*(mm|cm|m|мм|см|м)?(?:\s*[x×]\s*($N)\s*(mm|cm|m|мм|см|м))?\b(?![²2³3/\d.,]|\s*[x×])""")
             .findAll(text).mapNotNull{m->
-                val a=number(m.groupValues[1],factor(m.groupValues[2].ifBlank{m.groupValues[4]}))
-                val b=number(m.groupValues[3],factor(m.groupValues[4]))
-                if(a!=null&&b!=null)a to b else null
+                val third=m.groupValues[5].isNotBlank()
+                val unit=m.groupValues[6].ifBlank{m.groupValues[4]}
+                if(unit.isBlank())return@mapNotNull null
+                val a=number(m.groupValues[1],factor(m.groupValues[2].ifBlank{unit}))?:return@mapNotNull null
+                val b=number(m.groupValues[3],factor(m.groupValues[4].ifBlank{unit}))?:return@mapNotNull null
+                if(third){
+                    val c=number(m.groupValues[5],factor(unit))?:return@mapNotNull null
+                    // A third dimension is thickness only for a plausible plank profile.
+                    val sorted=listOf(a,b,c).sortedBy{it.toBigDecimal()}
+                    if(!plank||sorted[0].toBigDecimal()>BigDecimal("50")||sorted[0].toBigDecimal()*BigDecimal("2")>sorted[1].toBigDecimal())return@mapNotNull null
+                    sorted[1] to sorted[2]
+                }else if(plank&&a.toBigDecimal()>b.toBigDecimal())b to a
+                else if(kind==CatalogKind.WALLPAPER&&a.toBigDecimal()>BigDecimal("3000")&&b.toBigDecimal()<BigDecimal("2000"))b to a
+                else a to b
             }.distinct().toList().singleOrNull()
         val pack=if(kind==CatalogKind.WALLPAPER)"" else unique(
             Regex("""(?i)(?<![\d.,])(\d+)\s*(?:pcs|pieces|pc|kpl|tk|st|stk|szt|шт|Stück)\.?\s*(?:/|per\s+)(?:pack|box|carton|pkt|pakkaus|pakk|förp|karton|упак|короб)""")
