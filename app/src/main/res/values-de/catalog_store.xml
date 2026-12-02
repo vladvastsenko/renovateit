@@ -1,3 +1,3 @@
 <resources>
-    <string name="catalog_store_note">Wählen Sie eine Materialkategorie. Scannen Sie einen Barcode oder suchen Sie ein Produkt im Internet, prüfen Sie die Daten und speichern Sie es in Ihren Materialien. Kein Projekt erforderlich.</string>
+    <string name="catalog_store_note">Wähle die Materialkategorie, fotografiere das Etikett, prüfe die erkannten Daten und speichere das Produkt unter Meine Materialien. Kein Projekt erforderlich.</string>
 </resources>
