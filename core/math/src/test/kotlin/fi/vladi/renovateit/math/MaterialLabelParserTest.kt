@@ -23,6 +23,14 @@ class MaterialLabelParserTest{
         assertEquals("",ambiguous.width);assertEquals("",ambiguous.length)
         assertEquals("",MaterialLabelParser.parse("30 x 60",CatalogKind.TILE).width)
     }
+    @Test fun boardDimensionsExcludeThicknessAndRetainOrientation(){
+        for(text in listOf("2390 x 200 x 13 mm","13 x 200 x 2390 mm","200 x 2390 mm","2390 x 200 mm")){
+            val v=MaterialLabelParser.parse(text,CatalogKind.PARQUET)
+            assertEquals(text,"200",v.width);assertEquals(text,"2390",v.length)
+        }
+        val invalid=MaterialLabelParser.parse("2390 x 200 x 120 mm",CatalogKind.PARQUET)
+        assertEquals("",invalid.width);assertEquals("",invalid.length)
+    }
     @Test fun wallpaperAndCodec(){
         val v=MaterialLabelParser.parse("0.53 m x 10.05 m\nrapport: 64 cm\noffset: 32 cm",CatalogKind.WALLPAPER)
         assertEquals("530",v.width);assertEquals("10050",v.length);assertEquals("640",v.repeat);assertEquals("320",v.offset)
