@@ -225,7 +225,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         if(notice!=0)Text(stringResource(when(notice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
         if(params||r==null){
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                Text(stringResource(R.string.units)+": "+unitLabel)
+                Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId!=null)OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(m in FloorMaterial.entries)FilterChip(selected=material==m.name,onClick={material=m.name},label={Text(stringResource(materialLabel(m)))},enabled=!busy)
