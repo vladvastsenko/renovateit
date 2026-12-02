@@ -31,6 +31,7 @@ android {
         targetSdk = 36
         versionCode = 31
         versionName = "0.12.4"
+        // The signed developer APK is restricted to ARM64; production ABI coverage is unchanged.
         if(developerTest) ndk { abiFilters.add("arm64-v8a") }
         manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"
         buildConfigField("boolean","PRODUCTION_ADS",adsEnabled.toString())
