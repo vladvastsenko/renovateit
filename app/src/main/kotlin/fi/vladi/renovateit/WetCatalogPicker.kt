@@ -88,20 +88,22 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
     var failed by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     fun matches(v:CatalogMaterial)=WetPersonalCatalog.matches(listOf(v),brand,product,grout,variant).isNotEmpty()
+    fun useCard(card:CatalogMaterial){
+        if(!matches(card)){failed=true;return}
+        busy=true;failed=false
+        scope.launch{try{repo.saveMaterial(card);apply(card)}
+            catch(e:CancellationException){throw e}
+            catch(_:Exception){failed=true}finally{busy=false}}
+    }
     OutlinedButton(enabled=!busy,onClick={failed=false;open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
+    EuropeanRetailSearch(brand+" "+product.name,!busy,setOf(CatalogKind.WATERPROOFING),onProduct=::useCard){failed=true}
     if(failed)Text(stringResource(R.string.wet_invalid),color=MaterialTheme.colorScheme.error)
     if(open)MaterialLabelDialog(CatalogKind.WATERPROOFING,close={open=false},candidateFilter=::matches){label,selected->
         open=false
         if(selected==null){failed=true}
         else{
             val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=if(MaterialLabelParser.sameCode(label.barcode,selected.barcode))label.barcode else selected.barcode)
-            if(!matches(card))failed=true
-            else{
-                busy=true
-                scope.launch{try{repo.saveMaterial(card);apply(card)}
-                    catch(e:CancellationException){throw e}
-                    catch(_:Exception){failed=true}finally{busy=false}}
-            }
+            useCard(card)
         }
     }
 }

@@ -204,15 +204,20 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 }
                 OutlinedButton(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
                 Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){Text(stringResource(if(storeMode)R.string.store_manual_entry else R.string.catalog_add))}
+                if(!storeMode){
                 if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER)BuiltinPaintPicker(setOf(k),!busy){v->saveSelected(v)}
-                if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
+                EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch&&!labelOpen,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
+            TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
+            if(advancedImport){
+            if(k==CatalogKind.WATERPROOFING)WetCatalogProductPicker(!busy){v->saveSelected(v)}
                 ManufacturerProductPicker(k,"",!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 if(!storeMode)InternetMaterialSearchButton(k,!busy,query){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
                 RetailImportButton(k,!busy,query.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()){v->
                     importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;editId=""
                 }
                 OfficialImportButton(k,!busy){v->try{saveSelected(v.card())}catch(_:Exception){failure=true}}
-                if(!storeMode)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                }
                 OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
@@ -288,6 +293,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(scanShortcut){
         OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
         EuropeanRetailSearch(query,enabled&&!busy,allowed,onProduct={v->editExisting=v;code="";open=false}){error=true}
+        OutlinedButton(enabled=enabled&&!busy,onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
     }
     if(foreignPrice)Text(stringResource(R.string.catalog_price_currency_note)+" ("+targetCurrency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
     if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
@@ -356,6 +362,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     val prompt=stringResource(R.string.catalog_scan)
     var labelOpen by rememberSaveable{mutableStateOf(autoLabel)}
     var scanSearch by rememberSaveable{mutableStateOf(initial==null&&MaterialLabelParser.gtin(barcode)!=null)}
+    var advancedImport by rememberSaveable{mutableStateOf(false)}
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->code=raw;scanSearch=MaterialLabelParser.gtin(raw)!=null}}
     var labelQuery by rememberSaveable{mutableStateOf("")}
     val k=CatalogKind.valueOf(kind)
@@ -437,13 +444,14 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 code=v.barcode.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
                 price="";color="";photo="";sourceUrl=v.page.url
             }
-            EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
+
             RetailImportButton(k,!busy,code,::applyStoreCard)
             OfficialImportButton(k,!busy){v->
                 name=(v.name+if(v.article.isBlank())""else " · "+v.article).take(120)
                 brand=v.page.brand.display;width=v.width;length=v.length
                 repeat=v.repeat;offset=v.offset;pack=v.pack
                 code=v.barcode;price="";color="";photo="";sourceUrl=v.page.url
+            }
             }
             if(sourceUrl.isNotBlank()){
                 Text(sourceUrl,style=MaterialTheme.typography.bodySmall)

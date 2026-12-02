@@ -54,7 +54,7 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
     DisposableEffect(browserUrl,shareReceiver){
         val handler:(String)->Unit={url->browserUrl="";mode="";selectPage(SelectedStorePage(url))}
         if(browserUrl.isNotBlank())shareReceiver?.receive=handler
-        onDispose{if(shareReceiver?.receive===handler)shareReceiver.receive=null}
+        onDispose{shareReceiver?.let{if(it.receive===handler)it.receive=null}}
     }
     fun launchSearch(value:String){
         try{
