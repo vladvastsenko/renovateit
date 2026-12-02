@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.math.EuropeanRetailers
@@ -17,7 +18,7 @@ import java.util.Locale
 
 @Composable internal fun EuropeanRetailSearch(query:String,enabled:Boolean,onError:()->Unit){
     val context=LocalContext.current
-    val locale=context.resources.configuration.locales[0]
+    val locale=LocalConfiguration.current.locales[0]
     var country by rememberSaveable{mutableStateOf(Locale.getDefault().country.takeIf{it in EuropeanRetailers.countries}.orEmpty())}
     var open by rememberSaveable{mutableStateOf(false)}
     fun countryName(code:String)=Locale("",code).getDisplayCountry(locale)
