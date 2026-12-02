@@ -174,10 +174,13 @@ class BackupTest{
             java.util.Base64.getEncoder().encodeToString(out.toByteArray())
         }
         val card=fi.vladi.renovateit.math.CatalogMaterial("picture",fi.vladi.renovateit.math.CatalogKind.LAMINATE,"Imported laminate",width="195",length="1288",pack="9",photo=jpeg,sourceUrl="https://shop.example/laminate/123")
-        val snapshot=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(card)))
+        val parquet=card.copy(id="parquet-photo",kind=fi.vladi.renovateit.math.CatalogKind.PARQUET,name="Ter Hürne",width="200",length="2390",pack="7",sourceUrl="https://www.hornbach.de/p/ter-huerne-parkett/5743349/")
+        val paper=card.copy(id="paper-photo",kind=fi.vladi.renovateit.math.CatalogKind.WALLPAPER,name="Wallpaper",width="530",length="10050",pack="",repeat="640",offset="320",sourceUrl="https://shop.example/paper/123")
+        val cards=listOf(card,parquet,paper)
+        val snapshot=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(cards))
         BackupArchive.write(snapshot,f.outputStream())
-        val restored=fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(BackupArchive.read(f).catalog)).single()
-        assertEquals(card,restored);assertEquals(jpeg,restored.photo)
+        val restored=fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(BackupArchive.read(f).catalog))
+        assertEquals(cards,restored);assertTrue(restored.all{it.photo==jpeg})
     }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
