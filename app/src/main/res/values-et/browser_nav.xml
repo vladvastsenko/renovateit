@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Edasi</string>
+    <string name="store_reload">Laadi leht uuesti</string>
+    <string name="store_close_browser">Sulge brauser</string>
+</resources>

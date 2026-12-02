@@ -19,6 +19,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -67,6 +69,10 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     var web by remember{mutableStateOf<WebView?>(null)}
     var address by rememberSaveable{mutableStateOf(start)}
     var progress by remember{mutableIntStateOf(0)}
+    var canBack by remember{mutableStateOf(false)}
+    var canForward by remember{mutableStateOf(false)}
+    fun syncHistory(view:WebView){canBack=view.canGoBack();canForward=view.canGoForward()}
+    fun goBack(){val view=web;if(view?.canGoBack()==true){view.goBack();syncHistory(view)}}
     var failed by remember{mutableStateOf(false)}
     var taking by remember{mutableStateOf(false)}
     var active by remember{mutableStateOf(true)}
@@ -78,16 +84,17 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         }.onFailure{failed=true}
     }
     DisposableEffect(Unit){onDispose{active=false;web?.stopLoading();web?.destroy();web=null}}
-    Dialog(onDismissRequest={if(!taking)close()},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=false,dismissOnClickOutside=false)){
+    Dialog(onDismissRequest={if(!taking)goBack()},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnBackPress=true,dismissOnClickOutside=false)){
         Surface(Modifier.fillMaxSize()){
             Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(8.dp)){
                 Text(address,style=MaterialTheme.typography.bodySmall,maxLines=2)
-                Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                    TextButton(onClick={if(web?.canGoBack()==true)web?.goBack()else close()},enabled=!taking){Text(stringResource(R.string.back))}
-                    TextButton(onClick={external()},enabled=!taking){Text(stringResource(R.string.store_external_browser))}
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick=close,enabled=!taking){Text(stringResource(R.string.cancel))}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    BrowserNavButton("←",stringResource(R.string.back),!taking&&canBack,Modifier.weight(1f),::goBack)
+                    BrowserNavButton("→",stringResource(R.string.store_forward),!taking&&canForward,Modifier.weight(1f)){web?.goForward()}
+                    BrowserNavButton("↻",stringResource(R.string.store_reload),!taking&&web!=null,Modifier.weight(1f)){web?.reload()}
+                    BrowserNavButton("×",stringResource(R.string.store_close_browser),!taking,Modifier.weight(1f),close)
                 }
+                TextButton(onClick=::external,enabled=!taking,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_external_browser))}
                 if(progress<100&&!failed)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(failed)Text(stringResource(R.string.store_browser_failed),color=MaterialTheme.colorScheme.error)
                 AndroidView(factory={ctx->
@@ -106,12 +113,13 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                                 if(!request.isForMainFrame)return false
                                 return runCatching{SharedProductLink.normalize(request.url.toString())}.isFailure
                             }
-                            override fun onPageStarted(view:WebView,url:String,favicon:android.graphics.Bitmap?){address=url;failed=false}
-                            override fun onPageFinished(view:WebView,url:String){address=url}
+                            override fun onPageStarted(view:WebView,url:String,favicon:android.graphics.Bitmap?){address=url;failed=false;progress=0;syncHistory(view)}
+                            override fun onPageFinished(view:WebView,url:String){address=url;syncHistory(view)}
+                            override fun doUpdateVisitedHistory(view:WebView,url:String,isReload:Boolean){address=url;syncHistory(view)}
                             override fun onReceivedError(view:WebView,request:WebResourceRequest,error:WebResourceError){if(request.isForMainFrame)failed=true}
                         }
                         webChromeClient=object:WebChromeClient(){
-                            override fun onProgressChanged(view:WebView,newProgress:Int){progress=newProgress}
+                            override fun onProgressChanged(view:WebView,newProgress:Int){progress=newProgress;syncHistory(view)}
                             override fun onPermissionRequest(request:PermissionRequest){request.deny()}
                         }
                         web=this
@@ -124,10 +132,8 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                     val rawUrl=view.url.orEmpty()
                     val url=runCatching{SharedProductLink.normalize(rawUrl)}.getOrNull()?:return@Button
                     val title=view.title.orEmpty().take(120)
-                    val allowed=runCatching{RetailProductSource.normalize(url)}.isSuccess||CatalogKind.entries.any{runCatching{OfficialProductSource.normalize(url,it)}.isSuccess}
                     taking=true
-                    if(!allowed){taking=false;current(SelectedStorePage(url,title))}
-                    else view.evaluateJavascript("(function(){return document.documentElement.outerHTML.slice(0,2000000);})()"){raw->
+                    view.evaluateJavascript("(function(){return document.documentElement.outerHTML.slice(0,2000000);})()"){raw->
                         if(active){
                             taking=false
                             if(view.url==rawUrl){
@@ -139,6 +145,12 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_add_selected))}
             }
         }
+    }
+}
+
+@Composable private fun BrowserNavButton(symbol:String,label:String,enabled:Boolean,modifier:Modifier,onClick:()->Unit){
+    OutlinedButton(onClick=onClick,enabled=enabled,modifier=modifier.semantics{contentDescription=label},contentPadding=PaddingValues(0.dp)){
+        Text(symbol,style=MaterialTheme.typography.headlineSmall)
     }
 }
 

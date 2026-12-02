@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Uz priekšu</string>
+    <string name="store_reload">Pārlādēt lapu</string>
+    <string name="store_close_browser">Aizvērt pārlūku</string>
+</resources>

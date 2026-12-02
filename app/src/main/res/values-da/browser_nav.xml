@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Frem</string>
+    <string name="store_reload">Genindlæs siden</string>
+    <string name="store_close_browser">Luk browseren</string>
+</resources>

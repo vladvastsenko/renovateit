@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Dalej</string>
+    <string name="store_reload">Odśwież stronę</string>
+    <string name="store_close_browser">Zamknij przeglądarkę</string>
+</resources>

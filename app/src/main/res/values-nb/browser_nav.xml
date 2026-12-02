@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Fremover</string>
+    <string name="store_reload">Last inn siden på nytt</string>
+    <string name="store_close_browser">Lukk nettleseren</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Avanti</string>
+    <string name="store_reload">Ricarica pagina</string>
+    <string name="store_close_browser">Chiudi browser</string>
+</resources>

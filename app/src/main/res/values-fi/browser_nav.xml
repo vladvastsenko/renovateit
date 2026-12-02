@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Eteenpäin</string>
+    <string name="store_reload">Lataa sivu uudelleen</string>
+    <string name="store_close_browser">Sulje selain</string>
+</resources>

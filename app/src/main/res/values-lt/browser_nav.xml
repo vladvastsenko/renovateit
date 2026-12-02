@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Pirmyn</string>
+    <string name="store_reload">Įkelti puslapį iš naujo</string>
+    <string name="store_close_browser">Uždaryti naršyklę</string>
+</resources>

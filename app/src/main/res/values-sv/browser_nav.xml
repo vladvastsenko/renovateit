@@ -1,0 +1,5 @@
+<resources>
+    <string name="store_forward">Framåt</string>
+    <string name="store_reload">Ladda om sidan</string>
+    <string name="store_close_browser">Stäng webbläsaren</string>
+</resources>
