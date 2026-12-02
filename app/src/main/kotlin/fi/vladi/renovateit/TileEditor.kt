@@ -277,7 +277,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         if(savedNotice!=0) Text(stringResource(when(savedNotice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
         if(params || result==null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.units)+": "+if(units==UnitSystem.METRIC) "mm" else "in")
+                Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId==null) {
                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         FilterChip(selected=quickFloor,onClick={quickFloor=true},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
