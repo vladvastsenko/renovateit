@@ -230,7 +230,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
 /** Shared picker: manual selection, or camera scan and create a missing product. */
 @Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,tileFloor:Boolean?=null,scanShortcut:Boolean=false,apply:(CatalogMaterial)->Unit){
     val targetCurrency=LocalProjectMarket.current.currency
-    fun useInProject(v:CatalogMaterial)=apply(v.copy(price=v.priceIn(targetCurrency),currency=targetCurrency))
+    var foreignPrice by remember{mutableStateOf(false)}
+    fun useInProject(v:CatalogMaterial){foreignPrice=v.currency!=targetCurrency&&v.price.toBigDecimalOrNull()?.signum()==1;apply(v.copy(price=v.priceIn(targetCurrency),currency=targetCurrency))}
     val context=LocalContext.current
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val values by repo.materials.collectAsState(initial=emptyList())
@@ -286,6 +287,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
         for(k in allowed)key(k){InternetMaterialSearchButton(k,enabled&&!busy,query){v->try{useCard(v.card())}catch(_:Exception){error=true}}}
     }
+    if(foreignPrice)Text(stringResource(R.string.catalog_price_currency_note)+" ("+targetCurrency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
     if(showChosen&&chosen.isNotBlank())Text(chosen,style=MaterialTheme.typography.bodySmall)
     if(error)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={

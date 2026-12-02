@@ -1,0 +1,3 @@
+<resources>
+    <string name="catalog_price_currency_note">Price in a different currency was not copied. Enter the price in the project currency.</string>
+</resources>

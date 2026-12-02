@@ -60,13 +60,16 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
 
 @Composable internal fun WetSavedProductPicker(matches:List<CatalogMaterial>,select:(CatalogMaterial)->Unit){
     if(matches.isEmpty())return
+    val currency=LocalProjectMarket.current.currency
+    var mismatch by remember{mutableStateOf(false)}
     var open by remember{mutableStateOf(false)}
     OutlinedButton(onClick={open=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_choose))}
+    if(mismatch)Text(stringResource(R.string.catalog_price_currency_note)+" ("+currency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_waterproofing))},text={
         LazyColumn(Modifier.heightIn(max=if(compactWindow())160.dp else 320.dp)){
             items(matches,key={it.id}){v->
-                TextButton(onClick={open=false;select(v)},modifier=Modifier.fillMaxWidth()){
-                    Text(listOf(v.name,v.color,v.pack+" "+catalogWetUnit(v.wetUnit),v.price).filter{it.isNotBlank()}.joinToString(" · "))
+                TextButton(onClick={open=false;mismatch=v.currency!=currency&&v.price.toBigDecimalOrNull()?.signum()==1;select(v)},modifier=Modifier.fillMaxWidth()){
+                    Text(listOf(v.name,v.color,v.pack+" "+catalogWetUnit(v.wetUnit),v.price+" "+v.currency).filter{it.isNotBlank()}.joinToString(" · "))
                 }
             }
         }
