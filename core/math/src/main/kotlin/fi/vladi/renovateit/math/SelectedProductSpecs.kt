@@ -100,7 +100,8 @@ object SelectedProductSpecs{
         val direct=directValues.singleOrNull().orEmpty()
         val inferredCounts=(if(areas.isNotEmpty())areas else listOf(area)).map{RetailPackage.count(width,length,it)}.filter{it.isNotBlank()}.distinct()
         val inferred=inferredCounts.singleOrNull().orEmpty()
-        if(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&inferred.isNotBlank()&&direct!=inferred)conflicts.add("pack")
+        val publishedAreas=if(areas.isNotEmpty())areas else listOf(area)
+        if(board&&(directValues.size>1||inferredCounts.size>1||direct.isNotBlank()&&publishedAreas.any{RetailPackage.agrees(width,length,it,direct)==false}))conflicts.add("pack")
         val pack=if("pack" in conflicts)""else direct.ifBlank{inferred.ifBlank{facts.pack}}
         fun paperDimensions(keys:Set<String>):List<String> = values(keys).map{v->
             if(v.trim().matches(Regex("""0(?:[.,]0+)?(?:\s*(?:mm|cm|m))?""",RegexOption.IGNORE_CASE)))"0" else RetailPackage.dimension(v)
