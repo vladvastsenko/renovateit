@@ -265,12 +265,12 @@ internal fun thumbnail(bitmap:Bitmap):String{
         val use=if(card.kind==CatalogKind.TILE&&tileFloor!=null){if(tileFloor)TileUse.FLOOR else TileUse.WALL}else card.tileUse
         val candidate=card.copy(tileUse=use)
         val existing=values.firstOrNull{it.kind==candidate.kind&&it.sourceUrl.isNotBlank()&&it.sourceUrl==candidate.sourceUrl&&it.name==candidate.name&&it.volume==candidate.volume&&it.width==candidate.width&&it.length==candidate.length&&it.pack==candidate.pack&&it.rate==candidate.rate&&it.repeat==candidate.repeat&&it.offset==candidate.offset&&it.color==candidate.color&&it.barcode==candidate.barcode&&it.currency==candidate.currency&&accepts(it)}
-        val v=existing?:candidate
+        val v=existing?.let{if(it.photo.isBlank()&&candidate.photo.isNotBlank())it.copy(photo=candidate.photo)else it}?:candidate
         open=false;error=false
         if(!v.readyForCalculation){editExisting=v;code="";suggestedBrand="";suggestedKind=v.kind.name;return}
         busy=true
         scope.launch{try{
-            if(existing==null)repo.saveMaterial(v)
+            if(existing==null||existing!=v)repo.saveMaterial(v)
             useInProject(v);chosen=v.displayName
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }
@@ -527,10 +527,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
             Box(Modifier.weight(1f)){fields()}
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
-            Button(enabled=!busy,onClick=::submit,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))}
+            Button(enabled=!busy&&!photoBusy,onClick=::submit,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.save))}
         }
     }else AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.catalog_title))},text=fields,
-        confirmButton={TextButton(enabled=!busy,onClick=::submit){Text(stringResource(R.string.save))}},
+        confirmButton={TextButton(enabled=!busy&&!photoBusy,onClick=::submit){Text(stringResource(R.string.save))}},
         dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
 }
 

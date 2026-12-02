@@ -1,6 +1,11 @@
 package fi.vladi.renovateit
 
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.webkit.WebView
+import org.json.JSONObject
 import fi.vladi.renovateit.math.*
 import java.net.URI
 import java.net.URL
@@ -62,5 +67,29 @@ internal fun browserProductPhoto(data:String):String{
         require(opts.outWidth in 64..360&&opts.outHeight in 64..360)
         val bmp=requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
         try{thumbnail(bmp)}finally{bmp.recycle()}
+    }.getOrDefault("")
+}
+
+/** Local fallback for CDN images which cannot be read through a web canvas.
+ * Draw only the bounded visible image rectangle, not the whole web page. */
+internal fun visibleProductPhoto(view:WebView,rect:JSONObject?):String{
+    if(rect==null||view.width<=0||view.height<=0)return ""
+    return runCatching{
+        val vw=rect.getDouble("viewportWidth");val vh=rect.getDouble("viewportHeight")
+        val x=rect.getDouble("left");val y=rect.getDouble("top")
+        val w=rect.getDouble("width");val h=rect.getDouble("height")
+        require(listOf(vw,vh,x,y,w,h).all{it.isFinite()})
+        require(vw>0&&vh>0&&w>=64&&h>=64&&x>=0&&y>=0&&x+w<=vw&&y+h<=vh)
+        val scale=view.width/vw
+        require(scale>0&&kotlin.math.abs(view.height-vh*scale)<=32*scale)
+        val factor=minOf(1.0,360.0/maxOf(w*scale,h*scale))
+        val out=Bitmap.createBitmap((w*scale*factor).toInt().coerceIn(1,360),(h*scale*factor).toInt().coerceIn(1,360),Bitmap.Config.ARGB_8888)
+        try{
+            val canvas=Canvas(out);canvas.drawColor(Color.WHITE)
+            canvas.scale(factor.toFloat(),factor.toFloat())
+            canvas.translate((-x*scale).toFloat(),(-y*scale).toFloat())
+            view.draw(canvas)
+            thumbnail(out)
+        }finally{out.recycle()}
     }.getOrDefault("")
 }

@@ -91,8 +91,10 @@ object RenderedProductSource{
             "coverage","coverage per litre","coverage per liter","riittoisuus","katvus","ergiebigkeit","rendement","wydajnosc",
             "consumption","menekki","kulu","verbrauch","consommation","zuzycie",
             "pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu",
-            "pattern repeat","rapport","raportti","raport","mustri kordus","pattern offset","offset","siirtyma","versatz","nihke")
+            "pattern repeat","rapport","raportti","raport","mustri kordus","pattern offset","offset","siirtyma","versatz","nihke",
+            "width","leveys","breite","laius","largeur","anchura","szerokosc","length","pituus","lange","pikkus","longueur","longitud","dlugosc","package area","area per pack","coverage per pack","pakkauksen pinta ala","pinta ala pakkauksessa","flache pro paket","pindala pakis","m2 paketissa")
         val fields=mutableListOf(name)
+        val widths=linkedSetOf<String>();val lengths=linkedSetOf<String>();val areas=linkedSetOf<String>()
         fun property(p:JSONObject){
             val key=MaterialLabelParser.normalized(text(p,"name"))
             if(key !in acceptedKeys)return
@@ -100,6 +102,11 @@ object RenderedProductSource{
             val unit=text(p,"unitText")
             if(value.matches(Regex("""\d+(?:[.,]\d+)?"""))&&unit.isNotBlank())value+=" "+unit
             if(value.isBlank()||value.length>160)return
+            when(key){
+                in setOf("width","leveys","breite","laius","largeur","anchura","szerokosc")-> {RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let{widths.add(it)};return}
+                in setOf("length","pituus","lange","pikkus","longueur","longitud","dlugosc")-> {RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let{lengths.add(it)};return}
+                in setOf("package area","area per pack","coverage per pack","pakkauksen pinta ala","pinta ala pakkauksessa","flache pro paket","pindala pakis","m2 paketissa")-> {RetailPackage.area(value).takeIf{it.isNotBlank()}?.let{areas.add(it)};return}
+            }
             if(key in setOf("pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu")&&value.matches(Regex("""\d+""")))value+=" pcs/pack"
             if(key in setOf("pattern repeat","rapport","raportti","raport","mustri kordus"))value="rapport: "+value
             if(key in setOf("pattern offset","offset","siirtyma","versatz","nihke"))value="offset: "+value
@@ -110,10 +117,15 @@ object RenderedProductSource{
             is JSONObject->property(additional)
         }
         val facts=MaterialLabelParser.parse(fields.joinToString("\n"),kind)
+        val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
+        val width=if(board&&widths.isNotEmpty())widths.singleOrNull().orEmpty()else facts.width
+        val length=if(board&&lengths.isNotEmpty())lengths.singleOrNull().orEmpty()else facts.length
+        val inferred=if(board)RetailPackage.count(width,length,areas.singleOrNull().orEmpty())else ""
+        val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
         // The user selected the material category. Keep price unknown (unit of sale
         // is not guaranteed by schema.org offers), and never invent missing specs.
-        return CatalogMaterial(id,kind,name,brand,barcode,width=facts.width,length=facts.length,
-            pack=facts.pack,volume=facts.volume,rate=facts.rate,repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
+        return CatalogMaterial(id,kind,name,brand,barcode,width=width,length=length,
+            pack=pack,volume=facts.volume,rate=facts.rate,repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",wetUnit=facts.wetUnit,sourceUrl=page,currency=currency)
     }
 }

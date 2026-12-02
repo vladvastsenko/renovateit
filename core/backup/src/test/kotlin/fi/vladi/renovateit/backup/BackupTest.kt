@@ -168,6 +168,17 @@ class BackupTest{
         assertEquals(card,fi.vladi.renovateit.math.CatalogCodec.decode(restored.catalog!!).single())
         assertEquals("0",card.priceIn("EUR"));assertEquals("250",card.priceIn("SEK"))
     }
+    @Test fun importedPhotoSurvivesZip()=file{f->
+        val jpeg=java.io.ByteArrayOutputStream().let{out->
+            check(javax.imageio.ImageIO.write(java.awt.image.BufferedImage(64,64,java.awt.image.BufferedImage.TYPE_INT_RGB),"jpeg",out))
+            java.util.Base64.getEncoder().encodeToString(out.toByteArray())
+        }
+        val card=fi.vladi.renovateit.math.CatalogMaterial("picture",fi.vladi.renovateit.math.CatalogKind.LAMINATE,"Imported laminate",width="195",length="1288",pack="9",photo=jpeg,sourceUrl="https://shop.example/laminate/123")
+        val snapshot=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(listOf(card)))
+        BackupArchive.write(snapshot,f.outputStream())
+        val restored=fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(BackupArchive.read(f).catalog)).single()
+        assertEquals(card,restored);assertEquals(jpeg,restored.photo)
+    }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
         val membrane=fi.vladi.renovateit.math.CatalogMaterial("wet-membrane",fi.vladi.renovateit.math.CatalogKind.WATERPROOFING,"Kiilto KeraPro","Kiilto",pack="15",rate="0.75",wetUnit="L",price="90")

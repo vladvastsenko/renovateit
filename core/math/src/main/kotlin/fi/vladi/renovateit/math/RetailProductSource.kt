@@ -24,8 +24,17 @@ object RetailProductSource{
         require(a.path.trimEnd('/')==b.path.trimEnd('/'))
         return b.toASCIIString()
     }
-    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",visible:String="",quantityOne:Boolean=false):CatalogMaterial{
-        val page=normalize(url)
+    fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",visible:String="",quantityOne:Boolean=false):CatalogMaterial=
+        parsePage(normalize(url),kind,html,id,expectedBarcode,visible,quantityOne,"EUR")
+
+    /** Generic on-device fallback: the user already opened this page.
+     * Never use this entry point to authorize an HTTP request. */
+    fun parseRendered(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",visible:String="",currency:String="EUR"):CatalogMaterial=
+        parsePage(SharedProductLink.normalize(url),kind,html,id,expectedBarcode,visible,false,currency)
+
+    private fun parsePage(page:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String,visible:String,quantityOne:Boolean,currency:String):CatalogMaterial{
+        val host=URI(page).host.removePrefix("www.")
+        val shop=EuropeanRetailers.shops.singleOrNull{it.domain==host}
         require(html.length in 1..4_000_000)
         val d=Jsoup.parse(html,page)
         val name=d.select("h1").map{it.text().trim()}.filter{it.isNotBlank()}.distinct().singleOrNull()?:error("Missing unique product title")
@@ -75,19 +84,17 @@ object RetailProductSource{
         fun field(vararg keys:String)=keys.flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct().singleOrNull().orEmpty()
         val brand=field("Tuotemerkki","Valmistaja","Brand","Brand Name","Manufacturer","Marke","Hersteller","Marque du produit","Marque","Marca del producto","Marca","Marka produktu","Marka","Varumärke","Märke","Mærke","Merke","Kaubamärk","Tootja","Prekės ženklas","Zīmols").take(100)
         val article=field("Tuotenumero","Tuotekoodi","SKU","Article number","Product code","Artikelnummer","Artikelnr","Référence","Referencia","Numer artykułu","Kod produktu","Tootekood","Varenummer","Varenr").ifBlank{
-            val shop=requireNotNull(EuropeanRetailers.importShop(URI(page).host))
-            when(shop.importRoute){
+            when(EuropeanRetailers.importShop(URI(page).host)?.takeIf{EuropeanRetailers.productPath(it,URI(page).path)}?.importRoute){
                 "obi"->URI(page).path.split("/")[2]
                 "bauhof"->URI(page).path.split("/")[3]
                 "wickes"->URI(page).path.trimEnd('/').substringAfterLast("/")
-                else->if(shop.importRoute.startsWith("leroy"))URI(page).path.substringBeforeLast(".html").substringAfterLast("-") else ""
+                else->if(shop?.importRoute?.startsWith("leroy")==true&&EuropeanRetailers.productPath(shop,URI(page).path))URI(page).path.substringBeforeLast(".html").substringAfterLast("-") else ""
             }
         }.take(40)
         val codes=listOf("EAN","EAN(s)","GTIN","EAN-koodi","Viivakoodi","GTIN-13","EAN-Code","EAN-nr","EAN-nummer","Streckkod","Vöötkood","Code EAN","Código EAN","Kod EAN").flatMap{fields[MaterialLabelParser.normalized(it)].orEmpty()}.distinct()
         val barcode=ProductBarcode.resolve(codes,expectedBarcode)
         // Require independent product evidence, not merely a title or a plausible URL.
         require(barcode.isNotBlank()||article.isNotBlank()&&brand.isNotBlank())
-        val shop=requireNotNull(EuropeanRetailers.importShop(URI(page).host))
         val expectedKind=when(kind){
             CatalogKind.PAINT->Regex("maali|paint|färg|farbe|peinture|emulsion|pintura|farba|vernice|pittura|värv|krāsa|dažai|maling|maling|tinta",RegexOption.IGNORE_CASE)
             CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung|sous-couche|imprimación|grunt|podkładow|imprimatura|krunt|grundmaling|primário",RegexOption.IGNORE_CASE)
@@ -107,8 +114,8 @@ object RetailProductSource{
         }
         val tableVolume=scalarWithUnit("L","Capacité (en L)","Capacidad (en l)","Pojemność (w l)","Volym (l)","Inhalt (l)","Gebindegröße (l)","Tilavuus (l)","Maht (l)")
         val tableRate=scalarWithUnit("m²/L","Rendement (en m²/l)","Rendement (m²/l)","Rendimiento medio (m²/L)","Wydajność (w m²/l)","Wydajność (m²/L)","Ergiebigkeit (m²/l)","Täckförmåga (m²/l)")
-        val separateVolume=if(shop.importRoute=="bauhof"&&field("Pakendi suuruse ühik").equals("L",true))scalarWithUnit("L","Pakendi suurus")else ""
-        val wickesCoverage=if(shop.importRoute=="wickes"){
+        val separateVolume=if(shop?.importRoute=="bauhof"&&field("Pakendi suuruse ühik").equals("L",true))scalarWithUnit("L","Pakendi suurus")else ""
+        val wickesCoverage=if(shop?.importRoute=="wickes"){
             val v=field("Coverage per Litre")
             if(v.matches(Regex("""(?i)\d+(?:[.,]\d+)?\s*m[²2]""")))v+"/L" else ""
         }else ""
@@ -126,7 +133,7 @@ object RetailProductSource{
         val width=explicitWidth.ifBlank{facts.width}
         val length=explicitLength.ifBlank{facts.length}
         val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","Pakkauskoko (m²)","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
-            if(shop.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
+            if(shop?.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         }else ""
         val inferred=if(board)RetailPackage.count(width,length,packageArea)else ""
         val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
@@ -134,6 +141,6 @@ object RetailProductSource{
             width=width,length=length,pack=pack,volume=facts.volume,rate=facts.rate,
             repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",
-            sourceUrl=page,wetUnit=facts.wetUnit,currency=when(shop.country){"GB"->"GBP";"SE"->"SEK";"NO"->"NOK";"DK"->"DKK";"PL"->"PLN";"CZ"->"CZK";"CH"->"CHF";else->"EUR"})
+            sourceUrl=page,wetUnit=facts.wetUnit,currency=when(shop?.country){"GB"->"GBP";"SE"->"SEK";"NO"->"NOK";"DK"->"DKK";"PL"->"PLN";"CZ"->"CZK";"CH"->"CHF";null->currency;else->"EUR"})
     }
 }

@@ -109,7 +109,7 @@ internal fun catalogWetUnit(unit:String)=WetUnit.entries.firstOrNull{it.name==un
         open=false
         if(selected==null){failed=true}
         else{
-            val card=selected.copy(id=UUID.randomUUID().toString(),photo=label.photo,barcode=if(MaterialLabelParser.sameCode(label.barcode,selected.barcode))label.barcode else selected.barcode)
+            val card=selected.copy(id=UUID.randomUUID().toString(),photo=selected.photo.ifBlank{label.photo},barcode=if(MaterialLabelParser.sameCode(label.barcode,selected.barcode))label.barcode else selected.barcode)
             review(card)
         }
     }

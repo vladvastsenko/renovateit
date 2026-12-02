@@ -22,6 +22,16 @@ class RenderedProductSourceTest{
         assertEquals(listOf("https://shop.example/photos/paint.jpg","https://cdn.example/paint.webp"),RenderedProductSource.imageUrls(url,withImage,"4006559495249"))
         assertTrue(runCatching{RenderedProductSource.imageUrls(url,withImage,"4006381333931")}.isFailure)
     }
+    @Test fun packageCountIndependentOfRetailer(){
+        val url="https://other.example/floor/123"
+        val html="""<h1>Oak laminate</h1><script type="application/ld+json">{"@type":"Product","name":"Oak laminate","gtin13":"4006559495249","additionalProperty":[{"name":"Width","value":"195","unitText":"mm"},{"name":"Length","value":"1288","unitText":"mm"},{"name":"Package area","value":"2.26","unitText":"m²"}]}</script>"""
+        val v=RenderedProductSource.parse(url,CatalogKind.LAMINATE,html,"p")
+        assertEquals("195",v.width);assertEquals("1288",v.length);assertEquals("9",v.pack)
+        val visible="""<h1>Oak laminate</h1><table><tr><th>EAN</th><td>4006559495249</td></tr><tr><th>Width</th><td>195 mm</td></tr><tr><th>Length</th><td>1288 mm</td></tr><tr><th>Package area</th><td>2.26 m²</td></tr></table>"""
+        val r=RetailProductSource.parseRendered(url,CatalogKind.LAMINATE,visible,"p")
+        assertEquals("9",r.pack);assertTrue(r.readyForCalculation)
+        assertTrue(runCatching{RetailProductSource.normalize(url)}.isFailure)
+    }
     @Test fun ignoresShippingAndUnknownFields(){
         val v=RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"Coverage\"","\"Shipping volume\""),"p")
         assertEquals("",v.rate);assertFalse(v.readyForCalculation)
