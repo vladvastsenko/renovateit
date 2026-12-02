@@ -1,0 +1,69 @@
+package fi.vladi.renovateit.math
+
+import java.math.BigDecimal
+import java.text.Normalizer
+import java.util.Locale
+
+/** Suggestions from printed label text, not verified product specifications.
+ * Only explicit units are accepted. Conflicting values and ranges stay blank. */
+data class LabelFacts(
+    val brand:String="",val article:String="",val volume:String="",val rate:String="",
+    val width:String="",val length:String="",val pack:String="",val repeat:String="",val offset:String=""
+)
+object MaterialLabelParser{
+    fun normalized(text:String)=Normalizer.normalize(text,Normalizer.Form.NFD)
+        .replace(Regex("""\p{M}+"""),"").lowercase(Locale.ROOT).replace(Regex("""[^\p{L}\p{N}]+""")," ").trim()
+    fun containsPhrase(text:String,phrase:String):Boolean{
+        val p=normalized(phrase)
+        return p.isNotEmpty()&&(" "+normalized(text)+" ").contains(" "+p+" ")
+    }
+    fun gtin(raw:String):String?{
+        val s=raw.trim()
+        if(s.length !in setOf(8,12,13,14)||s.any{it !in '0'..'9'})return null
+        val sum=s.dropLast(1).reversed().mapIndexed{i,c->(c-'0')*if(i%2==0)3 else 1}.sum()
+        if((10-sum%10)%10!=s.last()-'0'||s.all{it=='0'})return null
+        return s.padStart(14,'0')
+    }
+    fun sameCode(a:String,b:String):Boolean{
+        if(a.isBlank()||b.isBlank())return false
+        return a==b||(gtin(a)!=null&&gtin(a)==gtin(b))
+    }
+    private const val N="""\d+(?:[.,]\d+)?"""
+    private fun number(raw:String,factor:String="1"):String?=runCatching{
+        BigDecimal(raw.replace(',','.')).multiply(BigDecimal(factor)).stripTrailingZeros()
+            .takeIf{it.signum()>0&&it<=BigDecimal("1000000")&&it.scale()<=6}?.toPlainString()
+    }.getOrNull()
+    private fun unique(values:List<String?>)=values.filterNotNull().distinct().singleOrNull().orEmpty()
+    private fun factor(unit:String)=when(unit.lowercase(Locale.ROOT)){"m"->"1000";"cm"->"10";else->"1"}
+    fun parse(text:String,kind:CatalogKind,brands:List<String> = emptyList()):LabelFacts{
+        val brand=brands.distinctBy(::normalized).filter{containsPhrase(text,it)}.singleOrNull().orEmpty()
+        val article=Regex("""(?im)(?:^|\s)(?:art(?:icle|ikel|ikla)?\.?(?:\s*(?:no|nr|number)\.?)?|sku|tuotenumero|tuotekoodi|tootekood|артикул)\s*[:#]\s*([A-Z0-9][A-Z0-9._/-]{2,39})\b""")
+            .findAll(text).map{it.groupValues[1]}.distinct().toList().singleOrNull().orEmpty()
+        if(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER){
+            val volume=unique(Regex("""(?im)(?<![\d.,–-])($N)\s*(l|ml|litres?|liters?)\b(?!\s*/)(?!\s*[-–])""")
+                .findAll(text).filter{m->
+                    val prefix=text.substring(0,m.range.first).takeLast(25)
+                    !Regex("""(?i)m[²2]\s*/\s*$""").containsMatchIn(prefix)&&
+                    !Regex("""\d\s*[-–]\s*$""").containsMatchIn(prefix)
+                }.map{number(it.groupValues[1],if(it.groupValues[2].equals("ml",true))"0.001" else "1")}.toList())
+            val rate=if(Regex("""(?i)$N\s*[-–]\s*$N\s*m[²2]\s*/\s*l\b""").containsMatchIn(text))"" else
+                unique(Regex("""(?i)(?<![\d.,–-])($N)\s*m[²2]\s*/\s*l\b""").findAll(text).map{number(it.groupValues[1])}.toList())
+            return LabelFacts(brand,article,volume,rate)
+        }
+        if(kind==CatalogKind.WATERPROOFING)return LabelFacts(brand,article)
+        val pairs=Regex("""(?i)(?<![\d.,])($N)\s*(mm|cm|m)?\s*[x×]\s*($N)\s*(mm|cm|m)\b(?![²2³3/])""")
+            .findAll(text).mapNotNull{m->
+                val a=number(m.groupValues[1],factor(m.groupValues[2].ifBlank{m.groupValues[4]}))
+                val b=number(m.groupValues[3],factor(m.groupValues[4]))
+                if(a!=null&&b!=null)a to b else null
+            }.distinct().toList().singleOrNull()
+        val pack=if(kind==CatalogKind.WALLPAPER)"" else unique(
+            Regex("""(?i)(?<![\d.,])(\d+)\s*(?:pcs|pieces|pc|kpl|tk|st|stk|szt|шт)\.?\s*(?:/|per\s+)(?:pack|box|carton|pkt|pakkaus|pakk|förp|karton|упак)""")
+                .findAll(text).map{number(it.groupValues[1])?.takeIf{v->(v.toIntOrNull()?:0) in 1..100000}}.toList())
+        fun paperValue(key:String)=unique(Regex("""(?i)(?:$key)\s*[:=]\s*($N)\s*(mm|cm|m)\b""").findAll(text)
+            .map{number(it.groupValues[1],factor(it.groupValues[2]))}.toList())
+        return LabelFacts(brand,article,width=pairs?.first.orEmpty(),length=pairs?.second.orEmpty(),pack=pack,
+            repeat=if(kind==CatalogKind.WALLPAPER)paperValue("rapport|repeat|raportti|раппорт")else "",
+            offset=if(kind==CatalogKind.WALLPAPER)paperValue("offset|drop|siirtymä|смещение")else "")
+    }
+}

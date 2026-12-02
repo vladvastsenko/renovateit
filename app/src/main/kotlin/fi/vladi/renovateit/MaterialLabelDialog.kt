@@ -34,12 +34,14 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import fi.vladi.renovateit.math.CatalogKind
 import fi.vladi.renovateit.math.CatalogMaterial
+import fi.vladi.renovateit.math.MaterialLabelParser
+import fi.vladi.renovateit.math.LabelFacts
 import kotlinx.coroutines.*
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
-internal data class MaterialLabel(val text:String,val query:String,val barcode:String,val photo:String,val volume:String,val rate:String)
+internal data class MaterialLabel(val text:String,val query:String,val barcode:String,val photo:String,val facts:LabelFacts)
 
 private class LabelCamera:ActivityResultContracts.TakePicture(){
     override fun createIntent(context:Context,input:Uri):Intent=super.createIntent(context,input).apply{
@@ -48,16 +50,12 @@ private class LabelCamera:ActivityResultContracts.TakePicture(){
     }
 }
 
-/** Only an unambiguous explicitly printed number is suggested. For ranges or
- * conflicting values leave the field blank; the user must verify every value. */
-private fun singleNumber(text:String,pattern:Regex):String=
-    pattern.findAll(text).map{it.groupValues[1].replace(',','.')}.distinct().toList().singleOrNull().orEmpty()
-
-private fun labelValues(text:String,barcode:String,photo:String):MaterialLabel{
-    val volume=singleNumber(text,Regex("""(?im)(?<![\d.,–-])(\d+(?:[.,]\d+)?)\s*(?:l|litres?|liters?)\b(?!\s*/)(?!\s*[-–])"""))
-    val rate=if(Regex("""\d\s*[-–]\s*\d""").containsMatchIn(text))"" else singleNumber(text,Regex("""(?i)(?<![\d.,])(\d+(?:[.,]\d+)?)\s*m[²2]\s*/\s*l\b"""))
-    val query=text.lineSequence().map{it.trim()}.filter{it.any(Char::isLetter)}.take(3).joinToString(" ").take(240)
-    return MaterialLabel(text.take(4000),query,barcode,photo,volume,rate)
+private fun labelValues(text:String,barcode:String,photo:String,kind:CatalogKind):MaterialLabel{
+    val brands=ManufacturerDirectory.forKinds(setOf(kind)).map{it.name}+builtinPaintCards().filter{it.kind==kind}.map{it.brand}
+    val facts=MaterialLabelParser.parse(text,kind,brands)
+    val query=if(barcode.isNotBlank())barcode else listOf(facts.brand,facts.article,
+        text.lineSequence().map{it.trim()}.filter{it.any(Char::isLetter)}.take(3).joinToString(" ")).filter{it.isNotBlank()}.distinct().joinToString(" ").take(240)
+    return MaterialLabel(text.take(4000),query,barcode,photo,facts)
 }
 
 private fun readLabelBitmap(context:Context,uri:Uri):Bitmap{
@@ -76,29 +74,28 @@ private fun readLabelBitmap(context:Context,uri:Uri):Bitmap{
     return requireNotNull(resolver.openInputStream(uri)?.use{BitmapFactory.decodeStream(it,null,opts)})
 }
 
-private fun recognizeLabel(context:Context,uri:Uri):MaterialLabel{
+private fun recognizeLabel(context:Context,uri:Uri,kind:CatalogKind):MaterialLabel{
     val bitmap=readLabelBitmap(context,uri)
     val pixels=IntArray(bitmap.width*bitmap.height)
     bitmap.getPixels(pixels,0,bitmap.width,0,0,bitmap.width,bitmap.height)
     val barcode=runCatching{MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bitmap.width,bitmap.height,pixels)))).text}
-        .getOrDefault("").takeIf{it.matches(Regex("""\d{8}|\d{12,14}"""))}.orEmpty()
+        .getOrDefault("").takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
     val client=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     val text=try{Tasks.await(client.process(InputImage.fromBitmap(bitmap,0)),25,TimeUnit.SECONDS).text}
         finally{client.close()}
-    return labelValues(text,barcode,thumbnail(bitmap))
+    return labelValues(text,barcode,thumbnail(bitmap),kind)
 }
 
-private fun labelCandidates(kind:CatalogKind,label:MaterialLabel):List<CatalogMaterial>{
+private fun labelCandidates(kind:CatalogKind,label:MaterialLabel,saved:List<CatalogMaterial>):List<CatalogMaterial>{
     fun match(name:String,brand:String,code:String):Boolean{
-        if(label.barcode.isNotBlank()&&code.isNotBlank())return label.barcode==code
-        val text=label.text.lowercase()
-        return brand.isNotBlank()&&name.isNotBlank()&&text.contains(brand.lowercase())&&text.contains(name.lowercase())
+        if(label.barcode.isNotBlank()&&code.isNotBlank())return MaterialLabelParser.sameCode(label.barcode,code)
+        return MaterialLabelParser.containsPhrase(label.text,brand)&&MaterialLabelParser.containsPhrase(label.text,name)
     }
     val paints=builtinPaintCards().filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}
     val others=ManufacturerDirectory.products.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}.map{
         CatalogMaterial(UUID.randomUUID().toString(),it.kind,it.name,it.brand,it.barcode,width=it.width,length=it.length,pack=it.pack,repeat=it.repeat,offset=it.offset,sourceUrl=it.url)
     }
-    return (paints+others).take(20)
+    return (saved.filter{it.kind==kind&&match(it.name,it.brand,it.barcode)}+paints+others).distinctBy{listOf(it.brand,it.name,it.barcode,it.width,it.length,it.volume,it.pack)}.take(20)
 }
 
 /** On-device OCR; photo stays local. Only a user-reviewed text query is sent to
@@ -106,6 +103,8 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel):List<CatalogMa
 @Composable internal fun MaterialLabelDialog(kind:CatalogKind,close:()->Unit,accept:(MaterialLabel,CatalogMaterial?)->Unit){
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
+    val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
+    val saved by repo.materials.collectAsState(initial=emptyList())
     var result by remember{mutableStateOf<MaterialLabel?>(null)}
     var selected by remember{mutableStateOf<CatalogMaterial?>(null)}
     var query by rememberSaveable{mutableStateOf("")}
@@ -116,7 +115,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel):List<CatalogMa
         busy=true;error=0;selected=null;result=null
         scope.launch{
             try{
-                val found=withContext(Dispatchers.IO){recognizeLabel(context,uri)}
+                val found=withContext(Dispatchers.IO){recognizeLabel(context,uri,kind)}
                 result=found;query=found.query.ifBlank{found.barcode}
             }catch(e:CancellationException){throw e}
             catch(_:Exception){error=R.string.photo_read_failed}
@@ -146,7 +145,7 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel):List<CatalogMa
     }
     val blocked=busy||pending!=null
     val found=result
-    val candidates=remember(found,kind){found?.let{labelCandidates(kind,it)}.orEmpty()}
+    val candidates=remember(found,kind,saved){found?.let{labelCandidates(kind,it,saved)}.orEmpty()}
     AlertDialog(onDismissRequest={if(!blocked)close()},title={Text(stringResource(R.string.material_label_photo))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.material_label_note),style=MaterialTheme.typography.bodySmall)
@@ -167,8 +166,14 @@ private fun labelCandidates(kind:CatalogKind,label:MaterialLabel):List<CatalogMa
                         context.startActivity(Intent(Intent.ACTION_VIEW,url))
                     }catch(_:Exception){error=R.string.catalog_import_failed}
                 },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_internet_search))}
-                if(found.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.volume+" L")
-                if(found.rate.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.rate+" m²/L")
+                if(found.facts.volume.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.volume+" L")
+                if(found.facts.rate.isNotBlank()&&(kind==CatalogKind.PAINT||kind==CatalogKind.PRIMER))Text(found.facts.rate+" m²/L")
+                if(found.facts.brand.isNotBlank())Text(found.facts.brand)
+                if(found.facts.article.isNotBlank())Text(found.facts.article)
+                if(found.facts.width.isNotBlank()&&found.facts.length.isNotBlank())Text(found.facts.width+" × "+found.facts.length+" mm")
+                if(found.facts.pack.isNotBlank())Text(stringResource(R.string.tile_per_pack)+": "+found.facts.pack)
+                if(found.facts.repeat.isNotBlank())Text(stringResource(R.string.paper_repeat)+": "+found.facts.repeat+" mm")
+                if(found.facts.offset.isNotBlank())Text(stringResource(R.string.paper_drop)+": "+found.facts.offset+" mm")
                 for(v in candidates)FilterChip(selected=selected?.id==v.id,onClick={selected=if(selected?.id==v.id)null else v},label={Text(v.displayName+" "+listOf(v.volume,v.width,v.length).filter{it.isNotBlank()}.joinToString(" "))})
                 Text(stringResource(R.string.catalog_confirm_import),style=MaterialTheme.typography.bodySmall)
             }

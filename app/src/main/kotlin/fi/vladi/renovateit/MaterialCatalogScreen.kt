@@ -143,7 +143,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
         r.contents?.let{code->
             failure=false;importedDraft=""
-            val matches=values.filter{it.barcode==code&&it.kind==k}
+            val matches=values.filter{MaterialLabelParser.sameCode(it.barcode,code)&&it.kind==k}
             val existing=matches.singleOrNull()
             if(matches.size>1){query=code;editId=null}
             else {newCode=if(existing==null)code else "";editId=existing?.id?:""}
@@ -198,7 +198,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(savedName.isNotBlank())Text(stringResource(R.string.tile_saved)+" · "+savedName,color=MaterialTheme.colorScheme.primary)
                 if(failure)Text(stringResource(R.string.operation_failed),color=MaterialTheme.colorScheme.error)
             }
-            val filtered=values.filter{it.kind==k&&(k!=CatalogKind.TILE||tileFilter=="ALL"||it.tileUse==TileUse.valueOf(tileFilter))&&(it.displayName+" "+it.barcode+" "+it.color).contains(query,true)}
+            val filtered=values.filter{it.kind==k&&(k!=CatalogKind.TILE||tileFilter=="ALL"||it.tileUse==TileUse.valueOf(tileFilter))&&((it.displayName+" "+it.barcode+" "+it.color).contains(query,true)||MaterialLabelParser.sameCode(it.barcode,query))}
             if(filtered.isEmpty())item{Text(stringResource(R.string.catalog_empty))}
             items(filtered,key={it.id}){v->CatalogRow(v){failure=false;importedDraft="";editId=v.id;newCode=""}}
         }
@@ -243,7 +243,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->
             error=false
-            val known=values.filter{it.barcode==raw&&it.kind in allowed}
+            val known=values.filter{MaterialLabelParser.sameCode(it.barcode,raw)&&it.kind in allowed}
             val matches=known.filter(::accepts)
             val v=matches.singleOrNull()
             if(matches.size>1){query=raw;open=true}
@@ -275,7 +275,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             }
             OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true)
             Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
-                val matches=values.filter{accepts(it)&&(it.displayName+" "+it.barcode).contains(query,true)}
+                val matches=values.filter{accepts(it)&&((it.displayName+" "+it.barcode).contains(query,true)||MaterialLabelParser.sameCode(it.barcode,query))}
                 if(matches.isEmpty())Text(stringResource(R.string.catalog_empty))
                 for(v in matches)CatalogRow(v){
                     if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
@@ -328,13 +328,23 @@ internal fun thumbnail(bitmap:Bitmap):String{
         if(selected!=null){
             name=selected.name;brand=selected.brand;sourceUrl=selected.sourceUrl
             if(code.isBlank())code=selected.barcode
+            if(selected.kind==CatalogKind.WATERPROOFING)wetUnit=selected.wetUnit
             width=selected.width;length=selected.length;pack=selected.pack
             repeat=selected.repeat;offset=selected.offset;volume=selected.volume;rate=selected.rate
         }else{
-            if(name.isBlank())name=result.query.take(120)
+            if(brand.isBlank())brand=result.facts.brand
+            if(name.isBlank()&&result.facts.article.isNotBlank())name=result.facts.article
             if(k==CatalogKind.PAINT||k==CatalogKind.PRIMER){
-                if(volume.isBlank())volume=result.volume
-                if(rate.isBlank())rate=result.rate
+                if(volume.isBlank())volume=result.facts.volume
+                if(rate.isBlank())rate=result.facts.rate
+            }else if(k!=CatalogKind.WATERPROOFING){
+                if(width.isBlank())width=result.facts.width
+                if(length.isBlank())length=result.facts.length
+                if(pack.isBlank())pack=result.facts.pack
+                if(k==CatalogKind.WALLPAPER){
+                    if(initial==null||repeat.isBlank())repeat=result.facts.repeat
+                    if(initial==null||offset.isBlank())offset=result.facts.offset
+                }
             }
         }
         labelOpen=false
