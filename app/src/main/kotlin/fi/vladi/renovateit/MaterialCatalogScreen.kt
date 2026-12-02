@@ -101,7 +101,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     CatalogKind.WALLPAPER->v.width+" × "+v.length+" mm"
                     CatalogKind.WATERPROOFING->v.pack+" "+catalogWetUnit(v.wetUnit)+(if(v.rate.isNotBlank())" · "+v.rate+" "+catalogWetUnit(v.wetUnit)+"/m²" else "")+(if(v.color.isNotBlank())" · "+v.color else "")
                     else->v.width+" × "+v.length+" mm · "+v.pack
-                }+" · "+v.price,style=MaterialTheme.typography.bodySmall)
+                }+" · "+v.price+" "+v.currency,style=MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -229,6 +229,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
 
 /** Shared picker: manual selection, or camera scan and create a missing product. */
 @Composable internal fun CatalogPicker(allowed:Set<CatalogKind>,enabled:Boolean=true,showChosen:Boolean=true,tileFloor:Boolean?=null,scanShortcut:Boolean=false,apply:(CatalogMaterial)->Unit){
+    val targetCurrency=LocalProjectMarket.current.currency
+    fun useInProject(v:CatalogMaterial)=apply(v.copy(price=v.priceIn(targetCurrency),currency=targetCurrency))
     val context=LocalContext.current
     val repo=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val values by repo.materials.collectAsState(initial=emptyList())
@@ -256,7 +258,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         busy=true
         scope.launch{try{
             if(existing==null)repo.saveMaterial(v)
-            apply(v);chosen=v.displayName
+            useInProject(v);chosen=v.displayName
         }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
     }
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
@@ -273,7 +275,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 editExisting=candidate?.let{if(it.kind==CatalogKind.TILE&&tileFloor!=null)it.copy(tileUse=if(tileFloor)TileUse.FLOOR else TileUse.WALL)else it}
                 code=raw;open=false
             }
-            else if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
+            else if(v.readyForCalculation){useInProject(v);chosen=v.displayName;open=false}
             else{editExisting=v;code="";open=false}
         }
     }
@@ -305,7 +307,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 val matches=values.filter{accepts(it)&&((it.displayName+" "+it.barcode).contains(query,true)||MaterialLabelParser.sameCode(it.barcode,query))}
                 if(matches.isEmpty())Text(stringResource(R.string.catalog_empty))
                 for(v in matches)CatalogRow(v){
-                    if(v.readyForCalculation){apply(v);chosen=v.displayName;open=false}
+                    if(v.readyForCalculation){useInProject(v);chosen=v.displayName;open=false}
                     else{editExisting=v;code="";open=false}
                 }
             }
@@ -316,7 +318,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             busy=true;error=false
             scope.launch{try{
                 repo.saveMaterial(v)
-                if(v.readyForCalculation&&accepts(v)){apply(v);chosen=v.displayName;code=null;editExisting=null}
+                if(v.readyForCalculation&&accepts(v)){useInProject(v);chosen=v.displayName;code=null;editExisting=null}
                 else{editExisting=v;error=true}
             }catch(e:CancellationException){throw e}catch(_:Exception){error=true}finally{busy=false}}
         }
@@ -335,6 +337,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var length by rememberSaveable{mutableStateOf(initial?.length.orEmpty())}
     var pack by rememberSaveable{mutableStateOf(initial?.pack.orEmpty())}
     var price by rememberSaveable{mutableStateOf(initial?.price?:"0")}
+    var currency by rememberSaveable{mutableStateOf(initial?.currency?:"EUR")}
     var volume by rememberSaveable{mutableStateOf(initial?.volume.orEmpty())}
     var rate by rememberSaveable{mutableStateOf(initial?.rate.orEmpty())}
     var repeat by rememberSaveable{mutableStateOf(initial?.repeat?:"0")}
@@ -357,7 +360,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(code.isBlank())code=selected.barcode
             if(selected.kind==CatalogKind.WATERPROOFING){wetUnit=selected.wetUnit;color=selected.color}
             else color=selected.color
-            price=selected.price
+            price=selected.price;currency=selected.currency
             width=selected.width;length=selected.length;pack=selected.pack
             repeat=selected.repeat;offset=selected.offset;volume=selected.volume;rate=selected.rate
         }else{
@@ -457,7 +460,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     OutlinedTextField(offset,{offset=it},label={Text(stringResource(R.string.paper_drop)+" (mm)")},enabled=!busy,singleLine=true)
                 }else OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.tile_per_pack))},enabled=!busy,singleLine=true)
             }
-            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))},enabled=!busy,singleLine=true)
+            CurrencyChoice(currency,!busy){currency=it;price="0"}
+            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},enabled=!busy,singleLine=true)
             if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             if(remove!=null)TextButton(enabled=!busy,onClick=remove){Text(stringResource(R.string.delete))}
         }
@@ -470,7 +474,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(liquid||wet)"" else decimal(width),if(liquid||wet)"" else decimal(length),
                 if(wet)decimal(pack)else if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
                 if(liquid)decimal(volume)else"",if(liquid||(wet&&wetUnit in setOf("KG","L")))decimal(rate)else"",
-                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH)
+                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH,currency)
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Projekti riik ja valuuta</string>
+    <string name="project_currency">Valuuta</string>
+    <string name="project_currency_locked">Vali valuuta enne arvutuste salvestamist. Muus valuutas hinnad tuleb uuesti sisestada.</string>
+</resources>

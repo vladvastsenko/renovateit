@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Projektland und Währung</string>
+    <string name="project_currency">Währung</string>
+    <string name="project_currency_locked">Wählen Sie die Währung vor dem Speichern der Berechnungen. Preise in anderen Währungen müssen erneut eingegeben werden.</string>
+</resources>

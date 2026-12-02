@@ -19,7 +19,8 @@ import java.util.Locale
 @Composable internal fun EuropeanRetailSearch(query:String,enabled:Boolean,onError:()->Unit){
     val context=LocalContext.current
     val locale=LocalConfiguration.current.locales[0]
-    var country by rememberSaveable{mutableStateOf(Locale.getDefault().country.takeIf{it in EuropeanRetailers.countries}.orEmpty())}
+    val defaultCountry=LocalProjectMarket.current.country.ifBlank{Locale.getDefault().country.takeIf{it in EuropeanRetailers.countries}.orEmpty()}
+    var country by rememberSaveable{mutableStateOf(defaultCountry)}
     var open by rememberSaveable{mutableStateOf(false)}
     fun countryName(code:String)=Locale("",code).getDisplayCountry(locale)
     OutlinedButton(enabled=enabled&&query.isNotBlank(),onClick={open=true},modifier=Modifier.fillMaxWidth()){

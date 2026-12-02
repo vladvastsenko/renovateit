@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.RoomKind
+import fi.vladi.renovateit.math.ProjectMarket
+import fi.vladi.renovateit.shopping.ShoppingCodec
 import fi.vladi.renovateit.settings.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -160,6 +162,12 @@ private enum class Screen(val title: Int) {
     var origin by rememberSaveable { mutableStateOf(Screen.QUICK.name) }
     var shoppingOrigin by rememberSaveable { mutableStateOf(Screen.ROOMS.name) }
     val page = Screen.valueOf(screen)
+    val projectPage=page in setOf(Screen.ROOMS,Screen.FINISH_ROOM,Screen.ROOM_EDITOR,Screen.PROJECT_SHOPPING)||(tileRoom!=null&&page in setOf(Screen.TILES,Screen.FLOORING,Screen.WALLPAPER,Screen.PAINT))
+    var loadedMarket by remember(selectedProject){mutableStateOf<ProjectMarket?>(null)}
+    var marketFailed by remember(selectedProject){mutableStateOf(false)}
+    var marketOpen by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(selectedProject){selectedProject?.let{id->try{loadedMarket=repository.snapshot(id).shopping?.let(ShoppingCodec::decode)?.market?:ProjectMarket()}catch(e:CancellationException){throw e}catch(_:Exception){marketFailed=true}}}
+    val activeMarket=if(projectPage)loadedMarket?:ProjectMarket() else ProjectMarket()
     val monetization=rememberMonetization()
     var premiumOpen by rememberSaveable{mutableStateOf(false)}
     val catalogBack=remember{arrayOfNulls<()->Boolean>(1)}
@@ -214,6 +222,10 @@ private enum class Screen(val title: Int) {
     val showBack=settings.chosen && page!=Screen.HOME
     val backBlocked=pdfBusy || (editorBusy && page in setOf(Screen.ROOM_EDITOR,Screen.BACKUP,Screen.NEW_REPAIR,Screen.FINISH_ROOM))
     val showProjectPdf=settings.chosen && selectedProject!=null && page in setOf(Screen.ROOMS,Screen.FINISH_ROOM)
+    if(marketOpen&&selectedProject!=null&&loadedMarket!=null)ProjectMarketDialog(loadedMarket!!,close={marketOpen=false}){value->
+        marketOpen=false
+        scope.launch{try{repository.setMarket(requireNotNull(selectedProject),value);loadedMarket=value}catch(e:CancellationException){throw e}catch(_:Exception){snackbar.showSnackbar(context.getString(R.string.project_currency_locked))}}
+    }
     BackHandler(enabled = showBack) { back() }
     Scaffold(
         containerColor=Color.Transparent,
@@ -242,7 +254,15 @@ private enum class Screen(val title: Int) {
                 })
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).imePadding(),contentAlignment=Alignment.TopCenter) {
+        CompositionLocalProvider(LocalProjectMarket provides activeMarket){
+        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            if(projectPage&&loadedMarket==null){if(marketFailed)Text(stringResource(R.string.operation_failed))else LinearProgressIndicator(Modifier.fillMaxWidth())}
+            else {
+            if(projectPage){
+                if(page in setOf(Screen.ROOMS,Screen.FINISH_ROOM))TextButton(enabled=!editorBusy&&!pdfBusy,onClick={marketOpen=true}){Text(stringResource(R.string.project_market)+" · "+marketDisplay(activeMarket))}
+                else Text(stringResource(R.string.project_currency)+" · "+activeMarket.currency,modifier=Modifier.padding(horizontal=12.dp))
+            }
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter){
             when (page) {
                 Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
@@ -309,6 +329,9 @@ private enum class Screen(val title: Int) {
                 Screen.MANUAL -> UserGuide()
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }
+            }
+            }
+        }
         }
     }
 }

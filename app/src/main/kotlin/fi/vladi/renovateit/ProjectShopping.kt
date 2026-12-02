@@ -135,8 +135,8 @@ private fun issue(i:Issue)=when(i){
     val buyLabel=stringResource(R.string.shop_buy)
     val skuLabel=stringResource(R.string.shop_sku)
     val acquiredLabel=stringResource(R.string.shop_acquired)
-    val totalLabel=stringResource(R.string.tile_total)
-    val remainingLabel=stringResource(R.string.shop_remaining_cost)
+    val totalLabel=stringResource(R.string.tile_total)+" ("+state.market.currency+")"
+    val remainingLabel=stringResource(R.string.shop_remaining_cost)+" ("+state.market.currency+")"
     val nameLabel=stringResource(R.string.name)
     val warningLabel=stringResource(R.string.shop_incomplete)
     val r=result
@@ -144,7 +144,7 @@ private fun issue(i:Issue)=when(i){
     val names=r?.rows?.associate{it.id to (it.name.ifBlank{stringResource(mat(it.material))})}?:emptyMap()
     val warnings=(r?.warnings?.map{w->stringResource(issue(w.issue))+" · "+(p?.rooms?.firstOrNull{w.source==it.room.id||w.source.startsWith(it.room.id+"/")}?.room?.name?:w.source)}?:emptyList())+
         (r?.rows?.filter{row->row.orders.any{it.pack.price.signum()==0}}?.map{row->stringResource(R.string.helper_price_unknown)+" · "+names.getValue(row.id)}?:emptyList())
-    val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price),totalLabel,acquiredLabel,stringResource(R.string.rooms))
+    val header=listOf(nameLabel,skuLabel,needLabel,stockLabel,buyLabel,stringResource(R.string.shop_package_size),stringResource(R.string.tile_price)+" ("+state.market.currency+")",totalLabel,acquiredLabel,stringResource(R.string.rooms))
     val lines=r?.rows?.flatMap{row->listOf(names.getValue(row.id)+"  "+row.sku+" · "+row.rooms.joinToString(", "),
         needLabel+": "+num(row.need)+" "+unit(row.unit)+" · "+stockLabel+": "+num(row.inventory),
         buyLabel+": "+row.orders.joinToString(" + "){it.count.toString()+" × "+num(it.pack.size)}+" · "+totalLabel+": "+num(row.cost)+(if(row.acquired)" ✓" else ""))}?:emptyList()
@@ -238,7 +238,7 @@ private fun issue(i:Issue)=when(i){
             if(invalid)Text(stringResource(R.string.invalid_plan))
             OutlinedTextField(name,{name=it},label={Text(nameLabel)})
             OutlinedTextField(count,{count=it},label={Text(buyLabel)})
-            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price))})
+            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+state.market.currency+")")})
         }},confirmButton={TextButton(onClick={try{
             val v=Extra(editExtra?.id?:UUID.randomUUID().toString(),name.trim(),count.toLong(),parse(price))
             extraDialog=false;update(state.copy(extras=state.extras.filter{it.id!=v.id}+v))
@@ -285,7 +285,8 @@ internal fun writeProjectPdf(context:android.content.Context,uri:android.net.Uri
             }
             return result
         }
-        val content=wrap(p.project.name)+listOf("")+all.flatMap(::wrap)
+        val market=p.shopping?.let(ShoppingCodec::decode)?.market?:fi.vladi.renovateit.math.ProjectMarket()
+        val content=wrap(p.project.name)+listOf(label(R.string.project_currency)+": "+market.currency, label(R.string.tile_total)+": "+num(r.total)+" "+market.currency,"")+all.flatMap(::wrap)
         for(group in content.chunked(49)){
             val number=doc.pages.size+1
             val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,number).create())

@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Pays et devise du projet</string>
+    <string name="project_currency">Devise</string>
+    <string name="project_currency_locked">Choisissez la devise avant de sauvegarder les calculs. Les prix dans une autre devise doivent être ressaisis.</string>
+</resources>

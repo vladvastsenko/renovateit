@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Projekta valsts un valūta</string>
+    <string name="project_currency">Valūta</string>
+    <string name="project_currency_locked">Izvēlies valūtu pirms aprēķinu saglabāšanas. Cenas citās valūtās jāievada atkārtoti.</string>
+</resources>

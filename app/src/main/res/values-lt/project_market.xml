@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Projekto šalis ir valiuta</string>
+    <string name="project_currency">Valiuta</string>
+    <string name="project_currency_locked">Pasirinkite valiutą prieš išsaugodami skaičiavimus. Kainas kitomis valiutomis reikia įvesti iš naujo.</string>
+</resources>

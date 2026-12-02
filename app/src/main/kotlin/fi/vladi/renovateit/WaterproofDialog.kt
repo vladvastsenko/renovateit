@@ -36,6 +36,7 @@ internal fun roomKindLabel(kind:RoomKind)=when(kind){
 private data class WaterproofInput(val role:WetRole,val value:String,val pack:String,val price:String,val variant:String)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun WaterproofDialog(plan:RoomPlan,initial:WaterproofPlan?,close:()->Unit,allowedBrands:Set<String> = WetCatalogue.families.map{it.brand}.toSet(),save:(WaterproofPlan)->Unit){
+    val currency=LocalProjectMarket.current.currency
     val context=LocalContext.current
     val catalog=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val savedMaterials by catalog.materials.collectAsState(initial=emptyList())
@@ -94,18 +95,18 @@ private data class WaterproofInput(val role:WetRole,val value:String,val pack:St
                     }
                     if(product.variantRequired)OutlinedTextField(e.variant,{change(i,e.copy(variant=it))},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
                     WetSavedProductPicker(WetPersonalCatalog.matches(savedMaterials,brand,product,variant=e.variant)){v->
-                        val selected=WetPersonalCatalog.select(v,brand,product,e.value,e.variant)
+                        val selected=WetPersonalCatalog.select(v.copy(price=v.priceIn(currency),currency=currency),brand,product,e.value,e.variant)
                         change(i,e.copy(pack=selected.pack,price=selected.price,value=selected.value,variant=selected.variant))
                     }
                     WetLabelImportButton(brand,product,e.variant){v->
-                        val selected=WetPersonalCatalog.select(v,brand,product,e.value,e.variant)
+                        val selected=WetPersonalCatalog.select(v.copy(price=v.priceIn(currency),currency=currency),brand,product,e.value,e.variant)
                         change(i,e.copy(pack=selected.pack,price=selected.price,value=selected.value,variant=selected.variant))
                     }
                     val packs=WetAudit.waterproofPacks(brand,product,e.variant)
                     if(packs.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(pack in packs)FilterChip(selected=e.pack.toBigDecimalOrNull()?.compareTo(pack)==0,onClick={change(i,e.copy(pack=pack.toPlainString()))},label={Text(pack.toPlainString()+" "+wetUnit(product.unit))})
                     }else OutlinedTextField(e.pack,{change(i,e.copy(pack=it))},label={Text(stringResource(R.string.shop_package_size))},singleLine=true)
-                    OutlinedTextField(e.price,{change(i,e.copy(price=it))},label={Text(stringResource(R.string.tile_price))},singleLine=true)
+                    OutlinedTextField(e.price,{change(i,e.copy(price=it))},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},singleLine=true)
                     if(product.variantRequired){
                         TextButton(enabled=entries.size<30,onClick={entries=entries+e.copy(value="0",price="0",variant="");preview=null}){Text(stringResource(R.string.wet_add_variant))}
                         if(entries.count{it.role==e.role}>1)TextButton(onClick={entries=entries.filterIndexed{j,_->j!=i};preview=null}){Text(stringResource(R.string.delete))}

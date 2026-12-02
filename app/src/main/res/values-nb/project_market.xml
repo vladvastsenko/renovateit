@@ -1,0 +1,5 @@
+<resources>
+    <string name="project_market">Prosjektland og valuta</string>
+    <string name="project_currency">Valuta</string>
+    <string name="project_currency_locked">Velg valuta før beregninger lagres. Priser i andre valutaer må angis på nytt.</string>
+</resources>

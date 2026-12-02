@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import fi.vladi.renovateit.math.ProjectMarket
+import fi.vladi.renovateit.shopping.ShoppingCodec
+import fi.vladi.renovateit.shopping.ShoppingState
 
 @Entity(tableName = "projects")
 data class ProjectEntity(
@@ -57,6 +60,19 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     @Query("SELECT * FROM room_calculations WHERE roomId=:id ORDER BY kind") suspend fun calculationList(id:String):List<RoomCalculationEntity>
     @Query("SELECT payload FROM project_shopping WHERE projectId=:id") suspend fun shopping(id:String):String?
     @Upsert suspend fun upsertShopping(value:ProjectShoppingEntity)
+    @Transaction suspend fun changeMarket(id:String,market:ProjectMarket){
+        requireNotNull(project(id))
+        val state=shopping(id)?.let(ShoppingCodec::decode)?:ShoppingState()
+        if(state.market.currency!=market.currency){
+            require(state.extras.isEmpty()&&roomList(id).all{r->tileList(r.id).isEmpty()&&calculationList(r.id).all{it.kind=="room_type"}&&history(r.id).isEmpty()})
+        }
+        upsertShopping(ProjectShoppingEntity(id,ShoppingCodec.encode(state.copy(market=market))))
+    }
+    @Transaction suspend fun recordShopping(id:String,payload:String){
+        val previous=shopping(id)?.let(ShoppingCodec::decode)?:ShoppingState()
+        require(ShoppingCodec.decode(payload).market==previous.market)
+        upsertShopping(ProjectShoppingEntity(id,payload))
+    }
     @Query("SELECT * FROM calculation_history WHERE roomId=:id ORDER BY savedAt DESC,id DESC") suspend fun history(id:String):List<CalculationHistoryEntity>
     @Insert suspend fun insertHistory(value:CalculationHistoryEntity)
     @Query("SELECT * FROM calculation_history WHERE id=:id") suspend fun historyEntry(id:String):CalculationHistoryEntity?
@@ -132,6 +148,11 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String){
         val original=requireNotNull(room(sourceId))
+        if(original.projectId!=destProject){
+            val a=shopping(original.projectId)?.let(ShoppingCodec::decode)?.market?:ProjectMarket()
+            val b=shopping(destProject)?.let(ShoppingCodec::decode)?.market?:ProjectMarket()
+            require(a.currency==b.currency)
+        }
         insertRoom(original.copy(id=newId,projectId=destProject,name=name))
         plan(sourceId)?.let{savePlan(RoomPlanEntity(newId,it))}
         for(v in tileList(sourceId))saveTileCalculation(v.copy(roomId=newId))
@@ -140,6 +161,8 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     @Transaction suspend fun copyProject(sourceId:String,newId:String,name:String,template:Boolean,now:Long){
         requireNotNull(project(sourceId))
         insert(ProjectEntity(newId,name,now,now,template))
+        val market=shopping(sourceId)?.let(ShoppingCodec::decode)?.market?:ProjectMarket()
+        if(market!=ProjectMarket())upsertShopping(ProjectShoppingEntity(newId,ShoppingCodec.encode(ShoppingState(market=market))))
         for(r in roomList(sourceId))copyRoom(r.id,newId,UUID.randomUUID().toString(),r.name)
     }
     @Query("UPDATE rooms SET name=:name WHERE id=:id") suspend fun renameRoom(id:String,name:String):Int
@@ -253,8 +276,9 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun importSnapshots(values:List<ProjectSnapshot>)=dao.importSnapshots(values)
     suspend fun saveShopping(id:String,payload:String){
         require(payload.length in 1..1_000_000)
-        dao.upsertShopping(ProjectShoppingEntity(id,payload))
+        dao.recordShopping(id,payload)
     }
+    suspend fun setMarket(id:String,market:ProjectMarket)=dao.changeMarket(id,market)
     suspend fun currentCalculations(roomId:String)=dao.currentCalculations(roomId)
     suspend fun archiveCalculation(roomId:String,kind:String,surface:Int){
         require(kind in setOf("tiles","flooring","wallpaper","painting","waterproofing") && surface in -1..127)

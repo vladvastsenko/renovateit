@@ -36,7 +36,7 @@ data class RowEdit(val inventory:BigDecimal=BigDecimal.ZERO,val acquired:Boolean
 data class Extra(val id:String,val name:String,val count:Long,val price:BigDecimal,val acquired:Boolean=false){
     init { require(id.isNotBlank() && name.isNotBlank() && name.length<=120 && count in 1..1000000 && price.signum()>=0) }
 }
-data class ShoppingState(val edits:Map<String,ItemEdit> = emptyMap(),val rows:Map<String,RowEdit> = emptyMap(),val extras:List<Extra> = emptyList())
+data class ShoppingState(val edits:Map<String,ItemEdit> = emptyMap(),val rows:Map<String,RowEdit> = emptyMap(),val extras:List<Extra> = emptyList(),val market:fi.vladi.renovateit.math.ProjectMarket=fi.vladi.renovateit.math.ProjectMarket())
 data class Order(val pack:Pack,val count:Long)
 data class ShoppingRow(val id:String,val material:Material,val unit:Measure,val name:String,val sku:String,
     val sourceIds:List<String>,val rooms:List<String>,val need:BigDecimal,val inventory:BigDecimal,

@@ -18,6 +18,7 @@ import java.math.BigDecimal
 
 internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";WetUnit.M->"m";WetUnit.PIECE->"×"}
 @Composable internal fun WetMaterialDialog(grout:GroutChoice,initial:WetPlan?,floor:Boolean?,tileDimensions:Triple<Long,Long,Long>?,close:()->Unit,save:(WetPlan)->Unit){
+    val currency=LocalProjectMarket.current.currency
     val context=LocalContext.current
     val catalog=remember(context.applicationContext){(context.applicationContext as RenovateApplication).settings}
     val savedMaterials by catalog.materials.collectAsState(initial=emptyList())
@@ -45,7 +46,7 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
     val rateLabel=stringResource(R.string.wet_rate)
     val quantityLabel=stringResource(R.string.wet_quantity)
     val packLabel=stringResource(R.string.shop_package_size)
-    val priceLabel=stringResource(R.string.tile_price)
+    val priceLabel=stringResource(R.string.tile_price)+" ("+currency+")"
     AlertDialog(onDismissRequest=close,title={Text(brand+" · "+family.name)},text={
         Column(Modifier.heightIn(max=if(compactWindow())180.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(stringResource(R.string.wet_note))
@@ -85,13 +86,13 @@ internal fun wetUnit(unit:WetUnit)=when(unit){WetUnit.KG->"kg";WetUnit.L->"L";We
                 if(p.variantRequired)OutlinedTextField(types[i],{v->types=ArrayList(types).also{it[i]=v}},label={Text(stringResource(R.string.wet_variant))},singleLine=true)
                 val matches=WetPersonalCatalog.matches(savedMaterials,brand,p,grout,types[i])
                 WetSavedProductPicker(matches){v->
-                    val selected=WetPersonalCatalog.select(v,brand,p,values[i],types[i],grout)
+                    val selected=WetPersonalCatalog.select(v.copy(price=v.priceIn(currency),currency=currency),brand,p,values[i],types[i],grout)
                     packs=ArrayList(packs).also{it[i]=selected.pack};prices=ArrayList(prices).also{it[i]=selected.price}
                     values=ArrayList(values).also{it[i]=selected.value};types=ArrayList(types).also{it[i]=selected.variant}
                     invalid=false
                 }
                 WetLabelImportButton(brand,p,types[i],grout){v->
-                    val selected=WetPersonalCatalog.select(v,brand,p,values[i],types[i],grout)
+                    val selected=WetPersonalCatalog.select(v.copy(price=v.priceIn(currency),currency=currency),brand,p,values[i],types[i],grout)
                     packs=ArrayList(packs).also{it[i]=selected.pack};prices=ArrayList(prices).also{it[i]=selected.price}
                     values=ArrayList(values).also{it[i]=selected.value};types=ArrayList(types).also{it[i]=selected.variant}
                     invalid=false
