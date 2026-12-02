@@ -17,10 +17,11 @@ import javax.net.ssl.HttpsURLConnection
 import java.io.ByteArrayOutputStream
 
 /** No arbitrary URL fetch: only a public image on the exact approved site or
- * its subdomain. No cookies, credentials, redirects or unbounded downloads. */
+ * its subdomain, or a separately verified product CDN. No cookies, credentials, redirects or unbounded downloads. */
 internal fun storeImage(pageUrl:String,html:String,kind:CatalogKind,barcode:String):String{
     val approved=runCatching{RetailProductSource.normalize(pageUrl)}.isSuccess||
-        runCatching{OfficialProductSource.normalize(pageUrl,kind)}.isSuccess
+        runCatching{OfficialProductSource.normalize(pageUrl,kind)}.isSuccess||
+        kind==CatalogKind.WALLPAPER&&StoreImageLinks.approvedExternalPage(pageUrl)
     if(!approved)return ""
     val urls=StoreImageLinks.candidates(pageUrl,html,barcode)
     for(url in urls.take(3)){
