@@ -19,6 +19,8 @@ object StoreSpecMerge{
         val repeat=field("repeat"){it.repeat}.takeUnless{v->v.isNotBlank()&&l.isNotBlank()&&v.toBigDecimal()>l.toBigDecimal()}.orEmpty()
         val offset=field("offset"){it.offset}.takeUnless{v->v.isNotBlank()&&repeat.isNotBlank()&&v.toBigDecimal().signum()>0&&v.toBigDecimal()>=repeat.toBigDecimal()}.orEmpty()
         return a.copy(width=w,length=l,pack=pack,repeat=repeat,offset=offset,
+            packAreaM2=field("packAreaM2"){it.packAreaM2},
+            thicknessMm=field("thicknessMm"){it.thicknessMm},
             photo=cards.firstOrNull{it.photo.isNotBlank()}?.photo.orEmpty())
     }
 }
