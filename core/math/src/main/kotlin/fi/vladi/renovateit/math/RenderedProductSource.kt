@@ -70,9 +70,21 @@ object RenderedProductSource{
             }
             else->emptyList()
         }
-        return collect(item.opt("image")).filter{it.isNotBlank()}.mapNotNull{raw->
-            runCatching{SharedProductLink.normalize(URI(page).resolve(raw).toString())}.getOrNull()
+        fun resolveImages(raw:List<String>):List<String> = raw.filter{it.isNotBlank()}.mapNotNull{value->
+            runCatching{SharedProductLink.normalize(URI(page).resolve(value).toString())}.getOrNull()
         }.distinct().take(6)
+        val structured=resolveImages(collect(item.opt("image")))
+        if(structured.isNotEmpty())return structured
+        // Some verified Product pages publish images only as Open Graph metadata.
+        // Match the exact page and the already-selected product before accepting that fallback.
+        val doc=Jsoup.parse(html,page)
+        fun meta(property:String)=doc.select("meta[property='$property']").map{it.attr("content").trim()}.distinct()
+        val ogUrl=meta("og:url").singleOrNull() ?: return emptyList()
+        val ogTitle=meta("og:title").singleOrNull() ?: return emptyList()
+        if(meta("og:type").singleOrNull()!="product" ||
+            resolveImages(listOf(ogUrl)).singleOrNull()!=page ||
+            MaterialLabelParser.normalized(ogTitle)!=MaterialLabelParser.normalized(text(item,"name")))return emptyList()
+        return resolveImages(meta("og:image")+meta("og:image:secure_url"))
     }
     fun parse(url:String,kind:CatalogKind,html:String,id:String,expectedBarcode:String="",currency:String="EUR"):CatalogMaterial{
         val (page,item)=selected(url,html)

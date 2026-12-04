@@ -110,7 +110,8 @@ object SelectedProductSpecs{
         val free=match.isNotEmpty()&&match.all{it in setOf("vapaa","vapaa kohdistus","free match","free","no match","random match","ansatzfrei","ohne ansatz","ansatzlos","utan passning","vaba","sans raccord","sin raccord","без подгонки","без раппорта")}
         val straightValues=paperDimensions(setOf("tasakohdistus"))
         val straight=straightValues.singleOrNull().orEmpty()
-        val straightMatch=match.any{it in setOf("gerader ansatz","straight match","tasakohdistus")} && match.none{it in setOf("versetzter ansatz","offset match","vuorokohdistus")}
+        val straightMatch=match.any{it in setOf("gerader ansatz","straight match","tasakohdistus","otse paigutus")} &&
+            match.none{it in setOf("versetzter ansatz","offset match","vuorokohdistus","nihkega paigutus")}
         val pairsFound=values(repeatKeys+matchKeys).mapNotNull{v->
             val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*/\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(v)?:return@mapNotNull null
             val a=RetailPackage.dimension(m.groupValues[1]+" "+m.groupValues[3]);val b=if(m.groupValues[2].replace(',','.').toBigDecimal().signum()==0)"0" else RetailPackage.dimension(m.groupValues[2]+" "+m.groupValues[3])
