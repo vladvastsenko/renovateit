@@ -176,11 +176,25 @@ class BackupTest{
         val card=fi.vladi.renovateit.math.CatalogMaterial("picture",fi.vladi.renovateit.math.CatalogKind.LAMINATE,"Imported laminate",width="195",length="1288",pack="9",photo=jpeg,sourceUrl="https://shop.example/laminate/123")
         val parquet=card.copy(id="parquet-photo",kind=fi.vladi.renovateit.math.CatalogKind.PARQUET,name="Ter Hürne",width="200",length="2390",pack="7",sourceUrl="https://www.hornbach.de/p/ter-huerne-parkett/5743349/")
         val paper=card.copy(id="paper-photo",kind=fi.vladi.renovateit.math.CatalogKind.WALLPAPER,name="Wallpaper",width="530",length="10050",pack="",repeat="640",offset="320",sourceUrl="https://shop.example/paper/123")
-        val cards=listOf(card,parquet,paper)
+        val narvik=card.copy(
+            id="narvik",name="Laminaatti Logoclic Mänty Narvik",brand="LOGOCLIC",
+            barcode="4042456402379",width="192",length="1285",pack="",packAreaM2="2.22",thicknessMm="8",
+            sourceUrl="https://www.bauhaus.fi/laminaatti-logoclic-manty-narvik"
+        )
+        val cards=listOf(card,parquet,paper,narvik)
         val snapshot=data.copy(catalog=fi.vladi.renovateit.math.CatalogCodec.encode(cards))
         BackupArchive.write(snapshot,f.outputStream())
         val restored=fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(BackupArchive.read(f).catalog))
-        assertEquals(cards,restored);assertTrue(restored.all{it.photo==jpeg})
+        assertEquals(cards,restored)
+        val recovered=restored.single{it.id=="narvik"}
+        assertEquals(5L,recovered.packsForArea(BigDecimal("9.00")))
+        assertTrue(recovered.pack.isEmpty())
+        val photoBytes=java.util.Base64.getDecoder().decode(recovered.photo)
+        assertArrayEquals(java.util.Base64.getDecoder().decode(jpeg),photoBytes)
+        val image=javax.imageio.ImageIO.read(photoBytes.inputStream())
+        assertEquals(64,image.width)
+        assertEquals(64,image.height)
+        assertEquals(data.projects,BackupArchive.read(f).projects)
     }
     @Test fun catalogRoundTrip()=file{f->
         val v=fi.vladi.renovateit.math.CatalogMaterial("test",fi.vladi.renovateit.math.CatalogKind.TILE,"Tile","Maker","0123456789012",width="600",length="300",pack="8",price="20.50")
@@ -196,6 +210,34 @@ class BackupTest{
     }
     @Test fun roundTrip()=file{f->BackupArchive.write(data,f.outputStream());assertEquals(data,BackupArchive.read(f))}
     @Test fun emptyProjects()=file{f->val d=data.copy(projects=emptyList());BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))}
+    @Test fun emptyFileAndEmptyZipAreRejected()=file{f->
+        rejected{BackupArchive.read(f)}
+        ZipOutputStream(f.outputStream()).use{}
+        rejected{BackupArchive.read(f)}
+    }
+    @Test fun interruptedImportRemovesPartialStagingFile()=file{source->
+        BackupArchive.write(data,source.outputStream())
+        val original=source.readBytes()
+        file{staged->
+            val interrupted=object:FilterInputStream(source.inputStream()){
+                var started=false
+                override fun read(b:ByteArray,off:Int,len:Int):Int{
+                    if(started)throw InterruptedIOException("Document provider disconnected")
+                    started=true
+                    return super.read(b,off,minOf(16,len))
+                }
+            }
+            interrupted.use{input->
+                try{
+                    BackupArchive.stage(input,staged)
+                    fail("Incomplete document was staged")
+                }catch(_:InterruptedIOException){}
+            }
+            assertFalse(staged.exists())
+        }
+        assertArrayEquals(original,source.readBytes())
+        assertEquals(data,BackupArchive.read(source))
+    }
     @Test fun truncation()=file{f->BackupArchive.write(data,f.outputStream());val b=f.readBytes();f.writeBytes(b.copyOf(b.size-30));rejected{BackupArchive.read(f)}}
     @Test fun corruption()=file{f->BackupArchive.write(data,f.outputStream());val b=f.readBytes();b[b.size/3]=(b[b.size/3].toInt() xor 1).toByte();f.writeBytes(b);rejected{BackupArchive.read(f)}}
     @Test fun zipSlip()=file{f->ZipOutputStream(f.outputStream()).use{z->z.putNextEntry(ZipEntry("../projects.bin"));z.write(byteArrayOf(1));z.closeEntry()};rejected{BackupArchive.read(f)}}

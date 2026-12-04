@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_thickness_mm">Espesor (mm)</string>
+    <string name="catalog_pack_area_m2">Superficie por paquete (m²)</string>
+</resources>

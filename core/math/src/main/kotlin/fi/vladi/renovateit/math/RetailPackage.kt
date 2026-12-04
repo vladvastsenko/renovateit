@@ -27,6 +27,11 @@ object RetailPackage{
         return w.multiply(l).multiply(BigDecimal.valueOf(n.toLong())).movePointLeft(6)
             .setScale(a.scale(),RoundingMode.HALF_UP).compareTo(a)==0
     }
+    fun validArea(raw:String):String {
+        val normalized=raw.replace(',','.')
+        val area=normalized.toBigDecimalOrNull() ?: return ""
+        return normalized.takeIf { it.length<=24 && area.scale() in 0..6 && area.signum()>0 && area<=BigDecimal("1000000") }.orEmpty()
+    }
     fun area(raw:String):String=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*m[²2]\s*(?:/\s*(?:pakkaus|pkt|pack|box|paket|karton))?\s*$""").matchEntire(raw.replace('\u00a0',' '))?.groupValues?.get(1).orEmpty()
     fun dimension(raw:String):String{
         val m=Regex("""(?i)^\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)\s*$""").matchEntire(raw.replace('\u00a0',' '))?:return ""

@@ -44,7 +44,7 @@ internal data class SelectedStorePage(val url:String,val title:String="",val htm
 
 /** Import a single selected public product, never a search result or arbitrary host.
  * Rendered DOM is used only after the user presses Add; no injected JS bridge. */
-internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:String,currency:String):CatalogMaterial{
+internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:String,currency:String,allowRefetch:Boolean=true):CatalogMaterial{
     val code=expected.takeIf{MaterialLabelParser.gtin(it)!=null}.orEmpty()
     val retail=runCatching{RetailProductSource.normalize(page.url)}.getOrNull()
     val official=runCatching{OfficialProductSource.normalize(page.url,kind)}.getOrNull()
@@ -114,6 +114,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
         if(dimensioned&&sources.isNotEmpty())return StoreSpecMerge.combineAll(sources,conflicts)
         partial?.let{return it}
     }
+    check(allowRefetch) { "No confirmed product information on the selected page" }
     if(retail!=null){
         val (url,html)=fetchHtml(retail){RetailProductSource.redirect(retail,it)}
         return RetailProductSource.parse(url,kind,html,UUID.randomUUID().toString(),code,page.visible,page.quantityOne)
@@ -274,8 +275,15 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             busy=true
             try{product=runInterruptible(Dispatchers.IO){
                 val k=CatalogKind.valueOf(kind)
-                val v=selectedProduct(page,k,expectedBarcode,defaultCurrency)
-                val photo=page.photo.ifBlank{try{storeImage(page.url,page.html,k,v.barcode)}catch(e:InterruptedException){throw e}catch(e:CancellationException){throw e}catch(_:Exception){""}}
+                val payload=StorePageResolver.resolve(page.url,page.html,k,::fetchHtml)
+                val resolved=page.copy(url=payload.url,html=payload.html)
+                val v=selectedProduct(resolved,k,expectedBarcode,defaultCurrency,allowRefetch=page.html.isNotBlank())
+                val photo=page.photo.ifBlank{v.photo}.ifBlank{
+                    try{storeImage(payload.url,payload.html,k,v.barcode)}
+                    catch(e:InterruptedException){throw e}
+                    catch(e:CancellationException){throw e}
+                    catch(_:Exception){""}
+                }
                 v.copy(photo=photo)
             }}
             catch(e:CancellationException){throw e}

@@ -4,7 +4,7 @@ import org.junit.Test
 class SelectedProductSpecsTest{
     @Test fun parquetWithoutGtin(){
         val v=SelectedProductSpecs.read("https://shop.example/parquet/123",CatalogKind.PARQUET,"<h1>Oak parquet</h1><table><tr><th>Board width</th><td>180 mm</td></tr><tr><th>Board length</th><td>2200 mm</td></tr><tr><th>Package area</th><td>2.376 m²</td></tr></table>","","p")
-        assertEquals("180",v.width);assertEquals("2200",v.length);assertEquals("6",v.pack);assertTrue(v.readyForCalculation)
+        assertEquals("180",v.width);assertEquals("2200",v.length);assertEquals("",v.pack);assertEquals("2.376",v.packAreaM2)
     }
     @Test fun wallpaperSeparateRollDimensions(){
         val v=SelectedProductSpecs.read("https://shop.example/wallpaper/123",CatalogKind.WALLPAPER,"<h1>Nordic flowers</h1>","Rullan leveys\n53 cm\nRullan pituus\n10,05 m\nRaportti\n64 cm\nKuvion siirtymä\n32 cm","p")
@@ -18,7 +18,7 @@ class SelectedProductSpecsTest{
     }
     @Test fun paradorQuantityAndCombinedWallpaperMatch(){
         val v=SelectedProductSpecs.read("https://www.bauhaus.fi/parketti-parador-basic-11-5-european-maple-white-matt",CatalogKind.PARQUET,"<h1>Parketti Parador Basic 11-5 European Maple White M</h1>","Määrä\n2.20 M2\nPituus\n1080 mm\nLeveys\n185 mm","p",quantityOne=true)
-        assertEquals("185",v.width);assertEquals("1080",v.length);assertEquals("11",v.pack)
+        assertEquals("185",v.width);assertEquals("1080",v.length);assertEquals("",v.pack);assertEquals("2.20",v.packAreaM2)
         val paper=SelectedProductSpecs.read("https://shop.example/paper",CatalogKind.WALLPAPER,"<h1>Flowers</h1>","Roll width (cm): 53\nRoll length (m): 10.05\nPattern match: 64/32 cm","p")
         assertEquals("530",paper.width);assertEquals("10050",paper.length);assertEquals("640",paper.repeat);assertEquals("320",paper.offset);assertTrue(paper.readyForCalculation)
     }

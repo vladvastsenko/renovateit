@@ -135,10 +135,12 @@ object RetailProductSource{
         val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","Pakkauskoko (m²)","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
             if(shop?.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         }else ""
-        val inferred=if(board)RetailPackage.count(width,length,packageArea)else ""
-        val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
+        val publishedArea=if(board)RetailPackage.validArea(packageArea)else ""
+        val consistent=RetailPackage.agrees(width,length,publishedArea,facts.pack)!=false
+        val pack=if(consistent)facts.pack else ""
+        val packArea=if(consistent)publishedArea else ""
         return CatalogMaterial(id,kind,(name+if(article.isBlank())"" else " · "+article).take(120),brand,barcode,
-            width=width,length=length,pack=pack,volume=facts.volume,rate=facts.rate,
+            width=width,length=length,pack=pack,packAreaM2=packArea,volume=facts.volume,rate=facts.rate,
             repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",
             sourceUrl=page,wetUnit=facts.wetUnit,currency=when(shop?.country){"GB"->"GBP";"SE"->"SEK";"NO"->"NOK";"DK"->"DKK";"PL"->"PLN";"CZ"->"CZK";"CH"->"CHF";null->currency;else->"EUR"})
