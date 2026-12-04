@@ -9,7 +9,18 @@ class FloorLayoutTest {
     @Test fun exactArea() {
         val r=FloorEngine.quick(2*m,m,s)
         assertEquals(2.0,r.netM2,1e-8);assertEquals(2.0,r.pieces.sumOf{it.areaM2},1e-8)
-        assertEquals(15L,r.purchasedBoards)
+        assertEquals(15L,requireNotNull(r.purchasedBoards))
+    }
+    @Test fun areaOnlyCartonsSurviveSavingAndSupplyTheLayout() {
+        val spec=s.copy(perPack=null,packAreaM2=BigDecimal("2.22"),kerf=0,stagger=0)
+        val room=RoomPlan.rectangle(3*m,3*m,2*m)
+        val saved=SavedFloor(spec,FloorSavedCodec.fingerprint(room))
+        val restored=FloorSavedCodec.decode(FloorSavedCodec.encode(saved))
+        assertEquals(saved,restored)
+        val result=FloorEngine.layout(room,restored.spec)
+        assertEquals(5L,result.packs)
+        assertNull(result.purchasedBoards)
+        assertEquals(BigDecimal("100"),result.total)
     }
     @Test fun gapAndObstacle() {
         val p=RoomPlan.rectangle(4*m,3*m,2*m).copy(obstacles=listOf(Obstacle(m,m,m,m)))
@@ -61,7 +72,7 @@ class FloorLayoutTest {
             assertEquals(r.netM2,r.pieces.sumOf{it.areaM2},1e-7)
             assertTrue(r.pieces.any{it.vertical})
             assertTrue(r.pieces.any{!it.vertical})
-            assertTrue(r.purchasedBoards>=r.stock)
+            assertTrue(requireNotNull(r.purchasedBoards)>=r.stock)
         }
     }
     @Test(expected=IllegalArgumentException::class) fun rejectGenericClickHerringbone() { s.copy(pattern=FloorPattern.HERRINGBONE) }

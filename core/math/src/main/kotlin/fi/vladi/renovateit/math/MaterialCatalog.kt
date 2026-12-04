@@ -78,7 +78,9 @@ data class CatalogMaterial(
         }
     }
     val readyForCalculation get()=when(kind){
-        CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->width.isNotBlank()&&length.isNotBlank()&&pack.isNotBlank()
+        CatalogKind.TILE->width.isNotBlank()&&length.isNotBlank()&&pack.isNotBlank()
+        CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->
+            width.isNotBlank() && length.isNotBlank() && (pack.isNotBlank() || packAreaM2.isNotBlank())
         CatalogKind.WALLPAPER->width.isNotBlank()&&length.isNotBlank()&&repeat.isNotBlank()&&offset.isNotBlank()
         CatalogKind.PAINT,CatalogKind.PRIMER->volume.isNotBlank()&&rate.isNotBlank()
         CatalogKind.WATERPROOFING->wetUnit.isNotBlank()&&pack.isNotBlank()
