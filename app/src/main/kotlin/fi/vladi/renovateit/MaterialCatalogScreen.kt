@@ -52,7 +52,7 @@ internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).d
 
 internal fun ImportedProduct.card()=CatalogMaterial(
     UUID.randomUUID().toString(),page.brand.kind,(name+if(article.isBlank())""else " · "+article).take(120),page.brand.display,barcode,
-    width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url)
+    width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url,packAreaM2=packageArea)
 private fun scanOptions(prompt:String)=ScanOptions().apply{
     setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
     setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
@@ -93,7 +93,12 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     CatalogKind.PAINT,CatalogKind.PRIMER->v.volume+" L · "+v.rate+" m²/L"
                     CatalogKind.WALLPAPER->v.width+" × "+v.length+" mm"
                     CatalogKind.WATERPROOFING->v.pack+" "+catalogWetUnit(v.wetUnit)+(if(v.rate.isNotBlank())" · "+v.rate+" "+catalogWetUnit(v.wetUnit)+"/m²" else "")+(if(v.color.isNotBlank())" · "+v.color else "")
-                    else->v.width+" × "+v.length+" mm · "+v.pack
+                    else->listOfNotNull(
+                        if(v.width.isBlank()&&v.length.isBlank()&&v.thicknessMm.isBlank())null else
+                            (listOf(v.width.ifBlank{"—"},v.length.ifBlank{"—"})+listOfNotNull(v.thicknessMm.takeIf{it.isNotBlank()})).joinToString(" × ")+" mm",
+                        v.pack.takeIf{it.isNotBlank()}?.let{stringResource(if(v.kind==CatalogKind.TILE)R.string.tile_per_pack else R.string.floor_per_pack)+" · "+it},
+                        v.packAreaM2.takeIf{it.isNotBlank()}?.let{stringResource(R.string.catalog_pack_area_m2)+" · "+it}
+                    ).joinToString(" · ")
                 }+" · "+v.price+" "+v.currency,style=MaterialTheme.typography.bodySmall)
             }
             if(onDelete!=null)IconButton(enabled=deleteEnabled,onClick=onDelete){
@@ -322,6 +327,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var width by rememberSaveable{mutableStateOf(initial?.width.orEmpty())}
     var length by rememberSaveable{mutableStateOf(initial?.length.orEmpty())}
     var pack by rememberSaveable{mutableStateOf(initial?.pack.orEmpty())}
+    var packAreaM2 by rememberSaveable{mutableStateOf(initial?.packAreaM2.orEmpty())}
+    var thicknessMm by rememberSaveable{mutableStateOf(initial?.thicknessMm.orEmpty())}
     var price by rememberSaveable{mutableStateOf(initial?.price?:"0")}
     val defaultCurrency=LocalProjectMarket.current.currency
     var currency by rememberSaveable{mutableStateOf(initial?.currency?:defaultCurrency)}
@@ -345,7 +352,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var advancedImport by rememberSaveable{mutableStateOf(false)}
     val scanner=rememberLauncherForActivityResult(ScanContract()){it.contents?.let{raw->
         if(!StoreDraft.sameVerifiedCode(code,raw)){
-            name="";brand="";width="";length="";pack="";volume="";rate="";repeat="";offset="";color="";price="0";photo="";sourceUrl=""
+            name="";brand="";width="";length="";pack="";packAreaM2="";thicknessMm="";volume="";rate="";repeat="";offset="";color="";price="0";photo="";sourceUrl=""
         }
         code=raw;scanSearch=MaterialLabelParser.gtin(raw)!=null
     }}
@@ -353,7 +360,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     val k=CatalogKind.valueOf(kind)
     if(labelOpen) MaterialLabelDialog(k,close={labelOpen=false},physicalStore=physicalStore,autoCapture=physicalStore){result,selected->
         val sameLabel=StoreDraft.sameVerifiedCode(code,result.barcode)
-        if(selected==null&&!sameLabel){name="";brand="";width="";length="";pack="";volume="";rate="";repeat="";offset="";color="";price="0";sourceUrl="";code=""}
+        if(selected==null&&!sameLabel){name="";brand="";width="";length="";pack="";packAreaM2="";thicknessMm="";volume="";rate="";repeat="";offset="";color="";price="0";sourceUrl="";code=""}
         photo=if(physicalStore)result.photo else selected?.photo?.ifBlank{result.photo}?:result.photo
         if(result.barcode.isNotBlank())code=result.barcode
         labelQuery=result.query
@@ -364,6 +371,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
             else color=selected.color
             price=selected.price;currency=selected.currency
             val exact=StoreDraft.sameVerifiedCode(result.barcode,selected.barcode)
+            packAreaM2=selected.packAreaM2
+            thicknessMm=selected.thicknessMm
             width=selected.width.ifBlank{if(exact)result.facts.width else ""};length=selected.length.ifBlank{if(exact)result.facts.length else ""};pack=selected.pack.ifBlank{if(exact&&(k!=CatalogKind.WATERPROOFING||selected.wetUnit==result.facts.wetUnit))result.facts.pack else ""}
             repeat=selected.repeat.ifBlank{if(exact)result.facts.repeat else ""};offset=selected.offset.ifBlank{if(exact)result.facts.offset else ""};volume=selected.volume.ifBlank{if(exact)result.facts.volume else ""};rate=selected.rate.ifBlank{if(exact&&(k!=CatalogKind.WATERPROOFING||selected.wetUnit==result.facts.wetUnit))result.facts.rate else ""}
         }else{
@@ -389,6 +398,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
     fun applyStoreCard(v:CatalogMaterial){
                 val same=StoreDraft.sameVerifiedCode(code,v.barcode)||code.isBlank()&&v.barcode.isBlank()&&sourceUrl.isNotBlank()&&sourceUrl==v.sourceUrl&&MaterialLabelParser.normalized(name)==MaterialLabelParser.normalized(v.name)
                 name=v.name;brand=v.brand;code=v.barcode.ifBlank{if(same)code else ""};sourceUrl=v.sourceUrl
+                packAreaM2=v.packAreaM2.ifBlank{if(same)packAreaM2 else ""}
+                thicknessMm=v.thicknessMm.ifBlank{if(same)thicknessMm else ""}
                 width=v.width.ifBlank{if(same)width else ""};length=v.length.ifBlank{if(same)length else ""};pack=v.pack.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))pack else ""}
                 volume=v.volume.ifBlank{if(same)volume else ""};rate=v.rate.ifBlank{if(same&&(k!=CatalogKind.WATERPROOFING||v.wetUnit==wetUnit))rate else ""}
                 if(!same){price="0";color="";photo="";currency=v.currency}
@@ -403,7 +414,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             if(fullPage)Text(stringResource(kindLabel(k)),style=MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.catalog_draft_note),style=MaterialTheme.typography.bodySmall)
             if(initial==null&&MaterialLabelParser.gtin(barcode)!=null&&sourceUrl.isBlank())Text(stringResource(R.string.store_product_not_found),color=MaterialTheme.colorScheme.error)
-            if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
+            if(allowed.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(v in allowed)FilterChip(selected=k==v,onClick={kind=v.name;color="";sourceUrl="";packAreaM2="";thicknessMm=""},enabled=!busy,label={Text(stringResource(kindLabel(v)))})}
             if(k==CatalogKind.TILE){
                 Text(stringResource(R.string.catalog_tile_use))
                 TileUseFilter(tileUse,includeAll=false,enabled=!busy){tileUse=it}
@@ -448,7 +459,11 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(k==CatalogKind.WALLPAPER){
                     OutlinedTextField(repeat,{repeat=it},label={Text(stringResource(R.string.paper_repeat)+" (mm)")},enabled=!busy,singleLine=true)
                     OutlinedTextField(offset,{offset=it},label={Text(stringResource(R.string.paper_drop)+" (mm)")},enabled=!busy,singleLine=true)
-                }else OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.tile_per_pack))},enabled=!busy,singleLine=true)
+                }else{
+                    OutlinedTextField(thicknessMm,{thicknessMm=it},label={Text(stringResource(R.string.catalog_thickness_mm))},enabled=!busy,singleLine=true)
+                    OutlinedTextField(packAreaM2,{packAreaM2=it},label={Text(stringResource(R.string.catalog_pack_area_m2))},enabled=!busy,singleLine=true)
+                    OutlinedTextField(pack,{pack=it},label={Text(stringResource(if(k==CatalogKind.TILE)R.string.tile_per_pack else R.string.floor_per_pack))},enabled=!busy,singleLine=true)
+                }
             }
             CurrencyChoice(currency,!busy){currency=it;price="0"}
             OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},enabled=!busy,singleLine=true)
@@ -464,7 +479,8 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(liquid||wet)"" else decimal(width),if(liquid||wet)"" else decimal(length),
                 if(wet)decimal(pack)else if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
                 if(liquid)decimal(volume)else"",if(liquid||(wet&&wetUnit in setOf("KG","L")))decimal(rate)else"",
-                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH,currency)
+                if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH,currency,
+                packAreaM2=decimal(packAreaM2),thicknessMm=decimal(thicknessMm))
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }
