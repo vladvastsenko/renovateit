@@ -133,12 +133,14 @@ object RenderedProductSource{
         val dimensioned=board||kind==CatalogKind.WALLPAPER
         val width=if(dimensioned&&widths.isNotEmpty())widths.singleOrNull().orEmpty()else facts.width
         val length=if(dimensioned&&lengths.isNotEmpty())lengths.singleOrNull().orEmpty()else facts.length
-        val inferred=if(board)RetailPackage.count(width,length,areas.singleOrNull().orEmpty())else ""
-        val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
+        val publishedArea=if(board)RetailPackage.validArea(areas.singleOrNull().orEmpty())else ""
+        val consistent=RetailPackage.agrees(width,length,publishedArea,facts.pack)!=false && areas.size<=1
+        val pack=if(consistent)facts.pack else ""
+        val packArea=if(consistent)publishedArea else ""
         // The user selected the material category. Keep price unknown (unit of sale
         // is not guaranteed by schema.org offers), and never invent missing specs.
         return CatalogMaterial(id,kind,name,brand,barcode,width=width,length=length,
-            pack=pack,volume=facts.volume,rate=facts.rate,repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
+            pack=pack,packAreaM2=packArea,volume=facts.volume,rate=facts.rate,repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",wetUnit=facts.wetUnit,sourceUrl=page,currency=currency)
     }
 }
