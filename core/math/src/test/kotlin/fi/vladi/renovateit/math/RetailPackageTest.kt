@@ -19,7 +19,9 @@ class RetailPackageTest{
         val visible="Määrä\n2.26 M2\nTekniset tiedot\nTuotenumero\n1549880\nEAN\n4042456597327\nPituus\n1288 mm\nLeveys\n195 mm\nArvostelut\nSamankaltaiset tuotteet\nMäärä\n9.2 M2"
         val card=RetailProductSource.parse(url,CatalogKind.LAMINATE,html,"comet",visible=visible,quantityOne=true)
         assertEquals("195",card.width);assertEquals("1288",card.length);assertEquals("",card.pack);assertEquals("2.26",card.packAreaM2)
-        assertEquals("4042456597327",card.barcode);assertFalse(card.readyForCalculation)
+        assertEquals("4042456597327",card.barcode)
+        // A confirmed area is sufficient for calculating flooring cartons without inventing a plank count.
+        assertTrue(card.readyForCalculation)
         val divOnly=RetailProductSource.parse(url,CatalogKind.LAMINATE,"<h1>Laminaatti Tammi Comet 7+1 x 195 x 1288 mm</h1>","comet",visible=visible,quantityOne=true)
         assertEquals(card,divOnly)
         assertFalse(RetailProductSource.parse(url,CatalogKind.LAMINATE,html,"comet",visible=visible,quantityOne=false).readyForCalculation)
