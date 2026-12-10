@@ -38,7 +38,13 @@ object EuropeanRetailers{
         EuropeanShop("Uradi Sam","uradi-sam.rs","RS"),EuropeanShop("BauCentar","baucentar.rs","RS"),
         EuropeanShop("Zeka","zeka.ba","BA"),EuropeanShop("Okov","okov.me","ME"),
         EuropeanShop("Megatek","megateksa.com","AL"),EuropeanShop("Baucentar","baucentar.com.mk","MK"),EuropeanShop("Titan","titan-jtd.com.mk","MK"),
-        EuropeanShop("Epicentr","epicentrk.ua","UA"),EuropeanShop("Supraten","supraten.md","MD"),EuropeanShop("Koçtaş","koctas.com.tr","TR"),EuropeanShop("Berisha","berisha-ks.com","XK")
+        EuropeanShop("Epicentr","epicentrk.ua","UA"),EuropeanShop("Supraten","supraten.md","MD"),EuropeanShop("Koçtaş","koctas.com.tr","TR"),EuropeanShop("Berisha","berisha-ks.com","XK"),
+        // International shortcuts only: they do not enable direct network extraction.
+        EuropeanShop("The Home Depot","homedepot.com","US"),
+        EuropeanShop("The Home Depot","homedepot.ca","CA"),EuropeanShop("RONA","rona.ca","CA"),
+        EuropeanShop("The Home Depot","homedepot.com.mx","MX"),
+        EuropeanShop("Sodimac","sodimac.cl","CL"),
+        EuropeanShop("Bunnings","bunnings.com.au","AU"),EuropeanShop("Bunnings","bunnings.co.nz","NZ"),EuropeanShop("Mitre 10","mitre10.co.nz","NZ")
     )
     val countries=shops.map{it.country}.distinct().sorted()
     fun forCountry(code:String)=shops.filter{it.country==code}

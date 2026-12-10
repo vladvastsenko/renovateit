@@ -78,10 +78,12 @@ internal val LocalStoreCountry=staticCompositionLocalOf{""}
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 460.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)){
             OutlinedTextField(text,{text=it.take(240)},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,modifier=Modifier.fillMaxWidth())
             if(mode=="other"){
-                OutlinedTextField(other,{other=it.take(120)},label={Text(stringResource(R.string.store_name_or_site))},singleLine=true,modifier=Modifier.fillMaxWidth())
+                OutlinedTextField(other,{other=it.take(2048)},label={Text(stringResource(R.string.store_name_or_site))},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(enabled=text.isNotBlank()||other.isNotBlank(),onClick={
-                    val direct=runCatching{SharedProductLink.normalize(if(other.startsWith("https://"))other.trim() else "https://"+other.trim())}.getOrNull()
-                    if(text.isBlank()&&direct!=null){mode="";browserUrl=direct}else launchSearch(listOf(text.trim(),other.trim()).filter{it.isNotBlank()}.joinToString(" "))},modifier=Modifier.fillMaxWidth()){
+                    when(val route=fi.vladi.renovateit.math.StoreSearchInput.resolve(text,other)){
+                        is fi.vladi.renovateit.math.StoreSearchInput.Open->{mode="";browserUrl=route.url}
+                        is fi.vladi.renovateit.math.StoreSearchInput.Search->launchSearch(route.query)
+                    }},modifier=Modifier.fillMaxWidth()){
                     Text(stringResource(R.string.catalog_internet_search))
                 }
             }else{
