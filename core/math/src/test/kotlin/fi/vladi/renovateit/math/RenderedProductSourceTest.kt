@@ -32,6 +32,18 @@ class RenderedProductSourceTest{
         assertEquals("",r.pack);assertEquals("2.26",r.packAreaM2)
         assertTrue(runCatching{RetailProductSource.normalize(url)}.isFailure)
     }
+    @Test fun explicitSchemaUnitsAndNestedQuantitiesReachTheConstructor(){
+        val label="""<h1>Oak laminate</h1><script type="application/ld+json">
+            {"@type":"Product","name":"Oak laminate","gtin13":"4006559495249",
+            "width":{"@type":"QuantitativeValue","value":19.2,"unitCode":"CMT"},
+            "additionalProperty":[{"name":"Product length","value":{"@type":"QuantitativeValue","value":1285,"unitCode":"MMT"}},
+            {"name":"Area per pack","value":2.22,"unitCode":"MTK"},{"name":"Liczba sztuk w opakowaniu","value":9},
+            {"name":"Shipping width","value":32,"unitCode":"CMT"}]}
+            </script>"""
+        val item=RenderedProductSource.parse("https://other.example/floor/sku",CatalogKind.LAMINATE,label,"p")
+        assertEquals("192",item.width);assertEquals("1285",item.length)
+        assertEquals("9",item.pack);assertEquals("2.22",item.packAreaM2);assertTrue(item.readyForCalculation)
+    }
     @Test fun ignoresShippingAndUnknownFields(){
         val v=RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"Coverage\"","\"Shipping volume\""),"p")
         assertEquals("",v.rate);assertFalse(v.readyForCalculation)

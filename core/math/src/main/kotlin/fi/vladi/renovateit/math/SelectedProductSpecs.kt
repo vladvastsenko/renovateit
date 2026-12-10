@@ -5,11 +5,11 @@ import java.util.UUID
 
 object SelectedProductSpecs{
     private fun norm(s:String)=MaterialLabelParser.normalized(s)
-    private val widthKeys="width|board width|plank width|roll width|leveys|laudan leveys|rullan leveys|tapetin leveys|breite|rollenbreite|bredd|rullbredd|bredde|laius|rulli laius|paani laius|toote laius|largeur|largeur du rouleau|anchura|ancho|ancho del rollo|larghezza|szerokosc|szerokosc rolki|plotis|platums|ширина|ширина рулона".split('|').toSet()
-    private val lengthKeys="length|board length|plank length|roll length|pituus|laudan pituus|rullan pituus|tapettirullan pituus|lange|rollenlange|langd|rullangd|laengd|lengde|pikkus|rulli pikkus|toote pikkus|toote sugavus|longueur|longueur du rouleau|longitud|largo|lunghezza|dlugosc|dlugosc rolki|ilgis|garums|длина|длина рулона".split('|').toSet()
+    private val widthKeys="width|board width|plank width|roll width|leveys|laudan leveys|rullan leveys|tapetin leveys|breite|rollenbreite|bredd|rullbredd|bredde|laius|rulli laius|paani laius|toote laius|largeur|largeur du rouleau|anchura|ancho|ancho del rollo|larghezza|szerokosc|szerokosc produktu|product width|szerokosc rolki|plotis|platums|ширина|ширина рулона".split('|').toSet()
+    private val lengthKeys="length|board length|plank length|roll length|pituus|laudan pituus|rullan pituus|tapettirullan pituus|lange|rollenlange|langd|rullangd|laengd|lengde|pikkus|rulli pikkus|toote pikkus|toote sugavus|longueur|longueur du rouleau|longitud|largo|lunghezza|dlugosc|dlugosc produktu|product length|dlugosc rolki|ilgis|garums|длина|длина рулона".split('|').toSet()
     private val thicknessKeys=setOf("paksuus","paksus","thickness","starke","dicke","tjocklek","grubosc")
-    private val areaKeys="pakis|pakkauksessa|paketissa|deckflache pro paket|package area|area per pack|coverage per pack|coverage per package|m2 per pack|pack coverage|pakkauksen pinta ala|pinta ala pakkauksessa|m2 paketissa|m2 pakkaus|pakkauskoko|pakkauskoko m2|myyntipakkaus|flache pro paket|paketinhalt|m2 pro paket|m2 per forpackning|yta per paket|m2 per pakke|pindala pakis|pakendi suurus|kogus pakendis m2|surface par paquet|surface par colis|m2 por caja|superficie per confezione|m2 w paczce|powierzchnia opakowania|plotas pakuoteje|platiba iepakojuma|площадь упаковки|м2 в упаковке".split('|').toSet()
-    private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|kogus pakendis tk|pieces par paquet|piezas por caja|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
+    private val areaKeys="pakis|pakkauksessa|paketissa|deckflache pro paket|package area|area per pack|coverage per pack|coverage per package|m2 per pack|pack coverage|pakkauksen pinta ala|pinta ala pakkauksessa|m2 paketissa|m2 pakkaus|pakkauskoko|pakkauskoko m2|myyntipakkaus|flache pro paket|paketinhalt|m2 pro paket|m2 per forpackning|yta per paket|m2 per pakke|pindala pakis|pakendi suurus|kogus pakendis m2|surface par paquet|surface par colis|contenance de la boite|pokrycie|powierzchnia w opakowaniu|square feet per case|sq ft per case|coverage|m2 por caja|superficie per confezione|m2 w paczce|powierzchnia opakowania|plotas pakuoteje|platiba iepakojuma|площадь упаковки|м2 в упаковке".split('|').toSet()
+    private val countKeys="pieces per pack|boards per pack|planks per pack|quantity per pack|kappaletta pakkauksessa|kpl pakkaus|lautoja pakkauksessa|kpl pkt|stuck pro paket|dielen pro paket|antal per forpackning|brador per paket|tk pakendis|kogus pakendis tk|pieces par paquet|piezas por caja|nombre de lames ou dalles dans le pack|nombre de lames par paquet|liczba sztuk w opakowaniu|case quantity|pezzi per confezione|sztuk w opakowaniu|vnt pakuoteje|gab iepakojuma|штук в упаковке|досок в упаковке".split('|').toSet()
     private val repeatKeys="pattern repeat|repeat|rapport|rapporthohe|raportti|kuviokohdistus|kuvion toisto|kohdistus|musterrepeat|musterrapport|monsterrapport|musteri kordus|mustri kordus|mustrisamm|raccord|rapport du motif|repeticion del patron|rapporto|raport|ра́ппорт|раппорт|повтор рисунка".split('|').map(::norm).toSet()
     private val offsetKeys="pattern offset|offset|drop|kuvion siirtyma|siirtyma|versatz|forskjutning|forskyvning|nihke|decalage|desplazamiento|sfalsamento|przesuniecie|смещение|смещение рисунка".split('|').toSet()
     private val sizeKeys="size|format|dimensions|board dimensions|roll dimensions|mitat|koko|rollenmass|rollenmasse|rullakoko|rullan mitat|rullan koko|abmessungen|masse|matt|moodud|dimensions du rouleau|medidas|dimensioni|wymiary|размер|размер рулона".split('|').toSet()
@@ -17,7 +17,7 @@ object SelectedProductSpecs{
     private val all=widthKeys+lengthKeys+thicknessKeys+areaKeys+countKeys+repeatKeys+offsetKeys+sizeKeys+matchKeys
     private fun key(raw:String):String{
         val full=norm(raw.replace('²','2'))
-        return if(full in all)full else full.replace(Regex("""\s+(?:mm|cm|m|m2)$"""),"").trim()
+        return if(full in all)full else full.replace(Regex("""\s+(?:(?:en|w)\s+)?(?:mm|cm|m|m2|in|inch(?:es)?|ft|ft2|sq ft)$"""),"").trim()
     }
     private fun unique(values:List<String>)=values.filter{it.isNotBlank()}.distinct().singleOrNull().orEmpty()
     fun read(url:String,kind:CatalogKind,html:String,visible:String,id:String=UUID.randomUUID().toString(),expectedBarcode:String="",currency:String="EUR",quantityOne:Boolean=false,conflicts:MutableSet<String> = mutableSetOf()):CatalogMaterial{
@@ -29,7 +29,8 @@ object SelectedProductSpecs{
         fun add(k:String,v:String){
             val n=key(k)
             if(n !in all||v.isBlank()||v.length>150)return
-            val unit=Regex("""(?i)(?:\((mm|cm|m|m²|m2)\)|\s+(mm|cm|m|m²|m2))\s*$""").find(k)?.let{it.groupValues[1].ifBlank{it.groupValues[2]}}
+            val unit=Regex("""(?i)(?:\((?:(?:en|w)\s+)?(mm|cm|m|m²|m2|in\.?|inch(?:es)?|ft\.?|ft²|ft2|sq\.?\s*ft\.?)\)|\s+(mm|cm|m|m²|m2|in\.?|inches|ft\.?|ft²|ft2))\s*$""").find(k)?.let{it.groupValues[1].ifBlank{it.groupValues[2]}}
+                ?: if(n in setOf("square feet per case","sq ft per case"))"ft²" else null
             val clean=v.trim().replace('\u00a0',' ')
             val value=if(unit!=null&&clean.matches(Regex("""\d+(?:[.,]\d+)?""")))clean+" "+unit else clean
             fields.getOrPut(n){mutableListOf()}.add(value.trim())
