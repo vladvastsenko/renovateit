@@ -98,28 +98,38 @@ object RenderedProductSource{
         val barcode=ProductBarcode.resolve(codeValues,expectedBarcode)
         val sku=text(item,"sku").take(40)
         require(barcode.isNotBlank()||brand.isNotBlank()&&sku.isNotBlank())
-        val acceptedKeys=setOf("size","dimensions","dimension","mitat","koko","moodud","masse","abmessungen","wymiary","maat",
+        val widthKeys=setOf("width","product width","roll width","leveys","breite","laius","largeur","anchura","ancho","szerokosc","szerokosc produktu","larghezza","breedte","largura","ширина","ширина изделия")
+        val lengthKeys=setOf("length","product length","roll length","pituus","lange","pikkus","longueur","longitud","largo","dlugosc","dlugosc produktu","lunghezza","lengte","comprimento","длина","длина изделия")
+        val areaKeys=setOf("package area","area per pack","coverage per pack","pakkauksen pinta ala","pinta ala pakkauksessa","flache pro paket","pindala pakis","m2 paketissa","contenance de la boite en m2","surface par paquet","powierzchnia w opakowaniu","pokrycie")
+        val countKeys=setOf("pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu","liczba sztuk w opakowaniu","nombre de lames ou dalles dans le pack","nombre de lames par paquet","aantal per verpakking","pecas por embalagem","pezzi per confezione","штук в упаковке")
+        val acceptedKeys=widthKeys+lengthKeys+areaKeys+countKeys+setOf("size","dimensions","dimension","mitat","koko","moodud","masse","abmessungen","wymiary","maat",
             "volume","capacity","package size","pakkauksen koko","tilavuus","maht","inhalt","contenance","capacidad","pojemnosc",
             "coverage","coverage per litre","coverage per liter","riittoisuus","katvus","ergiebigkeit","rendement","wydajnosc",
             "consumption","menekki","kulu","verbrauch","consommation","zuzycie",
-            "pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu",
-            "pattern repeat","rapport","raportti","raport","mustri kordus","pattern offset","offset","siirtyma","versatz","nihke",
-            "width","leveys","breite","laius","largeur","anchura","szerokosc","length","pituus","lange","pikkus","longueur","longitud","dlugosc","package area","area per pack","coverage per pack","pakkauksen pinta ala","pinta ala pakkauksessa","flache pro paket","pindala pakis","m2 paketissa")
+            "pattern repeat","rapport","raportti","raport","mustri kordus","pattern offset","offset","siirtyma","versatz","nihke")
+        val units=mapOf("MMT" to "mm","CMT" to "cm","MTR" to "m","MTK" to "m²",
+            "LTR" to "l","MLT" to "ml","KGM" to "kg","GRM" to "g","INH" to "in","FOT" to "ft","FTK" to "ft²")
+        fun measured(raw:Any?, meta:JSONObject):String{
+            if(raw is JSONObject)return measured(raw.opt("value"),raw)
+            val value=when(raw){is String,is Number->raw.toString().trim();else->""}
+            if(!value.matches(Regex("""\d+(?:[.,]\d+)?""")))return value
+            val code=text(meta,"unitCode").trim().substringAfterLast('/').trimEnd('/')
+            val unit=text(meta,"unitText").take(32).ifBlank{units[code].orEmpty()}
+            return if(unit.isBlank())value else "$value $unit"
+        }
         val fields=mutableListOf(name)
         val widths=linkedSetOf<String>();val lengths=linkedSetOf<String>();val areas=linkedSetOf<String>()
         fun property(p:JSONObject){
             val key=MaterialLabelParser.normalized(text(p,"name"))
             if(key !in acceptedKeys)return
-            var value=text(p,"value")
-            val unit=text(p,"unitText")
-            if(value.matches(Regex("""\d+(?:[.,]\d+)?"""))&&unit.isNotBlank())value+=" "+unit
+            var value=measured(p.opt("value"),p)
             if(value.isBlank()||value.length>160)return
             when(key){
-                in setOf("width","leveys","breite","laius","largeur","anchura","szerokosc")-> {RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let{widths.add(it)};return}
-                in setOf("length","pituus","lange","pikkus","longueur","longitud","dlugosc")-> {RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let{lengths.add(it)};return}
-                in setOf("package area","area per pack","coverage per pack","pakkauksen pinta ala","pinta ala pakkauksessa","flache pro paket","pindala pakis","m2 paketissa")-> {RetailPackage.area(value).takeIf{it.isNotBlank()}?.let{areas.add(it)};return}
+                in widthKeys->{RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let(widths::add);return}
+                in lengthKeys->{RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let(lengths::add);return}
+                in areaKeys->{RetailPackage.area(value).takeIf{it.isNotBlank()}?.let(areas::add);return}
             }
-            if(key in setOf("pieces per pack","kappaletta pakkauksessa","tk pakendis","stuck pro paket","sztuk w opakowaniu")&&value.matches(Regex("""\d+""")))value+=" pcs/pack"
+            if(key in countKeys&&value.matches(Regex("""\d+""")))value+=" pcs/pack"
             if(key in setOf("pattern repeat","rapport","raportti","raport","mustri kordus"))value="rapport: "+value
             if(key in setOf("pattern offset","offset","siirtyma","versatz","nihke"))value="offset: "+value
             fields.add(value)
@@ -128,6 +138,11 @@ object RenderedProductSource{
             is JSONArray->for(i in 0 until minOf(additional.length(),100))additional.optJSONObject(i)?.let(::property)
             is JSONObject->property(additional)
         }
+        // Schema.org permits QuantitativeValue directly on Product. Read these
+        // only on the already identified item; never use dimensions on an Offer,
+        // MediaObject, shipment or a related item.
+        RetailPackage.dimension(measured(item.opt("width"),JSONObject())).takeIf{it.isNotBlank()}?.let(widths::add)
+        RetailPackage.dimension(measured(item.opt("length"),JSONObject())).takeIf{it.isNotBlank()}?.let(lengths::add)
         val facts=MaterialLabelParser.parse(fields.joinToString("\n"),kind)
         val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
         val dimensioned=board||kind==CatalogKind.WALLPAPER
