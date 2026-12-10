@@ -44,6 +44,14 @@ class RenderedProductSourceTest{
         assertEquals("192",item.width);assertEquals("1285",item.length)
         assertEquals("9",item.pack);assertEquals("2.22",item.packAreaM2);assertTrue(item.readyForCalculation)
     }
+    @Test fun openGraphFallbackStillRequiresSameSelectedProductAndUrl(){
+        val metadata="""<meta property="og:url" content="$url">
+            <meta property="og:title" content="Wall paint 9 L"><meta property="og:type" content="product">
+            <meta property="og:image" content="/images/selected.jpg">"""
+        assertEquals(listOf("https://shop.example/images/selected.jpg"),
+            StoreImageLinks.candidates(url,html+metadata,"4006559495249"))
+        assertTrue(StoreImageLinks.candidates(url,html+metadata.replace(url,"https://shop.example/different")).isEmpty())
+    }
     @Test fun ignoresShippingAndUnknownFields(){
         val v=RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"Coverage\"","\"Shipping volume\""),"p")
         assertEquals("",v.rate);assertFalse(v.readyForCalculation)
