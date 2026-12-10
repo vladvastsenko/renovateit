@@ -183,6 +183,21 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         set(18,s.skirtingLength);a[19]=s.skirtingPrice.toPlainString();values=a
         material=s.material.name;connection=s.connection.name;pattern=s.pattern.name
     }
+    fun forgetCatalogPackaging() {
+        if(productIdentity.isBlank())return
+        // The published carton applies only to the selected board. Keep manually
+        // entered carton coverage when there is no linked catalog product.
+        cartonArea=""
+        productIdentity=""
+        productKey=""
+    }
+    fun changeField(i:Int,newValue:String) {
+        if(i in 2..3 || i==13) {
+            if(!fi.vladi.renovateit.flooring.sameFloorPackageFact(values[i],newValue))
+                forgetCatalogPackaging()
+        }
+        values=ArrayList(values).also{it[i]=newValue}
+    }
     val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
         if(busy||!dimensionsReady)return
@@ -230,7 +245,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId!=null)OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                    for(m in FloorMaterial.entries)FilterChip(selected=material==m.name,onClick={material=m.name},label={Text(stringResource(materialLabel(m)))},enabled=!busy)
+                    for(m in FloorMaterial.entries)FilterChip(selected=material==m.name,onClick={if(material!=m.name){forgetCatalogPackaging();material=m.name}},label={Text(stringResource(materialLabel(m)))},enabled=!busy)
                 }
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(c in Connection.entries)FilterChip(selected=connection==c.name,onClick={connection=c.name;if(c==Connection.CLICK)pattern=FloorPattern.ROWS.name},label={Text(stringResource(if(c==Connection.CLICK)R.string.floor_click else R.string.floor_glue))},enabled=!busy)
@@ -248,14 +263,14 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 }}
                 if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
-                    values=ArrayList(values).also{it[3]=a;it[2]=b}
+                    changeField(3,a);changeField(2,b)
                 }
                 val labels=listOf(R.string.room_dimension_width,R.string.paint_depth,R.string.floor_board_length,R.string.tile_width,R.string.floor_gap,R.string.tile_kerf,R.string.floor_min_end,R.string.floor_min_width,R.string.floor_min_stagger,R.string.floor_offset,R.string.tile_angle,R.string.tile_shift_x,R.string.tile_shift_y,R.string.floor_per_pack,R.string.tile_reserve,R.string.tile_price,R.string.floor_underlay_pack,R.string.floor_underlay_price,R.string.floor_skirting_length,R.string.floor_skirting_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
-                    if(i<4)DimensionField(values[i],{v->values=ArrayList(values).also{it[i]=v}},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy,roomDimension=i<2)
-                    else OutlinedTextField(values[i],{v->values=ArrayList(values).also{it[i]=v}},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    if(i<4)DimensionField(values[i],{v->changeField(i,v)},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy,roomDimension=i<2)
+                    else OutlinedTextField(values[i],{v->changeField(i,v)},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==13)OutlinedTextField(cartonArea,{cartonArea=it},label={Text(stringResource(R.string.tile_packs)+" (m²)")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==10)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(a in listOf("0","45","90"))AssistChip(onClick={values=ArrayList(values).also{it[10]=a}},label={Text(a+"°")},enabled=!busy)
