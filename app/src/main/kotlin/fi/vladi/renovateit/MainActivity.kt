@@ -318,6 +318,14 @@ private enum class Screen(val title: Int) {
                         Button(onClick={premiumOpen=true},modifier=Modifier.fillMaxWidth()){
                             Text(stringResource(if(monetization.premium)R.string.premium_active else R.string.premium_buy))
                         }
+                        val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                        OutlinedButton(
+                            onClick = {
+                                runCatching { uri.openUri(RenovateLegal.PRIVACY_POLICY) }
+                                    .onFailure { error = true }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.privacy_policy_link)) }
                         if(monetization.privacyRequired)OutlinedButton(onClick={monetization.privacyOptions()},modifier=Modifier.fillMaxWidth()){
                             Text(stringResource(R.string.ad_privacy))
                         }

@@ -233,7 +233,7 @@ internal class Monetization(private val activity:Activity){
                     FilterChip(selected=controller.premium,onClick={controller.selectDeveloper(true)},label={Text("Premium")})
                 }
             }
-            TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/privacy/")}){Text(stringResource(R.string.ad_privacy))}
+            TextButton(onClick={uri.openUri(RenovateLegal.PRIVACY_POLICY)}){Text(stringResource(R.string.privacy_policy_link))}
             TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/terms/")}){Text(stringResource(R.string.premium_terms))}
         }
     },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})

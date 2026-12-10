@@ -30,7 +30,9 @@ jobs:
           api-level: 36
           arch: x86_64
           target: google_apis
-          script: gradle --no-daemon :app:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest :core:database:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false
+            bash tools/check_cold_start.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

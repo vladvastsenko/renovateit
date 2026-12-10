@@ -2,6 +2,6 @@
 
 Offline-first Android renovation planner. Free functionality, no account required.
 
-Geometry editor 0.9.0; not yet production ready. See docs/architecture.md.
+See [architecture](docs/architecture.md) and the [Google Play readiness checklist](docs/google-play.md).
 
 No APK builds until explicitly requested.
