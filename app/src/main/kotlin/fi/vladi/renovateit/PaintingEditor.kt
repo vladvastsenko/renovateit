@@ -306,13 +306,14 @@ private fun kindLabel(k:ProductKind)=if(k==ProductKind.PAINT)R.string.paint_fini
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             if(invalid)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for(k in ProductKind.entries)FilterChip(selected=kind==k.name,enabled=!fixedSurface||kind==k.name,onClick={if(kind!=k.name){productIdentity="";if(name==defaultPaintName||name==defaultPrimerName)name=if(k==ProductKind.PAINT)defaultPaintName else defaultPrimerName};kind=k.name;selected=ArrayList(selected.filter{i->other.none{it.kind==k&&i in it.surfaces}})},label={Text(stringResource(kindLabel(k)))})}
-            CatalogPicker(setOf(if(kind==ProductKind.PAINT.name)CatalogKind.PAINT else CatalogKind.PRIMER)){v->
+            CatalogPicker(setOf(if(kind==ProductKind.PAINT.name)CatalogKind.PAINT else CatalogKind.PRIMER), showChosen=false){v->
                 name=v.displayName.take(80);rgb=v.color.removePrefix("#").ifBlank{"FFFFFF"}
                 productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v).let{if(v.color.isBlank())it.copy(barcode="")else it})
                 shadeBrand="";shadeCode="";shadeName=""
                 rate=v.rate;rateUnit=RateUnit.M2_PER_L.name
                 packageVolumes=arrayListOf(v.volume);packagePrices=arrayListOf(v.price)
             }
+            if(productIdentity.isNotBlank())ConstructorCatalogMaterial(CatalogIdentityCodec.decode(productIdentity))
             OutlinedTextField(name,{if(name!=it)productIdentity="";name=it},label={Text(stringResource(R.string.paint_product))},singleLine=true)
             OutlinedButton(onClick={paletteOpen=true}){Text(stringResource(R.string.palette_title))}
             if(shadeBrand.isNotEmpty())Text("$shadeBrand · $shadeCode · $shadeName")

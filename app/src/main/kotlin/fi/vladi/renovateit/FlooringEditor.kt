@@ -261,7 +261,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}
                     productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"
                 }}
-                if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
+                if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"}.getOrDefault(false))ConstructorCatalogMaterial(CatalogIdentityCodec.decode(productIdentity))
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
                     changeField(3,a);changeField(2,b)
                 }
@@ -271,7 +271,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                     if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
                     if(i<4)DimensionField(values[i],{v->changeField(i,v)},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy,roomDimension=i<2)
                     else OutlinedTextField(values[i],{v->changeField(i,v)},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
-                    if(i==13)OutlinedTextField(cartonArea,{cartonArea=it},label={Text(stringResource(R.string.tile_packs)+" (m²)")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
+                    if(i==13)OutlinedTextField(cartonArea,{if(!fi.vladi.renovateit.flooring.sameFloorPackageFact(cartonArea,it))forgetCatalogPackaging();cartonArea=it},label={Text(stringResource(R.string.tile_packs)+" (m²)")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==10)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for(a in listOf("0","45","90"))AssistChip(onClick={values=ArrayList(values).also{it[10]=a}},label={Text(a+"°")},enabled=!busy)
                     }
