@@ -100,7 +100,7 @@ object RetailProductSource{
             CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung|sous-couche|imprimación|grunt|podkładow|imprimatura|krunt|grundmaling|primário",RegexOption.IGNORE_CASE)
             CatalogKind.TILE->Regex("laatta|tile|klinker|fliese|carrelage|azulejo|baldosa|płytk|piastrell|plaat|flis|flise|plytel|flīz",RegexOption.IGNORE_CASE)
             CatalogKind.PARQUET->Regex("parketti|parquet|parkett|parket|parkiet|parchet",RegexOption.IGNORE_CASE)
-            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowany|lamineeritud",RegexOption.IGNORE_CASE)
+            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowan|lamineeritud",RegexOption.IGNORE_CASE)
             CatalogKind.VINYL->Regex("vinyyli|vinyl|vinyle|vinilo|vinil|winyl",RegexOption.IGNORE_CASE)
             CatalogKind.WALLPAPER->Regex("tapetti|wallpaper|tapet|papier peint|papel pintado|tapeta|carta da parati|tapeet",RegexOption.IGNORE_CASE)
             CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha|abdichtung|fliesenkleber|fugenmörtel|étanchéité|mortier|imperméabil|impermeabil|adhesivo|hydroizol|zapraw|silikon|hüdroisol|segu",RegexOption.IGNORE_CASE)
