@@ -88,7 +88,7 @@ object DemandEngine {
                             val v=FloorSavedCodec.decode(c.payload)
                             if(v.planHash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
                             val s=v.spec;val r=FloorEngine.layout(p,s)
-                            add(Material.BOARD,Measure.PIECE,reserved(bd(r.stock),s.reserve),bd(s.perPack),s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}",product=v.product)
+                            add(Material.BOARD,if(s.perPack==null)Measure.M2 else Measure.PIECE,reserved(s.requiredQuantity(r.stock),s.reserve),s.packageSize,s.packPrice,"${s.material}/${s.connection}/${s.length}/${s.width}",product=v.product)
                             if(s.underlayPackM2.signum()>0)add(Material.UNDERLAY,Measure.M2,reserved(bd(r.underlayM2),s.reserve),s.underlayPackM2,s.underlayPrice,"underlay")
                             if(s.skirtingLength>0)add(Material.SKIRTING,Measure.PIECE,reserved(bd(r.skirtingCuts.maxOfOrNull{it.stock}?:0),s.reserve),BigDecimal.ONE,s.skirtingPrice,s.skirtingLength.toString())
                             register(listOf(-2))

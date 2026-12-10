@@ -15,20 +15,29 @@ enum class FloorMaterial { PARQUET, LAMINATE, VINYL }
 enum class Connection { CLICK, GLUE }
 enum class FloorPattern { ROWS, HERRINGBONE }
 data class FloorSpec(val length:Long,val width:Long,val gap:Long,val kerf:Long,val minEnd:Long,
-    val minWidth:Long,val minStagger:Long,val stagger:Long,val perPack:Int,val reserve:BigDecimal,
+    val minWidth:Long,val minStagger:Long,val stagger:Long,val perPack:Int?,val reserve:BigDecimal,
     val packPrice:BigDecimal,val material:FloorMaterial=FloorMaterial.LAMINATE,
     val connection:Connection=Connection.CLICK,val pattern:FloorPattern=FloorPattern.ROWS,
     val angle:Double=0.0,val phase:Long=0,val crossPhase:Long=0,
     val underlayPackM2:BigDecimal=BigDecimal.ZERO,val underlayPrice:BigDecimal=BigDecimal.ZERO,
-    val skirtingLength:Long=0,val skirtingPrice:BigDecimal=BigDecimal.ZERO) {
+    val skirtingLength:Long=0,val skirtingPrice:BigDecimal=BigDecimal.ZERO,val packAreaM2:BigDecimal?=null) {
     init {
         require(length in 1..MAX_COORD && width in 1..length && gap in 0..MAX_COORD && kerf in 0..length)
         require(minEnd in 0..(if(pattern==FloorPattern.HERRINGBONE)MAX_COORD else length) && minWidth in 0..(if(pattern==FloorPattern.HERRINGBONE)MAX_COORD else width) && minStagger in 0..length && stagger in 0 until length)
-        require(perPack>0 && reserve.signum()>=0 && reserve<=BigDecimal("1000") && packPrice.signum()>=0)
+        require(perPack == null || perPack > 0)
+        require(packAreaM2 == null || packAreaM2.signum() > 0)
+        require(perPack != null || packAreaM2 != null)
+        require(reserve.signum()>=0 && reserve<=BigDecimal("1000") && packPrice.signum()>=0)
         require(angle.isFinite() && angle in -360.0..360.0 && phase in -MAX_COORD..MAX_COORD && crossPhase in -MAX_COORD..MAX_COORD)
         require(underlayPackM2.signum()>=0 && underlayPrice.signum()>=0 && skirtingLength in 0..MAX_COORD && skirtingPrice.signum()>=0)
         // Generic click profiles cannot be assumed compatible with alternating A/B boards.
         require(pattern!=FloorPattern.HERRINGBONE || (connection==Connection.GLUE && length>width))
+    }
+    val boardAreaM2 get()=BigDecimal.valueOf(length,6)*BigDecimal.valueOf(width,6)
+    val packageSize get()=perPack?.let { BigDecimal.valueOf(it.toLong()) } ?: requireNotNull(packAreaM2)
+    fun requiredQuantity(stock:Int):BigDecimal {
+        val boards=BigDecimal.valueOf(stock.toLong())
+        return if(perPack==null) boards*boardAreaM2 else boards
     }
 }
 data class FloorPoint(val x:Double,val y:Double)
@@ -41,7 +50,7 @@ data class BoardCut(val pieceId:Int,val stock:Int,val from:Long,val length:Long,
     val startLock:Boolean,val endLock:Boolean,val across:Long=0,val sideStartLock:Boolean=true,val sideEndLock:Boolean=true)
 data class FloorResult(val spec:FloorSpec,val outline:List<FloorShape>,val pieces:List<BoardPiece>,val cuts:List<BoardCut>,
     val staggerViolations:Int,val netM2:Double,val underlayM2:Double,val skirtingM:Double,
-    val packs:Long,val purchasedBoards:Long,val underlayPacks:Long,val skirtingPieces:Long,val total:BigDecimal,
+    val packs:Long,val purchasedBoards:Long?,val underlayPacks:Long,val skirtingPieces:Long,val total:BigDecimal,
     val skirtingCuts:List<SkirtingCut>) {
     val stock get()=cuts.maxOfOrNull{it.stock}?:0
     val reused get()=cuts.count{it.reused}
@@ -190,7 +199,7 @@ object FloorEngine {
             }
         }
         val cuts=BoardCutPlanner.plan(numbered,spec);val stock=cuts.maxOf{it.stock}
-        val packs=Procurement.packs(BigDecimal.valueOf(stock.toLong()),BigDecimal.valueOf(spec.perPack.toLong()),spec.reserve)
+        val packs=Procurement.packs(spec.requiredQuantity(stock),spec.packageSize,spec.reserve)
         // Underlay covers the raw usable floor, before the board expansion gap.
         val underlay=raw.area/1e12
         val trim=SkirtingEngine.calculate(plan,spec.skirtingLength,spec.kerf)
@@ -199,7 +208,7 @@ object FloorEngine {
         val strips=Procurement.packs(BigDecimal.valueOf(trim.stock.toLong()),BigDecimal.ONE,spec.reserve)
         val total=Procurement.cost(packs,spec.packPrice)+Procurement.cost(upacks,spec.underlayPrice)+Procurement.cost(strips,spec.skirtingPrice)
         return FloorResult(spec,polys(buffered).map(::shape),numbered,cuts,violations,buffered.area/1e12,underlay,skirting,
-            packs,Math.multiplyExact(packs,spec.perPack.toLong()),upacks,strips,total,trim.cuts)
+            packs,spec.perPack?.let { Math.multiplyExact(packs,it.toLong()) },upacks,strips,total,trim.cuts)
     }
     fun compare(plan:RoomPlan,spec:FloorSpec):List<FloorResult> {
         val candidates=listOf(spec,spec.copy(phase=spec.length/4),spec.copy(phase=spec.length/2),

@@ -26,11 +26,31 @@ class RenderedProductSourceTest{
         val url="https://other.example/floor/123"
         val html="""<h1>Oak laminate</h1><script type="application/ld+json">{"@type":"Product","name":"Oak laminate","gtin13":"4006559495249","additionalProperty":[{"name":"Width","value":"195","unitText":"mm"},{"name":"Length","value":"1288","unitText":"mm"},{"name":"Package area","value":"2.26","unitText":"m²"}]}</script>"""
         val v=RenderedProductSource.parse(url,CatalogKind.LAMINATE,html,"p")
-        assertEquals("195",v.width);assertEquals("1288",v.length);assertEquals("9",v.pack)
+        assertEquals("195",v.width);assertEquals("1288",v.length);assertEquals("",v.pack);assertEquals("2.26",v.packAreaM2)
         val visible="""<h1>Oak laminate</h1><table><tr><th>EAN</th><td>4006559495249</td></tr><tr><th>Width</th><td>195 mm</td></tr><tr><th>Length</th><td>1288 mm</td></tr><tr><th>Package area</th><td>2.26 m²</td></tr></table>"""
         val r=RetailProductSource.parseRendered(url,CatalogKind.LAMINATE,visible,"p")
-        assertEquals("9",r.pack);assertTrue(r.readyForCalculation)
+        assertEquals("",r.pack);assertEquals("2.26",r.packAreaM2)
         assertTrue(runCatching{RetailProductSource.normalize(url)}.isFailure)
+    }
+    @Test fun explicitSchemaUnitsAndNestedQuantitiesReachTheConstructor(){
+        val label="""<h1>Oak laminate</h1><script type="application/ld+json">
+            {"@type":"Product","name":"Oak laminate","gtin13":"4006559495249",
+            "width":{"@type":"QuantitativeValue","value":19.2,"unitCode":"CMT"},
+            "additionalProperty":[{"name":"Product length","value":{"@type":"QuantitativeValue","value":1285,"unitCode":"MMT"}},
+            {"name":"Area per pack","value":2.22,"unitCode":"MTK"},{"name":"Liczba sztuk w opakowaniu","value":9},
+            {"name":"Shipping width","value":32,"unitCode":"CMT"}]}
+            </script>"""
+        val item=RenderedProductSource.parse("https://other.example/floor/sku",CatalogKind.LAMINATE,label,"p")
+        assertEquals("192",item.width);assertEquals("1285",item.length)
+        assertEquals("9",item.pack);assertEquals("2.22",item.packAreaM2);assertTrue(item.readyForCalculation)
+    }
+    @Test fun openGraphFallbackStillRequiresSameSelectedProductAndUrl(){
+        val metadata="""<meta property="og:url" content="$url">
+            <meta property="og:title" content="Wall paint 9 L"><meta property="og:type" content="product">
+            <meta property="og:image" content="/images/selected.jpg">"""
+        assertEquals(listOf("https://shop.example/images/selected.jpg"),
+            StoreImageLinks.candidates(url,html+metadata,"4006559495249"))
+        assertTrue(StoreImageLinks.candidates(url,html+metadata.replace(url,"https://shop.example/different")).isEmpty())
     }
     @Test fun ignoresShippingAndUnknownFields(){
         val v=RenderedProductSource.parse(url,CatalogKind.PAINT,html.replace("\"Coverage\"","\"Shipping volume\""),"p")

@@ -28,6 +28,7 @@ android {
     defaultConfig {
         applicationId = "fi.vladi.renovateit"
         minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
         versionCode = 31
         versionName = "0.12.4"
@@ -71,6 +72,8 @@ android {
     bundle { language { enableSplit = false } }
 }
 dependencies {
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
     implementation(project(":core:math"))
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.mlkit:text-recognition:16.0.1")

@@ -100,7 +100,7 @@ object RetailProductSource{
             CatalogKind.PRIMER->Regex("pohjamaali|primer|grundfärg|grundierung|sous-couche|imprimación|grunt|podkładow|imprimatura|krunt|grundmaling|primário",RegexOption.IGNORE_CASE)
             CatalogKind.TILE->Regex("laatta|tile|klinker|fliese|carrelage|azulejo|baldosa|płytk|piastrell|plaat|flis|flise|plytel|flīz",RegexOption.IGNORE_CASE)
             CatalogKind.PARQUET->Regex("parketti|parquet|parkett|parket|parkiet|parchet",RegexOption.IGNORE_CASE)
-            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowany|lamineeritud",RegexOption.IGNORE_CASE)
+            CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowan|lamineeritud",RegexOption.IGNORE_CASE)
             CatalogKind.VINYL->Regex("vinyyli|vinyl|vinyle|vinilo|vinil|winyl",RegexOption.IGNORE_CASE)
             CatalogKind.WALLPAPER->Regex("tapetti|wallpaper|tapet|papier peint|papel pintado|tapeta|carta da parati|tapeet",RegexOption.IGNORE_CASE)
             CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha|abdichtung|fliesenkleber|fugenmörtel|étanchéité|mortier|imperméabil|impermeabil|adhesivo|hydroizol|zapraw|silikon|hüdroisol|segu",RegexOption.IGNORE_CASE)
@@ -122,23 +122,50 @@ object RetailProductSource{
         val explicitRates=d.select("li").map{it.text().trim()}.filter{it.length<=160&&Regex("^(Riittoisuus|Coverage|Menekki|Consumption)\\s*:",RegexOption.IGNORE_CASE).containsMatchIn(it)}.distinct().singleOrNull().orEmpty()
         val label=listOf(name,field("Koko","Mitat","Size","Dimensions","Maße","Abmessungen","Dimensiones","Wymiary","Mått","Mål","Mõõdud"),field("Pakkauksen koko","Pakkauskoko","Tilavuus","Package size","Volume","Gebindegröße","Contenance","Capacidad","Pojemność","Förpackningsstorlek","Pakendi suurus"),
             field("Riittoisuus","Coverage","Ergiebigkeit","Rendimiento","Wydajność","Täckförmåga","Katvus"),field("Menekki","Consumption","Verbrauch","Consommation","Consumo","Zużycie","Åtgång","Kulu"),explicitRates,tableVolume,tableRate,separateVolume,wickesCoverage,field("Coverage per litre","Coverage per liter"),
-            field("Kappaletta pakkauksessa","Pieces per pack","Stück pro Paket","Stück pro Karton","Nombre de pièces par paquet","Piezas por caja","Sztuk w opakowaniu","Antal per förpackning","Tk pakendis").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
+            field("Kappaletta pakkauksessa","Pieces per pack","Stück pro Paket","Stück pro Karton","Nombre de pièces par paquet","Nombre de lames ou dalles dans le pack","Nombre de lames par paquet","Piezas por caja","Sztuk w opakowaniu","Liczba sztuk w opakowaniu","Aantal per verpakking","Peças por embalagem","Pezzi per confezione","Штук в упаковке","Antal per förpackning","Tk pakendis").let{if(it.matches(Regex("""\d+""")))"$it pcs/pack" else it},
             field("Raportti","Pattern repeat","Rapport","Raccord","Rapport du motif","Raport","Mustri kordus").let{if(it.isBlank())"" else "rapport: "+it},
             field("Kuvion siirtymä","Pattern offset","Versatz","Décalage","Desplazamiento","Przesunięcie","Nihke").let{if(it.isBlank())"" else "offset: "+it}).filter{it.isNotBlank()}.joinToString("\n")
         val facts=MaterialLabelParser.parse(label,kind)
         val board=kind in setOf(CatalogKind.TILE,CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL)
-        val explicitWidth=if(board||kind==CatalogKind.WALLPAPER)RetailPackage.dimension(scalarWithUnit("mm","Leveys","Rullan leveys","Roll width","Width","Breite","Bredd","Laius","Largeur","Anchura","Szerokość"))else ""
-        val explicitLength=if(board||kind==CatalogKind.WALLPAPER)RetailPackage.dimension(scalarWithUnit("mm","Pituus","Rullan pituus","Roll length","Length","Länge","Längd","Pikkus","Longueur","Longitud","Długość"))else ""
+        // Product dimensions, not packed/shipping dimensions. Unit-bearing labels
+        // are separate because some European shops print only a number in the cell.
+        fun dimension(bare:List<String>, unitLabel:Map<String,List<String>>):String? {
+            val options=linkedSetOf<String>()
+            fun read(key:String,unit:String?){
+                for(raw in fields[MaterialLabelParser.normalized(key)].orEmpty()){
+                    val scalar=raw.matches(Regex("""\d+(?:[.,]\d+)?"""))
+                    val value=if(scalar&&unit!=null) "$raw $unit" else raw
+                    RetailPackage.dimension(value).takeIf{it.isNotBlank()}?.let(options::add)
+                }
+            }
+            bare.forEach{read(it,"mm")}
+            unitLabel.forEach{(unit,keys)->keys.forEach{read(it,unit)}}
+            return if(options.isEmpty())null else options.singleOrNull().orEmpty()
+        }
+        val explicitWidth=if(board||kind==CatalogKind.WALLPAPER)dimension(
+            listOf("Leveys","Rullan leveys","Roll width","Width","Product width","Breite","Bredd","Laius","Largeur","Anchura","Ancho","Szerokość","Szerokość produktu","Larghezza","Breedte","Largura","Ширина","Ширина изделия"),
+            mapOf("cm" to listOf("Largeur (en cm)","Largeur (cm)","Ancho (cm)","Breedte (cm)","Breite (cm)","Szerokość (cm)","Ширина (см)"),
+                "mm" to listOf("Largeur (en mm)","Largeur (mm)","Width (mm)","Breite (mm)","Szerokość (mm)","Ширина (мм)"),
+                "m" to listOf("Largeur (en m)","Roll width (m)"))
+         )else null
+        val explicitLength=if(board||kind==CatalogKind.WALLPAPER)dimension(
+            listOf("Pituus","Rullan pituus","Roll length","Length","Product length","Länge","Längd","Pikkus","Longueur","Longitud","Largo","Długość","Długość produktu","Lunghezza","Lengte","Comprimento","Длина","Длина изделия"),
+            mapOf("cm" to listOf("Longueur (en cm)","Longueur (cm)","Largo (cm)","Longitud (cm)","Lengte (cm)","Länge (cm)","Długość (cm)","Длина (см)"),
+                "mm" to listOf("Longueur (en mm)","Longueur (mm)","Length (mm)","Länge (mm)","Długość (mm)","Длина (мм)"),
+                "m" to listOf("Longueur (en m)","Roll length (m)"))
+         )else null
         // Separately named width/length beat ambiguous thickness × width × length titles.
-        val width=explicitWidth.ifBlank{facts.width}
-        val length=explicitLength.ifBlank{facts.length}
-        val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","Pakkauskoko (m²)","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","m² per förpackning","Pindala pakis")).ifBlank{
+        val width=explicitWidth ?: facts.width
+        val length=explicitLength ?: facts.length
+        val packageArea=if(board)RetailPackage.area(scalarWithUnit("m²","Pinta-ala pakkauksessa","Pakkauksen pinta-ala","Pakkauskoko (m²)","m² paketissa","Package area","Area per pack","Coverage per pack","Fläche pro Paket","Contenance de la boîte (en m²)","Surface par paquet (m²)","Powierzchnia w opakowaniu","Pokrycie","m² per förpackning","Pindala pakis")).ifBlank{
             if(shop?.domain=="bauhaus.fi")RetailPackage.bauhausArea(visible,quantityOne)else ""
         }else ""
-        val inferred=if(board)RetailPackage.count(width,length,packageArea)else ""
-        val pack=if(facts.pack.isNotBlank()&&inferred.isNotBlank()&&facts.pack!=inferred)""else facts.pack.ifBlank{inferred}
+        val publishedArea=if(board)RetailPackage.validArea(packageArea)else ""
+        val consistent=RetailPackage.agrees(width,length,publishedArea,facts.pack)!=false
+        val pack=if(consistent)facts.pack else ""
+        val packArea=if(consistent)publishedArea else ""
         return CatalogMaterial(id,kind,(name+if(article.isBlank())"" else " · "+article).take(120),brand,barcode,
-            width=width,length=length,pack=pack,volume=facts.volume,rate=facts.rate,
+            width=width,length=length,pack=pack,packAreaM2=packArea,volume=facts.volume,rate=facts.rate,
             repeat=if(kind==CatalogKind.WALLPAPER)facts.repeat else "0",
             offset=if(kind==CatalogKind.WALLPAPER)facts.offset else "0",
             sourceUrl=page,wetUnit=facts.wetUnit,currency=when(shop?.country){"GB"->"GBP";"SE"->"SEK";"NO"->"NOK";"DK"->"DKK";"PL"->"PLN";"CZ"->"CZK";"CH"->"CHF";null->currency;else->"EUR"})

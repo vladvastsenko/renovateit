@@ -67,9 +67,9 @@ object RoomMaterialComparison{
             CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->{
                 val l=mm(card.length);val w=mm(card.width)
                 val spec=FloorSpec(l,w,10000,minOf(l,3000),minOf(l,300000),minOf(w,50000),minOf(l,300000),l/3,
-                    card.pack.toInt(),reserve,price,FloorMaterial.valueOf(card.kind.name),if(settings.glueFloor)Connection.GLUE else Connection.CLICK,settings.floorPattern,settings.angle)
+                    card.pack.takeIf{it.isNotEmpty()}?.toInt(),reserve,price,FloorMaterial.valueOf(card.kind.name),if(settings.glueFloor)Connection.GLUE else Connection.CLICK,settings.floorPattern,settings.angle,packAreaM2=card.packAreaM2.takeIf{it.isNotEmpty()}?.toBigDecimal())
                 val r=FloorEngine.layout(plan,spec)
-                result(bd(r.netM2),r.packs,bd(r.purchasedBoards*l.toDouble()*w/1e12-r.netM2),Measure.M2,listOf(floorPreview(r)),!r.valid||r.review>0,listOf(FinishAssignment("flooring",-1,FloorSavedCodec.encode(SavedFloor(spec,hash,CatalogIdentity.from(card))))))
+                result(bd(r.netM2),r.packs,bd((r.purchasedBoards?.let{it*spec.boardAreaM2.toDouble()} ?: (r.packs*requireNotNull(spec.packAreaM2).toDouble()))-r.netM2),Measure.M2,listOf(floorPreview(r)),!r.valid||r.review>0,listOf(FinishAssignment("flooring",-1,FloorSavedCodec.encode(SavedFloor(spec,hash,CatalogIdentity.from(card))))))
             }
             CatalogKind.WALLPAPER->{
                 val repeat=mm(card.repeat);val offset=mm(card.offset)

@@ -257,7 +257,7 @@ private fun matchLabel(m:Match)=when(m){Match.FREE->R.string.paper_free;Match.ST
                     values=ArrayList(values).also{it[2]=catalogDimension(v.width,units);it[3]=catalogDimension(v.length,units);it[4]=catalogDimension(v.repeat,units);it[5]=catalogDimension(v.offset,units);it[8]="0";it[9]="0";it[12]=v.price}
                     productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${len(values[2],units)}/${len(values[3],units)}/${len(values[4],units)}/${len(values[5],units)}/${match}"
                 }
-                if(productIdentity.isNotBlank()&&runCatching{identityFor(spec())!=null}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
+                if(productIdentity.isNotBlank()&&runCatching{identityFor(spec())!=null}.getOrDefault(false))ConstructorCatalogMaterial(CatalogIdentityCodec.decode(productIdentity))
                 ManualMaterialSize(values[2],values[3],R.string.paper_roll_width,R.string.paper_roll_length,units,!busy){a,b->
                     values=ArrayList(values).also{it[2]=a;it[3]=b}
                 }

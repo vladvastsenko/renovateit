@@ -308,7 +308,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     pack=v.pack;price=v.price
                     productUse=v.tileUse.name;productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"
                 }}
-                if(productIdentity.isNotBlank()&&runCatching{productKey=="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"}.getOrDefault(false))Text(CatalogIdentityCodec.decode(productIdentity).name,style=MaterialTheme.typography.bodySmall)
+                if(productIdentity.isNotBlank()&&runCatching{productKey=="${length(tileW,units)}/${length(tileH,units)}/${pack.toInt()}"}.getOrDefault(false))ConstructorCatalogMaterial(CatalogIdentityCodec.decode(productIdentity))
                 ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
                     tileW=a;tileH=b
                 }
