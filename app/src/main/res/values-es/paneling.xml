@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Revestimiento de madera</string>
+    <string name="panel_vertical">Vertical</string>
+    <string name="panel_horizontal">Horizontal</string>
+    <string name="panel_coverage">Anchura útil de la tabla</string>
+    <string name="panel_stock_length">Longitud de compra</string>
+    <string name="panel_reserve" formatted="false">Reserva (%)</string>
+    <string name="panel_net_area">Superficie neta</string>
+    <string name="panel_cut_length">Longitud total de cortes</string>
+    <string name="panel_stock">Tablas sin reserva</string>
+    <string name="panel_purchase">Tablas para comprar</string>
+    <string name="panel_conservative">Estimación conservadora: una tabla por pieza cortada, sin reutilizar recortes. Comprueba las juntas y los requisitos del fabricante. No incluye el precio.</string>
+    <string name="panel_recalculate">La habitación ha cambiado. Revisa y guarda de nuevo la distribución.</string>
+</resources>

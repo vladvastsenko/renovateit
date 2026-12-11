@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Rivestimento in legno</string>
+    <string name="panel_vertical">Verticale</string>
+    <string name="panel_horizontal">Orizzontale</string>
+    <string name="panel_coverage">Larghezza utile della tavola</string>
+    <string name="panel_stock_length">Lunghezza di acquisto</string>
+    <string name="panel_reserve" formatted="false">Riserva (%)</string>
+    <string name="panel_net_area">Superficie netta</string>
+    <string name="panel_cut_length">Lunghezza totale dei tagli</string>
+    <string name="panel_stock">Tavole senza riserva</string>
+    <string name="panel_purchase">Tavole da acquistare</string>
+    <string name="panel_conservative">Stima prudente: una tavola per ogni pezzo tagliato, senza riutilizzo degli scarti. Verificare giunti e requisiti del produttore. Prezzo non incluso.</string>
+    <string name="panel_recalculate">Il locale è cambiato. Controlla e salva nuovamente la disposizione.</string>
+</resources>

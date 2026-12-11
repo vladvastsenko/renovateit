@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Koka apšuvums</string>
+    <string name="panel_vertical">Vertikāli</string>
+    <string name="panel_horizontal">Horizontāli</string>
+    <string name="panel_coverage">Dēļa lietderīgais platums</string>
+    <string name="panel_stock_length">Pērkamā dēļa garums</string>
+    <string name="panel_reserve" formatted="false">Rezerve (%)</string>
+    <string name="panel_net_area">Neto platība</string>
+    <string name="panel_cut_length">Kopējais detaļu garums</string>
+    <string name="panel_stock">Dēļi bez rezerves</string>
+    <string name="panel_purchase">Pērkamie dēļi</string>
+    <string name="panel_conservative">Piesardzīgs aprēķins: viens dēlis katrai detaļai, atgriezumus neizmanto atkārtoti. Pārbaudiet savienojumus un ražotāja prasības. Cena nav iekļauta.</string>
+    <string name="panel_recalculate">Telpa ir mainīta. Pārbaudiet un saglabājiet izkārtojumu vēlreiz.</string>
+</resources>

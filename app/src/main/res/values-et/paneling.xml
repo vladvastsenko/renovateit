@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Puitvooder</string>
+    <string name="panel_vertical">Vertikaalselt</string>
+    <string name="panel_horizontal">Horisontaalselt</string>
+    <string name="panel_coverage">Laua kasulik laius</string>
+    <string name="panel_stock_length">Ostetava laua pikkus</string>
+    <string name="panel_reserve" formatted="false">Varu (%)</string>
+    <string name="panel_net_area">Netopind</string>
+    <string name="panel_cut_length">Detailide kogupikkus</string>
+    <string name="panel_stock">Laudu ilma varuta</string>
+    <string name="panel_purchase">Ostetavad lauad</string>
+    <string name="panel_conservative">Konservatiivne hinnang: üks laud iga detaili kohta, jääke ei kasutata uuesti. Kontrolli ühendusi ja tootja nõudeid. Ostuhinda ei arvestata.</string>
+    <string name="panel_recalculate">Ruum on muutunud. Kontrolli ja salvesta paigutus uuesti.</string>
+</resources>
