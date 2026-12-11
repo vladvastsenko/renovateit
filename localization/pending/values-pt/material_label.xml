@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Fotografar rótulo do material</string>
+    <string name="material_label_note">Reconhecimento de texto gratuito no dispositivo. Reveja o texto de pesquisa e os valores sugeridos. Use o navegador para encontrar o produto exato; os valores desconhecidos devem ser introduzidos manualmente.</string>
+</resources>

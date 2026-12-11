@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Η σελίδα προϊόντος δεν επιβεβαιώνει τον σαρωμένο γραμμωτό κώδικα. Ελέγξτε την ακριβή συσκευασία ή εισαγάγετε χειροκίνητα το υλικό.</string>
+</resources>

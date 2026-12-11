@@ -20,3 +20,5 @@ Third batch: 836 translated entries across 9 resource files for tile layouts and
 Fourth batch: 682 translated entries across 7 resource files for wallpaper and painting calculators. Total staged: 2926 entries, 28 of 82 resource files per target language. Pending locales remain disabled.
 
 Fifth batch: 440 translated entries across 9 resource files for wet-room waterproofing, grout, material estimates and room types. Source manufacturer names and numerical limits retained (translated, not independently revalidated). Total staged: 3366 entries, 37 of 82 resource files per target language. Pending locales remain disabled.
+
+Sixth batch: 671 translated entries across 17 resource files for personal materials, manufacturer catalogs, barcode and label capture, online product import, palettes and retail search. Total staged: 4037 entries, 54 of 82 resource files per target language. Pending locales remain disabled.

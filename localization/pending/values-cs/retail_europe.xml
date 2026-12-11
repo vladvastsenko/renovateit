@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_store_search">Hledat obchody</string>
+    <string name="catalog_search_country">Vybrat zemi</string>
+</resources>

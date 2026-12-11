@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Fotografiraj etiketo materiala</string>
+    <string name="material_label_note">Brezplačno prepoznavanje besedila v napravi. Preglejte iskalno besedilo in predlagane vrednosti. V brskalniku poiščite točen izdelek; neznane vrednosti vnesite ročno.</string>
+</resources>

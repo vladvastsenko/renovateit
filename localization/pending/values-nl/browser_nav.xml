@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Vooruit</string>
+    <string name="store_reload">Pagina herladen</string>
+    <string name="store_close_browser">Browser sluiten</string>
+</resources>

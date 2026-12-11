@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Palety výrobcov</string>
+    <string name="palette_search">Hľadať kód alebo názov odtieňa</string>
+    <string name="palette_note">Iba vybrané digitálne odtiene; skutočnú farbu overte fyzickou vzorkou.</string>
+    <string name="palette_source">Oficiálna stránka odtieňa</string>
+</resources>

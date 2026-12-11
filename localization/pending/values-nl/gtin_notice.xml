@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">De productpagina bevestigt de gescande barcode niet. Controleer de exacte verpakking of voer het materiaal handmatig in.</string>
+</resources>

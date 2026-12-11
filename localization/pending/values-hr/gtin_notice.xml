@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Stranica proizvoda ne potvrđuje skenirani barkod. Provjerite točno pakiranje ili unesite materijal ručno.</string>
+</resources>

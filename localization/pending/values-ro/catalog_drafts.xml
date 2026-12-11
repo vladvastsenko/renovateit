@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_incomplete">Incomplet: completați câmpurile de calcul înainte de utilizare.</string>
+    <string name="catalog_draft_note">Salvați materialul chiar dacă lipsesc unele date. Prețul este opțional; completați dimensiunile și datele ambalajului înainte de calcul.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Παλέτες κατασκευαστών</string>
+    <string name="palette_search">Αναζήτηση με κωδικό ή όνομα απόχρωσης</string>
+    <string name="palette_note">Μόνο επιλεγμένες ψηφιακές αποχρώσεις· επιβεβαιώστε το πραγματικό χρώμα με φυσικό δείγμα.</string>
+    <string name="palette_source">Επίσημη σελίδα απόχρωσης</string>
+</resources>

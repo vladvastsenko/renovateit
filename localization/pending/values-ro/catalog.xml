@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Materialele mele</string>
+    <string name="catalog_scan">Scanează codul de bare</string>
+    <string name="catalog_add">Adaugă material</string>
+    <string name="catalog_search">Caută nume sau cod de bare</string>
+    <string name="catalog_empty">Nu există materiale</string>
+    <string name="catalog_choose">Alege din materialele mele</string>
+    <string name="catalog_brand">Producător</string>
+    <string name="catalog_barcode">Cod de bare</string>
+    <string name="catalog_photo">Fotografia ambalajului</string>
+    <string name="catalog_color">Culoare</string>
+    <string name="catalog_note">Scanați codul de bare de pe ambalaj și introduceți datele produsului. Codul singur nu oferă dimensiuni sau preț.</string>
+    <string name="catalog_error">Verificați datele produsului sau codul de bare duplicat.</string>
+    <string name="catalog_restore">Restaurează materiale (combinare)</string>
+    <string name="guide_welcome">Bun venit în RenovateIt!</string>
+    <string name="guide_reminder">Citiți ghidul înainte de a începe. Explică încăperile, materialele, calculele și rapoartele PDF.</string>
+    <string name="guide_read">Citește ghidul</string>
+    <string name="guide_continue">Continuă</string>
+    <string name="guide_hide">Nu mai afișa</string>
+</resources>
