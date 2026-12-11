@@ -1,0 +1,14 @@
+# Expansion to 25 languages
+
+Target additions: nl, pt (European Portuguese), cs, sk, hu, ro, bg, hr, sl, el, uk.
+The existing 14 languages remain active. Draft resources in pending/ are not
+packaged in the app until complete. This first batch covers strings.xml and
+personal_greeting.xml (43 keys per locale, 473 translated entries). Technical
+terminology and translations require review before release.
+
+Next: translate the remaining default resource files; validate all names,
+format arguments, XML escaping and Android compilation. Then move completed
+resources into app/src/main/res, update SettingsRepository.languages,
+LanguageDropdown/flags, locales_config.xml, tools/check_translations.py,
+backup language validation and tests. Verify onboarding, Settings, PDFs,
+manual and long strings on phone/tablet. Never activate an incomplete locale.

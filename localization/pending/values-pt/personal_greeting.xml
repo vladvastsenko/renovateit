@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Bom dia!</string>
+    <string name="greeting_morning_name">Bom dia, %1$s!</string>
+    <string name="greeting_day">Boa tarde!</string>
+    <string name="greeting_day_name">Boa tarde, %1$s!</string>
+    <string name="greeting_evening">Boa noite!</string>
+    <string name="greeting_evening_name">Boa noite, %1$s!</string>
+    <string name="greeting_night">Olá!</string>
+    <string name="greeting_night_name">Olá, %1$s!</string>
+    <string name="greeting_preferred_name">O seu nome</string>
+    <string name="greeting_set_name">Definir nome</string>
+    <string name="greeting_name_note">Opcional. Usado apenas na saudação e incluído na sua cópia de segurança ZIP pessoal.</string>
+</resources>

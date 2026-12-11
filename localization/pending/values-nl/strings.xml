@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Snelle berekening</string>
+    <string name="projects">Mijn projecten</string>
+    <string name="layouts">Materiaalindelingen</string>
+    <string name="calculators">Rekenmodules</string>
+    <string name="shopping">Boodschappenlijst</string>
+    <string name="settings">Instellingen</string>
+    <string name="manual">Gebruikershandleiding</string>
+    <string name="tiles">Tegels</string>
+    <string name="flooring">Vloerbedekking</string>
+    <string name="wallpaper">Behang</string>
+    <string name="paint">Verf en primer</string>
+    <string name="rooms">Ruimten</string>
+    <string name="choose_language">Taal kiezen</string>
+    <string name="continue_label">Doorgaan</string>
+    <string name="back">Terug</string>
+    <string name="coming_soon">Deze functie is niet beschikbaar in deze ontwikkelversie.</string>
+    <string name="units">Maateenheden</string>
+    <string name="metric">Metrisch</string>
+    <string name="imperial">Imperiaal</string>
+    <string name="new_project">Nieuw project</string>
+    <string name="no_projects">Nog geen projecten</string>
+    <string name="rename">Naam wijzigen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="name">Naam</string>
+    <string name="save">Opslaan</string>
+    <string name="cancel">Annuleren</string>
+    <string name="delete_confirm">Dit item en de bijbehorende gegevens verwijderen?</string>
+    <string name="new_room">Nieuwe ruimte</string>
+    <string name="no_rooms">Nog geen ruimten</string>
+    <string name="operation_failed">De bewerking kon niet worden voltooid.</string>
+    <string name="manual_body">Maak een project aan en voeg ruimten toe. Kies uw taal en maateenheden in Instellingen. Rekenmodules worden in latere versies toegevoegd.</string>
+</resources>

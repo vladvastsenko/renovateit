@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Calcul rapid</string>
+    <string name="projects">Proiectele mele</string>
+    <string name="layouts">Dispunerea materialelor</string>
+    <string name="calculators">Calculatoare</string>
+    <string name="shopping">Listă de cumpărături</string>
+    <string name="settings">Setări</string>
+    <string name="manual">Ghid de utilizare</string>
+    <string name="tiles">Plăci ceramice</string>
+    <string name="flooring">Pardoseli</string>
+    <string name="wallpaper">Tapet</string>
+    <string name="paint">Vopsea și amorsă</string>
+    <string name="rooms">Încăperi</string>
+    <string name="choose_language">Alegeți limba</string>
+    <string name="continue_label">Continuați</string>
+    <string name="back">Înapoi</string>
+    <string name="coming_soon">Această funcție nu este disponibilă în această versiune de dezvoltare.</string>
+    <string name="units">Unități</string>
+    <string name="metric">Metrice</string>
+    <string name="imperial">Imperiale</string>
+    <string name="new_project">Proiect nou</string>
+    <string name="no_projects">Nu există încă proiecte</string>
+    <string name="rename">Redenumiți</string>
+    <string name="delete">Ștergeți</string>
+    <string name="name">Nume</string>
+    <string name="save">Salvați</string>
+    <string name="cancel">Anulați</string>
+    <string name="delete_confirm">Ștergeți acest element și datele asociate?</string>
+    <string name="new_room">Încăpere nouă</string>
+    <string name="no_rooms">Nu există încă încăperi</string>
+    <string name="operation_failed">Operațiunea nu a putut fi finalizată.</string>
+    <string name="manual_body">Creați un proiect și adăugați încăperi. Alegeți limba și unitățile din Setări. Modulele de calcul vor fi adăugate în versiunile ulterioare.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Bună dimineața!</string>
+    <string name="greeting_morning_name">Bună dimineața, %1$s!</string>
+    <string name="greeting_day">Bună ziua!</string>
+    <string name="greeting_day_name">Bună ziua, %1$s!</string>
+    <string name="greeting_evening">Bună seara!</string>
+    <string name="greeting_evening_name">Bună seara, %1$s!</string>
+    <string name="greeting_night">Salut!</string>
+    <string name="greeting_night_name">Salut, %1$s!</string>
+    <string name="greeting_preferred_name">Numele dumneavoastră</string>
+    <string name="greeting_set_name">Setați numele</string>
+    <string name="greeting_name_note">Opțional. Folosit doar pentru salut și inclus în copia de siguranță ZIP personală.</string>
+</resources>

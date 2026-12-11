@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Gyors számítás</string>
+    <string name="projects">Projektjeim</string>
+    <string name="layouts">Anyagkiosztás</string>
+    <string name="calculators">Kalkulátorok</string>
+    <string name="shopping">Bevásárlólista</string>
+    <string name="settings">Beállítások</string>
+    <string name="manual">Felhasználói útmutató</string>
+    <string name="tiles">Csempe és járólap</string>
+    <string name="flooring">Padlóburkolat</string>
+    <string name="wallpaper">Tapéta</string>
+    <string name="paint">Festék és alapozó</string>
+    <string name="rooms">Helyiségek</string>
+    <string name="choose_language">Nyelv kiválasztása</string>
+    <string name="continue_label">Tovább</string>
+    <string name="back">Vissza</string>
+    <string name="coming_soon">Ez a funkció ebben a fejlesztői verzióban nem érhető el.</string>
+    <string name="units">Mértékegységek</string>
+    <string name="metric">Metrikus</string>
+    <string name="imperial">Angolszász</string>
+    <string name="new_project">Új projekt</string>
+    <string name="no_projects">Még nincsenek projektek</string>
+    <string name="rename">Átnevezés</string>
+    <string name="delete">Törlés</string>
+    <string name="name">Név</string>
+    <string name="save">Mentés</string>
+    <string name="cancel">Mégse</string>
+    <string name="delete_confirm">Törli ezt az elemet és a kapcsolódó adatokat?</string>
+    <string name="new_room">Új helyiség</string>
+    <string name="no_rooms">Még nincsenek helyiségek</string>
+    <string name="operation_failed">A művelet nem hajtható végre.</string>
+    <string name="manual_body">Hozzon létre egy projektet, és adjon hozzá helyiségeket. A Beállításokban válasszon nyelvet és mértékegységeket. A számítási modulok későbbi verziókban jelennek meg.</string>
+</resources>
