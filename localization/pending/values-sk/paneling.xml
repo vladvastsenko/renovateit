@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Drevený obklad</string>
+    <string name="panel_vertical">Zvislo</string>
+    <string name="panel_horizontal">Vodorovne</string>
+    <string name="panel_coverage">Krycia šírka dosky</string>
+    <string name="panel_stock_length">Nákupná dĺžka dosky</string>
+    <string name="panel_reserve" formatted="false">Rezerva (%)</string>
+    <string name="panel_net_area">Čistá plocha</string>
+    <string name="panel_cut_length">Celková dĺžka prírezov</string>
+    <string name="panel_stock">Dosky bez rezervy</string>
+    <string name="panel_purchase">Dosky na nákup</string>
+    <string name="panel_conservative">Konzervatívny odhad: jedna doska na každý prírez, bez využitia odrezkov. Overte spoje a požiadavky dodávateľa. Nákupná cena nie je zahrnutá.</string>
+    <string name="panel_recalculate">Miestnosť sa zmenila. Skontrolujte a znova uložte rozloženie.</string>
+</resources>

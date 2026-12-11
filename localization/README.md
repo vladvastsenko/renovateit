@@ -12,3 +12,5 @@ resources into app/src/main/res, update SettingsRepository.languages,
 LanguageDropdown/flags, locales_config.xml, tools/check_translations.py,
 backup language validation and tests. Verify onboarding, Settings, PDFs,
 manual and long strings on phone/tablet. Never activate an incomplete locale.
+
+Second batch: 935 translated entries across 10 resource files in all 11 target locales (equipment, combined plan, partition, technical printing, paneling, overview PDF, room geometry, gestures, shape dimensions and opening manager). Total staged: 1408 entries. Still not active; technical review and remaining resources required.

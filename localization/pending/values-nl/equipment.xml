@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Uitrusting</string>
+    <string name="eq_add">Uitrusting toevoegen</string>
+    <string name="eq_touch_wall">Tik of sleep op een wand om het object te plaatsen</string>
+    <string name="eq_reattach">Opnieuw aan een wand koppelen</string>
+    <string name="eq_invalid">Het object past niet op de gekozen wand of in de ruimte</string>
+    <string name="eq_offset">Afstand vanaf het begin van de wand</string>
+    <string name="eq_width">Breedte</string>
+    <string name="eq_depth">Diepte</string>
+    <string name="eq_height">Hoogte</string>
+    <string name="eq_bottom">Hoogte boven de vloer</string>
+    <string name="eq_vanity">Wastafelmeubel en wastafel</string>
+    <string name="eq_toilet">Toilet</string>
+    <string name="eq_shower">Douche</string>
+    <string name="eq_washer">Wasmachine</string>
+    <string name="eq_dryer">Droger</string>
+    <string name="eq_cabinet">Kast</string>
+    <string name="eq_mirror">Spiegel</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Saunabank</string>
+    <string name="eq_heater">Saunakachel</string>
+    <string name="eq_socket">Stopcontact</string>
+    <string name="eq_switch">Schakelaar</string>
+    <string name="eq_custom">Eigen object</string>
+    <string name="eq_wall_mode">Langs de wand</string>
+    <string name="eq_free_mode">Vrije plaatsing</string>
+    <string name="eq_touch_free">Tik of sleep om het object te plaatsen</string>
+    <string name="eq_rotate">90° draaien</string>
+    <string name="eq_free_invalid">Het object past niet in de ruimte</string>
+</resources>

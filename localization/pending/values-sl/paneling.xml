@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Lesena obloga</string>
+    <string name="panel_vertical">Navpično</string>
+    <string name="panel_horizontal">Vodoravno</string>
+    <string name="panel_coverage">Pokrivna širina deske</string>
+    <string name="panel_stock_length">Nakupna dolžina deske</string>
+    <string name="panel_reserve" formatted="false">Rezerva (%)</string>
+    <string name="panel_net_area">Neto površina</string>
+    <string name="panel_cut_length">Skupna dolžina razrezanih kosov</string>
+    <string name="panel_stock">Deske brez rezerve</string>
+    <string name="panel_purchase">Deske za nakup</string>
+    <string name="panel_conservative">Konservativna ocena: ena deska na odrezan kos, brez ponovne uporabe ostankov. Preverite spoje in zahteve dobavitelja. Nakupna cena ni vključena.</string>
+    <string name="panel_recalculate">Prostor se je spremenil. Preglejte in znova shranite razporeditev.</string>
+</resources>

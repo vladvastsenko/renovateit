@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Ajtó</string>
+    <string name="room_window">Ablak</string>
+    <string name="room_edit_opening">Nyílás szerkesztése</string>
+    <string name="room_no_openings">Még nincs hozzáadott ajtó vagy ablak.</string>
+</resources>

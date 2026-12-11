@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Tlocrt prostorije</string>
+    <string name="floor_area">Neto površina poda</string>
+    <string name="wall_area">Neto površina zidova</string>
+    <string name="perimeter">Opseg</string>
+    <string name="no_plan">Još nema tlocrta</string>
+    <string name="rectangle">Pravokutnik</string>
+    <string name="l_shape">L oblik</string>
+    <string name="u_shape">U oblik</string>
+    <string name="edit_plan">Uredi tlocrt</string>
+    <string name="undo">Poništi</string>
+    <string name="redo">Ponovi</string>
+    <string name="plan_format">Jedinice: %1$s. Jedan redak po elementu, vrijednosti odvojene razmacima. Vrhovi: x y. Prepreke: x y širina duljina. Otvori: broj zida (od 1), udaljenost, širina, visina parapeta, visina, DOOR ili WINDOW.</string>
+    <string name="invalid_plan">Neispravna geometrija ili dimenzije.</string>
+    <string name="wall_height">Visina zida</string>
+    <string name="vertices">Vrhovi: x y</string>
+    <string name="obstacles">Prepreke: x y širina duljina</string>
+    <string name="openings">Otvori</string>
+</resources>

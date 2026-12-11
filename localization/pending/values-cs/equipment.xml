@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Vybavení</string>
+    <string name="eq_add">Přidat vybavení</string>
+    <string name="eq_touch_wall">Klepnutím nebo tažením po stěně umístěte předmět</string>
+    <string name="eq_reattach">Znovu připojit ke stěně</string>
+    <string name="eq_invalid">Předmět se nevejde na vybranou stěnu nebo do místnosti</string>
+    <string name="eq_offset">Vzdálenost od začátku stěny</string>
+    <string name="eq_width">Šířka</string>
+    <string name="eq_depth">Hloubka</string>
+    <string name="eq_height">Výška</string>
+    <string name="eq_bottom">Výška nad podlahou</string>
+    <string name="eq_vanity">Umyvadlová skříňka a umyvadlo</string>
+    <string name="eq_toilet">Toaleta</string>
+    <string name="eq_shower">Sprcha</string>
+    <string name="eq_washer">Pračka</string>
+    <string name="eq_dryer">Sušička</string>
+    <string name="eq_cabinet">Skříň</string>
+    <string name="eq_mirror">Zrcadlo</string>
+    <string name="eq_radiator">Radiátor</string>
+    <string name="eq_bench">Saunová lavice</string>
+    <string name="eq_heater">Saunová kamna</string>
+    <string name="eq_socket">Zásuvka</string>
+    <string name="eq_switch">Vypínač</string>
+    <string name="eq_custom">Vlastní předmět</string>
+    <string name="eq_wall_mode">U stěny</string>
+    <string name="eq_free_mode">Volné umístění</string>
+    <string name="eq_touch_free">Klepnutím nebo tažením umístěte předmět</string>
+    <string name="eq_rotate">Otočit o 90°</string>
+    <string name="eq_free_invalid">Předmět se nevejde do místnosti</string>
+</resources>

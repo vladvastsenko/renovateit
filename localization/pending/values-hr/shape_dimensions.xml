@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dimension_cut_width">Širina udubljenja</string>
+    <string name="dimension_arm_width">Širina bočnog kraka</string>
+    <string name="dimension_cut_depth">Dubina udubljenja</string>
+</resources>

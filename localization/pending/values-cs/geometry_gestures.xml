@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Posouvat vrcholy</string>
+    <string name="pan_mode">Posouvat a přibližovat</string>
+    <string name="snap_grid">Přichytit k mřížce</string>
+</resources>

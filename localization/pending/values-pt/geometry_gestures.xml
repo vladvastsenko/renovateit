@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Mover vértices</string>
+    <string name="pan_mode">Deslocar e ampliar</string>
+    <string name="snap_grid">Ajustar à grelha</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Zajednički tlocrt</string>
+    <string name="combined_select">Odaberite prostoriju za pomicanje</string>
+    <string name="combined_anchor">Postavi u odnosu na prostoriju</string>
+    <string name="combined_gap">Razmak / nazivna debljina pregradnog zida</string>
+    <string name="combined_overlap">Prostorije se preklapaju. Razdvojite ih prije spremanja.</string>
+    <string name="combined_saved_only">Prikazane su samo prostorije sa spremljenim položajem.</string>
+</resources>

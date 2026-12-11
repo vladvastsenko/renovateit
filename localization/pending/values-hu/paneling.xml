@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Fa lambéria</string>
+    <string name="panel_vertical">Függőleges</string>
+    <string name="panel_horizontal">Vízszintes</string>
+    <string name="panel_coverage">Deszka hasznos szélessége</string>
+    <string name="panel_stock_length">Beszerzési deszkahossz</string>
+    <string name="panel_reserve" formatted="false">Tartalék (%)</string>
+    <string name="panel_net_area">Nettó terület</string>
+    <string name="panel_cut_length">Darabok teljes hossza</string>
+    <string name="panel_stock">Deszkák tartalék nélkül</string>
+    <string name="panel_purchase">Megvásárolandó deszkák</string>
+    <string name="panel_conservative">Óvatos becslés: vágott darabonként egy deszka, a maradékok újrahasználata nélkül. Ellenőrizze az illesztéseket és a szállító előírásait. A vételár nincs benne.</string>
+    <string name="panel_recalculate">A helyiség megváltozott. Ellenőrizze és mentse újra a kiosztást.</string>
+</resources>

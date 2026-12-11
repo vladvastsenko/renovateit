@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dimension_cut_width">Lățimea decupajului</string>
+    <string name="dimension_arm_width">Lățimea brațului lateral</string>
+    <string name="dimension_cut_depth">Adâncimea decupajului</string>
+</resources>

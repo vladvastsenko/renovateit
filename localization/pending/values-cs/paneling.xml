@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Dřevěný obklad</string>
+    <string name="panel_vertical">Svisle</string>
+    <string name="panel_horizontal">Vodorovně</string>
+    <string name="panel_coverage">Krycí šířka palubky</string>
+    <string name="panel_stock_length">Nákupní délka palubky</string>
+    <string name="panel_reserve" formatted="false">Rezerva (%)</string>
+    <string name="panel_net_area">Čistá plocha</string>
+    <string name="panel_cut_length">Celková délka přířezů</string>
+    <string name="panel_stock">Palubky bez rezervy</string>
+    <string name="panel_purchase">Palubky k nákupu</string>
+    <string name="panel_conservative">Konzervativní odhad: jedna palubka na každý přířez, bez využití odřezků. Ověřte spoje a požadavky dodavatele. Nákupní cena není zahrnuta.</string>
+    <string name="panel_recalculate">Místnost se změnila. Zkontrolujte a znovu uložte rozložení.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Csúcspontok mozgatása</string>
+    <string name="pan_mode">Eltolás és nagyítás</string>
+    <string name="snap_grid">Rácshoz igazítás</string>
+</resources>
