@@ -56,12 +56,12 @@ object DemandEngine {
     fun collect(rooms:List<SourceRoom>):SourceResult {
         val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>();val accessories=mutableListOf<RoomAccessoryRef>()
         for(room in rooms){
-            if(room.calculations.none{it.kind !in setOf("room_type","waterproofing","equipment")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
+            if(room.calculations.none{it.kind !in setOf("room_type","waterproofing","equipment","room_position")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
             fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
-            if(c.kind in setOf("room_type","waterproofing","equipment"))continue
+            if(c.kind in setOf("room_type","waterproofing","equipment","room_position"))continue
             try{
                 val p=room.plan?.let(PlanCodec::decode)
                 if(p==null){warnings.add(Warning(c.id,Issue.STALE));continue}

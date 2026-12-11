@@ -341,7 +341,7 @@ private enum class Screen(val title: Int) {
                 Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it,settings.units) }
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
+                    if (id != null) Rooms(repository, id, selectedName, settings.units, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.ROOM_EDITOR -> {
@@ -446,7 +446,8 @@ private enum class Screen(val title: Int) {
         DeleteDialog({ deleting = null }, { deleting = null; perform { repository.delete(id) } })
     }
 }
-@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onOpen: (String, String) -> Unit, onError: () -> Unit, onShopping:()->Unit) {
+@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, units: UnitSystem, onOpen: (String, String) -> Unit, onError: () -> Unit, onShopping:()->Unit) {
+    var combined by remember(id){mutableStateOf(false)}
     val flow = remember(id) { repository.rooms(id) }
     val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
@@ -461,6 +462,7 @@ private enum class Screen(val title: Int) {
     }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(projectName, style = MaterialTheme.typography.titleLarge) }
+        item { OutlinedButton(onClick={combined=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.combined_plan))} }
         item { Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))} }
         item { Button(onClick = { name = ""; newKind=RoomKind.OTHER.name; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
         if (rooms.isEmpty()) item { Text(stringResource(R.string.no_rooms)) }
@@ -478,6 +480,7 @@ private enum class Screen(val title: Int) {
             }
         }
     }
+    if(combined)CombinedPlanDialog(repository,id,units,{combined=false})
     copying?.let { rid -> NameDialog(name,{name=it},{copying=null},{val n=name;copying=null;perform{if(asTemplate)repository.renameRoom(rid,n)else repository.duplicateRoom(rid,id,n)}}) }
     if(adding)AlertDialog(onDismissRequest={adding=false},title={Text(stringResource(R.string.new_room))},text={
         Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
