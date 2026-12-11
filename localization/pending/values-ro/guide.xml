@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Creați un proiect, adăugați încăperi și salvați calculele în fiecare încăpere. Calculele rapide nu se salvează în proiect. Copiați un proiect ca șablon; restaurați parametrii anteriori din istoric.</string>
+    <string name="guide_geometry">Alegeți un plan dreptunghiular, în L sau în U, ori introduceți vârfurile. Adăugați obstacole și goluri cu dimensiuni exacte. Salvați modificările; calculele anterioare trebuie apoi refăcute.</string>
+    <string name="guide_tiles">Introduceți dimensiunile plăcilor, rosturile, lățimea tăieturii, modelul, rotația, rezerva și prețul pachetului. Comparați dispunerile și verificați tăieturile înguste sau complexe înainte de montaj. Exportați desenul sau lista de tăiere.</string>
+    <string name="guide_floor">Alegeți parchet, laminat sau vinil. Introduceți dimensiunile lamelelor, rostul de dilatație, distanțele minime între îmbinări și prețurile. Verificați îmbinările din fabrică și lista de tăiere. Modelul spic este acceptat doar pentru lamele compatibile cu lipirea.</string>
+    <string name="guide_paper">Alegeți pereții, dimensiunile rolelor, repetarea și decalajul, rezervele de tăiere și tipul de potrivire. Introduceți resturile de lățime completă și fazele lor inițiale. Verificați direcțiile fâșiilor și lista de tăiere a rolelor. Continuitatea modelului la colțuri nu este automată.</string>
+    <string name="guide_paint">Atribuiți vopsea și amorsă pereților sau tavanului selectat. Stabiliți straturile, acoperirea și rezerva. Introduceți dimensiunile ambalajelor și prețurile reale; comparați costul minim și restul minim. Culorile sunt ilustrative.</string>
+    <string name="guide_shopping">Salvați mai întâi calculele. Confirmați același cod numai pentru produs, lot și culoare identice. Verificați avertismentele, introduceți stocul utilizabil o singură dată și marcați achizițiile. Exportați PDF sau CSV.</string>
+    <string name="guide_backup">Exportați un ZIP local și păstrați-l în siguranță; nu este criptat. Deschideți un ZIP, verificați și selectați proiectele, restaurați opțional setările. Importul creează copii noi fără a suprascrie proiectele existente. PDF-urile/imaginile exportate nu sunt incluse.</string>
+</resources>

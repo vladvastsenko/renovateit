@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">In de winkel</string>
+    <string name="helper_compare">Materialen vergelijken</string>
+    <string name="helper_store_note">Kies één product om de aankoop te berekenen.</string>
+    <string name="helper_compare_note">Kies maximaal drie producten. De berekening verandert het project pas wanneer u opslaat.</string>
+    <string name="helper_defaults">Standaardwaarden: gecentreerde tegels, 10 mm uitzetvoeg, 50 mm behangmarge aan beide uiteinden. Controleer fabrikantvereisten; ontbrekende verfkleur wordt wit weergegeven.</string>
+    <string name="helper_price_unknown">Prijs niet ingevoerd</string>
+    <string name="helper_unused">Ongebruikt incl. sneden en reserve</string>
+    <string name="helper_replace_note">Afwerking op gekozen oppervlakken vervangen? Overige oppervlakken en geschiedenis blijven behouden. Controleer productgeschiktheid en instellingen.</string>
+    <string name="helper_steps">Renovatiestappen</string>
+    <string name="helper_prepared">Ondergrond voorbereiden</string>
+    <string name="helper_bought">Materialen kopen</string>
+    <string name="helper_finished">Werk afronden</string>
+    <string name="helper_local_steps">Handmatige vinkjes worden op dit apparaat opgeslagen.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_preview_limit">Προεπισκόπηση: %1$d από %2$d τεμάχια· οι ποσότητες περιλαμβάνουν όλα τα τεμάχια.</string>
+</resources>

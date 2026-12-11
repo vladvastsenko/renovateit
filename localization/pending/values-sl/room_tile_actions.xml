@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Premakni mrežo ploščic</string>
+    <string name="room_add_door">Dodaj vrata</string>
+    <string name="room_add_window">Dodaj okno</string>
+    <string name="room_add_obstacle">Dodaj oviro</string>
+    <string name="room_offset">Razdalja od začetka stene</string>
+    <string name="room_sill">Višina parapeta</string>
+</resources>

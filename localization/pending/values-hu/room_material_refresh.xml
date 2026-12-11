@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Mentett kiosztások újraszámítása</string>
+    <string name="guide_opening_refresh">Ajtók és ablakok hozzáadása, szerkesztése vagy eltávolítása automatikusan újraszámítja a mentett kiosztásokat. Exportálás előtt ellenőrizze a megmaradt elavult számításokat.</string>
+</resources>

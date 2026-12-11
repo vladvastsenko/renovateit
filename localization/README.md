@@ -24,3 +24,5 @@ Fifth batch: 440 translated entries across 9 resource files for wet-room waterpr
 Sixth batch: 671 translated entries across 17 resource files for personal materials, manufacturer catalogs, barcode and label capture, online product import, palettes and retail search. Total staged: 4037 entries, 54 of 82 resource files per target language. Pending locales remain disabled.
 
 Seventh batch: 957 translated entries across 14 resource files for shopping, retail capture, backups, Premium checkout/account, privacy and project currency. Existing payment and backup behavior unchanged; translations mirror the source text. Total staged: 4994 entries, 68 of 82 resource files per target language. Pending locales remain disabled.
+
+Eighth batch: 946 translated entries across the last 14 resource files for guides, photo plan, room helpers and auxiliary actions. Total staged: 5940 entries, 82 of 82 resource files per target language. Activation requires key/format parity checks and Android build validation.

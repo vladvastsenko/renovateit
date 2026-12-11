@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Нов ремонт</string>
+    <string name="repair_hello">Здравейте!</string>
+    <string name="repair_question">Какво ремонтираме днес?</string>
+    <string name="repair_manual">Ръчно въвеждане</string>
+    <string name="repair_advanced">Разширени инструменти</string>
+    <string name="repair_dimensions">Потвърждаване на размерите</string>
+    <string name="repair_verify">Въведете измерените размери веднъж. Изберете повърхност и материал на плана; отделни стени и отвори могат да се редактират в редактора на плана.</string>
+    <string name="repair_finishes">Избор на покрития</string>
+    <string name="repair_choose_surface">Докоснете стена или под на плана или изберете повърхност по-долу.</string>
+    <string name="repair_choose_finish">Какво покритие желаете?</string>
+    <string name="repair_saved">Запазени изчисления</string>
+</resources>

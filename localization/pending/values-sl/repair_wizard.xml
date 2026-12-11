@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Nova prenova</string>
+    <string name="repair_hello">Pozdravljeni!</string>
+    <string name="repair_question">Kaj prenavljamo danes?</string>
+    <string name="repair_manual">Vnesi ročno</string>
+    <string name="repair_advanced">Napredna orodja</string>
+    <string name="repair_dimensions">Potrdi mere</string>
+    <string name="repair_verify">Izmerjene mere vnesite enkrat. Izberite površino in material na tlorisu; posamezne stene in odprtine lahko uredite v urejevalniku tlorisa.</string>
+    <string name="repair_finishes">Izberi zaključne obloge</string>
+    <string name="repair_choose_surface">Dotaknite se stene ali tal na tlorisu ali izberite površino spodaj.</string>
+    <string name="repair_choose_finish">Kakšno oblogo želite?</string>
+    <string name="repair_saved">Shranjeni izračuni</string>
+</resources>

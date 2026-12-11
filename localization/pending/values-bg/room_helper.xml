@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">В магазина</string>
+    <string name="helper_compare">Сравняване на материали</string>
+    <string name="helper_store_note">Изберете един продукт за изчисляване на покупката.</string>
+    <string name="helper_compare_note">Изберете до три продукта. Изчислението не променя проекта до запазване.</string>
+    <string name="helper_defaults">Стандартни настройки: центрирани плочки, фуга на пода 10 mm, добавка за тапет 50 mm на всеки край. Проверете изискванията на производителя; липсващият цвят на боята се показва в бяло.</string>
+    <string name="helper_price_unknown">Цената не е въведена</string>
+    <string name="helper_unused">Неизползвано вкл. срезове и резерв</string>
+    <string name="helper_replace_note">Да се замени покритието на избраните повърхности? Другите повърхности и историята се запазват. Проверете пригодността на продукта и настройките.</string>
+    <string name="helper_steps">Етапи на ремонта</string>
+    <string name="helper_prepared">Подготовка на основата</string>
+    <string name="helper_bought">Покупка на материали</string>
+    <string name="helper_finished">Завършване на работата</string>
+    <string name="helper_local_steps">Ръчните отметки се съхраняват на това устройство.</string>
+</resources>

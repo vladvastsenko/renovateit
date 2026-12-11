@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_preview_limit">Előnézet: %1$d / %2$d darab; a mennyiségek minden darabot tartalmaznak.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">V obchode</string>
+    <string name="helper_compare">Porovnať materiály</string>
+    <string name="helper_store_note">Vyberte jeden výrobok na výpočet nákupu.</string>
+    <string name="helper_compare_note">Vyberte najviac tri výrobky. Výpočet nezmení projekt, kým ho neuložíte.</string>
+    <string name="helper_defaults">Predvolené hodnoty: vycentrované dlaždice, medzera podlahy 10 mm, prídavok tapety 50 mm na každom konci. Overte požiadavky výrobcu; chýbajúca farba sa zobrazuje bielo.</string>
+    <string name="helper_price_unknown">Cena nezadaná</string>
+    <string name="helper_unused">Nevyužité vrátane rezov a rezervy</string>
+    <string name="helper_replace_note">Nahradiť úpravu vybraných plôch? Ostatné plochy a história zostanú zachované. Skontrolujte vhodnosť výrobku a nastavenia.</string>
+    <string name="helper_steps">Kroky rekonštrukcie</string>
+    <string name="helper_prepared">Pripraviť podklad</string>
+    <string name="helper_bought">Nakúpiť materiály</string>
+    <string name="helper_finished">Dokončiť prácu</string>
+    <string name="helper_local_steps">Ručné začiarknutia sa ukladajú v tomto zariadení.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Dovolite dostop do kamere za fotografiranje. Izberete lahko tudi obstoječo sliko.</string>
+    <string name="photo_camera_failed">Kamere ni bilo mogoče odpreti. Poskusite znova ali izberite obstoječo sliko.</string>
+    <string name="photo_read_failed">Fotografije ni bilo mogoče prebrati. Posnemite ali izberite drugo sliko.</string>
+    <string name="photo_permission_settings">Odpri nastavitve aplikacije</string>
+</resources>

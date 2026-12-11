@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Opgeslagen indelingen opnieuw berekenen</string>
+    <string name="guide_opening_refresh">Bij toevoegen, bewerken of verwijderen van deuren en ramen worden opgeslagen indelingen automatisch opnieuw berekend. Controleer resterende verouderde berekeningen voor export.</string>
+</resources>

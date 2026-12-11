@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Допълнителни материали</string>
+    <string name="helper_accessories_note">Незадължителни предложения въз основа на запазените покрития. Въведете потвърдена покривност и размер на опаковката. Добавените покупки се запазват като допълнения; проверете след промени.</string>
+    <string name="helper_tile_adhesive">Лепило за плочки</string>
+    <string name="helper_silicone">Силикон</string>
+    <string name="helper_threshold">Прагове</string>
+    <string name="helper_tape">Хартиено тиксо</string>
+    <string name="helper_film">Защитно фолио</string>
+    <string name="helper_basis">Измерена основа</string>
+    <string name="helper_rate">Разход за единица</string>
+    <string name="helper_balanced">Малко тесни парчета</string>
+    <string name="helper_economical">Икономично</string>
+    <string name="helper_fewer_cuts">По-малко срезове</string>
+</resources>

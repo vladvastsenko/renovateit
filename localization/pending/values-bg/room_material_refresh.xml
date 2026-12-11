@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Преизчисляване на запазените разпределения</string>
+    <string name="guide_opening_refresh">Добавянето, редактирането или премахването на врати и прозорци автоматично преизчислява запазените разпределения. Проверете останалите остарели изчисления преди експорт.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dimension_enter">Zadajte: %1$s</string>
+    <string name="dimension_invalid">Zadajte platný rozmer.</string>
+    <string name="dimension_x">X</string>
+    <string name="dimension_y">Y</string>
+</resources>
