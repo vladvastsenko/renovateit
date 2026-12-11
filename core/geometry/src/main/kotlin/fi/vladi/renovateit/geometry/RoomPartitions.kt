@@ -47,7 +47,7 @@ object RoomPartitions {
         val bd=doors(moved,vertical,bf).singleOrNull()?:return null
         if(ad.end-ad.start!=bd.end-bd.start)return null
         val delta=ad.start-bd.start
-        return if(vertical)RoomPosition(base.left,base.top+delta)else RoomPosition(base.left+delta,base.top)
+        return if(vertical)base.copy(top=base.top+delta)else base.copy(left=base.left+delta)
     }
     fun build(rooms:List<PositionedRoom>):List<Partition>{
         val result=mutableListOf<Partition>()

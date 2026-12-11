@@ -101,6 +101,12 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                     selected=e.room.id
                     if(anchor==selected)anchor=entries.firstOrNull{it.room.id!=selected}?.room?.id
                 },label={Text(e.name)},enabled=!busy)
+                OutlinedButton(enabled=!busy&&chosen!=null,onClick={
+                    val room=chosen?.room
+                    if(room!=null)runCatching{room.rotatedPosition()}.onSuccess{move(room.id,it);doorFailed=false}.onFailure{failed=true}
+                },modifier=Modifier.fillMaxWidth()){
+                    Text(stringResource(R.string.eq_rotate)+" · "+((chosen?.room?.position?.quarterTurns?:0)*90)+"°")
+                }
                 if(entries.size>1){
                     Text(stringResource(R.string.combined_anchor))
                     for(e in entries.filter{it.room.id!=selected})FilterChip(selected=anchor==e.room.id,onClick={anchor=e.room.id},label={Text(e.name)},enabled=!busy)
@@ -181,7 +187,7 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
             if(entry!=null&&scale!=null){
                 change.consume();delta+=d
                 val p=entry.room.position
-                runCatching{RoomPosition(p.left+(delta.x/scale).roundToLong(),p.top+(delta.y/scale).roundToLong())}.getOrNull()?.let{latestMove(entry.room.id,it)}
+                runCatching{p.copy(left=p.left+(delta.x/scale).roundToLong(),top=p.top+(delta.y/scale).roundToLong())}.getOrNull()?.let{latestMove(entry.room.id,it)}
             }
         }
     }){
