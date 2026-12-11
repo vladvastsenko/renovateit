@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Aanvullende materialen</string>
+    <string name="helper_accessories_note">Optionele suggesties op basis van opgeslagen afwerkingen. Voer bevestigde dekking en verpakkingsgrootte in. Toegevoegde aankopen worden als extra’s opgeslagen; controleer na wijzigingen.</string>
+    <string name="helper_tile_adhesive">Tegellijm</string>
+    <string name="helper_silicone">Siliconenkit</string>
+    <string name="helper_threshold">Dorpels</string>
+    <string name="helper_tape">Afplaktape</string>
+    <string name="helper_film">Beschermfolie</string>
+    <string name="helper_basis">Gemeten basis</string>
+    <string name="helper_rate">Verbruik per eenheid</string>
+    <string name="helper_balanced">Weinig smalle stukken</string>
+    <string name="helper_economical">Voordelig</string>
+    <string name="helper_fewer_cuts">Minder sneden</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Ялинка</string>
+    <string name="tile_herringbone_rule">Ялинка потребує прямокутних плиток з нерівними сторонами. Фактичні розміри плитки та ширина шва зберігаються.</string>
+    <string name="tile_area_min">Оцінка за площею</string>
+    <string name="tile_installed">Облицьована площа</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Zdarma · všechny funkce dostupné</string>
+    <string name="premium_pending">Čeká se na platbu</string>
+    <string name="premium_register">Platba ověřena. Dokončete registraci nebo ověřte e-mail.</string>
+    <string name="premium_checking">Ověřování nákupu…</string>
+    <string name="premium_error">Nákup nebo přihlášení se nepodařilo ověřit. Obnovte nákup nebo zkuste znovu.</string>
+    <string name="premium_verify_email">Znovu odeslat ověřovací e-mail</string>
+    <string name="premium_signout">Odhlásit se</string>
+    <string name="premium_buy">Získat Premium</string>
+    <string name="premium_month">měsíc</string>
+    <string name="premium_restore">Obnovit nákup</string>
+    <string name="premium_register_google">Registrovat se přes Google</string>
+    <string name="premium_signin_google">Přihlásit se přes Google</string>
+    <string name="premium_register_email">Registrovat se e-mailem</string>
+    <string name="premium_signin_email">Přihlásit se e-mailem</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Heslo</string>
+    <string name="premium_reset_password">Obnovit heslo</string>
+</resources>

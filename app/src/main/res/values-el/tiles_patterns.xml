@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Ψαροκόκαλο</string>
+    <string name="tile_herringbone_rule">Το ψαροκόκαλο απαιτεί ορθογώνια πλακίδια με άνισες πλευρές. Οι πραγματικές διαστάσεις των πλακιδίων και το πλάτος αρμού διατηρούνται.</string>
+    <string name="tile_area_min">Εκτίμηση βάσει επιφάνειας</string>
+    <string name="tile_installed">Επενδεδυμένη επιφάνεια</string>
+</resources>

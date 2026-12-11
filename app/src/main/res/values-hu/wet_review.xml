@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Eltérő vízszigetelési rendszercsaládok a helyiségben. Használjon egy rendszert, vagy módosítás előtt törölje a többi aktív nedveshelyiség-számítást.</string>
+    <string name="wet_grout_depth">Fugamélység</string>
+    <string name="wet_grout_factor">Gyártó által megerősített tényező</string>
+    <string name="wet_grout_formula">Fugázóanyag-fogyás becslése lapméretekből</string>
+    <string name="wet_add_variant">Másik méret hozzáadása</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Інші матеріали</string>
+    <string name="grout_waterproofing">Гідроізоляція</string>
+    <string name="grout_adhesive">Клей для плитки</string>
+    <string name="grout_reference_note">Лише довідкові відомості про продукти. Перевірте затверджену систему для фактичної основи та умов експлуатації. Не змішуйте системи на підставі цього списку.</string>
+</resources>

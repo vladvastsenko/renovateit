@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Ușă</string>
+    <string name="room_window">Fereastră</string>
+    <string name="room_edit_opening">Editează golul</string>
+    <string name="room_no_openings">Nu au fost adăugate uși sau ferestre.</string>
+</resources>

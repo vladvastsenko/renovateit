@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Posunout mřížku dlaždic</string>
+    <string name="room_add_door">Přidat dveře</string>
+    <string name="room_add_window">Přidat okno</string>
+    <string name="room_add_obstacle">Přidat překážku</string>
+    <string name="room_offset">Vzdálenost od začátku stěny</string>
+    <string name="room_sill">Výška parapetu</string>
+</resources>

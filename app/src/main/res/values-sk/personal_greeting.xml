@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Dobré ráno!</string>
+    <string name="greeting_morning_name">Dobré ráno, %1$s!</string>
+    <string name="greeting_day">Dobré popoludnie!</string>
+    <string name="greeting_day_name">Dobré popoludnie, %1$s!</string>
+    <string name="greeting_evening">Dobrý večer!</string>
+    <string name="greeting_evening_name">Dobrý večer, %1$s!</string>
+    <string name="greeting_night">Dobrý deň!</string>
+    <string name="greeting_night_name">Dobrý deň, %1$s!</string>
+    <string name="greeting_preferred_name">Vaše meno</string>
+    <string name="greeting_set_name">Nastaviť meno</string>
+    <string name="greeting_name_note">Voliteľné. Používa sa iba na pozdrav a je súčasťou osobnej zálohy ZIP.</string>
+</resources>

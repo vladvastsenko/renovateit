@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Overige materialen</string>
+    <string name="grout_waterproofing">Waterdichting</string>
+    <string name="grout_adhesive">Tegellijm</string>
+    <string name="grout_reference_note">Alleen productreferenties. Controleer het goedgekeurde systeem voor de werkelijke ondergrond en belasting. Combineer geen systemen op basis van deze lijst.</string>
+</resources>

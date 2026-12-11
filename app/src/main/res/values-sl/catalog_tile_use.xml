@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_tile_use">Uporaba ploščice</string>
+    <string name="catalog_tile_walls">Stene</string>
+    <string name="catalog_tile_both">Tla in stene</string>
+    <string name="catalog_tile_all">Vse</string>
+    <string name="catalog_tile_wrong_surface">Ta ploščica je dodeljena drugi površini. Izberite primerno ploščico ali počistite izbiro.</string>
+</resources>

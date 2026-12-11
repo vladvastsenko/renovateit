@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Közös alaprajz</string>
+    <string name="combined_select">Válassza ki az áthelyezendő helyiséget</string>
+    <string name="combined_anchor">Elhelyezés másik helyiséghez képest</string>
+    <string name="combined_gap">Hézag / névleges válaszfalvastagság</string>
+    <string name="combined_overlap">A helyiségek átfedik egymást. Mentés előtt válassza szét őket.</string>
+    <string name="combined_saved_only">Csak a mentett elhelyezésű helyiségek láthatók.</string>
+</resources>

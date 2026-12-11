@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Gecombineerde plattegrond</string>
+    <string name="combined_select">Kies een te verplaatsen ruimte</string>
+    <string name="combined_anchor">Plaatsen ten opzichte van een ruimte</string>
+    <string name="combined_gap">Afstand / nominale dikte van de scheidingswand</string>
+    <string name="combined_overlap">Ruimten overlappen. Verplaats ze voordat u opslaat.</string>
+    <string name="combined_saved_only">Alleen ruimten met opgeslagen positie worden weergegeven.</string>
+</resources>

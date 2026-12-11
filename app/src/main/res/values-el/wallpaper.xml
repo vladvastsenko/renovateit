@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Ελεύθερη αντιστοίχιση</string>
+    <string name="paper_straight">Ευθεία αντιστοίχιση</string>
+    <string name="paper_offset">Αντιστοίχιση με μετατόπιση</string>
+    <string name="paper_reverse">Αντιστροφή κάθε δεύτερης λωρίδας</string>
+    <string name="paper_assumptions">Ακολουθήστε τις οδηγίες του προϊόντος. Όλα τα νέα ρολά πρέπει να ξεκινούν από την καταχωρισμένη φάση του μοτίβου. Κάθε τοίχος ξεκινά ανεξάρτητα. Η αντίστροφη τοποθέτηση είναι διαθέσιμη μόνο με ελεύθερη αντιστοίχιση.</string>
+    <string name="paper_roll_width">Πλάτος ρολού</string>
+    <string name="paper_roll_length">Μήκος ρολού</string>
+    <string name="paper_repeat">Επανάληψη μοτίβου</string>
+    <string name="paper_drop">Μετατόπιση μοτίβου</string>
+    <string name="paper_top_trim">Περιθώριο κοπής επάνω</string>
+    <string name="paper_bottom_trim">Περιθώριο κοπής κάτω</string>
+    <string name="paper_first_phase">Φάση μοτίβου στην οροφή</string>
+    <string name="paper_roll_phase">Φάση στην αρχή του ρολού</string>
+    <string name="paper_roll_price">Τιμή ανά ρολό</string>
+    <string name="paper_glue_rate">Παρασκευασμένη κόλλα (g/m²)</string>
+    <string name="paper_glue_pack">Συσκευασία κόλλας (kg)</string>
+    <string name="paper_glue_price">Τιμή συσκευασίας κόλλας</string>
+    <string name="paper_roll">Ρολό</string>
+    <string name="paper_strip">Λωρίδα</string>
+    <string name="paper_phase">Φάση</string>
+    <string name="paper_remaining">Υπόλοιπο μήκους</string>
+    <string name="paper_skip">Απώλεια λόγω αντιστοίχισης</string>
+    <string name="paper_pieces">Κομμένα τεμάχια</string>
+    <string name="paper_rolls_used">Χρησιμοποιημένα ρολά</string>
+    <string name="paper_rolls_buy">Ρολά για αγορά</string>
+    <string name="paper_glue">Κόλλα</string>
+    <string name="paper_legend">#τεμάχιο/ρολό · βέλος = κατεύθυνση τοποθέτησης</string>
+    <string name="paper_quick_openings">Ανοίγματα: x πλάτος ύψος ποδιάς ύψος, ένα ανά γραμμή</string>
+</resources>

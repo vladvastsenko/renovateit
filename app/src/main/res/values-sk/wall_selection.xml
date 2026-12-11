@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_selected_walls">Vybrané steny: %1$d</string>
+    <string name="room_clear_walls">Zrušiť výber stien</string>
+    <string name="room_select_walls">Vyberte jednu alebo viac stien</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Mover grelha de ladrilhos</string>
+    <string name="room_add_door">Adicionar porta</string>
+    <string name="room_add_window">Adicionar janela</string>
+    <string name="room_add_obstacle">Adicionar obstáculo</string>
+    <string name="room_offset">Distância desde o início da parede</string>
+    <string name="room_sill">Altura do peitoril</string>
+</resources>

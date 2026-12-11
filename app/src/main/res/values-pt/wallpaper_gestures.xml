@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_move_layout">Mover faixas</string>
+    <string name="paper_phase_marks">Linhas = fase de repetição (não o motivo real)</string>
+</resources>

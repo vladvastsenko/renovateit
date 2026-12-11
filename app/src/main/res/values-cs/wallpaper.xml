@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Volné sesazení</string>
+    <string name="paper_straight">Přímé sesazení</string>
+    <string name="paper_offset">Posunuté sesazení</string>
+    <string name="paper_reverse">Střídavě obracet pásy</string>
+    <string name="paper_assumptions">Dodržujte pokyny k výrobku. Všechny nové role musí začínat v zadané fázi vzoru. Každá stěna začíná nezávisle. Obrácené lepení je dostupné pouze u volného sesazení.</string>
+    <string name="paper_roll_width">Šířka role</string>
+    <string name="paper_roll_length">Délka role</string>
+    <string name="paper_repeat">Opakování vzoru</string>
+    <string name="paper_drop">Posun vzoru</string>
+    <string name="paper_top_trim">Přídavek nahoře</string>
+    <string name="paper_bottom_trim">Přídavek dole</string>
+    <string name="paper_first_phase">Fáze vzoru u stropu</string>
+    <string name="paper_roll_phase">Fáze na začátku role</string>
+    <string name="paper_roll_price">Cena za roli</string>
+    <string name="paper_glue_rate">Připravené lepidlo (g/m²)</string>
+    <string name="paper_glue_pack">Balení lepidla (kg)</string>
+    <string name="paper_glue_price">Cena balení lepidla</string>
+    <string name="paper_roll">Role</string>
+    <string name="paper_strip">Pás</string>
+    <string name="paper_phase">Fáze</string>
+    <string name="paper_remaining">Zbývající délka</string>
+    <string name="paper_skip">Odpad při sesazování vzoru</string>
+    <string name="paper_pieces">Přířezy</string>
+    <string name="paper_rolls_used">Použité role</string>
+    <string name="paper_rolls_buy">Role k nákupu</string>
+    <string name="paper_glue">Lepidlo</string>
+    <string name="paper_legend">#díl/role · šipka = směr lepení</string>
+    <string name="paper_quick_openings">Otvory: x šířka výška parapetu výška, jeden na řádek</string>
+</resources>

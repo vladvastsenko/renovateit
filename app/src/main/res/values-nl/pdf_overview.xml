@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Axonometrisch ruimteaanzicht</string>
+    <string name="pdf_axon_note">Opengewerkt overzicht; plafond en voorste wanden zijn weggelaten. Zie de werktekeningen voor exacte zaagsneden.</string>
+    <string name="pdf_plan_views">Vloer- en plafondplannen</string>
+    <string name="pdf_elevations">Wandaanzichten</string>
+    <string name="pdf_elevation_note">Tekeningen zijn aan de pagina aangepast, niet op een vaste afdrukschaal. De maten zijn leidend.</string>
+    <string name="pdf_surface_key">Legenda van oppervlakken</string>
+    <string name="pdf_wet_key">Blauwe stippellijn: opgeslagen waterdichtingsgebied; aansluitingen zijn niet gelokaliseerd.</string>
+</resources>

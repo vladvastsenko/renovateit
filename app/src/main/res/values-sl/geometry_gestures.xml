@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Premakni oglišča</string>
+    <string name="pan_mode">Premik in povečava</string>
+    <string name="snap_grid">Pripni na mrežo</string>
+</resources>

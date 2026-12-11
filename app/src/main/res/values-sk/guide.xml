@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Vytvorte projekt, pridajte miestnosti a v každej uložte výpočty. Rýchle výpočty sa do projektu neukladajú. Skopírujte projekt ako šablónu; obnovte predchádzajúce parametre z histórie.</string>
+    <string name="guide_geometry">Vyberte obdĺžnikový pôdorys, tvar L alebo U alebo zadajte vrcholy. Pridajte prekážky a otvory s presnými rozmermi. Uložte zmeny; predchádzajúce výpočty treba potom prepočítať.</string>
+    <string name="guide_tiles">Zadajte rozmery dlaždíc, škáru, šírku rezu, vzor, otočenie, rezervu a cenu balenia. Porovnajte pokládky a pred montážou skontrolujte úzke či zložité prírezy. Exportujte výkres alebo zoznam prírezov.</string>
+    <string name="guide_floor">Vyberte parkety, laminát alebo vinyl. Zadajte rozmery dosiek, dilatačnú medzeru, minimálne vzdialenosti spojov a ceny. Skontrolujte výrobné zámky a zoznam prírezov. Rybia kosť je podporovaná iba pre kompatibilné lepené dosky.</string>
+    <string name="guide_paper">Vyberte steny, rozmery roliek, opakovanie a posun vzoru, prídavky a typ zosadenia. Zadajte zvyšky v plnej šírke a ich počiatočné fázy. Skontrolujte smer pásov a zoznam rezov roliek. Nadväznosť vzoru v rohoch nie je automatická.</string>
+    <string name="guide_paint">Priraďte farbu a penetráciu vybraným stenám alebo stropu. Nastavte vrstvy, výdatnosť a rezervu. Zadajte veľkosti balení a skutočné ceny; porovnajte minimálnu cenu a minimálny zvyšok. Farby sú ilustračné.</string>
+    <string name="guide_shopping">Najprv uložte výpočty. Rovnaký kód potvrďte iba pre totožný výrobok, šaržu a farbu. Skontrolujte upozornenia, zadajte použiteľné zásoby raz a označte nákupy. Exportujte PDF alebo CSV.</string>
+    <string name="guide_backup">Exportujte miestny ZIP a bezpečne ho uložte; nie je šifrovaný. Otvorte ZIP, skontrolujte a vyberte projekty, prípadne obnovte nastavenia. Import vytvorí nové kópie bez prepísania existujúcich projektov. Exportované PDF/obrázky nie sú zahrnuté.</string>
+</resources>

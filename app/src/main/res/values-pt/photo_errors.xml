@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Permita o acesso à câmara para tirar uma fotografia. Também pode escolher uma imagem existente.</string>
+    <string name="photo_camera_failed">Não foi possível abrir a câmara. Tente novamente ou escolha uma imagem existente.</string>
+    <string name="photo_read_failed">Não foi possível ler a fotografia. Tire ou escolha outra imagem.</string>
+    <string name="photo_permission_settings">Abrir definições da aplicação</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_base">Χωρίς απόθεμα</string>
+    <string name="paint_assignment_rule">Μία ομάδα χρώματος και μία ομάδα ασταριού ανά επιφάνεια.</string>
+</resources>

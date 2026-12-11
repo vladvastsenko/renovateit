@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Minimális száraz rétegvastagság (helyszínen ellenőrizendő)</string>
+    <string name="wet_audit_drain">KeraPro: válassza a Kiilto Kaivolaippa vagy a Kiilto Easy Kaivolaippa terméket, és a változatnál adja meg a pontos lefolyótípust. Az Easy fém lefolyókhoz készült; ellenőrizze az aktuális utasításokat. A lefolyónál: legalább 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm nedvszívó kerámiához, legfeljebb 10 mm kizárólag megfelelő nagyméretű mázas lapokhoz.</string>
+</resources>

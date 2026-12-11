@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Moje materiály</string>
+    <string name="catalog_scan">Naskenovať čiarový kód</string>
+    <string name="catalog_add">Pridať materiál</string>
+    <string name="catalog_search">Hľadať názov alebo čiarový kód</string>
+    <string name="catalog_empty">Žiadne materiály</string>
+    <string name="catalog_choose">Vybrať z mojich materiálov</string>
+    <string name="catalog_brand">Výrobca</string>
+    <string name="catalog_barcode">Čiarový kód</string>
+    <string name="catalog_photo">Fotografia balenia</string>
+    <string name="catalog_color">Farba</string>
+    <string name="catalog_note">Naskenujte čiarový kód balenia a zadajte údaje o výrobku. Samotný kód neposkytuje rozmery ani cenu.</string>
+    <string name="catalog_error">Skontrolujte údaje o výrobku alebo duplicitný kód.</string>
+    <string name="catalog_restore">Obnoviť materiály (zlúčiť)</string>
+    <string name="guide_welcome">Vitajte v RenovateIt!</string>
+    <string name="guide_reminder">Pred začatím si prečítajte príručku. Vysvetľuje miestnosti, materiály, výpočty a správy PDF.</string>
+    <string name="guide_read">Prečítať príručku</string>
+    <string name="guide_continue">Pokračovať</string>
+    <string name="guide_hide">Viac nezobrazovať</string>
+</resources>

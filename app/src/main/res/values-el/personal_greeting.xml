@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Καλημέρα!</string>
+    <string name="greeting_morning_name">Καλημέρα, %1$s!</string>
+    <string name="greeting_day">Καλό απόγευμα!</string>
+    <string name="greeting_day_name">Καλό απόγευμα, %1$s!</string>
+    <string name="greeting_evening">Καλησπέρα!</string>
+    <string name="greeting_evening_name">Καλησπέρα, %1$s!</string>
+    <string name="greeting_night">Γεια σας!</string>
+    <string name="greeting_night_name">Γεια σας, %1$s!</string>
+    <string name="greeting_preferred_name">Το όνομά σας</string>
+    <string name="greeting_set_name">Ορισμός ονόματος</string>
+    <string name="greeting_name_note">Προαιρετικό. Χρησιμοποιείται μόνο για τον χαιρετισμό και περιλαμβάνεται στο προσωπικό αντίγραφο ασφαλείας ZIP.</string>
+</resources>

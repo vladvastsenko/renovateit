@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Паркет</string>
+    <string name="floor_laminate">Ламінат</string>
+    <string name="floor_vinyl">Вініл</string>
+    <string name="floor_click">Замкове з’єднання</string>
+    <string name="floor_glue">Приклеювання</string>
+    <string name="floor_compatibility">Дотримуйтеся обмежень виробника. Ялинка потребує сумісного прямокутного матеріалу для приклеювання. Підкладка й плінтуси є оцінкою кількості; нуль вимикає розрахунок закупівлі.</string>
+    <string name="floor_board_length">Довжина дошки</string>
+    <string name="floor_gap">Деформаційний зазор</string>
+    <string name="floor_min_end">Мінімальна довжина крайньої деталі</string>
+    <string name="floor_min_width">Мінімальна ширина дошки</string>
+    <string name="floor_min_stagger">Мінімальне зміщення стиків</string>
+    <string name="floor_offset">Зсув ряду</string>
+    <string name="floor_per_pack">Дощок в упаковці</string>
+    <string name="floor_underlay_pack">Площа підкладки в упаковці</string>
+    <string name="floor_underlay_price">Ціна упаковки підкладки</string>
+    <string name="floor_skirting_length">Довжина плінтуса</string>
+    <string name="floor_skirting_price">Ціна одного плінтуса</string>
+    <string name="floor_row">Ряд</string>
+    <string name="floor_stock">Потрібні дошки</string>
+    <string name="floor_purchased">Дошки для закупівлі</string>
+    <string name="floor_reused">Повторно використані обрізки</string>
+    <string name="floor_underlay">Підкладка</string>
+    <string name="floor_skirting">Плінтуси</string>
+    <string name="floor_short">Короткі деталі</string>
+    <string name="floor_stagger_warning">Недостатнє зміщення стиків</string>
+    <string name="floor_warning">Попередження: перевірте розміри, стики та складні підрізки перед монтажем.</string>
+</resources>

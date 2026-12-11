@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">País e moeda do projeto</string>
+    <string name="project_currency">Moeda</string>
+    <string name="project_currency_locked">Escolha a moeda antes de guardar cálculos. Os preços noutras moedas devem ser introduzidos novamente.</string>
+</resources>

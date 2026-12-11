@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Stávající role</string>
+    <string name="paper_new">Nové role</string>
+    <string name="paper_existing_input">Stávající zbytky: délka fáze (jeden na řádek)</string>
+</resources>

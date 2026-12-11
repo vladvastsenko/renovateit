@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_project_pdf">Criar PDF</string>
+    <string name="project_pdf_creating">A criar PDF…</string>
+    <string name="project_pdf_saved">PDF guardado</string>
+</resources>

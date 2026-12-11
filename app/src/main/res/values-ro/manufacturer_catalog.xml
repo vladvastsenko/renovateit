@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Introdu dimensiunile manual</string>
+    <string name="catalog_manufacturers">Cataloagele producătorilor</string>
+    <string name="catalog_official">Catalog oficial</string>
+    <string name="catalog_brand_select">Alege producătorul</string>
+    <string name="catalog_brand_note">Alegeți o marcă și introduceți dimensiunile exacte, repetarea modelului, ambalajul și prețul de pe etichetă sau din catalogul oficial.</string>
+</resources>

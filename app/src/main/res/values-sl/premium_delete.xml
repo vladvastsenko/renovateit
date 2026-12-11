@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Izbriši račun</string>
+    <string name="premium_delete_warning">Izbrišem vaš račun Premium? Lokalni projekti ostanejo. To ne prekliče naročnine Google Play. Po potrebi se odjavite in ponovno prijavite.</string>
+</resources>

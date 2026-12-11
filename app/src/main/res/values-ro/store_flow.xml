@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Adaugă material</string>
+    <string name="store_choose_product_note">Selectați produsul exact pe site, apoi apăsați Adaugă material.</string>
+    <string name="store_external_browser">Deschide în browser</string>
+    <string name="store_browser_failed">Pagina nu a putut fi încărcată. Deschideți-o în browser și partajați linkul produsului cu RenovateIt.</string>
+    <string name="store_product_not_found">Nu a fost găsit un produs verificat. Căutați din nou sau introduceți manual datele lipsă.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Importă de la producător</string>
+    <string name="catalog_online_note">Deschideți catalogul producătorului, alegeți produsul și inserați aici linkul paginii. Este citită o singură pagină publică; datele selectate sunt salvate local.</string>
+    <string name="catalog_product_link">URL-ul paginii oficiale a produsului</string>
+    <string name="catalog_load_product">Încarcă produsul</string>
+    <string name="catalog_import_failed">Pagina produsului nu a putut fi citită. Verificați linkul sau introduceți datele manual.</string>
+    <string name="catalog_confirm_import">Verificați dimensiunile și potrivirea modelului. Completați valorile lipsă și prețul real înainte de salvare.</string>
+    <string name="catalog_use_data">Utilizează aceste date</string>
+</resources>

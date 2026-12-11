@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Поточні розрахунки</string>
+    <string name="shop_archive_note">Видалити з активних розрахунків проєкту? Параметри залишаться в історії.</string>
+    <string name="shop_restore_note">Відновити ці параметри? Поточний розрахунок буде архівовано.</string>
+    <string name="shop_overlap">Кілька видів оздоблення на одній поверхні; перевірте, чи всі вони передбачені.</string>
+</resources>

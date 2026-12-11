@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Εισαγωγή από κατασκευαστή</string>
+    <string name="catalog_online_note">Ανοίξτε τον κατάλογο του κατασκευαστή, επιλέξτε προϊόν και επικολλήστε εδώ τον σύνδεσμο της σελίδας. Διαβάζεται μία δημόσια σελίδα· τα επιλεγμένα στοιχεία αποθηκεύονται τοπικά.</string>
+    <string name="catalog_product_link">URL επίσημης σελίδας προϊόντος</string>
+    <string name="catalog_load_product">Φόρτωση προϊόντος</string>
+    <string name="catalog_import_failed">Δεν ήταν δυνατή η ανάγνωση της σελίδας προϊόντος. Ελέγξτε τον σύνδεσμο ή εισαγάγετε χειροκίνητα τα στοιχεία.</string>
+    <string name="catalog_confirm_import">Επιβεβαιώστε διαστάσεις και αντιστοίχιση μοτίβου. Συμπληρώστε τις ελλείπουσες τιμές και την πραγματική τιμή αγοράς πριν από την αποθήκευση.</string>
+    <string name="catalog_use_data">Χρήση αυτών των στοιχείων</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Ευθυγράμμιση αντίστοιχων ανοιγμάτων θυρών</string>
+    <string name="combined_door_failed">Η ευθυγράμμιση δεν είναι δυνατή: χρησιμοποιήστε ένα άνοιγμα θύρας ίσου πλάτους σε κάθε απέναντι τοίχο.</string>
+</resources>

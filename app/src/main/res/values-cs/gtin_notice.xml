@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Stránka výrobku nepotvrzuje naskenovaný čárový kód. Zkontrolujte přesné balení nebo zadejte materiál ručně.</string>
+</resources>

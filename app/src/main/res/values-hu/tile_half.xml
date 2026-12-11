@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">A középre igazított kiosztás célja, hogy a szélső darabok minden lapméret legalább 50%-át elérjék. Összetett alakzatok kisebb darabokat igényelhetnek.</string>
+    <string name="tile_half_warning" formatted="false">50% alatti vágások — ellenőrizze a kiosztást</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Μετακίνηση κορυφών</string>
+    <string name="pan_mode">Μετατόπιση και μεγέθυνση</string>
+    <string name="snap_grid">Προσκόλληση στο πλέγμα</string>
+</resources>

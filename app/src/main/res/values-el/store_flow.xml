@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Προσθήκη υλικού</string>
+    <string name="store_choose_product_note">Επιλέξτε το ακριβές προϊόν στον ιστότοπο και πατήστε Προσθήκη υλικού.</string>
+    <string name="store_external_browser">Άνοιγμα στο πρόγραμμα περιήγησης</string>
+    <string name="store_browser_failed">Η σελίδα δεν ήταν δυνατό να φορτωθεί. Ανοίξτε τη στο πρόγραμμα περιήγησης και κοινοποιήστε τον σύνδεσμο προϊόντος στο RenovateIt.</string>
+    <string name="store_product_not_found">Δεν βρέθηκε επαληθευμένο προϊόν. Αναζητήστε ξανά ή εισαγάγετε χειροκίνητα τα στοιχεία που λείπουν.</string>
+</resources>

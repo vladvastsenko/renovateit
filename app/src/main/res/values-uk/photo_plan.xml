@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">План із фото</string>
+    <string name="photo_flat_note">Використовуйте фронтальне фото плоского плану. Перспективні фото приміщень не дають точних розмірів за одним орієнтиром.</string>
+    <string name="photo_replace_note">Новий план замінює контур, отвори й перешкоди лише після збереження відредагованої моделі.</string>
+    <string name="photo_capture">Зробити фото</string>
+    <string name="photo_gallery">Вибрати фото</string>
+    <string name="photo_reference">Орієнтир</string>
+    <string name="photo_outline">Контур</string>
+    <string name="photo_reference_note">Торкніться двох кінців відомої відстані.</string>
+    <string name="photo_outline_note">Торкніться кутів по черзі. Контур замкнеться автоматично.</string>
+    <string name="photo_clear">Очистити</string>
+    <string name="photo_known_length">Відома відстань</string>
+    <string name="photo_flat_mode">Плоский план</string>
+    <string name="photo_perspective_mode">Перспектива</string>
+    <string name="photo_perspective_note">Позначте відомий прямокутник у тій самій площині підлоги, наприклад плитку. Обведіть лише видимі краї підлоги. Перевірте виміри вручну.</string>
+    <string name="photo_rectangle_note">Торкніться чотирьох кутів опорного прямокутника по черзі: перша сторона — ширина, наступна — довжина.</string>
+    <string name="photo_known_depth">Довжина поверхні</string>
+    <string name="room_dimension_width">Ширина приміщення</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Celá dlaždice od podlahy</string>
+    <string name="tile_from_floor_note">Všechny vzory zůstávají dostupné. Mřížka začíná u podlahy; boční přířezy se kontrolují. Posunuté vzory a rybí kost mohou vyžadovat přířezy pro zachování vzoru.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Rolos existentes</string>
+    <string name="paper_new">Rolos novos</string>
+    <string name="paper_existing_input">Sobras existentes: comprimento fase (uma por linha)</string>
+</resources>

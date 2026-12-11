@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Berendezések</string>
+    <string name="eq_add">Berendezés hozzáadása</string>
+    <string name="eq_touch_wall">Érintse meg a falat vagy húzza oda az elemet az elhelyezéshez</string>
+    <string name="eq_reattach">Újbóli falhoz rögzítés</string>
+    <string name="eq_invalid">Az elem nem fér el a kiválasztott falon vagy a helyiségben</string>
+    <string name="eq_offset">Távolság a fal kezdetétől</string>
+    <string name="eq_width">Szélesség</string>
+    <string name="eq_depth">Mélység</string>
+    <string name="eq_height">Magasság</string>
+    <string name="eq_bottom">Padlótól mért magasság</string>
+    <string name="eq_vanity">Mosdószekrény és mosdó</string>
+    <string name="eq_toilet">WC</string>
+    <string name="eq_shower">Zuhany</string>
+    <string name="eq_washer">Mosógép</string>
+    <string name="eq_dryer">Szárítógép</string>
+    <string name="eq_cabinet">Szekrény</string>
+    <string name="eq_mirror">Tükör</string>
+    <string name="eq_radiator">Radiátor</string>
+    <string name="eq_bench">Szaunapad</string>
+    <string name="eq_heater">Szaunakályha</string>
+    <string name="eq_socket">Konnektor</string>
+    <string name="eq_switch">Kapcsoló</string>
+    <string name="eq_custom">Egyedi elem</string>
+    <string name="eq_wall_mode">Fal mentén</string>
+    <string name="eq_free_mode">Szabad elhelyezés</string>
+    <string name="eq_touch_free">Érintéssel vagy húzással helyezze el az elemet</string>
+    <string name="eq_rotate">Forgatás 90°-kal</string>
+    <string name="eq_free_invalid">Az elem nem fér el a helyiségben</string>
+</resources>

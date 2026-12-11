@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Opgeslagen parameters laden</string>
+    <string name="tile_restored">Parameters hersteld. Bereken opnieuw om de indeling te zien.</string>
+    <string name="tile_not_saved">Geen opgeslagen berekening voor dit oppervlak.</string>
+    <string name="tile_stale">De ruimtegeometrie is gewijzigd. Bereken opnieuw voordat u de indeling gebruikt.</string>
+    <string name="tile_saved">Berekening opgeslagen.</string>
+</resources>

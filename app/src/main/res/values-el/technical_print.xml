@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Τεχνικό PDF υπό κλίμακα</string>
+    <string name="technical_actual_size" formatted="false">Εκτυπώστε σε πραγματικό μέγεθος (100%), χωρίς προσαρμογή στη σελίδα.</string>
+    <string name="technical_too_large" formatted="false">Η κάτοψη δεν χωρά. Επιλέξτε μεγαλύτερο φύλλο ή μικρότερη κλίμακα.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Cálculos atuais</string>
+    <string name="shop_archive_note">Remover dos cálculos ativos do projeto? Os parâmetros permanecerão no histórico.</string>
+    <string name="shop_restore_note">Restaurar estes parâmetros? O cálculo atual será arquivado.</string>
+    <string name="shop_overlap">Vários acabamentos na mesma superfície; verifique se são todos pretendidos.</string>
+</resources>

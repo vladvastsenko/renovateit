@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">Reveja consumos, comprimentos das juntas e quantidades de acessórios após alterar dimensões ou superfície.</string>
+    <string name="wet_trowel">Talocha dentada de referência</string>
+</resources>

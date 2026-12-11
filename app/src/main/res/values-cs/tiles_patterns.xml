@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Rybí kost</string>
+    <string name="tile_herringbone_rule">Rybí kost vyžaduje obdélníkové dlaždice s nestejnými stranami. Skutečné rozměry dlaždic a šířka spár zůstávají zachovány.</string>
+    <string name="tile_area_min">Odhad podle plochy</string>
+    <string name="tile_installed">Obložená plocha</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_incomplete">Непълно: попълнете полетата за изчисление преди употреба.</string>
+    <string name="catalog_draft_note">Запазете материал дори при липсващи данни. Цената е незадължителна; попълнете размерите и данните за опаковката преди изчисление.</string>
+</resources>

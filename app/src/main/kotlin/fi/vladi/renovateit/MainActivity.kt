@@ -396,7 +396,7 @@ private enum class Screen(val title: Int) {
 }
 
 @Composable private fun LanguageFlag(tag:String){
-    val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;else->R.drawable.flag_en}
+    val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;"nl"->R.drawable.flag_nl;"pt"->R.drawable.flag_pt;"cs"->R.drawable.flag_cs;"sk"->R.drawable.flag_sk;"hu"->R.drawable.flag_hu;"ro"->R.drawable.flag_ro;"bg"->R.drawable.flag_bg;"hr"->R.drawable.flag_hr;"sl"->R.drawable.flag_sl;"el"->R.drawable.flag_el;"uk"->R.drawable.flag_uk;else->R.drawable.flag_en}
     Image(painterResource(flag),contentDescription=null,modifier=Modifier.size(30.dp,20.dp))
 }
 

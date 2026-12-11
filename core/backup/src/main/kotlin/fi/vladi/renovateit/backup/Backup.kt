@@ -15,7 +15,7 @@ import java.security.MessageDigest
 import java.util.zip.*
 
 data class BackupSettings(val language:String,val chosen:Boolean,val units:String,val storeCountry:String?=null,val preferredName:String?=null){
-    init { require(language in setOf("en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv") && units in setOf("METRIC","IMPERIAL")); require(storeCountry==null||storeCountry.isEmpty()||storeCountry in fi.vladi.renovateit.math.EuropeanRetailers.countries); require(preferredName==null||fi.vladi.renovateit.math.PersonalGreeting.cleanName(preferredName)==preferredName) }
+    init { require(language in fi.vladi.renovateit.math.SupportedLanguages.tags && units in setOf("METRIC","IMPERIAL")); require(storeCountry==null||storeCountry.isEmpty()||storeCountry in fi.vladi.renovateit.math.EuropeanRetailers.countries); require(preferredName==null||fi.vladi.renovateit.math.PersonalGreeting.cleanName(preferredName)==preferredName) }
 }
 data class BackupCalculation(val kind:String,val surface:Int,val payload:String)
 data class BackupHistory(val calculation:BackupCalculation,val savedAt:Long)

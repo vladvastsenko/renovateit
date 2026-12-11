@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Fiók törlése</string>
+    <string name="premium_delete_warning">Törli Premium-fiókját? A helyi projektek megmaradnak. Ez nem szünteti meg a Google Play-előfizetést. Szükség esetén jelentkezzen ki, majd be.</string>
+</resources>

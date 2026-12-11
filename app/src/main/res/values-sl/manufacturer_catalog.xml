@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Ročno vnesi mere</string>
+    <string name="catalog_manufacturers">Katalogi proizvajalcev</string>
+    <string name="catalog_official">Uradni katalog</string>
+    <string name="catalog_brand_select">Izberi proizvajalca</string>
+    <string name="catalog_brand_note">Izberite znamko in vnesite natančne mere izdelka, ponovitev vzorca, pakiranje in ceno z etikete ali iz uradnega kataloga.</string>
+</resources>

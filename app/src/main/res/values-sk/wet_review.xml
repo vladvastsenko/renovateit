@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">V miestnosti sú rôzne hydroizolačné systémy. Použite jeden systém alebo pred zmenou odstráňte ostatné aktívne výpočty pre mokré priestory.</string>
+    <string name="wet_grout_depth">Hĺbka škáry</string>
+    <string name="wet_grout_factor">Overený faktor výrobcu</string>
+    <string name="wet_grout_formula">Odhadnúť spotrebu škárovacej hmoty podľa rozmerov dlaždíc</string>
+    <string name="wet_add_variant">Pridať ďalšiu veľkosť</string>
+</resources>

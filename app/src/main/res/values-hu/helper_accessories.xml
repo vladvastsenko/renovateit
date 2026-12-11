@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Kiegészítő anyagok</string>
+    <string name="helper_accessories_note">Opcionális javaslatok a mentett burkolatok alapján. Adja meg az ellenőrzött kiadósságot és csomagméretet. A hozzáadott beszerzések extraként mentődnek; módosítás után ellenőrizze őket.</string>
+    <string name="helper_tile_adhesive">Csemperagasztó</string>
+    <string name="helper_silicone">Szilikon</string>
+    <string name="helper_threshold">Küszöbök</string>
+    <string name="helper_tape">Maszkolószalag</string>
+    <string name="helper_film">Védőfólia</string>
+    <string name="helper_basis">Mért alap</string>
+    <string name="helper_rate">Egységenkénti fogyás</string>
+    <string name="helper_balanced">Kevés keskeny vágás</string>
+    <string name="helper_economical">Gazdaságos</string>
+    <string name="helper_fewer_cuts">Kevesebb vágás</string>
+</resources>

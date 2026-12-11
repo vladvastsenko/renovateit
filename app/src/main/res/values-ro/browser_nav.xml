@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Înainte</string>
+    <string name="store_reload">Reîncarcă pagina</string>
+    <string name="store_close_browser">Închide browserul</string>
+</resources>

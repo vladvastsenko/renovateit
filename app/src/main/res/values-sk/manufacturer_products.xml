@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Šablóny výrobkov</string>
+    <string name="catalog_product_note">Overené rozmery z odkazovaných stránok výrobkov. Počty dosiek sa počítajú zo zaokrúhlených plôch balení; overte počet v balení a pred uložením zadajte skutočnú cenu.</string>
+</resources>

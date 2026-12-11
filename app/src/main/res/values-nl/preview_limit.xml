@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_preview_limit">Voorbeeld: %1$d van %2$d stukken; hoeveelheden omvatten alle stukken.</string>
+</resources>

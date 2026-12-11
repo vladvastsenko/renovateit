@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Τύπος χώρου</string>
+    <string name="room_kitchen">Κουζίνα</string>
+    <string name="room_living">Δωμάτιο</string>
+    <string name="room_corridor">Διάδρομος</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Μπάνιο</string>
+    <string name="room_other">Άλλο</string>
+    <string name="room_waterproof">Στεγανοποίηση</string>
+    <string name="room_wet_brand">Επιλογή κατασκευαστή</string>
+    <string name="room_wet_note">Χρησιμοποιήστε ένα πλήρες συμβατό σύστημα. Επιβεβαιώστε το υπόστρωμα, την κατανάλωση ασταριού και τα πραγματικά εξαρτήματα σύμφωνα με τις οδηγίες του κατασκευαστή.</string>
+    <string name="room_wet_measure">Εισαγάγετε το μετρημένο μήκος ταινίας, τον αριθμό γωνιών, τις διαμέτρους σωλήνων και το μοντέλο σιφωνιού. Οι τιμές είναι προαιρετικές.</string>
+    <string name="room_wet_conflict">Η στεγανοποίηση περιλαμβάνεται ήδη σε αποθηκευμένο σύστημα πλακιδίων. Αφαιρέστε πρώτα αυτόν τον υπολογισμό για να αποφύγετε διπλές αγορές.</string>
+</resources>

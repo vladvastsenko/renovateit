@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Fotografiați eticheta produsului. Aplicația citește local textul și orice cod de bare vizibil.</string>
+    <string name="store_capture_review">Nicio potrivire exactă în catalog. Verificați datele recunoscute și completați câmpurile lipsă.</string>
+</resources>

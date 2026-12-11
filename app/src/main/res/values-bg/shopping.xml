@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Шаблон</string>
+    <string name="shop_copy">Дублиране</string>
+    <string name="shop_history">История на изчисленията</string>
+    <string name="shop_history_note">Предишни параметри; промени в геометрията изискват преизчисление.</string>
+    <string name="shop_empty">Няма артикули</string>
+    <string name="shop_need">Необходимо с резерв</string>
+    <string name="shop_inventory">Налични запаси</string>
+    <string name="shop_buy">За покупка</string>
+    <string name="shop_sku">Потвърден продуктов код</string>
+    <string name="shop_acquired">Закупено</string>
+    <string name="shop_incomplete">Проверете предупрежденията преди покупка; обобщението може да е непълно.</string>
+    <string name="shop_package_size">Размер на опаковката</string>
+    <string name="shop_refresh">Преизчисляване</string>
+    <string name="shop_sources">Източници на материали</string>
+    <string name="shop_merge_note">Въвеждайте еднакви кодове само за един и същ продукт, партида и цвят. Непотвърдените артикули остават отделни.</string>
+    <string name="shop_extra">Добавяне на артикул</string>
+    <string name="shop_stale">Остаряло изчисление е изключено</string>
+    <string name="shop_invalid">Невалидно или неподдържано изчисление е изключено</string>
+    <string name="shop_remnants">Местните остатъци от тапети са изключени; въведете потвърдените цели ролки в запасите на проекта.</string>
+    <string name="shop_conflict">Несъвместимите продуктови кодове остават отделни</string>
+    <string name="shop_inventory_note">Въведете наличните цели бройки или използваем обем/площ само за този ред. Не отчитайте едни и същи запаси два пъти.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Паркет</string>
+    <string name="floor_laminate">Ламинат</string>
+    <string name="floor_vinyl">Винил</string>
+    <string name="floor_click">Клик връзка</string>
+    <string name="floor_glue">Лепене</string>
+    <string name="floor_compatibility">Спазвайте ограниченията на производителя. Рибената кост изисква съвместим правоъгълен продукт за лепене. Подложката и первазите са количествени оценки; нулата изключва изчислението за покупка.</string>
+    <string name="floor_board_length">Дължина на дъската</string>
+    <string name="floor_gap">Дилатационна фуга</string>
+    <string name="floor_min_end">Минимална дължина на крайното парче</string>
+    <string name="floor_min_width">Минимална ширина на дъската</string>
+    <string name="floor_min_stagger">Минимално разместване на съединенията</string>
+    <string name="floor_offset">Отместване на реда</string>
+    <string name="floor_per_pack">Дъски в пакет</string>
+    <string name="floor_underlay_pack">Площ на подложката в пакет</string>
+    <string name="floor_underlay_price">Цена на пакет подложка</string>
+    <string name="floor_skirting_length">Дължина на перваза</string>
+    <string name="floor_skirting_price">Цена на перваз</string>
+    <string name="floor_row">Ред</string>
+    <string name="floor_stock">Необходими дъски</string>
+    <string name="floor_purchased">Дъски за покупка</string>
+    <string name="floor_reused">Повторно използвани остатъци</string>
+    <string name="floor_underlay">Подложка</string>
+    <string name="floor_skirting">Первази</string>
+    <string name="floor_short">Къси парчета</string>
+    <string name="floor_stagger_warning">Недостатъчно разместване на съединенията</string>
+    <string name="floor_warning">Предупреждение: проверете размерите, съединенията и сложните срезове преди монтаж.</string>
+</resources>

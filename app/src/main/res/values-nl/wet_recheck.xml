@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">Controleer materiaalverbruik, voeglengtes en aantallen hulpstukken opnieuw na wijziging van afmetingen of oppervlak.</string>
+    <string name="wet_trowel">Referentietandspaan</string>
+</resources>

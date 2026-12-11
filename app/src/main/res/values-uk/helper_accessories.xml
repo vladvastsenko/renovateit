@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Додаткові матеріали</string>
+    <string name="helper_accessories_note">Необов’язкові пропозиції на основі збереженого оздоблення. Введіть підтверджену покривність і розмір упаковки. Додані покупки зберігаються як додаткові позиції; перегляньте після змін.</string>
+    <string name="helper_tile_adhesive">Клей для плитки</string>
+    <string name="helper_silicone">Силікон</string>
+    <string name="helper_threshold">Пороги</string>
+    <string name="helper_tape">Малярна стрічка</string>
+    <string name="helper_film">Захисна плівка</string>
+    <string name="helper_basis">Виміряна основа</string>
+    <string name="helper_rate">Витрата на одиницю</string>
+    <string name="helper_balanced">Мало вузьких підрізок</string>
+    <string name="helper_economical">Економно</string>
+    <string name="helper_fewer_cuts">Менше підрізок</string>
+</resources>

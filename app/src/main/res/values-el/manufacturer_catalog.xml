@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Χειροκίνητη εισαγωγή διαστάσεων</string>
+    <string name="catalog_manufacturers">Κατάλογοι κατασκευαστών</string>
+    <string name="catalog_official">Επίσημος κατάλογος</string>
+    <string name="catalog_brand_select">Επιλογή κατασκευαστή</string>
+    <string name="catalog_brand_note">Επιλέξτε μάρκα και εισαγάγετε τις ακριβείς διαστάσεις, επανάληψη μοτίβου, συσκευασία και τιμή από την ετικέτα ή τον επίσημο κατάλογο.</string>
+</resources>
