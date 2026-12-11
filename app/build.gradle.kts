@@ -32,8 +32,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 34
-        versionName = "0.13.2"
+        versionCode = 35
+        versionName = "0.13.3"
         // The signed developer APK is restricted to ARM64; production ABI coverage is unchanged.
         if(developerTest) ndk { abiFilters.add("arm64-v8a") }
         manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"

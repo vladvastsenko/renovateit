@@ -38,7 +38,7 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
 }
 
 @Composable internal fun EquipmentEditor(plan:RoomPlan,items:List<RoomEquipment>,units:UnitSystem,
-    busy:Boolean,close:()->Unit,save:(List<RoomEquipment>)->Unit){
+    busy:Boolean,close:()->Unit,initialIndex:Int?=null,save:(List<RoomEquipment>)->Unit){
     var editing by remember{mutableStateOf<Int?>(null)}
     var adding by remember{mutableStateOf(false)}
     var kind by remember{mutableStateOf(EquipmentKind.VANITY)}
@@ -64,6 +64,9 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
         center=item?.freeCenter?:item?.footprint(plan)?.let{p->Point((p[0].x+p[2].x)/2,(p[0].y+p[2].y)/2)}
             ?:Point((plan.vertices.minOf{it.x}+plan.vertices.maxOf{it.x})/2,(plan.vertices.minOf{it.y}+plan.vertices.maxOf{it.y})/2)
     }
+    val scroll=rememberScrollState()
+    LaunchedEffect(initialIndex){initialIndex?.let{ i->items.getOrNull(i)?.let{start(it.kind,i)} }}
+    LaunchedEffect(adding){scroll.scrollTo(0)}
     val draft=if(adding)runCatching{
         if(free)RoomEquipment.free(kind,center,turns,roomLength(width,units),roomLength(depth,units),
             roomLength(height,units),roomLength(bottom,units))
@@ -73,14 +76,14 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
     val valid=draft?.footprint(plan)!=null
     AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.eq_title))},
         text={
-            Column(Modifier.heightIn(max=if(compactWindow())230.dp else 520.dp).verticalScroll(rememberScrollState()),
+            Column(Modifier.heightIn(max=if(compactWindow())230.dp else 520.dp).verticalScroll(scroll),
                 verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(!adding){
-                    EquipmentPlanPreview(plan,items,null,false){_,_->}
+                    EquipmentPlanPreview(plan,items,null,!busy,select={i->items.getOrNull(i)?.let{start(it.kind,i)}}){_,_->}
                     for((i,item) in items.withIndex()){
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                             TextButton(enabled=!busy,onClick={start(item.kind,i)},modifier=Modifier.weight(1f)){
-                                Text(stringResource(equipmentLabel(item.kind))+
+                                Text("✎  "+(i+1)+". "+stringResource(equipmentLabel(item.kind))+
                                     if(item.footprint(plan)==null)" — "+stringResource(R.string.eq_invalid) else "")
                             }
                             TextButton(enabled=!busy,onClick={deleting=i}){Text(stringResource(R.string.delete))}
@@ -145,6 +148,32 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
     }
 }
 
+/** Hit-test the actual rotated footprint in screen space, independent of zoom.
+ * Prefer an exact hit, then the nearest edge within the touch tolerance. */
+internal fun equipmentAtTouch(plan:RoomPlan,items:List<RoomEquipment>,touch:Offset,
+    tolerance:Float,project:(Point)->Offset):Int?{
+    var nearest:Int?=null
+    var best=tolerance
+    for(i in items.indices.reversed()){
+        val corners=items[i].footprint(plan)?.map(project)?:continue
+        if(corners.size<3)continue
+        var inside=false
+        var edgeDistance=Float.POSITIVE_INFINITY
+        for(j in corners.indices){
+            val a=corners[j];val b=corners[(j+1)%corners.size]
+            if((a.y>touch.y)!=(b.y>touch.y) &&
+                touch.x<(b.x-a.x)*(touch.y-a.y)/(b.y-a.y)+a.x)inside=!inside
+            val v=b-a
+            val lengthSquared=v.x*v.x+v.y*v.y
+            val ratio=if(lengthSquared>0f)(((touch.x-a.x)*v.x+(touch.y-a.y)*v.y)/lengthSquared).coerceIn(0f,1f)else 0f
+            edgeDistance=minOf(edgeDistance,(touch-(a+v*ratio)).getDistance())
+        }
+        if(inside || edgeDistance<0.01f)return i
+        if(edgeDistance<best){best=edgeDistance;nearest=i}
+    }
+    return nearest
+}
+
 private data class EqViewport(val left:Double,val top:Double,val scale:Double,val origin:Offset){
     fun p(v:Point)=origin+Offset(((v.x-left)*scale).toFloat(),((v.y-top)*scale).toFloat())
 }
@@ -156,9 +185,11 @@ private fun eqViewport(plan:RoomPlan,w:Float,h:Float,pad:Float):EqViewport{
 }
 
 @Composable private fun EquipmentPlanPreview(plan:RoomPlan,items:List<RoomEquipment>,draft:RoomEquipment?,
-    enabled:Boolean,freeMove:((Point)->Unit)?=null,move:(Int,Long)->Unit){
+    enabled:Boolean,freeMove:((Point)->Unit)?=null,select:((Int)->Unit)?=null,move:(Int,Long)->Unit){
     val latestMove by rememberUpdatedState(move)
     val latestFreeMove by rememberUpdatedState(freeMove)
+    val latestSelect by rememberUpdatedState(select)
+    val latestItems by rememberUpdatedState(items)
     val width by rememberUpdatedState(draft?.width?:0)
     val primary=MaterialTheme.colorScheme.primary;val fill=MaterialTheme.colorScheme.surfaceVariant
     val onSurface=MaterialTheme.colorScheme.onSurface;val accent=MaterialTheme.colorScheme.tertiary
@@ -184,7 +215,12 @@ private fun eqViewport(plan:RoomPlan,w:Float,h:Float,pad:Float):EqViewport{
         }
         latestMove(edge,along)
     }
-    val gestures=if(!enabled)Modifier else Modifier.pointerInput(plan){
+    val gestures=if(!enabled)Modifier else if(select!=null)Modifier.pointerInput(plan){
+        detectTapGestures{p->
+            val t=eqViewport(plan,size.width.toFloat(),size.height.toFloat(),32.dp.toPx())
+            equipmentAtTouch(plan,latestItems,p,12.dp.toPx(),t::p)?.let{latestSelect?.invoke(it)}
+        }
+    }else Modifier.pointerInput(plan){
         detectTapGestures{p->target(eqViewport(plan,size.width.toFloat(),size.height.toFloat(),32.dp.toPx()),p)}
     }.pointerInput(plan){
         detectDragGestures{change,_->
