@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Meglévő tekercsek</string>
+    <string name="paper_new">Új tekercsek</string>
+    <string name="paper_existing_input">Meglévő maradékok: hossz fázis (soronként egy)</string>
+</resources>

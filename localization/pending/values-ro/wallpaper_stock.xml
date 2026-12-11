@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Role existente</string>
+    <string name="paper_new">Role noi</string>
+    <string name="paper_existing_input">Resturi existente: lungime fază (unul pe rând)</string>
+</resources>

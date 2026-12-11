@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Боя</string>
+    <string name="paint_primer">Грунд</string>
+    <string name="paint_ceiling">Таван</string>
+    <string name="paint_materials">Списък с материали</string>
+    <string name="paint_coats">Слоеве</string>
+    <string name="paint_rate">Покривност / разход</string>
+    <string name="paint_required">Необходимо с резерв</string>
+    <string name="paint_bought">Закупен обем</string>
+    <string name="paint_leftover">Остатък</string>
+    <string name="paint_depth">Дължина на помещението</string>
+    <string name="paint_openings">Отвори: номер на стената x ширина височина на перваза височина, по един на ред</string>
+    <string name="paint_ceiling_exclude">Изваждане на препятствията от площта на тавана</string>
+    <string name="paint_assumptions">Използвайте действителната покривност на продукта и цените на опаковките. Разходните норми са в метрични единици. Не смесвайте различни продукти и цветове.</string>
+    <string name="paint_remove">Премахване</string>
+    <string name="paint_add">Добавяне на група материали</string>
+    <string name="paint_product">Име на продукт / цвят</string>
+    <string name="paint_color">Цвят (RGB hex)</string>
+    <string name="paint_cans">Опаковки: литри цена, по една на ред</string>
+    <string name="paint_min_cost">Минимална цена</string>
+    <string name="paint_min_leftover">Минимален остатък</string>
+    <string name="paint_unassigned">Неприсвоено</string>
+</resources>

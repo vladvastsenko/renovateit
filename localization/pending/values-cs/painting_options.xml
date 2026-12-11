@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_base">Bez rezervy</string>
+    <string name="paint_assignment_rule">Jedna skupina barvy a jedna skupina penetrace na plochu.</string>
+</resources>

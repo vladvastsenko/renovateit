@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Festék</string>
+    <string name="paint_primer">Alapozó</string>
+    <string name="paint_ceiling">Mennyezet</string>
+    <string name="paint_materials">Anyaglista</string>
+    <string name="paint_coats">Rétegek</string>
+    <string name="paint_rate">Kiadósság / fogyás</string>
+    <string name="paint_required">Szükséges tartalékkal együtt</string>
+    <string name="paint_bought">Megvásárolt térfogat</string>
+    <string name="paint_leftover">Maradék</string>
+    <string name="paint_depth">Helyiség hossza</string>
+    <string name="paint_openings">Nyílások: fal száma x szélesség parapetmagasság magasság, soronként egy</string>
+    <string name="paint_ceiling_exclude">Akadályok levonása a mennyezetből</string>
+    <string name="paint_assumptions">A termék tényleges kiadósságát és a csomagárakat használja. A fogyási értékek metrikus egységben értendők. Különböző termékeket és színeket ne keverjen.</string>
+    <string name="paint_remove">Eltávolítás</string>
+    <string name="paint_add">Anyagcsoport hozzáadása</string>
+    <string name="paint_product">Termék / szín neve</string>
+    <string name="paint_color">Szín (RGB hex)</string>
+    <string name="paint_cans">Csomagok: liter ár, soronként egy</string>
+    <string name="paint_min_cost">Minimális költség</string>
+    <string name="paint_min_leftover">Minimális maradék</string>
+    <string name="paint_unassigned">Nincs hozzárendelve</string>
+</resources>
