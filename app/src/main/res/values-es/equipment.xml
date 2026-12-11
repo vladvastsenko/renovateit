@@ -23,4 +23,9 @@
     <string name="eq_socket">Enchufe</string>
     <string name="eq_switch">Interruptor</string>
     <string name="eq_custom">Objeto personalizado</string>
+    <string name="eq_wall_mode">Junto a la pared</string>
+    <string name="eq_free_mode">Colocación libre</string>
+    <string name="eq_touch_free">Toca o arrastra para colocar el objeto</string>
+    <string name="eq_rotate">Girar 90°</string>
+    <string name="eq_free_invalid">El objeto no cabe en la habitación</string>
 </resources>

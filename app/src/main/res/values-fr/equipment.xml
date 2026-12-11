@@ -23,4 +23,9 @@
     <string name="eq_socket">Prise électrique</string>
     <string name="eq_switch">Interrupteur</string>
     <string name="eq_custom">Objet personnalisé</string>
+    <string name="eq_wall_mode">Contre le mur</string>
+    <string name="eq_free_mode">Placement libre</string>
+    <string name="eq_touch_free">Touchez ou faites glisser pour placer cet objet</string>
+    <string name="eq_rotate">Rotation de 90°</string>
+    <string name="eq_free_invalid">Cet objet ne tient pas dans la pièce</string>
 </resources>

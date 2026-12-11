@@ -23,4 +23,9 @@
     <string name="eq_socket">Розетка</string>
     <string name="eq_switch">Выключатель</string>
     <string name="eq_custom">Свой предмет</string>
+    <string name="eq_wall_mode">У стены</string>
+    <string name="eq_free_mode">Свободно</string>
+    <string name="eq_touch_free">Нажмите или перетащите предмет на плане</string>
+    <string name="eq_rotate">Повернуть на 90°</string>
+    <string name="eq_free_invalid">Предмет не помещается внутри помещения</string>
 </resources>

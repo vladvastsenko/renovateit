@@ -23,4 +23,9 @@
     <string name="eq_socket">Kontaktligzda</string>
     <string name="eq_switch">Slēdzis</string>
     <string name="eq_custom">Pielāgots priekšmets</string>
+    <string name="eq_wall_mode">Pie sienas</string>
+    <string name="eq_free_mode">Brīva novietošana</string>
+    <string name="eq_touch_free">Pieskarieties vai velciet priekšmetu</string>
+    <string name="eq_rotate">Pagriezt par 90°</string>
+    <string name="eq_free_invalid">Priekšmets neietilpst telpā</string>
 </resources>

@@ -342,9 +342,13 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
                 val y=112f+i*33f
                 val edge=item.edge(plan)
                 d.text(context.getString(equipmentLabel(item.kind)),xs[0],y,10f,widths[0])
-                d.text(if(item.footprint(plan)==null)context.getString(R.string.eq_reattach) else context.getString(R.string.tile_wall,requireNotNull(edge)+1),xs[0],y+12f,8f,widths[0])
+                d.text(when{
+                    item.footprint(plan)==null->context.getString(R.string.eq_invalid)
+                    item.freeCenter!=null->context.getString(R.string.eq_free_mode)
+                    else->context.getString(R.string.tile_wall,requireNotNull(edge)+1)
+                },xs[0],y+12f,8f,widths[0])
                 listOf(item.width,item.depth,item.height,item.bottom,item.offset).forEachIndexed{j,value->
-                    d.text(roomLengthText(value,units),xs[j+1],y,10f,widths[j+1])
+                    d.text(if(j==4&&item.freeCenter!=null)"—" else roomLengthText(value,units),xs[j+1],y,10f,widths[j+1])
                 }
                 d.line(PointF(24f,y+17f),PointF(818f,y+17f))
             }

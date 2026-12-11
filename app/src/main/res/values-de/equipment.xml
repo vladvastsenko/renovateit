@@ -23,4 +23,9 @@
     <string name="eq_socket">Steckdose</string>
     <string name="eq_switch">Schalter</string>
     <string name="eq_custom">Eigenes Objekt</string>
+    <string name="eq_wall_mode">An der Wand</string>
+    <string name="eq_free_mode">Freie Platzierung</string>
+    <string name="eq_touch_free">Zum Platzieren tippen oder ziehen</string>
+    <string name="eq_rotate">Um 90° drehen</string>
+    <string name="eq_free_invalid">Das Objekt passt nicht in den Raum</string>
 </resources>

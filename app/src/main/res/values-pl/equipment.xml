@@ -23,4 +23,9 @@
     <string name="eq_socket">Gniazdko</string>
     <string name="eq_switch">Włącznik</string>
     <string name="eq_custom">Własny przedmiot</string>
+    <string name="eq_wall_mode">Przy ścianie</string>
+    <string name="eq_free_mode">Swobodne rozmieszczenie</string>
+    <string name="eq_touch_free">Dotknij lub przeciągnij, aby umieścić przedmiot</string>
+    <string name="eq_rotate">Obróć o 90°</string>
+    <string name="eq_free_invalid">Przedmiot nie mieści się w pomieszczeniu</string>
 </resources>

@@ -50,6 +50,9 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
     var offset by remember{mutableStateOf("")}
     var deleting by remember{mutableStateOf<Int?>(null)}
     var elevation by remember{mutableStateOf(false)}
+    var free by remember{mutableStateOf(false)}
+    var center by remember{mutableStateOf(Point(0,0))}
+    var turns by remember{mutableIntStateOf(0)}
     fun fmt(v:Long)=roomLengthText(v,units)
     fun start(k:EquipmentKind,i:Int?=null){
         val item=i?.let(items::get)
@@ -57,9 +60,14 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
         width=fmt(item?.width?:k.widthMm*1000);depth=fmt(item?.depth?:k.depthMm*1000)
         height=fmt(item?.height?:k.heightMm*1000);bottom=fmt(item?.bottom?:k.bottomMm*1000)
         offset=fmt(item?.offset?:0);elevation=false;adding=true
+        free=item?.freeCenter!=null;turns=item?.quarterTurns?:0
+        center=item?.freeCenter?:item?.footprint(plan)?.let{p->Point((p[0].x+p[2].x)/2,(p[0].y+p[2].y)/2)}
+            ?:Point((plan.vertices.minOf{it.x}+plan.vertices.maxOf{it.x})/2,(plan.vertices.minOf{it.y}+plan.vertices.maxOf{it.y})/2)
     }
     val draft=if(adding)runCatching{
-        RoomEquipment.onWall(plan,wall,kind,roomLength(offset,units),roomLength(width,units),roomLength(depth,units),
+        if(free)RoomEquipment.free(kind,center,turns,roomLength(width,units),roomLength(depth,units),
+            roomLength(height,units),roomLength(bottom,units))
+        else RoomEquipment.onWall(plan,wall,kind,roomLength(offset,units),roomLength(width,units),roomLength(depth,units),
             roomLength(height,units),roomLength(bottom,units))
     }.getOrNull() else null
     val valid=draft?.footprint(plan)!=null
@@ -73,7 +81,7 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
                             TextButton(enabled=!busy,onClick={start(item.kind,i)},modifier=Modifier.weight(1f)){
                                 Text(stringResource(equipmentLabel(item.kind))+
-                                    if(item.footprint(plan)==null)" — "+stringResource(R.string.eq_reattach) else "")
+                                    if(item.footprint(plan)==null)" — "+stringResource(R.string.eq_invalid) else "")
                             }
                             TextButton(enabled=!busy,onClick={deleting=i}){Text(stringResource(R.string.delete))}
                         }
@@ -87,29 +95,39 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
                 }else{
                     Text(stringResource(equipmentLabel(kind)),style=MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        FilterChip(selected=!free,onClick={free=false},label={Text(stringResource(R.string.eq_wall_mode))})
+                        FilterChip(selected=free,onClick={
+                            draft?.footprint(plan)?.let{p->center=Point((p[0].x+p[2].x)/2,(p[0].y+p[2].y)/2)}
+                            free=true;elevation=false
+                        },label={Text(stringResource(R.string.eq_free_mode))})
+                    }
+                    if(!free)Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         FilterChip(selected=!elevation,onClick={elevation=false},label={Text(stringResource(R.string.pdf_plan_views))})
                         FilterChip(selected=elevation,onClick={elevation=true},label={Text(stringResource(R.string.pdf_elevations))})
                     }
                     val others=items.filterIndexed{i,_->i!=editing}
                     if(!elevation){
-                        Text(stringResource(R.string.eq_touch_wall))
-                        EquipmentPlanPreview(plan,others,draft,!busy){edge,distance->wall=edge;offset=fmt(distance)}
+                        Text(stringResource(if(free)R.string.eq_touch_free else R.string.eq_touch_wall))
+                        EquipmentPlanPreview(plan,others,draft,!busy,if(free)({p:Point->center=p})else null){edge,distance->wall=edge;offset=fmt(distance)}
+                        if(free)OutlinedButton(enabled=!busy,onClick={turns=(turns+1)%4}){
+                            Text(stringResource(R.string.eq_rotate)+" · "+(turns*90)+"°")
+                        }
                     }else{
                         EquipmentElevationPreview(plan,wall,others,draft,!busy){distance,fromFloor->
                             offset=fmt(distance);bottom=fmt(fromFloor)
                         }
                     }
-                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                    if(!free)Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         OutlinedButton(enabled=!busy,onClick={wall=(wall+plan.vertices.size-1)%plan.vertices.size;offset=fmt(0)}){Text("‹")}
                         Text(stringResource(R.string.tile_wall,wall+1),modifier=Modifier.weight(1f).padding(top=12.dp))
                         OutlinedButton(enabled=!busy,onClick={wall=(wall+1)%plan.vertices.size;offset=fmt(0)}){Text("›")}
                     }
-                    DimensionField(offset,{offset=it},R.string.eq_offset,units,350,!busy,allowZero=true,roomDimension=true)
+                    if(!free)DimensionField(offset,{offset=it},R.string.eq_offset,units,350,!busy,allowZero=true,roomDimension=true)
                     DimensionField(width,{width=it},R.string.eq_width,units,800,!busy,roomDimension=true)
                     DimensionField(depth,{depth=it},R.string.eq_depth,units,450,!busy,roomDimension=true)
                     DimensionField(height,{height=it},R.string.eq_height,units,600,!busy,roomDimension=true)
                     DimensionField(bottom,{bottom=it},R.string.eq_bottom,units,250,!busy,allowZero=true,roomDimension=true)
-                    if(!valid)Text(stringResource(R.string.eq_invalid),color=MaterialTheme.colorScheme.error)
+                    if(!valid)Text(stringResource(if(free)R.string.eq_free_invalid else R.string.eq_invalid),color=MaterialTheme.colorScheme.error)
                 }
             }
         },confirmButton={
@@ -138,13 +156,19 @@ private fun eqViewport(plan:RoomPlan,w:Float,h:Float,pad:Float):EqViewport{
 }
 
 @Composable private fun EquipmentPlanPreview(plan:RoomPlan,items:List<RoomEquipment>,draft:RoomEquipment?,
-    enabled:Boolean,move:(Int,Long)->Unit){
+    enabled:Boolean,freeMove:((Point)->Unit)?=null,move:(Int,Long)->Unit){
     val latestMove by rememberUpdatedState(move)
+    val latestFreeMove by rememberUpdatedState(freeMove)
     val width by rememberUpdatedState(draft?.width?:0)
     val primary=MaterialTheme.colorScheme.primary;val fill=MaterialTheme.colorScheme.surfaceVariant
     val onSurface=MaterialTheme.colorScheme.onSurface;val accent=MaterialTheme.colorScheme.tertiary
     val labels=EquipmentKind.entries.associateWith{stringResource(equipmentLabel(it))}
     fun target(t:EqViewport,touch:Offset){
+        latestFreeMove?.let{callback->
+            runCatching{Point((t.left+(touch.x-t.origin.x)/t.scale).roundToLong(),
+                (t.top+(touch.y-t.origin.y)/t.scale).roundToLong())}.getOrNull()?.let(callback)
+            return
+        }
         var best=Float.POSITIVE_INFINITY;var edge=0;var along=0L
         for(i in plan.vertices.indices){
             val a=t.p(plan.vertices[i]);val b=t.p(plan.vertices[(i+1)%plan.vertices.size]);val v=b-a

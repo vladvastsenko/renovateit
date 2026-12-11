@@ -23,4 +23,9 @@
     <string name="eq_socket">Stikkontakt</string>
     <string name="eq_switch">Bryter</string>
     <string name="eq_custom">Egen gjenstand</string>
+    <string name="eq_wall_mode">Ved veggen</string>
+    <string name="eq_free_mode">Fri plassering</string>
+    <string name="eq_touch_free">Trykk eller dra for å plassere gjenstanden</string>
+    <string name="eq_rotate">Roter 90°</string>
+    <string name="eq_free_invalid">Gjenstanden får ikke plass i rommet</string>
 </resources>

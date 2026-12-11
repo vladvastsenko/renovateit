@@ -23,4 +23,9 @@
     <string name="eq_socket">Elektros lizdas</string>
     <string name="eq_switch">Jungiklis</string>
     <string name="eq_custom">Savas daiktas</string>
+    <string name="eq_wall_mode">Prie sienos</string>
+    <string name="eq_free_mode">Laisvas išdėstymas</string>
+    <string name="eq_touch_free">Palieskite arba vilkite daiktą</string>
+    <string name="eq_rotate">Pasukti 90°</string>
+    <string name="eq_free_invalid">Daiktas netelpa patalpoje</string>
 </resources>

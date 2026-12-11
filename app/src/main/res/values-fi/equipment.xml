@@ -23,4 +23,9 @@
     <string name="eq_socket">Pistorasia</string>
     <string name="eq_switch">Kytkin</string>
     <string name="eq_custom">Oma varuste</string>
+    <string name="eq_wall_mode">Seinän vieressä</string>
+    <string name="eq_free_mode">Vapaa sijoittelu</string>
+    <string name="eq_touch_free">Sijoita varuste koskettamalla tai vetämällä</string>
+    <string name="eq_rotate">Kierrä 90°</string>
+    <string name="eq_free_invalid">Varuste ei mahdu huoneeseen</string>
 </resources>

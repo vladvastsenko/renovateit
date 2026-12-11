@@ -23,4 +23,9 @@
     <string name="eq_socket">Presa elettrica</string>
     <string name="eq_switch">Interruttore</string>
     <string name="eq_custom">Oggetto personalizzato</string>
+    <string name="eq_wall_mode">Lungo la parete</string>
+    <string name="eq_free_mode">Posizionamento libero</string>
+    <string name="eq_touch_free">Tocca o trascina per posizionare un oggetto</string>
+    <string name="eq_rotate">Ruota di 90°</string>
+    <string name="eq_free_invalid">Oggetto troppo grande per la stanza</string>
 </resources>
