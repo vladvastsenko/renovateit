@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Mobilier et équipements</string>
+    <string name="eq_add">Ajouter un équipement</string>
+    <string name="eq_touch_wall">Touchez ou faites glisser le long du mur pour placer cet objet</string>
+    <string name="eq_reattach">Rattacher au mur</string>
+    <string name="eq_invalid">Cet objet ne tient pas sur le mur choisi ou dans la pièce</string>
+    <string name="eq_offset">Distance depuis le début du mur</string>
+    <string name="eq_width">Largeur</string>
+    <string name="eq_depth">Profondeur</string>
+    <string name="eq_height">Hauteur</string>
+    <string name="eq_bottom">Hauteur depuis le sol</string>
+    <string name="eq_vanity">Meuble vasque</string>
+    <string name="eq_toilet">WC</string>
+    <string name="eq_shower">Douche</string>
+    <string name="eq_washer">Lave-linge</string>
+    <string name="eq_dryer">Sèche-linge</string>
+    <string name="eq_cabinet">Armoire</string>
+    <string name="eq_mirror">Miroir</string>
+    <string name="eq_radiator">Radiateur</string>
+    <string name="eq_bench">Banc de sauna</string>
+    <string name="eq_heater">Poêle de sauna</string>
+    <string name="eq_socket">Prise électrique</string>
+    <string name="eq_switch">Interrupteur</string>
+    <string name="eq_custom">Objet personnalisé</string>
+</resources>

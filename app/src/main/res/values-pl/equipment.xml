@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Wyposażenie</string>
+    <string name="eq_add">Dodaj wyposażenie</string>
+    <string name="eq_touch_wall">Dotknij ściany lub przeciągnij wzdłuż niej, aby umieścić przedmiot</string>
+    <string name="eq_reattach">Ponownie przypnij do ściany</string>
+    <string name="eq_invalid">Przedmiot nie mieści się na wybranej ścianie lub w pomieszczeniu</string>
+    <string name="eq_offset">Odległość od początku ściany</string>
+    <string name="eq_width">Szerokość</string>
+    <string name="eq_depth">Głębokość</string>
+    <string name="eq_height">Wysokość</string>
+    <string name="eq_bottom">Wysokość od podłogi</string>
+    <string name="eq_vanity">Szafka z umywalką</string>
+    <string name="eq_toilet">Toaleta</string>
+    <string name="eq_shower">Prysznic</string>
+    <string name="eq_washer">Pralka</string>
+    <string name="eq_dryer">Suszarka</string>
+    <string name="eq_cabinet">Szafka</string>
+    <string name="eq_mirror">Lustro</string>
+    <string name="eq_radiator">Grzejnik</string>
+    <string name="eq_bench">Ławka sauny</string>
+    <string name="eq_heater">Piec do sauny</string>
+    <string name="eq_socket">Gniazdko</string>
+    <string name="eq_switch">Włącznik</string>
+    <string name="eq_custom">Własny przedmiot</string>
+</resources>

@@ -115,7 +115,7 @@ object BackupArchive {
                 val id=d.str();val name=d.str();val created=d.readLong();val updated=d.readLong();val template=d.flag();val shopping=d.optional()
                 val roomList=List(d.count(MAX_ROOMS-rooms).also{rooms+=it}){
                     val rid=d.str();val rn=d.str();val plan=d.optional()
-                    val calcs=List(d.count(minOf(134,MAX_RECORDS-records)).also{records+=it}){d.calc()}
+                    val calcs=List(d.count(minOf(135,MAX_RECORDS-records)).also{records+=it}){d.calc()}
                     val history=List(d.count(minOf(2620,MAX_RECORDS-records)).also{records+=it}){BackupHistory(d.calc(),d.readLong())}
                     BackupRoom(rid,rn,plan,calcs,history)
                 }

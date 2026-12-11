@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Sisustus ja seadmed</string>
+    <string name="eq_add">Lisa seade</string>
+    <string name="eq_touch_wall">Paigutamiseks puuduta seina või lohista mööda seina</string>
+    <string name="eq_reattach">Kinnita uuesti seina külge</string>
+    <string name="eq_invalid">Ese ei mahu valitud seinale või ruumi</string>
+    <string name="eq_offset">Kaugus seina algusest</string>
+    <string name="eq_width">Laius</string>
+    <string name="eq_depth">Sügavus</string>
+    <string name="eq_height">Kõrgus</string>
+    <string name="eq_bottom">Kõrgus põrandast</string>
+    <string name="eq_vanity">Valamukapp</string>
+    <string name="eq_toilet">WC-pott</string>
+    <string name="eq_shower">Dušš</string>
+    <string name="eq_washer">Pesumasin</string>
+    <string name="eq_dryer">Kuivati</string>
+    <string name="eq_cabinet">Kapp</string>
+    <string name="eq_mirror">Peegel</string>
+    <string name="eq_radiator">Radiaator</string>
+    <string name="eq_bench">Saunalava</string>
+    <string name="eq_heater">Keriseahi</string>
+    <string name="eq_socket">Pistikupesa</string>
+    <string name="eq_switch">Lüliti</string>
+    <string name="eq_custom">Oma ese</string>
+</resources>
