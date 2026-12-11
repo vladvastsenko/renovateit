@@ -9,6 +9,7 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import fi.vladi.renovateit.database.RoomSnapshot
+import fi.vladi.renovateit.database.ProjectSnapshot
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.tiles.*
@@ -238,11 +239,11 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
     }
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan,showDimensions:Boolean=false){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan,showDimensions:Boolean=false,fixedScale:Double?=null){
     val unit=roomLengthUnit(units)
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
-    val scale=if(showDimensions)minOf((rect.width()-150)/f.width,(rect.height()-130)/f.height) else minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
+    val scale=fixedScale?:if(showDimensions)minOf((rect.width()-150)/f.width,(rect.height()-130)/f.height) else minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
     fun project(v:P2)=PointF((rect.centerX()+(v.x-f.origin.x-f.width/2)*scale).toFloat(),(rect.top+40+(rect.height()-60-f.height*scale)/2+(v.y-f.origin.y)*scale).toFloat())
     f.shapes.forEach{d.shape(it,::project)}
     if(plan!=null)drawPlanOpenings(d,plan,::project)
@@ -355,4 +356,45 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         }
     }
 
+}
+
+/** A separate technical PDF: one elevation per sheet at the requested physical
+ * scale. Reuses the same saved finish engine and equipment geometry as the
+ * ordinary project overview, without changing the existing export. */
+internal fun writeTechnicalElevationsPdf(context:Context,uri:android.net.Uri,project:ProjectSnapshot,
+    units:UnitSystem,paper:DrawingPaper,scale:DrawingScale){
+    val rooms=project.rooms.mapNotNull{room->room.plan?.let{room to PlanCodec.decode(it)}}
+    require(TechnicalPrint.elevationsFit(rooms.map{it.second},paper,scale))
+    val factor=TechnicalPrint.pointsPerMicrometre(scale)
+    val pw=paper.widthPt;val ph=paper.heightPt
+    val doc=PdfDocument()
+    try{
+        for((room,plan) in rooms){
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            val f=faces(context,room,plan)
+            val equipment=room.calculations.firstOrNull{it.kind==EquipmentCodec.KIND}?.payload?.let(EquipmentCodec::decode).orEmpty()
+            for(edge in plan.vertices.indices){
+                if(Thread.currentThread().isInterrupted)throw InterruptedException()
+                val number=doc.pages.size+1
+                val page=doc.startPage(PdfDocument.PageInfo.Builder(pw,ph,number).create())
+                try{
+                    val d=OverviewDraw(page.canvas)
+                    d.c.drawColor(Color.WHITE)
+                    d.text("RenovateIt — "+context.getString(R.string.pdf_elevations),24f,29f,17f,pw-48f)
+                    d.text(project.project.name+" · "+room.room.name,24f,49f,13f,pw-48f)
+                    d.text(paper.name+"   1:"+scale.denominator+"   ·   "+context.getString(R.string.technical_actual_size),24f,65f,10f,pw-48f)
+                    drawFlat(d,context,f.getValue(edge),RectF(24f,80f,pw-24f,ph-45f),units,
+                        plan.openings.filter{it.edge==edge},equipment=equipment,equipmentPlan=plan,
+                        showDimensions=true,fixedScale=factor)
+                    val x=24f;val end=x+(1000000*factor).toFloat();val y=ph-22f
+                    d.line(PointF(x,y),PointF(end,y),Color.BLACK,1.3f)
+                    d.line(PointF(x,y-4),PointF(x,y+4),Color.BLACK)
+                    d.line(PointF(end,y-4),PointF(end,y+4),Color.BLACK)
+                    d.text("1 m",(x+end)/2,y-7,9f,120f,true)
+                    d.text(number.toString(),pw-52f,ph-19f,10f,40f)
+                }finally{doc.finishPage(page)}
+            }
+        }
+        requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use{doc.writeTo(it)}
+    }finally{doc.close()}
 }

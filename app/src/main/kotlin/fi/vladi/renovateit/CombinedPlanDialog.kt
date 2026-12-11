@@ -59,16 +59,22 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
     var projectName by remember(id){mutableStateOf("")}
+    var sourceProject by remember(id){mutableStateOf<ProjectSnapshot?>(null)}
+    var exportWalls by remember(id){mutableStateOf(false)}
     var paper by remember(id){mutableStateOf(DrawingPaper.A4)}
     var printScale by remember(id){mutableStateOf(DrawingScale.S25)}
     var exportOptions by remember(id){mutableStateOf(false)}
-    data class PendingPrint(val name:String,val entries:List<CombinedEntry>,val paper:DrawingPaper,val scale:DrawingScale)
+    data class PendingPrint(val name:String,val entries:List<CombinedEntry>,val paper:DrawingPaper,val scale:DrawingScale,val walls:ProjectSnapshot?)
     var pending by remember(id){mutableStateOf<PendingPrint?>(null)}
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
         val request=pending;pending=null
         if(uri!=null&&request!=null){
             busy=true;scope.launch{
-                try{runInterruptible(Dispatchers.IO){writeTechnicalCombinedPdf(context,uri,request.name,request.entries,request.paper,request.scale)};exportOptions=false}
+                try{runInterruptible(Dispatchers.IO){
+                    val walls=request.walls
+                    if(walls!=null)writeTechnicalElevationsPdf(context,uri,walls,units,request.paper,request.scale)
+                    else writeTechnicalCombinedPdf(context,uri,request.name,request.entries,request.paper,request.scale)
+                };exportOptions=false}
                 catch(e:CancellationException){throw e}catch(_:Exception){failed=true;exportOptions=false}finally{busy=false}
             }
         }
@@ -76,6 +82,7 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
     LaunchedEffect(id){
         try{
             val snapshot=repository.snapshot(id)
+            sourceProject=snapshot
             projectName=snapshot.project.name
             entries=combinedEntries(snapshot,true)
             selected=entries.firstOrNull()?.room?.id
@@ -131,7 +138,7 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                     }
                 }
                 if(overlaps.isNotEmpty())Text(stringResource(R.string.combined_overlap),color=MaterialTheme.colorScheme.error)
-                OutlinedButton(enabled=!busy&&overlaps.isEmpty(),onClick={exportOptions=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.technical_pdf))}
+                OutlinedButton(enabled=!busy,onClick={exportWalls=overlaps.isNotEmpty();exportOptions=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.technical_pdf))}
             }
         }},confirmButton={TextButton(enabled=loaded&&entries.isNotEmpty()&&overlaps.isEmpty()&&!busy,onClick={
             busy=true;scope.launch{
@@ -141,10 +148,14 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
         }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
     if(exportOptions&&entries.isNotEmpty()){
         val (w,h)=TechnicalPrint.bounds(entries.map{it.room})
-        val fits=TechnicalPrint.fits(w,h,paper,printScale)
+        val fits=if(exportWalls)TechnicalPrint.elevationsFit(entries.map{it.room.plan},paper,printScale) else TechnicalPrint.fits(w,h,paper,printScale)
+        val canPrint=fits&&(if(exportWalls)sourceProject!=null else overlaps.isEmpty())
         AlertDialog(onDismissRequest={if(!busy&&pending==null)exportOptions=false},
             title={Text(stringResource(R.string.technical_pdf))},text={
                 Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    FilterChip(selected=!exportWalls,onClick={exportWalls=false},label={Text(stringResource(R.string.combined_plan))},enabled=!busy&&pending==null)
+                    FilterChip(selected=exportWalls,onClick={exportWalls=true},label={Text(stringResource(R.string.pdf_elevations))},enabled=!busy&&pending==null)
+                    if(!exportWalls&&overlaps.isNotEmpty())Text(stringResource(R.string.combined_overlap),color=MaterialTheme.colorScheme.error)
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         for(p in DrawingPaper.entries)FilterChip(selected=paper==p,onClick={paper=p},label={Text(p.name)},enabled=!busy&&pending==null)
                     }
@@ -155,9 +166,9 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                     if(!fits)Text(stringResource(R.string.technical_too_large),color=MaterialTheme.colorScheme.error)
                     if(busy)CircularProgressIndicator()
                 }
-            },confirmButton={TextButton(enabled=fits&&!busy&&pending==null&&overlaps.isEmpty(),onClick={
-                pending=PendingPrint(projectName,entries,paper,printScale)
-                try{export.launch("RenovateIt_"+paper.name+"_1-"+printScale.denominator+".pdf")}
+            },confirmButton={TextButton(enabled=canPrint&&!busy&&pending==null,onClick={
+                pending=PendingPrint(projectName,entries,paper,printScale,if(exportWalls)requireNotNull(sourceProject)else null)
+                try{export.launch("RenovateIt_"+(if(exportWalls)"walls_" else "plan_")+paper.name+"_1-"+printScale.denominator+".pdf")}
                 catch(_:Exception){pending=null;failed=true;exportOptions=false}
             }){Text("PDF")}},dismissButton={TextButton(enabled=!busy&&pending==null,onClick={exportOptions=false}){Text(stringResource(R.string.cancel))}})
     }
