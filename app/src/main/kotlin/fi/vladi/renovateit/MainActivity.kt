@@ -121,18 +121,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Returning launch only: greeting above the intact artwork, like MyNest.
+/** Returning launch only: greeting below the intact artwork, like MyNest.
  * The existing first-run language selector remains independent. */
 @Composable private fun LaunchGreeting(greeting:String){
     Surface(Modifier.fillMaxSize(),color=Color.White){
         Column(Modifier.fillMaxSize().safeDrawingPadding()){
-            Text(greeting,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
-                color=MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.headlineMedium,
-                textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){
                 Image(painterResource(R.drawable.renovateitwelcome),contentDescription=null,
                     modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
             }
+            Text(greeting,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+                color=MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.headlineMedium,
+                textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
 }
