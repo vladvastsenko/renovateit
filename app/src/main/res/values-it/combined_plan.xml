@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Planimetria complessiva</string>
+    <string name="combined_select">Seleziona un locale da spostare</string>
+    <string name="combined_anchor">Posiziona rispetto al locale</string>
+    <string name="combined_gap">Distanza / spessore nominale del divisorio</string>
+    <string name="combined_overlap">I locali si sovrappongono. Separali prima di salvare.</string>
+    <string name="combined_saved_only">Sono mostrati solo i locali con posizione salvata.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Общий план помещений</string>
+    <string name="combined_select">Выберите помещение для перемещения</string>
+    <string name="combined_anchor">Присоединить к помещению</string>
+    <string name="combined_gap">Зазор / условная толщина перегородки</string>
+    <string name="combined_overlap">Помещения пересекаются. Раздвиньте их перед сохранением.</string>
+    <string name="combined_saved_only">Показаны только помещения с сохранённым расположением.</string>
+</resources>

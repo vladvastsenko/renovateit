@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Ühine põhiplaan</string>
+    <string name="combined_select">Vali teisaldatav ruum</string>
+    <string name="combined_anchor">Paiguta ruumi suhtes</string>
+    <string name="combined_gap">Vahe / vaheseina nimipaksus</string>
+    <string name="combined_overlap">Ruumid kattuvad. Enne salvestamist eralda need.</string>
+    <string name="combined_saved_only">Kuvatakse ainult salvestatud asukohaga ruumid.</string>
+</resources>

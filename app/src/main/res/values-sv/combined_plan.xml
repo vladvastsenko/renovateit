@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Gemensam planritning</string>
+    <string name="combined_select">Välj rum att flytta</string>
+    <string name="combined_anchor">Placera i förhållande till rum</string>
+    <string name="combined_gap">Avstånd / nominell mellanväggstjocklek</string>
+    <string name="combined_overlap">Rummen överlappar. Flytta isär dem före sparandet.</string>
+    <string name="combined_saved_only">Endast rum med sparad position visas.</string>
+</resources>

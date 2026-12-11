@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Wspólny rzut pomieszczeń</string>
+    <string name="combined_select">Wybierz pomieszczenie do przesunięcia</string>
+    <string name="combined_anchor">Umieść względem pomieszczenia</string>
+    <string name="combined_gap">Odstęp / nominalna grubość ścianki</string>
+    <string name="combined_overlap">Pomieszczenia nakładają się. Rozsuń je przed zapisaniem.</string>
+    <string name="combined_saved_only">Wyświetlane są tylko pomieszczenia z zapisanym położeniem.</string>
+</resources>
