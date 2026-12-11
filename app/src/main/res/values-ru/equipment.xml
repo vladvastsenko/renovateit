@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Оборудование</string>
+    <string name="eq_add">Добавить оборудование</string>
+    <string name="eq_touch_wall">Нажмите на стену или переместите предмет пальцем</string>
+    <string name="eq_reattach">Привязать к стене заново</string>
+    <string name="eq_invalid">Предмет не помещается на выбранной стене или в помещении</string>
+    <string name="eq_offset">Расстояние от начала стены</string>
+    <string name="eq_width">Ширина</string>
+    <string name="eq_depth">Глубина</string>
+    <string name="eq_height">Высота</string>
+    <string name="eq_bottom">Расстояние от пола</string>
+    <string name="eq_vanity">Тумба с раковиной</string>
+    <string name="eq_toilet">Унитаз</string>
+    <string name="eq_shower">Душ</string>
+    <string name="eq_washer">Стиральная машина</string>
+    <string name="eq_dryer">Сушильная машина</string>
+    <string name="eq_cabinet">Шкаф</string>
+    <string name="eq_mirror">Зеркало</string>
+    <string name="eq_radiator">Радиатор</string>
+    <string name="eq_bench">Полок сауны</string>
+    <string name="eq_heater">Печь сауны</string>
+    <string name="eq_socket">Розетка</string>
+    <string name="eq_switch">Выключатель</string>
+    <string name="eq_custom">Свой предмет</string>
+</resources>

@@ -101,7 +101,7 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Transaction suspend fun currentCalculations(roomId:String):List<CalculationHistoryEntity>{
         return tileList(roomId).map{CalculationHistoryEntity("",roomId,"tiles",it.surface,it.payload,0)}+
-            calculationList(roomId).filter{it.kind!="room_type"}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
+            calculationList(roomId).filter{it.kind !in setOf("room_type","equipment")}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
     }
     /** Compare active inputs before atomically updating plan and saved parameters. */
     @Transaction suspend fun replacePlanAndCalculations(roomId:String,expectedPlan:String,expected:List<CalculationHistoryEntity>,newPlan:String,updates:List<CalculationHistoryEntity>,now:Long){
@@ -262,6 +262,14 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun saveTileCalculation(roomId:String,surface:Int,payload:String) {
         require(surface in -1..127 && payload.length in 1..4096)
         dao.recordCalculation(roomId,"tiles",surface,payload,System.currentTimeMillis())
+    }
+    suspend fun loadEquipment(roomId:String):List<fi.vladi.renovateit.geometry.RoomEquipment> =
+        dao.roomCalculation(roomId,"equipment")?.let(fi.vladi.renovateit.geometry.EquipmentCodec::decode)?:emptyList()
+    suspend fun saveEquipment(roomId:String,items:List<fi.vladi.renovateit.geometry.RoomEquipment>){
+        val plan=requireNotNull(loadPlan(roomId))
+        val old=loadEquipment(roomId)
+        require(items.filter{it.footprint(plan)==null}.all{it in old})
+        dao.saveRoomCalculation(RoomCalculationEntity(roomId,"equipment",fi.vladi.renovateit.geometry.EquipmentCodec.encode(items)))
     }
     suspend fun loadRoomCalculation(roomId:String,kind:String):String? {
         require(kind.matches(Regex("[a-z_]{1,32}")))

@@ -40,6 +40,7 @@ object BackupArchive {
         require(c.surface in -1..127 && c.payload.length in 1..64000)
         if(c.kind!="tiles")require(c.surface==-1)
         when(c.kind){
+            "equipment"->fi.vladi.renovateit.geometry.EquipmentCodec.decode(c.payload)
             "room_type"->fi.vladi.renovateit.geometry.RoomKind.valueOf(c.payload)
             "waterproofing"->fi.vladi.renovateit.tiles.WaterproofCodec.decode(c.payload)
             "tiles"->TileSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice)}
@@ -60,7 +61,7 @@ object BackupArchive {
                 if(Thread.currentThread().isInterrupted)throw InterruptedException()
                 require(validId(r.id) && roomIds.add(r.id) && roomIds.size<=MAX_ROOMS);name(r.name)
                 r.plan?.let(PlanCodec::decode)
-                require(r.calculations.size<=134 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
+                require(r.calculations.size<=135 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
                 require(r.history.groupingBy{it.calculation.kind to it.calculation.surface}.eachCount().values.all{it<=20})
                 records+=r.calculations.size+r.history.size;require(records<=MAX_RECORDS)
                 r.calculations.forEach(::validate)

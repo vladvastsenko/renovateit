@@ -40,6 +40,8 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit, onFlooring: () -> Unit, onWallpaper: () -> Unit, onPaint: () -> Unit) {
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
+    var equipment by remember(roomId){mutableStateOf<List<RoomEquipment>>(emptyList())}
+    var equipmentOpen by remember(roomId){mutableStateOf(false)}
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
     var vertexMode by rememberSaveable(roomId) { mutableStateOf(false) }
@@ -57,7 +59,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
     var obstacles by rememberSaveable(roomId) { mutableStateOf("") }
     var openings by rememberSaveable(roomId) { mutableStateOf("") }
     LaunchedEffect(roomId) {
-        try { plan = repository.loadPlan(roomId); loaded = true }
+        try { plan = repository.loadPlan(roomId); equipment=repository.loadEquipment(roomId); loaded = true }
         catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
     }
     DisposableEffect(roomId) { onDispose { onBusy(false) } }
@@ -110,7 +112,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
             Text(stringResource(R.string.wall_area) + ": " + nf.format(metrics.netWallM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.perimeter) + ": " + nf.format(metrics.perimeterM*(if(imperial) 3.280839895 else 1.0)) + if(imperial) " ft" else " m")
             OpeningManager(current,units,!busy,0){persist(it)}
-            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth()) { index, point ->
+            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth(),equipment) { index, point ->
                 val updated = current.vertices.toMutableList()
                 updated[index] = point
                 persist(current.copy(vertices=updated.toList()))
@@ -128,6 +130,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
         Column(Modifier.heightIn(max=actionHeight).verticalScroll(rememberScrollState())) {
         LayoutActions {
             if(current!=null) {
+                Button(enabled=!busy,onClick={equipmentOpen=true}) { Text(stringResource(R.string.eq_title)) }
                 Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
                 Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
                 Button(enabled=!busy,onClick=onWallpaper) { Text(stringResource(R.string.wallpaper)) }
@@ -146,6 +149,15 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
         }
     }
     val currentPlan=plan
+    if(equipmentOpen && currentPlan!=null)EquipmentEditor(currentPlan,equipment,units,busy,{equipmentOpen=false}){next->
+        if(!busy){busy=true;onBusy(true);failed=false
+            scope.launch{
+                try{repository.saveEquipment(roomId,next);equipment=next;equipmentOpen=false}
+                catch(e:CancellationException){throw e}catch(_:Exception){failed=true;equipmentOpen=false}
+                finally{busy=false;onBusy(false)}
+            }
+        }
+    }
     if(addKind!=0 && currentPlan!=null) {
         AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
     }
@@ -184,7 +196,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     return Viewport((minX+maxX)/2.0,(minY+maxY)/2.0,scale,Offset(width/2,height/2),pan)
 }
 @Composable private fun PlanCanvas(plan: RoomPlan, units: UnitSystem, vertexMode: Boolean, snap: Boolean, enabled: Boolean,
-    modifier: Modifier, onMove: (Int, Point) -> Unit) {
+    modifier: Modifier, equipment:List<RoomEquipment>, onMove: (Int, Point) -> Unit) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var active by remember(plan) { mutableIntStateOf(-1) }
@@ -236,6 +248,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         drawPath(boundary,fillColor)
         drawPath(boundary,outlineColor,style=Stroke(2.dp.toPx()))
         for(o in plan.obstacles) drawPath(path(o.vertices()),obstacleColor.copy(alpha=.65f))
+        for(item in equipment){val fp=item.footprint(plan)?:continue;drawPath(path(fp),obstacleColor.copy(alpha=.25f));drawPath(path(fp),obstacleColor,style=Stroke(1.5.dp.toPx()))}
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
             fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)
