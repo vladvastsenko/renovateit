@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Vycentrovaná pokládka sa snaží o krajné prírezy aspoň 50% každého rozmeru dlaždice. Zložité tvary môžu vyžadovať menšie prírezy.</string>
+    <string name="tile_half_warning" formatted="false">Prírezy pod 50% — skontrolujte pokládku</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">A disposição centrada procura cortes nas extremidades com pelo menos 50% de cada dimensão do ladrilho. Formas complexas podem exigir cortes menores.</string>
+    <string name="tile_half_warning" formatted="false">Cortes inferiores a 50% — reveja a disposição</string>
+</resources>

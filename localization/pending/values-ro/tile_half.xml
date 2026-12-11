@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Dispunerea centrată urmărește tăieturi marginale de cel puțin 50% din fiecare dimensiune a plăcii. Formele complexe pot necesita tăieturi mai mici.</string>
+    <string name="tile_half_warning" formatted="false">Tăieturi sub 50% — verificați dispunerea</string>
+</resources>

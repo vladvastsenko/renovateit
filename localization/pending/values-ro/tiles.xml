@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Lățimea suprafeței</string>
+    <string name="tile_surface_h">Înălțimea suprafeței</string>
+    <string name="tile_floor">Pardoseală</string>
+    <string name="tile_wall">Perete %1$d</string>
+    <string name="tile_width">Lățimea plăcii</string>
+    <string name="tile_height">Înălțimea plăcii</string>
+    <string name="tile_joint">Lățimea rostului</string>
+    <string name="tile_kerf">Lățimea tăieturii fierăstrăului</string>
+    <string name="tile_narrow_limit">Prag pentru tăieturi înguste</string>
+    <string name="tile_straight">Drept</string>
+    <string name="tile_half">Decalaj de jumătate</string>
+    <string name="tile_third">Decalaj de o treime</string>
+    <string name="tile_angle">Unghi (grade)</string>
+    <string name="tile_shift_x">Decalaj orizontal</string>
+    <string name="tile_shift_y">Decalaj vertical</string>
+    <string name="tile_centered">Dispunere centrată</string>
+    <string name="tile_per_pack">Plăci per pachet</string>
+    <string name="tile_reserve">Rezervă (%)</string>
+    <string name="tile_price">Preț per pachet</string>
+    <string name="tile_calculate">Calculează</string>
+    <string name="tile_compare">Compară variante</string>
+    <string name="tile_best">Cele mai bune variante găsite: plăci necesare / tăieturi înguste</string>
+    <string name="tile_full">Plăci întregi</string>
+    <string name="tile_cut">Piese tăiate</string>
+    <string name="tile_stock">Plăci necesare</string>
+    <string name="tile_packs">Pachete</string>
+    <string name="tile_purchased">Plăci cumpărate</string>
+    <string name="tile_total">Cost total</string>
+    <string name="tile_narrow_count">Tăieturi înguste</string>
+    <string name="tile_review">Tăieturi complexe: verificare necesară</string>
+    <string name="tile_cut_list">Listă de tăiere</string>
+</resources>

@@ -14,3 +14,5 @@ backup language validation and tests. Verify onboarding, Settings, PDFs,
 manual and long strings on phone/tablet. Never activate an incomplete locale.
 
 Second batch: 935 translated entries across 10 resource files in all 11 target locales (equipment, combined plan, partition, technical printing, paneling, overview PDF, room geometry, gestures, shape dimensions and opening manager). Total staged: 1408 entries. Still not active; technical review and remaining resources required.
+
+Third batch: 836 translated entries across 9 resource files for tile layouts and floor coverings. Total staged: 2244 entries, 21 of 82 resource files per target language. Pending locales remain disabled.

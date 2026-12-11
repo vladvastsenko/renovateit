@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Зареждане на запазени параметри</string>
+    <string name="tile_restored">Параметрите са възстановени. Преизчислете за преглед.</string>
+    <string name="tile_not_saved">Няма запазено изчисление за тази повърхност.</string>
+    <string name="tile_stale">Геометрията на помещението е променена. Преизчислете преди използване на разпределението.</string>
+    <string name="tile_saved">Изчислението е запазено.</string>
+</resources>

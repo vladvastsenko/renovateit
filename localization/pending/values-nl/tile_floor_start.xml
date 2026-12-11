@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Hele tegel vanaf de vloer</string>
+    <string name="tile_from_floor_note">Alle patronen blijven beschikbaar. Het raster begint bij de vloer; zijstukken worden gecontroleerd. Verspringende patronen en visgraat kunnen sneden vereisen om het patroon te behouden.</string>
+</resources>
