@@ -31,12 +31,13 @@ data class RoomEquipment(val kind:EquipmentKind,val start:Point,val end:Point,
     }
     fun footprint(plan:RoomPlan):List<Point>? {
         if(bottom+height>plan.wallHeight)return null
-        if(freeCenter!=null){
+        val center=freeCenter
+        if(center!=null){
             return runCatching{
                 val points=listOf(-width/2.0 to -depth/2.0,width/2.0 to -depth/2.0,
                     width/2.0 to depth/2.0,-width/2.0 to depth/2.0).map{(u,v)->
                     val (x,y)=when(quarterTurns){0->u to v;1->-v to u;2->-u to -v;else->v to -u}
-                    Point((freeCenter.x+x).roundToLong(),(freeCenter.y+y).roundToLong())
+                    Point((center.x+x).roundToLong(),(center.y+y).roundToLong())
                 }
                 checkedFootprint(plan,points)
             }.getOrNull()
