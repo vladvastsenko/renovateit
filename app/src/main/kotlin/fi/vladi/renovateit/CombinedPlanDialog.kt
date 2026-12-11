@@ -1,5 +1,10 @@
 package fi.vladi.renovateit
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -50,9 +55,27 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
     var anchor by remember(id){mutableStateOf<String?>(null)}
     var gap by remember(id){mutableStateOf(roomLengthText(100000,units))}
     val scope=rememberCoroutineScope()
+    val context=LocalContext.current
+    var projectName by remember(id){mutableStateOf("")}
+    var paper by remember(id){mutableStateOf(DrawingPaper.A4)}
+    var printScale by remember(id){mutableStateOf(DrawingScale.S25)}
+    var exportOptions by remember(id){mutableStateOf(false)}
+    data class PendingPrint(val name:String,val entries:List<CombinedEntry>,val paper:DrawingPaper,val scale:DrawingScale)
+    var pending by remember(id){mutableStateOf<PendingPrint?>(null)}
+    val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")){uri->
+        val request=pending;pending=null
+        if(uri!=null&&request!=null){
+            busy=true;scope.launch{
+                try{runInterruptible(Dispatchers.IO){writeTechnicalCombinedPdf(context,uri,request.name,request.entries,request.paper,request.scale)};exportOptions=false}
+                catch(e:CancellationException){throw e}catch(_:Exception){failed=true;exportOptions=false}finally{busy=false}
+            }
+        }
+    }
     LaunchedEffect(id){
         try{
-            entries=combinedEntries(repository.snapshot(id),true)
+            val snapshot=repository.snapshot(id)
+            projectName=snapshot.project.name
+            entries=combinedEntries(snapshot,true)
             selected=entries.firstOrNull()?.room?.id
             anchor=entries.getOrNull(1)?.room?.id
             loaded=true
@@ -90,6 +113,7 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                     }
                 }
                 if(overlaps.isNotEmpty())Text(stringResource(R.string.combined_overlap),color=MaterialTheme.colorScheme.error)
+                OutlinedButton(enabled=!busy&&overlaps.isEmpty(),onClick={exportOptions=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.technical_pdf))}
             }
         }},confirmButton={TextButton(enabled=loaded&&entries.isNotEmpty()&&overlaps.isEmpty()&&!busy,onClick={
             busy=true;scope.launch{
@@ -97,6 +121,28 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                 catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{busy=false}
             }
         }){Text(stringResource(R.string.save))}},dismissButton={TextButton(enabled=!busy,onClick=close){Text(stringResource(R.string.cancel))}})
+    if(exportOptions&&entries.isNotEmpty()){
+        val (w,h)=TechnicalPrint.bounds(entries.map{it.room})
+        val fits=TechnicalPrint.fits(w,h,paper,printScale)
+        AlertDialog(onDismissRequest={if(!busy&&pending==null)exportOptions=false},
+            title={Text(stringResource(R.string.technical_pdf))},text={
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        for(p in DrawingPaper.entries)FilterChip(selected=paper==p,onClick={paper=p},label={Text(p.name)},enabled=!busy&&pending==null)
+                    }
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        for(s in DrawingScale.entries)FilterChip(selected=printScale==s,onClick={printScale=s},label={Text("1:"+s.denominator)},enabled=!busy&&pending==null)
+                    }
+                    Text(stringResource(R.string.technical_actual_size))
+                    if(!fits)Text(stringResource(R.string.technical_too_large),color=MaterialTheme.colorScheme.error)
+                    if(busy)CircularProgressIndicator()
+                }
+            },confirmButton={TextButton(enabled=fits&&!busy&&pending==null&&overlaps.isEmpty(),onClick={
+                pending=PendingPrint(projectName,entries,paper,printScale)
+                try{export.launch("RenovateIt_"+paper.name+"_1-"+printScale.denominator+".pdf")}
+                catch(_:Exception){pending=null;failed=true;exportOptions=false}
+            }){Text("PDF")}},dismissButton={TextButton(enabled=!busy&&pending==null,onClick={exportOptions=false}){Text(stringResource(R.string.cancel))}})
+    }
 }
 
 @Composable private fun CombinedPreview(entries:List<CombinedEntry>,selected:String?,enabled:Boolean,overlap:Set<String>,move:(String,RoomPosition)->Unit){

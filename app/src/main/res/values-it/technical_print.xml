@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">PDF tecnico in scala</string>
+    <string name="technical_actual_size" formatted="false">Stampa in dimensioni effettive (100 %), senza adattamento alla pagina.</string>
+    <string name="technical_too_large" formatted="false">Il disegno non entra. Scegli un foglio più grande o una scala minore.</string>
+</resources>

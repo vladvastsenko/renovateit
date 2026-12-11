@@ -14,14 +14,34 @@ import fi.vladi.renovateit.geometry.*
 internal fun appendCombinedPlan(doc:PdfDocument,context:Context,project:ProjectSnapshot){
     val entries=combinedEntries(project,false)
     if(entries.size<2)return
+    drawCombinedSheet(doc,context,project.project.name,entries,null,null)
+}
+
+/** Fixed scale export refuses oversize plans rather than silently shrinking. */
+internal fun writeTechnicalCombinedPdf(context:Context,uri:android.net.Uri,projectName:String,
+    entries:List<CombinedEntry>,paper:DrawingPaper,scale:DrawingScale){
+    require(entries.isNotEmpty())
+    require(CombinedRoomPlan.overlaps(entries.map{it.room}).isEmpty())
+    val (width,height)=TechnicalPrint.bounds(entries.map{it.room})
+    require(TechnicalPrint.fits(width,height,paper,scale))
+    val doc=PdfDocument()
+    try{
+        drawCombinedSheet(doc,context,projectName,entries,paper,scale)
+        requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use{doc.writeTo(it)}
+    }finally{doc.close()}
+}
+
+private fun drawCombinedSheet(doc:PdfDocument,context:Context,projectName:String,
+    entries:List<CombinedEntry>,paper:DrawingPaper?,drawingScale:DrawingScale?){
     val rooms=entries.map{it.room}
     val overlap=CombinedRoomPlan.overlaps(rooms)
     val left=rooms.minOf{it.position.left}.toDouble();val top=rooms.minOf{it.position.top}.toDouble()
     val width=rooms.maxOf{it.position.left+it.width}-left
     val height=rooms.maxOf{it.position.top+it.height}-top
-    val scale=minOf(750.0/width,430.0/height)
-    fun p(v:SymbolPoint)=PointF((421+(v.u-left-width/2)*scale).toFloat(),(320+(v.v-top-height/2)*scale).toFloat())
-    val page=doc.startPage(PdfDocument.PageInfo.Builder(842,595,doc.pages.size+1).create())
+    val pw=paper?.widthPt?:842;val ph=paper?.heightPt?:595
+    val scale=drawingScale?.let(TechnicalPrint::pointsPerMicrometre)?:minOf(750.0/width,430.0/height)
+    fun p(v:SymbolPoint)=PointF((pw/2.0+(v.u-left-width/2)*scale).toFloat(),(ph/2.0+25+(v.v-top-height/2)*scale).toFloat())
+    val page=doc.startPage(PdfDocument.PageInfo.Builder(pw,ph,doc.pages.size+1).create())
     try{
         val c=page.canvas
         val paint=Paint(Paint.ANTI_ALIAS_FLAG)
@@ -36,8 +56,9 @@ internal fun appendCombinedPlan(doc:PdfDocument,context:Context,project:ProjectS
             c.drawLine(a.x,a.y,b.x,b.y,paint)
         }
         text(context.getString(R.string.combined_plan),24f,29f,17f)
-        text(project.project.name.take(100),24f,49f,13f)
-        text(context.getString(R.string.combined_saved_only),24f,65f,10f)
+        text(projectName.take(100),24f,49f,13f)
+        if(drawingScale==null)text(context.getString(R.string.combined_saved_only),24f,65f,10f)
+        else text(paper!!.name+"   1:"+drawingScale.denominator+"   ·   "+context.getString(R.string.technical_actual_size),24f,65f,10f)
         if(overlap.isNotEmpty())text(context.getString(R.string.combined_overlap),24f,81f,10f)
         for(e in entries){
             val room=e.room
@@ -60,6 +81,14 @@ internal fun appendCombinedPlan(doc:PdfDocument,context:Context,project:ProjectS
             c.clipRect(a.x,a.y,b.x,b.y)
             text(e.name,mid.x,mid.y,10f,true);c.restore()
         }
-        text(page.info.pageNumber.toString(),790f,576f,10f)
+        if(drawingScale!=null){
+            // Calibration bar: exactly one metre of model length at the selected scale.
+            val start=24f;val end=start+(1000000*scale).toFloat();val y=ph-40f
+            line(PointF(start,y),PointF(end,y),Color.BLACK,1.3f)
+            line(PointF(start,y-4),PointF(start,y+4),Color.BLACK)
+            line(PointF(end,y-4),PointF(end,y+4),Color.BLACK)
+            text("1 m",(start+end)/2,y-7,9f,true)
+        }
+        text(page.info.pageNumber.toString(),pw-52f,ph-19f,10f)
     }finally{doc.finishPage(page)}
 }
