@@ -5,3 +5,5 @@ Stored in room_calculations as metadata (not a material calculation). Project du
 First-stage scope: wall-attached presets, touch placement, edit and delete. Free-standing equipment, realistic top/front symbols, automatic dimensions, axonometry, technical PDF and combined multi-room plan are subsequent stages. New strings are supplied for all 14 existing interface languages.
 
 Stage 2: shared vector symbols in plan and elevation, wall-elevation touch placement, PDF overlays in plan and wall views, schematic axonometric bounding boxes and a paginated dimension schedule. The material drawing remains visible through the symbols. Not a photorealistic renderer, no automated clearance validation, and no fixed print scale yet.
+
+Stage 3a: full-page wall elevations show overall wall width and height, equipment width and floor-to-bottom mounting height where annotation space allows. The complete dimension schedule remains the source for every object's width, depth, height, wall offset and mounting height. Compact four-wall views remain unchanged. Free placement and arbitrary rotation are not yet implemented.

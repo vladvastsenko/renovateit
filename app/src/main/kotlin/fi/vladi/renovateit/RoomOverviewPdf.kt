@@ -123,6 +123,17 @@ private class OverviewDraw(val c:Canvas){
         p.style=Paint.Style.FILL;p.color=s.rgb;c.drawPath(path,p)
         p.style=Paint.Style.STROKE;p.strokeWidth=stroke;p.color=0xff7c8990.toInt();c.drawPath(path,p)
     }
+    /** Engineering ticks and text are screen/page-sized, not world-sized. */
+    fun dimension(a:PointF,b:PointF,label:String,vertical:Boolean=false){
+        val color=0xff395467.toInt()
+        line(a,b,color,.65f)
+        for(v in listOf(a,b))line(PointF(v.x-3f,v.y+3f),PointF(v.x+3f,v.y-3f),color,.85f)
+        val x=(a.x+b.x)/2;val y=(a.y+b.y)/2
+        if(vertical){
+            c.save();c.rotate(-90f,x,y)
+            text(label,x,y-3f,8f,120f,true,color);c.restore()
+        }else text(label,x,y-3f,8f,120f,true,color)
+    }
     fun dashedOutline(points:List<PointF>){
         p.style=Paint.Style.STROKE;p.strokeWidth=1.5f;p.color=0xff147da3.toInt()
         p.pathEffect=android.graphics.DashPathEffect(floatArrayOf(5f,3f),0f)
@@ -227,11 +238,11 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
     }
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan,showDimensions:Boolean=false){
     val unit=roomLengthUnit(units)
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
-    val scale=minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
+    val scale=if(showDimensions)minOf((rect.width()-150)/f.width,(rect.height()-130)/f.height) else minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
     fun project(v:P2)=PointF((rect.centerX()+(v.x-f.origin.x-f.width/2)*scale).toFloat(),(rect.top+40+(rect.height()-60-f.height*scale)/2+(v.y-f.origin.y)*scale).toFloat())
     f.shapes.forEach{d.shape(it,::project)}
     if(plan!=null)drawPlanOpenings(d,plan,::project)
@@ -248,6 +259,33 @@ private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:Unit
             val strokes=if(f.id==FLOOR)EquipmentDrawing.plan(item,equipmentPlan)else EquipmentDrawing.elevation(item,equipmentPlan,f.id)
             for(stroke in strokes)stroke.zipWithNext().forEach{(u,v)->
                 d.line(project(P2(u.u,u.v)),project(P2(v.u,v.v)),0xff235c78.toInt(),1.0f)
+            }
+        }
+        if(showDimensions && f.id>=0){
+            val p0=project(P2(0.0,0.0));val p1=project(P2(f.width,f.height))
+            fun measure(v:Long)=roomLengthText(v,units)+" "+unit
+            d.dimension(PointF(p0.x,p0.y-16f),PointF(p1.x,p0.y-16f),dim(f.width,units)+" "+unit)
+            d.dimension(PointF(p0.x-20f,p0.y),PointF(p0.x-20f,p1.y),dim(f.height,units)+" "+unit,true)
+            val attached=equipment.mapNotNull{item->EquipmentDimensioning.onWall(item,equipmentPlan,f.id)?.let{item to it}}
+            // Label non-overlapping spans; the complete equipment schedule retains
+            // all dimensions when a congested drawing cannot show every label.
+            val occupied=mutableListOf<RectF>()
+            for((_,v) in attached){
+                val tl=project(P2(v.left.toDouble(),v.top.toDouble()))
+                val br=project(P2(v.right.toDouble(),v.bottom.toDouble()))
+                val labelWidth=measure(v.width).length*4f
+                val center=(tl.x+br.x)/2
+                val box=RectF(minOf(tl.x,center-labelWidth/2)-3f,tl.y-22f,maxOf(br.x,center+labelWidth/2)+3f,tl.y+2f)
+                if(box.top>=p0.y && occupied.none{RectF.intersects(it,box)}){
+                    d.dimension(PointF(tl.x,tl.y-7f),PointF(br.x,tl.y-7f),measure(v.width));occupied.add(box)
+                }
+                if(v.mountingHeight>0){
+                    val bx=br.x+9f;val mid=(br.y+p1.y)/2
+                    val heightBox=RectF(bx-12f,minOf(br.y,mid-35f),bx+4f,maxOf(p1.y,mid+35f))
+                    if(heightBox.right<=rect.right-5f && heightBox.top>=rect.top+38f && heightBox.bottom<=rect.bottom-4f && occupied.none{RectF.intersects(it,heightBox)}){
+                        d.dimension(PointF(bx,br.y),PointF(bx,p1.y),measure(v.mountingHeight),true);occupied.add(heightBox)
+                    }
+                }
             }
         }
     }
@@ -287,7 +325,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         page{c,n->
             val d=OverviewDraw(c)
             overviewHeader(d,name,title(context,id),context.getString(R.string.pdf_elevation_note),n)
-            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan)
+            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan,showDimensions=true)
         }
     }
     // A paginated equipment schedule preserves every dimension, including stale
