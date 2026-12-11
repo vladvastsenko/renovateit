@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Совместить дверные проёмы</string>
+    <string name="combined_door_failed">Не удалось совместить: на каждой из противоположных стен должен быть один проём одинаковой ширины.</string>
+</resources>

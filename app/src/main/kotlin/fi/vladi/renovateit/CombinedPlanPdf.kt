@@ -10,7 +10,7 @@ import fi.vladi.renovateit.database.ProjectSnapshot
 import fi.vladi.renovateit.geometry.*
 
 /** Overview of deliberately positioned rooms. Each room retains its own
- * detailed material drawings; no inferred wall construction or door linkage. */
+ * detailed material drawings; rectangular partitions are schematic plan solids. */
 internal fun appendCombinedPlan(doc:PdfDocument,context:Context,project:ProjectSnapshot){
     val entries=combinedEntries(project,false)
     if(entries.size<2)return
@@ -60,6 +60,14 @@ private fun drawCombinedSheet(doc:PdfDocument,context:Context,projectName:String
         if(drawingScale==null)text(context.getString(R.string.combined_saved_only),24f,65f,10f)
         else text(paper!!.name+"   1:"+drawingScale.denominator+"   ·   "+context.getString(R.string.technical_actual_size),24f,65f,10f)
         if(overlap.isNotEmpty())text(context.getString(R.string.combined_overlap),24f,81f,10f)
+        for(wall in RoomPartitions.build(rooms)){
+            for(rect in wall.solids){
+                val a=p(SymbolPoint(rect.left.toDouble(),rect.top.toDouble()))
+                val b=p(SymbolPoint(rect.right.toDouble(),rect.bottom.toDouble()))
+                paint.style=Paint.Style.FILL;paint.color=0xffadb7bd.toInt()
+                c.drawRect(a.x,a.y,b.x,b.y,paint)
+            }
+        }
         for(e in entries){
             val room=e.room
             val color=if(room.id in overlap)0xffb00020.toInt()else 0xff263746.toInt()

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Juster døråbninger</string>
+    <string name="combined_door_failed">Kan ikke justere: hver modstående væg skal have én lige bred døråbning.</string>
+</resources>

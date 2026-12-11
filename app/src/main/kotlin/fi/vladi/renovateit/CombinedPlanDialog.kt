@@ -54,6 +54,8 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
     var selected by remember(id){mutableStateOf<String?>(null)}
     var anchor by remember(id){mutableStateOf<String?>(null)}
     var gap by remember(id){mutableStateOf(roomLengthText(100000,units))}
+    var alignDoors by remember(id){mutableStateOf(false)}
+    var doorFailed by remember(id){mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
     var projectName by remember(id){mutableStateOf("")}
@@ -103,11 +105,21 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
                     Text(stringResource(R.string.combined_anchor))
                     for(e in entries.filter{it.room.id!=selected})FilterChip(selected=anchor==e.room.id,onClick={anchor=e.room.id},label={Text(e.name)},enabled=!busy)
                     DimensionField(gap,{gap=it},R.string.combined_gap,units,100,!busy,allowZero=true,roomDimension=true)
+                    Row{
+                        Checkbox(checked=alignDoors,onCheckedChange={alignDoors=it;doorFailed=false},enabled=!busy)
+                        Text(stringResource(R.string.combined_align_doors),modifier=Modifier.padding(top=12.dp))
+                    }
+                    if(doorFailed)Text(stringResource(R.string.combined_door_failed),color=MaterialTheme.colorScheme.error)
                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                         for((side,arrow) in listOf(RoomSide.LEFT to "←",RoomSide.ABOVE to "↑",RoomSide.BELOW to "↓",RoomSide.RIGHT to "→")){
                             OutlinedButton(enabled=!busy&&chosen!=null&&ref!=null&&distance!=null,onClick={
-                                runCatching{CombinedRoomPlan.adjacent(requireNotNull(chosen).room,requireNotNull(ref).room,side,requireNotNull(distance))}
-                                    .onSuccess{move(requireNotNull(chosen).room.id,it)}.onFailure{failed=true}
+                                doorFailed=false
+                                runCatching{
+                                    val moving=requireNotNull(chosen).room;val fixed=requireNotNull(ref).room
+                                    if(alignDoors)RoomPartitions.alignDoors(moving,fixed,side,requireNotNull(distance))
+                                    else CombinedRoomPlan.adjacent(moving,fixed,side,requireNotNull(distance))
+                                }.onSuccess{p->if(p==null)doorFailed=true else move(requireNotNull(chosen).room.id,p)}
+                                    .onFailure{failed=true}
                             },contentPadding=PaddingValues(8.dp),modifier=Modifier.weight(1f)){Text(arrow)}
                         }
                     }
@@ -177,6 +189,13 @@ internal fun combinedEntries(project:ProjectSnapshot,includeUnplaced:Boolean):Li
         val (left,top,scale)=frozen?:bounds(entries,size.width,size.height)
         fun p(v:SymbolPoint)=Offset((size.width*.075+(v.u-left)*scale).toFloat(),(size.height*.075+(v.v-top)*scale).toFloat())
         val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{color=label.toArgb();textAlign=android.graphics.Paint.Align.CENTER;textSize=12.dp.toPx()}
+        for(wall in RoomPartitions.build(entries.map{it.room})){
+            for(rect in wall.solids){
+                val pts=rect.points().map(::p)
+                val path=Path().apply{pts.forEachIndexed{i,v->if(i==0)moveTo(v.x,v.y)else lineTo(v.x,v.y)};close()}
+                drawPath(path,label.copy(alpha=.45f))
+            }
+        }
         for(e in entries){
             val room=e.room;val color=if(room.id in overlap)error else if(room.id==selected)active else normal
             val path=Path().apply{room.outline().forEachIndexed{i,v->val q=p(v);if(i==0)moveTo(q.x,q.y)else lineTo(q.x,q.y)};close()}

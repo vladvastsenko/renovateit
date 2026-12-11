@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Align matching doors</string>
+    <string name="combined_door_failed">Cannot align doors: use one equal-width door on each facing wall.</string>
+</resources>

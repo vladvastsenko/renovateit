@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Türöffnungen ausrichten</string>
+    <string name="combined_door_failed">Ausrichtung nicht möglich: Jede gegenüberliegende Wand benötigt eine gleich breite Türöffnung.</string>
+</resources>
