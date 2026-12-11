@@ -40,6 +40,7 @@ object BackupArchive {
         require(c.surface in -1..127 && c.payload.length in 1..64000)
         if(c.kind!="tiles")require(c.surface==-1)
         when(c.kind){
+            "paneling"->fi.vladi.renovateit.geometry.PanelCodec.decode(c.payload)
             "room_position"->fi.vladi.renovateit.geometry.RoomPositionCodec.decode(c.payload)
             "equipment"->fi.vladi.renovateit.geometry.EquipmentCodec.decode(c.payload)
             "room_type"->fi.vladi.renovateit.geometry.RoomKind.valueOf(c.payload)
@@ -62,7 +63,7 @@ object BackupArchive {
                 if(Thread.currentThread().isInterrupted)throw InterruptedException()
                 require(validId(r.id) && roomIds.add(r.id) && roomIds.size<=MAX_ROOMS);name(r.name)
                 r.plan?.let(PlanCodec::decode)
-                require(r.calculations.size<=136 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
+                require(r.calculations.size<=137 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
                 require(r.history.groupingBy{it.calculation.kind to it.calculation.surface}.eachCount().values.all{it<=20})
                 records+=r.calculations.size+r.history.size;require(records<=MAX_RECORDS)
                 r.calculations.forEach(::validate)
@@ -116,7 +117,7 @@ object BackupArchive {
                 val id=d.str();val name=d.str();val created=d.readLong();val updated=d.readLong();val template=d.flag();val shopping=d.optional()
                 val roomList=List(d.count(MAX_ROOMS-rooms).also{rooms+=it}){
                     val rid=d.str();val rn=d.str();val plan=d.optional()
-                    val calcs=List(d.count(minOf(136,MAX_RECORDS-records)).also{records+=it}){d.calc()}
+                    val calcs=List(d.count(minOf(137,MAX_RECORDS-records)).also{records+=it}){d.calc()}
                     val history=List(d.count(minOf(2620,MAX_RECORDS-records)).also{records+=it}){BackupHistory(d.calc(),d.readLong())}
                     BackupRoom(rid,rn,plan,calcs,history)
                 }

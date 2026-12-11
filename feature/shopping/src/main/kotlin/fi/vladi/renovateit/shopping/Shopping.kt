@@ -108,6 +108,16 @@ object DemandEngine {
                             register(v.walls)
                             }
                         }
+                        "paneling"->{
+                            val v=PanelCodec.decode(c.payload)
+                            if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            val r=PanelEngine.layout(p,v.spec,v.surfaces)
+                            // Use the existing board category, but keep wood
+                            // panel stock separate from flooring and other sizes.
+                            add(Material.BOARD,Measure.PIECE,bd(r.purchaseBoards),BigDecimal.ONE,BigDecimal.ZERO,
+                                "paneling/${v.spec.coverage}/${v.spec.stockLength}",name="Wood panel")
+                            register(v.surfaces)
+                        }
                         "painting"->{
                             val v=PaintSavedCodec.decode(c.payload)
                             if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}

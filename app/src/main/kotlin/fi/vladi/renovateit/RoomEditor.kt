@@ -42,6 +42,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
     var equipment by remember(roomId){mutableStateOf<List<RoomEquipment>>(emptyList())}
     var equipmentOpen by remember(roomId){mutableStateOf(false)}
+    var panelOpen by remember(roomId){mutableStateOf(false)}
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
     var vertexMode by rememberSaveable(roomId) { mutableStateOf(false) }
@@ -135,6 +136,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
                 Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
                 Button(enabled=!busy,onClick=onWallpaper) { Text(stringResource(R.string.wallpaper)) }
                 Button(enabled=!busy,onClick=onPaint) { Text(stringResource(R.string.paint)) }
+                Button(enabled=!busy,onClick={panelOpen=true}) { Text(stringResource(R.string.panel_title)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=1}) { Text(stringResource(R.string.room_add_door)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }
@@ -149,6 +151,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
         }
     }
     val currentPlan=plan
+    if(panelOpen && currentPlan!=null)PanelDialog(repository,roomId,currentPlan,units,onBusy){panelOpen=false}
     if(equipmentOpen && currentPlan!=null)EquipmentEditor(currentPlan,equipment,units,busy,{equipmentOpen=false}){next->
         if(!busy){busy=true;onBusy(true);failed=false
             scope.launch{

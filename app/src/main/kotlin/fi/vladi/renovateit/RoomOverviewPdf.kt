@@ -80,6 +80,15 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                         for(w in r.walls)add(w.index,s.product?.name?.takeIf{it.isNotBlank()}?:label(R.string.wallpaper),r.pieces.filter{it.wall==w.index}.flatMap{p->p.shapes.map{paperShape(it,paperColors[(rolls.getValue(p.id).roll-1)%paperColors.size])}})
                     }
                 }
+                "paneling"->{
+                    val s=PanelCodec.decode(entry.payload)
+                    if(s.hash==hash){
+                        for(face in PanelEngine.layout(plan,s.spec,s.surfaces).faces)
+                            add(if(face.surface<0)CEILING else face.surface,label(R.string.panel_title),
+                                face.pieces.mapIndexed{i,p->FaceShape(p.rings.map{r->r.map{P2(it.u,it.v)}},
+                                    if(i%2==0)0xffdfc5a0.toInt()else 0xffefdcc2.toInt())})
+                    }
+                }
                 "painting"->{
                     val s=PaintSavedCodec.decode(entry.payload)
                     if(s.hash==hash){
