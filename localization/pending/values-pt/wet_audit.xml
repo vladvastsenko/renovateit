@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Espessura mínima da película seca (verificar em obra)</string>
+    <string name="wet_audit_drain">KeraPro: selecione Kiilto Kaivolaippa ou Kiilto Easy Kaivolaippa e indique o modelo exato do ralo na variante. Easy destina-se a ralos metálicos; consulte as instruções atuais. Junto ao ralo: pelo menos 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm para cerâmica absorvente, até 10 mm apenas para ladrilhos vidrados de grande formato adequados.</string>
+</resources>

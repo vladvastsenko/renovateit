@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_recheck">Проверете разхода на материалите, дължините на фугите и количествата на елементите след промяна на размерите или повърхността.</string>
+    <string name="wet_trowel">Референтна назъбена маламашка</string>
+</resources>

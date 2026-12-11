@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materiály pre mokré priestory</string>
+    <string name="wet_note">Iba odhad. Podľa aktuálnych pokynov overte schválený podklad, penetráciu, vpust a všetky súčasti. Spotreby sú celkové, nie na jednu vrstvu.</string>
+    <string name="wet_details">Overte spotreby, skutočné veľkosti balení a ceny. Zadajte zmeranú dĺžku pásky s presahmi a každú tvarovku len raz. Dodatočnú membránu na detaily zahrňte do jej spotreby; všeobecná rezerva zodpovedá rezerve dlaždíc. Silikón sa odhaduje pre obdĺžnikovú škáru. Nula znamená nepoužité.</string>
+    <string name="wet_rate">Spotreba</string>
+    <string name="wet_quantity">Zmerané množstvo</string>
+    <string name="wet_width">Šírka silikónovej škáry</string>
+    <string name="wet_depth">Hĺbka silikónovej škáry</string>
+    <string name="wet_variant">Presný model / veľkosť</string>
+    <string name="wet_invalid">Skontrolujte spotreby, veľkosti balení, ceny, varianty tvaroviek a výber škárovacej hmoty na steny a podlahu.</string>
+    <string name="wet_choose_grout">Najprv vyberte zodpovedajúcu farbu škárovacej hmoty.</string>
+    <string name="wet_total">Cena materiálov pre mokré priestory</string>
+</resources>

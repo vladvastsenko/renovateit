@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Najmanja debljina suhog sloja (provjeriti na gradilištu)</string>
+    <string name="wet_audit_drain">KeraPro: odaberite Kiilto Kaivolaippa ili Kiilto Easy Kaivolaippa i točan model slivnika u varijanti. Easy je namijenjen metalnim slivnicima; provjerite aktualne upute. Kod slivnika: najmanje 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm za upojnu keramiku, do 10 mm samo za odgovarajuće velike glazirane pločice.</string>
+</resources>

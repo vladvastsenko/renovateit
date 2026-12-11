@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Αρμόστοκος και αντίστοιχη σιλικόνη</string>
+    <string name="grout_match">Αντίστοιχη σιλικόνη</string>
+    <string name="grout_clear">Εκκαθάριση επιλογής</string>
+    <string name="grout_note">Ονόματα και κωδικοί αποχρώσεων του κατασκευαστή· ανοίξτε το επίσημο χρωματολόγιο για δείγματα χρωμάτων. Επιβεβαιώστε τα φυσικά δείγματα και την καταλληλότητα του προϊόντος. Δεν υπολογίζονται ποσότητες.</string>
+</resources>

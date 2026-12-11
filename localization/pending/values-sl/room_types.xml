@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Vrsta prostora</string>
+    <string name="room_kitchen">Kuhinja</string>
+    <string name="room_living">Soba</string>
+    <string name="room_corridor">Hodnik</string>
+    <string name="room_toilet">Stranišče</string>
+    <string name="room_bathroom">Kopalnica</string>
+    <string name="room_other">Drugo</string>
+    <string name="room_waterproof">Hidroizolacija</string>
+    <string name="room_wet_brand">Izberi proizvajalca</string>
+    <string name="room_wet_note">Uporabite en celovit združljiv sistem. Preverite podlago, porabo temeljnega premaza in dejanski pribor po navodilih proizvajalca.</string>
+    <string name="room_wet_measure">Vnesite izmerjeno dolžino traku, število vogalov, premere cevi in model talnega odtoka. Cene niso obvezne.</string>
+    <string name="room_wet_conflict">Hidroizolacija je že vključena v shranjeni sistem polaganja ploščic. Najprej odstranite ta izračun, da preprečite dvojne nakupe.</string>
+</resources>

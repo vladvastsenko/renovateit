@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Najmanjša debelina suhega sloja (preverite na gradbišču)</string>
+    <string name="wet_audit_drain">KeraPro: izberite Kiilto Kaivolaippa ali Kiilto Easy Kaivolaippa in v različico vnesite točen model odtoka. Easy je namenjen kovinskim odtokom; preverite aktualna navodila. Pri odtoku: najmanj 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm za vpojno keramiko, do 10 mm samo za primerne velike glazirane ploščice.</string>
+</resources>
