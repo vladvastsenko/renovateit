@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Nová rekonstrukce</string>
+    <string name="repair_hello">Dobrý den!</string>
+    <string name="repair_question">Co dnes renovujeme?</string>
+    <string name="repair_manual">Zadat ručně</string>
+    <string name="repair_advanced">Pokročilé nástroje</string>
+    <string name="repair_dimensions">Potvrdit rozměry</string>
+    <string name="repair_verify">Zadejte změřené rozměry jednou. Vyberte plochu a materiál v půdorysu; jednotlivé stěny a otvory lze upravit v editoru půdorysu.</string>
+    <string name="repair_finishes">Vybrat povrchové úpravy</string>
+    <string name="repair_choose_surface">Klepněte na stěnu nebo podlahu v půdorysu nebo vyberte plochu níže.</string>
+    <string name="repair_choose_finish">Jakou povrchovou úpravu chcete?</string>
+    <string name="repair_saved">Uložené výpočty</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_nominal_size">Formato nominal do ladrilho. Confirme no rótulo as dimensões reais e o número de peças por embalagem.</string>
+</resources>

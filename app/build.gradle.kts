@@ -1,5 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
-val developerTest = providers.gradleProperty("developerTest").orNull == "true"
+val signedDeveloperTest = providers.gradleProperty("signedDeveloperTest").orNull == "true"
+val developerTest = providers.gradleProperty("developerTest").orNull == "true" || signedDeveloperTest
 // Public AdMob identifiers for RenovateIt only. Never reuse another app's ad units.
 val adsEnabled = !developerTest && providers.gradleProperty("renovateAds").orNull != "false"
 val adAppId = providers.gradleProperty("renovateAdAppId").orElse("ca-app-pub-5274592019802045~4784373952").get()
@@ -14,6 +15,7 @@ val firebaseProject = providers.gradleProperty("renovateFirebaseProject").orElse
 val firebaseApiKey = providers.gradleProperty("renovateFirebaseApiKey").orElse("AIzaSyDxgz1Y-fVISms6zdAnMl6_EiqV7hU9Xwc").get()
 val googleWebClientId = providers.gradleProperty("renovateGoogleWebClientId").orElse("165551610871-uu12tvg2gs2bv42ptsab2mluacio5c8h.apps.googleusercontent.com").get()
 val signedBuild = providers.gradleProperty("renovateSigned").orNull == "true"
+require(!signedDeveloperTest || (signedBuild && !checkout)) { "Signed developer test mode requires permanent signing and disabled checkout" }
 val signingFile = providers.environmentVariable("RENOVATE_KEYSTORE_PATH").orNull
 val storePass = providers.environmentVariable("RENOVATE_KEYSTORE_PASSWORD").orNull
 val keyPass = providers.environmentVariable("RENOVATE_KEY_PASSWORD").orNull
@@ -30,8 +32,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 31
-        versionName = "0.12.4"
+        versionCode = 35
+        versionName = "0.13.3"
         // The signed developer APK is restricted to ARM64; production ABI coverage is unchanged.
         if(developerTest) ndk { abiFilters.add("arm64-v8a") }
         manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"
@@ -61,7 +63,7 @@ android {
             // Production ad units are reserved for release builds.
             buildConfigField("String","BANNER_ID",quoted("ca-app-pub-3940256099942544/6300978111"))
             buildConfigField("String","INTERSTITIAL_ID",quoted("ca-app-pub-3940256099942544/1033173712"))
-            if(developerTest){applicationIdSuffix=".dev";versionNameSuffix="-ad-test"}
+            if(developerTest && !signedDeveloperTest){applicationIdSuffix=".dev";versionNameSuffix="-ad-test"}
         }
         getByName("release"){
             if(signedBuild)signingConfig=signingConfigs.getByName("renovatePermanent")

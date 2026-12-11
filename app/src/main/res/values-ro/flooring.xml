@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parchet</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinil</string>
+    <string name="floor_click">Îmbinare click</string>
+    <string name="floor_glue">Lipire</string>
+    <string name="floor_compatibility">Respectați limitele producătorului. Modelul spic necesită un produs dreptunghiular compatibil cu lipirea. Substratul și plintele sunt estimări cantitative; zero dezactivează calculul achiziției.</string>
+    <string name="floor_board_length">Lungimea lamelei</string>
+    <string name="floor_gap">Rost de dilatație</string>
+    <string name="floor_min_end">Lungimea minimă a piesei de capăt</string>
+    <string name="floor_min_width">Lățimea minimă a lamelei</string>
+    <string name="floor_min_stagger">Decalajul minim al îmbinărilor</string>
+    <string name="floor_offset">Decalajul rândului</string>
+    <string name="floor_per_pack">Lamele per pachet</string>
+    <string name="floor_underlay_pack">Suprafața substratului per pachet</string>
+    <string name="floor_underlay_price">Prețul pachetului de substrat</string>
+    <string name="floor_skirting_length">Lungimea plintei</string>
+    <string name="floor_skirting_price">Preț per bucată de plintă</string>
+    <string name="floor_row">Rând</string>
+    <string name="floor_stock">Lamele necesare</string>
+    <string name="floor_purchased">Lamele de cumpărat</string>
+    <string name="floor_reused">Resturi reutilizate</string>
+    <string name="floor_underlay">Strat suport</string>
+    <string name="floor_skirting">Plinte</string>
+    <string name="floor_short">Piese scurte</string>
+    <string name="floor_stagger_warning">Decalaj insuficient al îmbinărilor</string>
+    <string name="floor_warning">Avertisment: verificați dimensiunile, îmbinările și tăieturile complexe înainte de montaj.</string>
+</resources>

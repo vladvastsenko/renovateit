@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Moji materijali</string>
+    <string name="catalog_scan">Skeniraj barkod</string>
+    <string name="catalog_add">Dodaj materijal</string>
+    <string name="catalog_search">Traži naziv ili barkod</string>
+    <string name="catalog_empty">Nema materijala</string>
+    <string name="catalog_choose">Odaberi iz mojih materijala</string>
+    <string name="catalog_brand">Proizvođač</string>
+    <string name="catalog_barcode">Barkod</string>
+    <string name="catalog_photo">Fotografija pakiranja</string>
+    <string name="catalog_color">Boja</string>
+    <string name="catalog_note">Skenirajte barkod pakiranja i unesite podatke o proizvodu. Sam barkod ne daje dimenzije ni cijenu.</string>
+    <string name="catalog_error">Provjerite podatke o proizvodu ili duplicirani barkod.</string>
+    <string name="catalog_restore">Vrati materijale (spajanje)</string>
+    <string name="guide_welcome">Dobro došli u RenovateIt!</string>
+    <string name="guide_reminder">Pročitajte korisnički priručnik prije početka. Objašnjava prostorije, materijale, izračune i PDF izvještaje.</string>
+    <string name="guide_read">Pročitaj priručnik</string>
+    <string name="guide_continue">Nastavi</string>
+    <string name="guide_hide">Ne prikazuj više</string>
+</resources>

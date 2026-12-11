@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Αξονομετρική απεικόνιση χώρου</string>
+    <string name="pdf_axon_note">Απεικόνιση σε τομή· η οροφή και οι μπροστινοί τοίχοι παραλείπονται. Δείτε τα σχέδια εργασίας για τις ακριβείς κοπές.</string>
+    <string name="pdf_plan_views">Κατόψεις δαπέδου και οροφής</string>
+    <string name="pdf_elevations">Όψεις τοίχων</string>
+    <string name="pdf_elevation_note">Τα σχήματα προσαρμόζονται στη σελίδα, όχι σε σταθερή κλίμακα εκτύπωσης. Ισχύουν οι αναγραφόμενες διαστάσεις.</string>
+    <string name="pdf_surface_key">Υπόμνημα επιφανειών</string>
+    <string name="pdf_wet_key">Μπλε διακεκομμένο περίγραμμα: αποθηκευμένη επιφάνεια στεγανοποίησης· οι θέσεις των εξαρτημάτων δεν έχουν οριστεί.</string>
+</resources>

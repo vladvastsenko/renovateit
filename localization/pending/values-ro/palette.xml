@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Paletele producătorilor</string>
+    <string name="palette_search">Caută după codul sau numele nuanței</string>
+    <string name="palette_note">Doar nuanțe digitale selectate; verificați vopseaua reală cu o mostră fizică.</string>
+    <string name="palette_source">Pagina oficială a nuanței</string>
+</resources>

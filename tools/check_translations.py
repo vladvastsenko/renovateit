@@ -12,7 +12,13 @@ def strings(directory):
 def placeholders(s):
     return collections.Counter(re.findall(r"%[0-9]+\$[sdf]",s))
 base = strings(root / "values")
-languages = "en fi ru et sv nb da de fr es it pl lt lv".split()
+languages = "en fi ru et sv nb da de fr es it pl lt lv nl pt cs sk hu ro bg hr sl el uk".split()
+config = ET.parse(root / "xml" / "locales_config.xml").getroot()
+configured = [n.attrib["{http://schemas.android.com/apk/res/android}name"] for n in config.findall("locale")]
+assert configured == languages, "Android locale config differs from supported languages"
+shared = Path("core/math/src/main/kotlin/fi/vladi/renovateit/math/SupportedLanguages.kt").read_text(encoding="utf-8")
+assert re.findall(r'"([a-z]{2})"\s+to\s+"', shared) == languages, "shared locale registry differs"
+
 for lang in languages:
     actual = strings(root / ("values" if lang == "en" else f"values-{lang}"))
     assert actual.keys() == base.keys(), f"{lang}: missing {base.keys() - actual.keys()}, extra {actual.keys() - base.keys()}"

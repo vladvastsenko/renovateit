@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Deur</string>
+    <string name="room_window">Raam</string>
+    <string name="room_edit_opening">Opening bewerken</string>
+    <string name="room_no_openings">Nog geen deuren of ramen toegevoegd.</string>
+</resources>

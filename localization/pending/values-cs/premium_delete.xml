@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Smazat účet</string>
+    <string name="premium_delete_warning">Smazat účet Premium? Místní projekty zůstanou. Tím se nezruší předplatné Google Play. V případě potřeby se odhlaste a znovu přihlaste.</string>
+</resources>

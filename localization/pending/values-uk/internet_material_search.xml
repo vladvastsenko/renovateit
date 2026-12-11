@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Пошук в інтернеті</string>
+    <string name="catalog_internet_query">Назва, артикул або штрихкод</string>
+    <string name="catalog_internet_note">Пошук відкривається в браузері. Скопіюйте сюди офіційне посилання на продукт для імпорту доступних даних. Перевірте результат перед використанням.</string>
+    <string name="catalog_internet_manual">Пошук відкривається в браузері. Поверніться до форми матеріалу, щоб ввести перевірені дані; автоматичний імпорт для цієї категорії не підтримується.</string>
+</resources>

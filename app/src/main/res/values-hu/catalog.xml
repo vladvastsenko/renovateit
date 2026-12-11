@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Saját anyagok</string>
+    <string name="catalog_scan">Vonalkód beolvasása</string>
+    <string name="catalog_add">Anyag hozzáadása</string>
+    <string name="catalog_search">Keresés név vagy vonalkód alapján</string>
+    <string name="catalog_empty">Nincsenek anyagok</string>
+    <string name="catalog_choose">Választás a saját anyagokból</string>
+    <string name="catalog_brand">Gyártó</string>
+    <string name="catalog_barcode">Vonalkód</string>
+    <string name="catalog_photo">Csomagolás fényképe</string>
+    <string name="catalog_color">Szín</string>
+    <string name="catalog_note">Olvassa be a csomag vonalkódját, és adja meg a termékadatokat. A vonalkód önmagában nem ad méreteket vagy árat.</string>
+    <string name="catalog_error">Ellenőrizze a termékadatokat vagy az ismétlődő vonalkódot.</string>
+    <string name="catalog_restore">Anyagok visszaállítása (egyesítés)</string>
+    <string name="guide_welcome">Üdvözli a RenovateIt!</string>
+    <string name="guide_reminder">Kezdés előtt olvassa el az útmutatót. Bemutatja a helyiségeket, anyagokat, számításokat és PDF-jelentéseket.</string>
+    <string name="guide_read">Útmutató olvasása</string>
+    <string name="guide_continue">Tovább</string>
+    <string name="guide_hide">Ne jelenjen meg újra</string>
+</resources>

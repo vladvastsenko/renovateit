@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parket</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinil</string>
+    <string name="floor_click">Klik spoj</string>
+    <string name="floor_glue">Lijepljenje</string>
+    <string name="floor_compatibility">Pridržavajte se ograničenja proizvođača. Riblja kost zahtijeva kompatibilan pravokutni proizvod za lijepljenje. Podloga i lajsne su procjene količine; nula isključuje izračun nabave.</string>
+    <string name="floor_board_length">Duljina daske</string>
+    <string name="floor_gap">Dilatacijski razmak</string>
+    <string name="floor_min_end">Minimalna duljina krajnjeg komada</string>
+    <string name="floor_min_width">Minimalna širina daske</string>
+    <string name="floor_min_stagger">Minimalni pomak spojeva</string>
+    <string name="floor_offset">Pomak reda</string>
+    <string name="floor_per_pack">Daske po paketu</string>
+    <string name="floor_underlay_pack">Površina podloge po paketu</string>
+    <string name="floor_underlay_price">Cijena paketa podloge</string>
+    <string name="floor_skirting_length">Duljina lajsne</string>
+    <string name="floor_skirting_price">Cijena po lajsni</string>
+    <string name="floor_row">Red</string>
+    <string name="floor_stock">Potrebne daske</string>
+    <string name="floor_purchased">Daske za kupnju</string>
+    <string name="floor_reused">Ponovno upotrijebljeni ostaci</string>
+    <string name="floor_underlay">Podloga</string>
+    <string name="floor_skirting">Lajsne</string>
+    <string name="floor_short">Kratki komadi</string>
+    <string name="floor_stagger_warning">Nedovoljan pomak spojeva</string>
+    <string name="floor_warning">Upozorenje: prije ugradnje provjerite dimenzije, spojeve i složene rezove.</string>
+</resources>

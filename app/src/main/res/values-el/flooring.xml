@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Παρκέ</string>
+    <string name="floor_laminate">Λαμινέιτ</string>
+    <string name="floor_vinyl">Βινύλιο</string>
+    <string name="floor_click">Κουμπωτή σύνδεση</string>
+    <string name="floor_glue">Συγκόλληση</string>
+    <string name="floor_compatibility">Τηρείτε τα όρια του κατασκευαστή. Το ψαροκόκαλο απαιτεί συμβατό ορθογώνιο προϊόν για συγκόλληση. Το υπόστρωμα και τα σοβατεπί είναι εκτιμήσεις ποσότητας· το μηδέν απενεργοποιεί τον υπολογισμό αγοράς.</string>
+    <string name="floor_board_length">Μήκος σανίδας</string>
+    <string name="floor_gap">Διάκενο διαστολής</string>
+    <string name="floor_min_end">Ελάχιστο μήκος ακραίου τεμαχίου</string>
+    <string name="floor_min_width">Ελάχιστο πλάτος σανίδας</string>
+    <string name="floor_min_stagger">Ελάχιστη μετατόπιση ενώσεων</string>
+    <string name="floor_offset">Μετατόπιση σειράς</string>
+    <string name="floor_per_pack">Σανίδες ανά συσκευασία</string>
+    <string name="floor_underlay_pack">Επιφάνεια υποστρώματος ανά συσκευασία</string>
+    <string name="floor_underlay_price">Τιμή συσκευασίας υποστρώματος</string>
+    <string name="floor_skirting_length">Μήκος σοβατεπί</string>
+    <string name="floor_skirting_price">Τιμή ανά τεμάχιο σοβατεπί</string>
+    <string name="floor_row">Σειρά</string>
+    <string name="floor_stock">Απαιτούμενες σανίδες</string>
+    <string name="floor_purchased">Σανίδες για αγορά</string>
+    <string name="floor_reused">Επαναχρησιμοποιημένα υπολείμματα</string>
+    <string name="floor_underlay">Υπόστρωμα</string>
+    <string name="floor_skirting">Σοβατεπί</string>
+    <string name="floor_short">Κοντά τεμάχια</string>
+    <string name="floor_stagger_warning">Ανεπαρκής μετατόπιση ενώσεων</string>
+    <string name="floor_warning">Προειδοποίηση: ελέγξτε διαστάσεις, ενώσεις και σύνθετες κοπές πριν από την εγκατάσταση.</string>
+</resources>

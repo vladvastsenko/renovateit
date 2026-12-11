@@ -9,6 +9,7 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import fi.vladi.renovateit.database.RoomSnapshot
+import fi.vladi.renovateit.database.ProjectSnapshot
 import fi.vladi.renovateit.geometry.*
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.tiles.*
@@ -79,6 +80,15 @@ private fun faces(context:Context,room:RoomSnapshot,plan:RoomPlan):Map<Int,Face>
                         for(w in r.walls)add(w.index,s.product?.name?.takeIf{it.isNotBlank()}?:label(R.string.wallpaper),r.pieces.filter{it.wall==w.index}.flatMap{p->p.shapes.map{paperShape(it,paperColors[(rolls.getValue(p.id).roll-1)%paperColors.size])}})
                     }
                 }
+                "paneling"->{
+                    val s=PanelCodec.decode(entry.payload)
+                    if(s.hash==hash){
+                        for(face in PanelEngine.layout(plan,s.spec,s.surfaces).faces)
+                            add(if(face.surface<0)CEILING else face.surface,label(R.string.panel_title),
+                                face.pieces.mapIndexed{i,p->FaceShape(p.rings.map{r->r.map{P2(it.u,it.v)}},
+                                    if(i%2==0)0xffdfc5a0.toInt()else 0xffefdcc2.toInt())})
+                    }
+                }
                 "painting"->{
                     val s=PaintSavedCodec.decode(entry.payload)
                     if(s.hash==hash){
@@ -123,6 +133,17 @@ private class OverviewDraw(val c:Canvas){
         p.style=Paint.Style.FILL;p.color=s.rgb;c.drawPath(path,p)
         p.style=Paint.Style.STROKE;p.strokeWidth=stroke;p.color=0xff7c8990.toInt();c.drawPath(path,p)
     }
+    /** Engineering ticks and text are screen/page-sized, not world-sized. */
+    fun dimension(a:PointF,b:PointF,label:String,vertical:Boolean=false){
+        val color=0xff395467.toInt()
+        line(a,b,color,.65f)
+        for(v in listOf(a,b))line(PointF(v.x-3f,v.y+3f),PointF(v.x+3f,v.y-3f),color,.85f)
+        val x=(a.x+b.x)/2;val y=(a.y+b.y)/2
+        if(vertical){
+            c.save();c.rotate(-90f,x,y)
+            text(label,x,y-3f,8f,120f,true,color);c.restore()
+        }else text(label,x,y-3f,8f,120f,true,color)
+    }
     fun dashedOutline(points:List<PointF>){
         p.style=Paint.Style.STROKE;p.strokeWidth=1.5f;p.color=0xff147da3.toInt()
         p.pathEffect=android.graphics.DashPathEffect(floatArrayOf(5f,3f),0f)
@@ -154,7 +175,7 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
     d.text(name,24f,48f,13f);d.text(note,24f,65f,10f)
     d.text(page.toString(),790f,576f,10f,40f)
 }
-private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean){
+private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean,equipment:List<RoomEquipment>){
     val d=OverviewDraw(c)
     overviewHeader(d,name,context.getString(R.string.pdf_axon)+" · "+(if(opposite)"2/2"else"1/2"),context.getString(R.string.pdf_axon_note),page)
     // Elevated orthographic camera: floor at Z=0, full walls extend upward.
@@ -211,6 +232,14 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         if(i !in visible){d.line(p,q,0xff46545e.toInt(),1.7f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+14,10f,40f,true)}
     }
     drawPlanOpenings(d,plan,::floorPoint)
+    // Wireframe volumes intentionally preserve the visible finish layout.
+    for(item in equipment){
+        for(stroke in EquipmentDrawing.volume(item,plan)){
+            stroke.zipWithNext().forEach{(u,v)->
+                d.line(project(raw(u.x,u.y,u.z)),project(raw(v.x,v.y,v.z)),0xff235c78.toInt(),1.1f)
+            }
+        }
+    }
     val unit=roomLengthUnit(units)
     d.text(context.getString(R.string.wall_height)+": "+dim(plan.wallHeight.toDouble(),units)+" "+unit,615f,97f,11f,200f)
     d.text(context.getString(R.string.pdf_surface_key),615f,118f,12f,200f)
@@ -219,11 +248,11 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
     }
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan,showDimensions:Boolean=false,fixedScale:Double?=null){
     val unit=roomLengthUnit(units)
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
-    val scale=minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
+    val scale=fixedScale?:if(showDimensions)minOf((rect.width()-150)/f.width,(rect.height()-130)/f.height) else minOf((rect.width()-24)/f.width,(rect.height()-62)/f.height)
     fun project(v:P2)=PointF((rect.centerX()+(v.x-f.origin.x-f.width/2)*scale).toFloat(),(rect.top+40+(rect.height()-60-f.height*scale)/2+(v.y-f.origin.y)*scale).toFloat())
     f.shapes.forEach{d.shape(it,::project)}
     if(plan!=null)drawPlanOpenings(d,plan,::project)
@@ -235,24 +264,60 @@ private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:Unit
             d.text(roomLengthText(o.width,units)+" × "+roomLengthText(o.height,units)+" "+unit,middle.x,middle.y,9f,available,center=true)
         }
     }
+    if(equipmentPlan!=null && f.id!=CEILING){
+        for(item in equipment){
+            val strokes=if(f.id==FLOOR)EquipmentDrawing.plan(item,equipmentPlan)else EquipmentDrawing.elevation(item,equipmentPlan,f.id)
+            for(stroke in strokes)stroke.zipWithNext().forEach{(u,v)->
+                d.line(project(P2(u.u,u.v)),project(P2(v.u,v.v)),0xff235c78.toInt(),1.0f)
+            }
+        }
+        if(showDimensions && f.id>=0){
+            val p0=project(P2(0.0,0.0));val p1=project(P2(f.width,f.height))
+            fun measure(v:Long)=roomLengthText(v,units)+" "+unit
+            d.dimension(PointF(p0.x,p0.y-16f),PointF(p1.x,p0.y-16f),dim(f.width,units)+" "+unit)
+            d.dimension(PointF(p0.x-20f,p0.y),PointF(p0.x-20f,p1.y),dim(f.height,units)+" "+unit,true)
+            val attached=equipment.mapNotNull{item->EquipmentDimensioning.onWall(item,equipmentPlan,f.id)?.let{item to it}}
+            // Label non-overlapping spans; the complete equipment schedule retains
+            // all dimensions when a congested drawing cannot show every label.
+            val occupied=mutableListOf<RectF>()
+            for((_,v) in attached){
+                val tl=project(P2(v.left.toDouble(),v.top.toDouble()))
+                val br=project(P2(v.right.toDouble(),v.bottom.toDouble()))
+                val labelWidth=measure(v.width).length*4f
+                val center=(tl.x+br.x)/2
+                val box=RectF(minOf(tl.x,center-labelWidth/2)-3f,tl.y-22f,maxOf(br.x,center+labelWidth/2)+3f,tl.y+2f)
+                if(box.top>=p0.y && occupied.none{RectF.intersects(it,box)}){
+                    d.dimension(PointF(tl.x,tl.y-7f),PointF(br.x,tl.y-7f),measure(v.width));occupied.add(box)
+                }
+                if(v.mountingHeight>0){
+                    val bx=br.x+9f;val mid=(br.y+p1.y)/2
+                    val heightBox=RectF(bx-12f,minOf(br.y,mid-35f),bx+4f,maxOf(p1.y,mid+35f))
+                    if(heightBox.right<=rect.right-5f && heightBox.top>=rect.top+38f && heightBox.bottom<=rect.bottom-4f && occupied.none{RectF.intersects(it,heightBox)}){
+                        d.dimension(PointF(bx,br.y),PointF(bx,p1.y),measure(v.mountingHeight),true);occupied.add(heightBox)
+                    }
+                }
+            }
+        }
+    }
 }
 
 internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room:RoomSnapshot,plan:RoomPlan,units:UnitSystem){
     val f=faces(context,room,plan)
+    val equipment=room.calculations.firstOrNull{it.kind==EquipmentCodec.KIND}?.payload?.let(EquipmentCodec::decode).orEmpty()
     fun page(draw:(Canvas,Int)->Unit){
         val number=doc.pages.size+1
         val p=doc.startPage(PdfDocument.PageInfo.Builder(842,595,number).create())
         try{draw(p.canvas,number)}finally{doc.finishPage(p)}
     }
-    page{c,n->drawAxon(c,context,name,plan,f,units,n,false)}
-    page{c,n->drawAxon(c,context,name,plan,f,units,n,true)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,false,equipment)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,true,equipment)}
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
         val ceiling=f.getValue(CEILING)
         if(ceiling.finish.isNotBlank()||ceiling.conflict){
-            drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
+            drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan,equipment=equipment)
             drawFlat(d,context,ceiling,RectF(432f,82f,818f,548f),units)
-        }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan)
+        }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan,equipment=equipment)
     }
     // Ordered wall elevations, four per page, never omit walls of L/U-shaped rooms.
     for(group in plan.vertices.indices.toList().chunked(4)){
@@ -260,7 +325,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
             val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_elevations),context.getString(R.string.pdf_elevation_note),n)
             for((j,id) in group.withIndex()){
                 val x=24f+(j%2)*408f;val y=83f+(j/2)*234f
-                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id})
+                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan)
             }
         }
     }
@@ -270,8 +335,75 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         page{c,n->
             val d=OverviewDraw(c)
             overviewHeader(d,name,title(context,id),context.getString(R.string.pdf_elevation_note),n)
-            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id})
+            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan,showDimensions=true)
+        }
+    }
+    // A paginated equipment schedule preserves every dimension, including stale
+    // wall attachments. Unattached objects are explicitly flagged, not rendered.
+    for(group in equipment.chunked(13)){
+        page{c,n->
+            val d=OverviewDraw(c)
+            overviewHeader(d,name,context.getString(R.string.eq_title),roomLengthUnit(units),n)
+            val headers=listOf(R.string.eq_title,R.string.eq_width,R.string.eq_depth,R.string.eq_height,R.string.eq_bottom,R.string.eq_offset)
+            val xs=listOf(24f,250f,340f,430f,520f,665f)
+            val widths=listOf(220f,85f,85f,85f,140f,150f)
+            headers.forEachIndexed{i,h->d.text(context.getString(h),xs[i],91f,10f,widths[i])}
+            group.forEachIndexed{i,item->
+                val y=112f+i*33f
+                val edge=item.edge(plan)
+                d.text(context.getString(equipmentLabel(item.kind)),xs[0],y,10f,widths[0])
+                d.text(when{
+                    item.footprint(plan)==null->context.getString(R.string.eq_invalid)
+                    item.freeCenter!=null->context.getString(R.string.eq_free_mode)
+                    else->context.getString(R.string.tile_wall,requireNotNull(edge)+1)
+                },xs[0],y+12f,8f,widths[0])
+                listOf(item.width,item.depth,item.height,item.bottom,item.offset).forEachIndexed{j,value->
+                    d.text(if(j==4&&item.freeCenter!=null)"—" else roomLengthText(value,units),xs[j+1],y,10f,widths[j+1])
+                }
+                d.line(PointF(24f,y+17f),PointF(818f,y+17f))
+            }
         }
     }
 
+}
+
+/** A separate technical PDF: one elevation per sheet at the requested physical
+ * scale. Reuses the same saved finish engine and equipment geometry as the
+ * ordinary project overview, without changing the existing export. */
+internal fun writeTechnicalElevationsPdf(context:Context,uri:android.net.Uri,project:ProjectSnapshot,
+    units:UnitSystem,paper:DrawingPaper,scale:DrawingScale){
+    val rooms=project.rooms.mapNotNull{room->room.plan?.let{room to PlanCodec.decode(it)}}
+    require(TechnicalPrint.elevationsFit(rooms.map{it.second},paper,scale))
+    val factor=TechnicalPrint.pointsPerMicrometre(scale)
+    val pw=paper.widthPt;val ph=paper.heightPt
+    val doc=PdfDocument()
+    try{
+        for((room,plan) in rooms){
+            if(Thread.currentThread().isInterrupted)throw InterruptedException()
+            val f=faces(context,room,plan)
+            val equipment=room.calculations.firstOrNull{it.kind==EquipmentCodec.KIND}?.payload?.let(EquipmentCodec::decode).orEmpty()
+            for(edge in plan.vertices.indices){
+                if(Thread.currentThread().isInterrupted)throw InterruptedException()
+                val number=doc.pages.size+1
+                val page=doc.startPage(PdfDocument.PageInfo.Builder(pw,ph,number).create())
+                try{
+                    val d=OverviewDraw(page.canvas)
+                    d.c.drawColor(Color.WHITE)
+                    d.text("RenovateIt — "+context.getString(R.string.pdf_elevations),24f,29f,17f,pw-48f)
+                    d.text(project.project.name+" · "+room.room.name,24f,49f,13f,pw-48f)
+                    d.text(paper.name+"   1:"+scale.denominator+"   ·   "+context.getString(R.string.technical_actual_size),24f,65f,10f,pw-48f)
+                    drawFlat(d,context,f.getValue(edge),RectF(24f,80f,pw-24f,ph-45f),units,
+                        plan.openings.filter{it.edge==edge},equipment=equipment,equipmentPlan=plan,
+                        showDimensions=true,fixedScale=factor)
+                    val x=24f;val end=x+(1000000*factor).toFloat();val y=ph-22f
+                    d.line(PointF(x,y),PointF(end,y),Color.BLACK,1.3f)
+                    d.line(PointF(x,y-4),PointF(x,y+4),Color.BLACK)
+                    d.line(PointF(end,y-4),PointF(end,y+4),Color.BLACK)
+                    d.text("1 m",(x+end)/2,y-7,9f,120f,true)
+                    d.text(number.toString(),pw-52f,ph-19f,10f,40f)
+                }finally{doc.finishPage(page)}
+            }
+        }
+        requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use{doc.writeTo(it)}
+    }finally{doc.close()}
 }

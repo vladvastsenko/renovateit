@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Обладнання</string>
+    <string name="eq_add">Додати обладнання</string>
+    <string name="eq_touch_wall">Торкніться стіни або перетягніть предмет, щоб розмістити його</string>
+    <string name="eq_reattach">Повторно прив’язати до стіни</string>
+    <string name="eq_invalid">Предмет не поміщається на вибраній стіні або в приміщенні</string>
+    <string name="eq_offset">Відстань від початку стіни</string>
+    <string name="eq_width">Ширина</string>
+    <string name="eq_depth">Глибина</string>
+    <string name="eq_height">Висота</string>
+    <string name="eq_bottom">Висота від підлоги</string>
+    <string name="eq_vanity">Тумба з умивальником та умивальник</string>
+    <string name="eq_toilet">Унітаз</string>
+    <string name="eq_shower">Душ</string>
+    <string name="eq_washer">Пральна машина</string>
+    <string name="eq_dryer">Сушильна машина</string>
+    <string name="eq_cabinet">Шафа</string>
+    <string name="eq_mirror">Дзеркало</string>
+    <string name="eq_radiator">Радіатор</string>
+    <string name="eq_bench">Лава для сауни</string>
+    <string name="eq_heater">Піч для сауни</string>
+    <string name="eq_socket">Розетка</string>
+    <string name="eq_switch">Вимикач</string>
+    <string name="eq_custom">Власний предмет</string>
+    <string name="eq_wall_mode">Уздовж стіни</string>
+    <string name="eq_free_mode">Вільне розміщення</string>
+    <string name="eq_touch_free">Торкніться або перетягніть предмет для розміщення</string>
+    <string name="eq_rotate">Повернути на 90°</string>
+    <string name="eq_free_invalid">Предмет не поміщається в приміщенні</string>
+</resources>

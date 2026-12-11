@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Συσκευασίες</string>
+    <string name="paint_package_volume">Όγκος (L)</string>
+    <string name="paint_add_package">Προσθήκη συσκευασίας</string>
+    <string name="paint_surface_area">Εμβαδόν επιφάνειας</string>
+    <string name="paint_price_note">Εισαγάγετε πραγματικές τιμές για βελτιστοποίηση κόστους· μηδέν σημαίνει δωρεάν.</string>
+</resources>

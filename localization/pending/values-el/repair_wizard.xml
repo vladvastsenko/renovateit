@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Νέα ανακαίνιση</string>
+    <string name="repair_hello">Γεια σας!</string>
+    <string name="repair_question">Τι ανακαινίζουμε σήμερα;</string>
+    <string name="repair_manual">Χειροκίνητη εισαγωγή</string>
+    <string name="repair_advanced">Προηγμένα εργαλεία</string>
+    <string name="repair_dimensions">Επιβεβαίωση διαστάσεων</string>
+    <string name="repair_verify">Εισαγάγετε τις μετρημένες διαστάσεις μία φορά. Επιλέξτε επιφάνεια και υλικό στην κάτοψη· μεμονωμένοι τοίχοι και ανοίγματα επεξεργάζονται στον επεξεργαστή κάτοψης.</string>
+    <string name="repair_finishes">Επιλογή επενδύσεων</string>
+    <string name="repair_choose_surface">Αγγίξτε τοίχο ή δάπεδο στην κάτοψη ή επιλέξτε επιφάνεια παρακάτω.</string>
+    <string name="repair_choose_finish">Τι επένδυση θέλετε;</string>
+    <string name="repair_saved">Αποθηκευμένοι υπολογισμοί</string>
+</resources>

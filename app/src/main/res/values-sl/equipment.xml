@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Oprema</string>
+    <string name="eq_add">Dodaj opremo</string>
+    <string name="eq_touch_wall">Dotaknite se stene ali povlecite predmet na želeno mesto</string>
+    <string name="eq_reattach">Ponovno pritrdi na steno</string>
+    <string name="eq_invalid">Predmet ne ustreza izbrani steni ali prostoru</string>
+    <string name="eq_offset">Razdalja od začetka stene</string>
+    <string name="eq_width">Širina</string>
+    <string name="eq_depth">Globina</string>
+    <string name="eq_height">Višina</string>
+    <string name="eq_bottom">Višina od tal</string>
+    <string name="eq_vanity">Omarica z umivalnikom in umivalnik</string>
+    <string name="eq_toilet">Stranišče</string>
+    <string name="eq_shower">Prha</string>
+    <string name="eq_washer">Pralni stroj</string>
+    <string name="eq_dryer">Sušilni stroj</string>
+    <string name="eq_cabinet">Omarica</string>
+    <string name="eq_mirror">Ogledalo</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Klop za savno</string>
+    <string name="eq_heater">Peč za savno</string>
+    <string name="eq_socket">Vtičnica</string>
+    <string name="eq_switch">Stikalo</string>
+    <string name="eq_custom">Predmet po meri</string>
+    <string name="eq_wall_mode">Ob steni</string>
+    <string name="eq_free_mode">Prosta postavitev</string>
+    <string name="eq_touch_free">Dotaknite se ali povlecite za postavitev predmeta</string>
+    <string name="eq_rotate">Zavrti za 90°</string>
+    <string name="eq_free_invalid">Predmet ne gre v prostor</string>
+</resources>

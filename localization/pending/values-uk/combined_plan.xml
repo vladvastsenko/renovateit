@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Загальний план приміщень</string>
+    <string name="combined_select">Виберіть приміщення для переміщення</string>
+    <string name="combined_anchor">Розмістити відносно приміщення</string>
+    <string name="combined_gap">Проміжок / номінальна товщина перегородки</string>
+    <string name="combined_overlap">Приміщення перекриваються. Розсуньте їх перед збереженням.</string>
+    <string name="combined_saved_only">Відображаються лише приміщення зі збереженим розташуванням.</string>
+</resources>

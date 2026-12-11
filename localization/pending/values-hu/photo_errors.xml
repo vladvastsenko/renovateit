@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Fénykép készítéséhez engedélyezze a kamera hozzáférését. Meglévő képet is választhat.</string>
+    <string name="photo_camera_failed">A kamera nem nyitható meg. Próbálja újra, vagy válasszon meglévő képet.</string>
+    <string name="photo_read_failed">A fénykép nem olvasható. Készítsen vagy válasszon másik képet.</string>
+    <string name="photo_permission_settings">Alkalmazásbeállítások megnyitása</string>
+</resources>

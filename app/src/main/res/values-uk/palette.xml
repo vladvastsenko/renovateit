@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Палітри виробників</string>
+    <string name="palette_search">Пошук за кодом або назвою відтінку</string>
+    <string name="palette_note">Лише вибрані цифрові відтінки; перевірте фактичну фарбу за фізичним зразком.</string>
+    <string name="palette_source">Офіційна сторінка відтінку</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Predloge izdelkov</string>
+    <string name="catalog_product_note">Preverjene mere s povezanih strani izdelkov. Število desk je izračunano iz zaokroženih površin pakiranj; preverite število kosov v pakiranju in pred shranjevanjem vnesite dejansko ceno.</string>
+</resources>

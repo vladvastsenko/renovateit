@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Шаблони продуктів</string>
+    <string name="catalog_product_note">Перевірені розміри з пов’язаних сторінок продуктів. Кількість дощок розраховано за округленою площею упаковок; перевірте кількість в упаковці та введіть фактичну ціну перед збереженням.</string>
+</resources>

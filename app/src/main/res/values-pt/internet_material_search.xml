@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Pesquisar online</string>
+    <string name="catalog_internet_query">Nome, referência ou código de barras</string>
+    <string name="catalog_internet_note">A pesquisa abre no navegador. Copie aqui a ligação oficial do produto para importar os dados disponíveis. Verifique o resultado antes de o utilizar.</string>
+    <string name="catalog_internet_manual">A pesquisa abre no navegador. Volte ao formulário do material para introduzir dados verificados; a importação automática não é suportada nesta categoria.</string>
+</resources>

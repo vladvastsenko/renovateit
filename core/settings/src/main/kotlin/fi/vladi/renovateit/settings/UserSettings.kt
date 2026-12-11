@@ -16,10 +16,7 @@ data class UserSettings(val language: String = "en", val chosen: Boolean = false
 class SettingsRepository internal constructor(private val store:androidx.datastore.core.DataStore<Preferences>) {
     constructor(context:Context):this(context.applicationContext.settingsStore)
     companion object {
-        val languages = linkedMapOf("en" to "English", "fi" to "Suomi", "ru" to "Русский",
-            "et" to "Eesti", "sv" to "Svenska", "nb" to "Norsk", "da" to "Dansk",
-            "de" to "Deutsch", "fr" to "Français", "es" to "Español", "it" to "Italiano",
-            "pl" to "Polski", "lt" to "Lietuvių", "lv" to "Latviešu")
+        val languages = fi.vladi.renovateit.math.SupportedLanguages.names
         private val LANG = stringPreferencesKey("language")
         private val CHOSEN = booleanPreferencesKey("chosen")
         private val UNITS = stringPreferencesKey("units")

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Společný půdorys</string>
+    <string name="combined_select">Vyberte místnost k přesunutí</string>
+    <string name="combined_anchor">Umístit vzhledem k místnosti</string>
+    <string name="combined_gap">Mezera / jmenovitá tloušťka příčky</string>
+    <string name="combined_overlap">Místnosti se překrývají. Před uložením je oddělte.</string>
+    <string name="combined_saved_only">Zobrazují se pouze místnosti s uloženou polohou.</string>
+</resources>

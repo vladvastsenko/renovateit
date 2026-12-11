@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Afmetingen handmatig invoeren</string>
+    <string name="catalog_manufacturers">Catalogi van fabrikanten</string>
+    <string name="catalog_official">Officiële catalogus</string>
+    <string name="catalog_brand_select">Fabrikant kiezen</string>
+    <string name="catalog_brand_note">Kies een merk en voer vervolgens de exacte productafmetingen, patroonherhaling, verpakking en prijs in van het etiket of de officiële catalogus.</string>
+</resources>

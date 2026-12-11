@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Tartsa nyomva a termékképet a kézi kiválasztáshoz.</string>
+    <string name="store_image_missing">Nem készült kép. Térjen vissza a termékoldalra, és tartsa nyomva a képet, vagy később adjon hozzá képet a galériából.</string>
+</resources>

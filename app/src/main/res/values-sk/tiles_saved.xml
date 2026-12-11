@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Načítať uložené parametre</string>
+    <string name="tile_restored">Parametre obnovené. Pre zobrazenie prepočítajte.</string>
+    <string name="tile_not_saved">Pre túto plochu nie je uložený výpočet.</string>
+    <string name="tile_stale">Geometria miestnosti sa zmenila. Pred použitím pokládky prepočítajte.</string>
+    <string name="tile_saved">Výpočet uložený.</string>
+</resources>

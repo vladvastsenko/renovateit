@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Plano conjunto</string>
+    <string name="combined_select">Selecciona una habitación para mover</string>
+    <string name="combined_anchor">Colocar respecto a una habitación</string>
+    <string name="combined_gap">Separación / grosor nominal del tabique</string>
+    <string name="combined_overlap">Las habitaciones se superponen. Sepáralas antes de guardar.</string>
+    <string name="combined_saved_only">Solo se muestran las habitaciones con posición guardada.</string>
+</resources>

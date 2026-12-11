@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Mentett paraméterek betöltése</string>
+    <string name="tile_restored">Paraméterek visszaállítva. A megtekintéshez számítsa újra.</string>
+    <string name="tile_not_saved">Ehhez a felülethez nincs mentett számítás.</string>
+    <string name="tile_stale">A helyiség geometriája megváltozott. A kiosztás használata előtt számítsa újra.</string>
+    <string name="tile_saved">Számítás mentve.</string>
+</resources>

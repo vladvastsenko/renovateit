@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">PDF tehnic la scară</string>
+    <string name="technical_actual_size" formatted="false">Imprimați la dimensiunea reală (100%), fără adaptare la pagină.</string>
+    <string name="technical_too_large" formatted="false">Planul nu încape. Alegeți o foaie mai mare sau o scară mai mică.</string>
+</resources>

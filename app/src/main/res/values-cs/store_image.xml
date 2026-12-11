@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Podržením obrázku výrobku jej ručně vyberte.</string>
+    <string name="store_image_missing">Nebyl zachycen žádný obrázek. Vraťte se na stránku výrobku a podržte obrázek nebo jej později přidejte z galerie.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Tinta</string>
+    <string name="paint_primer">Primário</string>
+    <string name="paint_ceiling">Teto</string>
+    <string name="paint_materials">Lista de materiais</string>
+    <string name="paint_coats">Demãos</string>
+    <string name="paint_rate">Rendimento / consumo</string>
+    <string name="paint_required">Necessário incluindo reserva</string>
+    <string name="paint_bought">Volume comprado</string>
+    <string name="paint_leftover">Sobra</string>
+    <string name="paint_depth">Comprimento da divisão</string>
+    <string name="paint_openings">Vãos: número da parede x largura altura do peitoril altura, um por linha</string>
+    <string name="paint_ceiling_exclude">Subtrair obstáculos da área do teto</string>
+    <string name="paint_assumptions">Use o rendimento real do produto e os preços das embalagens. Os consumos estão em unidades métricas. Não misture produtos e cores diferentes.</string>
+    <string name="paint_remove">Remover</string>
+    <string name="paint_add">Adicionar grupo de materiais</string>
+    <string name="paint_product">Nome do produto / cor</string>
+    <string name="paint_color">Cor (RGB hexadecimal)</string>
+    <string name="paint_cans">Embalagens: litros preço, uma por linha</string>
+    <string name="paint_min_cost">Custo mínimo</string>
+    <string name="paint_min_leftover">Sobra mínima</string>
+    <string name="paint_unassigned">Não atribuído</string>
+</resources>

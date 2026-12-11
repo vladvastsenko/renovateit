@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Besplatno · sve funkcije dostupne</string>
+    <string name="premium_pending">Plaćanje na čekanju</string>
+    <string name="premium_register">Plaćanje provjereno. Dovršite registraciju ili potvrdite e-poštu.</string>
+    <string name="premium_checking">Provjera kupnje…</string>
+    <string name="premium_error">Kupnju ili prijavu nije moguće potvrditi. Vratite kupnju ili pokušajte ponovno.</string>
+    <string name="premium_verify_email">Ponovno pošalji e-poštu za potvrdu</string>
+    <string name="premium_signout">Odjavi se</string>
+    <string name="premium_buy">Postani Premium</string>
+    <string name="premium_month">mjesec</string>
+    <string name="premium_restore">Vrati kupnju</string>
+    <string name="premium_register_google">Registracija putem Googlea</string>
+    <string name="premium_signin_google">Prijava putem Googlea</string>
+    <string name="premium_register_email">Registracija e-poštom</string>
+    <string name="premium_signin_email">Prijava e-poštom</string>
+    <string name="premium_email">E-pošta</string>
+    <string name="premium_password">Lozinka</string>
+    <string name="premium_reset_password">Ponovno postavi lozinku</string>
+</resources>

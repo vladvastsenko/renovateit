@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Sredinsko poravnana razporeditev stremi k robnim kosom velikosti vsaj 50% vsake mere ploščice. Zapletene oblike lahko zahtevajo manjše kose.</string>
+    <string name="tile_half_warning" formatted="false">Odrezki pod 50% — preverite razporeditev</string>
+</resources>

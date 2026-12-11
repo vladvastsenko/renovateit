@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Fotografiraj etiketu materijala</string>
+    <string name="material_label_note">Besplatno prepoznavanje teksta na uređaju. Pregledajte tekst pretrage i predložene vrijednosti. Pronađite točan proizvod u pregledniku; nepoznate vrijednosti unesite ručno.</string>
+</resources>

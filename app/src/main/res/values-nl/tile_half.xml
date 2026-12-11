@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Een gecentreerde indeling streeft naar randstukken van minstens 50% van elke tegelmaat. Complexe vormen kunnen kleinere stukken vereisen.</string>
+    <string name="tile_half_warning" formatted="false">Stukken kleiner dan 50% — controleer de indeling</string>
+</resources>

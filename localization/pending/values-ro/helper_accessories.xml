@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Materiale suplimentare</string>
+    <string name="helper_accessories_note">Sugestii opționale bazate pe finisajele salvate. Introduceți acoperirea confirmată și dimensiunea ambalajului. Achizițiile adăugate sunt salvate ca suplimente; verificați după modificări.</string>
+    <string name="helper_tile_adhesive">Adeziv pentru plăci</string>
+    <string name="helper_silicone">Silicon</string>
+    <string name="helper_threshold">Praguri</string>
+    <string name="helper_tape">Bandă de mascare</string>
+    <string name="helper_film">Folie de protecție</string>
+    <string name="helper_basis">Bază măsurată</string>
+    <string name="helper_rate">Consum per unitate</string>
+    <string name="helper_balanced">Puține tăieturi înguste</string>
+    <string name="helper_economical">Economic</string>
+    <string name="helper_fewer_cuts">Mai puține tăieturi</string>
+</resources>

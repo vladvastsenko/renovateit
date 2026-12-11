@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Širina površine</string>
+    <string name="tile_surface_h">Visina površine</string>
+    <string name="tile_floor">Pod</string>
+    <string name="tile_wall">Zid %1$d</string>
+    <string name="tile_width">Širina pločice</string>
+    <string name="tile_height">Visina pločice</string>
+    <string name="tile_joint">Širina fuge</string>
+    <string name="tile_kerf">Širina reza pile</string>
+    <string name="tile_narrow_limit">Prag uskih rezova</string>
+    <string name="tile_straight">Ravno</string>
+    <string name="tile_half">Pomak za polovicu</string>
+    <string name="tile_third">Pomak za trećinu</string>
+    <string name="tile_angle">Kut (stupnjevi)</string>
+    <string name="tile_shift_x">Vodoravni pomak</string>
+    <string name="tile_shift_y">Okomiti pomak</string>
+    <string name="tile_centered">Centrirani raspored</string>
+    <string name="tile_per_pack">Pločice po paketu</string>
+    <string name="tile_reserve">Rezerva (%)</string>
+    <string name="tile_price">Cijena po paketu</string>
+    <string name="tile_calculate">Izračunaj</string>
+    <string name="tile_compare">Usporedi varijante</string>
+    <string name="tile_best">Najbolje pronađene varijante: potrebne pločice / uski rezovi</string>
+    <string name="tile_full">Cijele pločice</string>
+    <string name="tile_cut">Izrezani dijelovi</string>
+    <string name="tile_stock">Potrebne pločice</string>
+    <string name="tile_packs">Paketi</string>
+    <string name="tile_purchased">Kupljene pločice</string>
+    <string name="tile_total">Ukupni trošak</string>
+    <string name="tile_narrow_count">Uski rezovi</string>
+    <string name="tile_review">Složeni rezovi: potrebna provjera</string>
+    <string name="tile_cut_list">Popis rezova</string>
+</resources>

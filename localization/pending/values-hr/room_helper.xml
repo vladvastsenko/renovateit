@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">U trgovini</string>
+    <string name="helper_compare">Usporedi materijale</string>
+    <string name="helper_store_note">Odaberite jedan proizvod za izračun kupnje.</string>
+    <string name="helper_compare_note">Odaberite do tri proizvoda. Izračun ne mijenja projekt dok ga ne spremite.</string>
+    <string name="helper_defaults">Zadane vrijednosti: centrirane pločice, razmak poda 10 mm, dodatak tapeta 50 mm na svakom kraju. Provjerite zahtjeve proizvođača; nedostajuća boja prikazuje se bijelo.</string>
+    <string name="helper_price_unknown">Cijena nije unesena</string>
+    <string name="helper_unused">Neiskorišteno uklj. rezove i rezervu</string>
+    <string name="helper_replace_note">Zamijeniti završnu oblogu na odabranim površinama? Ostale površine i povijest ostaju. Provjerite prikladnost proizvoda i postavke.</string>
+    <string name="helper_steps">Koraci obnove</string>
+    <string name="helper_prepared">Pripremi podlogu</string>
+    <string name="helper_bought">Kupi materijale</string>
+    <string name="helper_finished">Dovrši rad</string>
+    <string name="helper_local_steps">Ručne oznake pohranjuju se na ovom uređaju.</string>
+</resources>

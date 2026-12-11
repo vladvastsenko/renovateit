@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Odfotografujte etiketu výrobku. Aplikácia číta text a prípadný viditeľný čiarový kód lokálne.</string>
+    <string name="store_capture_review">Žiadna presná zhoda v katalógu. Skontrolujte rozpoznané údaje a doplňte chýbajúce polia.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">План от снимка</string>
+    <string name="photo_flat_note">Използвайте фронтална снимка на плосък план. Перспективни снимки на помещения не дават точни размери с една референция.</string>
+    <string name="photo_replace_note">Новият план заменя контура, отворите и препятствията само след запазване на редактирания модел.</string>
+    <string name="photo_capture">Снимане</string>
+    <string name="photo_gallery">Избор на снимка</string>
+    <string name="photo_reference">Референция</string>
+    <string name="photo_outline">Контур</string>
+    <string name="photo_reference_note">Докоснете двата края на известно разстояние.</string>
+    <string name="photo_outline_note">Докоснете ъглите последователно. Контурът се затваря автоматично.</string>
+    <string name="photo_clear">Изчистване</string>
+    <string name="photo_known_length">Известно разстояние</string>
+    <string name="photo_flat_mode">Плосък план</string>
+    <string name="photo_perspective_mode">Перспектива</string>
+    <string name="photo_perspective_note">Маркирайте известен правоъгълник в същата равнина на пода, например плочка. Очертайте само видимите ръбове на пода. Проверете измерванията ръчно.</string>
+    <string name="photo_rectangle_note">Докоснете последователно четирите ъгъла на референтния правоъгълник: първата страна е ширината, следващата е дължината.</string>
+    <string name="photo_known_depth">Дължина на повърхността</string>
+    <string name="room_dimension_width">Ширина на помещението</string>
+</resources>

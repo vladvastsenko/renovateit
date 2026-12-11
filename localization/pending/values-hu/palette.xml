@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Gyártói színpaletták</string>
+    <string name="palette_search">Keresés árnyalatkód vagy név alapján</string>
+    <string name="palette_note">Csak válogatott digitális árnyalatok; a tényleges festéket fizikai mintával ellenőrizze.</string>
+    <string name="palette_source">Hivatalos árnyalatoldal</string>
+</resources>

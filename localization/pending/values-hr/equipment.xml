@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Oprema</string>
+    <string name="eq_add">Dodaj opremu</string>
+    <string name="eq_touch_wall">Dodirnite ili povucite po zidu za postavljanje predmeta</string>
+    <string name="eq_reattach">Ponovno pričvrsti na zid</string>
+    <string name="eq_invalid">Predmet ne stane na odabrani zid ili u prostoriju</string>
+    <string name="eq_offset">Udaljenost od početka zida</string>
+    <string name="eq_width">Širina</string>
+    <string name="eq_depth">Dubina</string>
+    <string name="eq_height">Visina</string>
+    <string name="eq_bottom">Visina od poda</string>
+    <string name="eq_vanity">Ormarić s umivaonikom i umivaonik</string>
+    <string name="eq_toilet">WC</string>
+    <string name="eq_shower">Tuš</string>
+    <string name="eq_washer">Perilica rublja</string>
+    <string name="eq_dryer">Sušilica rublja</string>
+    <string name="eq_cabinet">Ormarić</string>
+    <string name="eq_mirror">Ogledalo</string>
+    <string name="eq_radiator">Radijator</string>
+    <string name="eq_bench">Klupa za saunu</string>
+    <string name="eq_heater">Peć za saunu</string>
+    <string name="eq_socket">Utičnica</string>
+    <string name="eq_switch">Prekidač</string>
+    <string name="eq_custom">Prilagođeni predmet</string>
+    <string name="eq_wall_mode">Uz zid</string>
+    <string name="eq_free_mode">Slobodan položaj</string>
+    <string name="eq_touch_free">Dodirnite ili povucite za postavljanje predmeta</string>
+    <string name="eq_rotate">Zakreni 90°</string>
+    <string name="eq_free_invalid">Predmet ne stane u prostoriju</string>
+</resources>

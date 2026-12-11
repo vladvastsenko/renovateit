@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">План на помещението</string>
+    <string name="floor_area">Нетна площ на пода</string>
+    <string name="wall_area">Нетна площ на стените</string>
+    <string name="perimeter">Периметър</string>
+    <string name="no_plan">Все още няма план</string>
+    <string name="rectangle">Правоъгълник</string>
+    <string name="l_shape">Г-образна форма</string>
+    <string name="u_shape">П-образна форма</string>
+    <string name="edit_plan">Редактиране на плана</string>
+    <string name="undo">Отмяна</string>
+    <string name="redo">Повторение</string>
+    <string name="plan_format">Единици: %1$s. Един ред за елемент, стойности разделени с интервали. Върхове: x y. Препятствия: x y ширина дължина. Отвори: номер на стената (от 1), разстояние, ширина, височина на перваза, височина, DOOR или WINDOW.</string>
+    <string name="invalid_plan">Невалидна геометрия или размери.</string>
+    <string name="wall_height">Височина на стената</string>
+    <string name="vertices">Върхове: x y</string>
+    <string name="obstacles">Препятствия: x y ширина дължина</string>
+    <string name="openings">Отвори</string>
+</resources>

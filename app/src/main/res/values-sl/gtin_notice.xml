@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Stran izdelka ne potrjuje skenirane črtne kode. Preverite točno embalažo ali ročno vnesite material.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Embalagens</string>
+    <string name="paint_package_volume">Volume (L)</string>
+    <string name="paint_add_package">Adicionar embalagem</string>
+    <string name="paint_surface_area">Área da superfície</string>
+    <string name="paint_price_note">Introduza preços reais para otimizar custos; zero significa gratuito.</string>
+</resources>

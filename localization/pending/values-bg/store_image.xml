@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Задръжте изображението на продукта, за да го изберете ръчно.</string>
+    <string name="store_image_missing">Няма запазено изображение. Върнете се на продуктовата страница и задръжте изображението или добавете такова от галерията по-късно.</string>
+</resources>

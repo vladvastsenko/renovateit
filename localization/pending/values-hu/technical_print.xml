@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Méretarányos műszaki PDF</string>
+    <string name="technical_actual_size" formatted="false">Nyomtasson tényleges méretben (100%), oldalhoz igazítás nélkül.</string>
+    <string name="technical_too_large" formatted="false">A rajz nem fér el. Válasszon nagyobb lapot vagy kisebb méretarányt.</string>
+</resources>

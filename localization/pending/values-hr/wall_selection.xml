@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_selected_walls">Odabrani zidovi: %1$d</string>
+    <string name="room_clear_walls">Poništi odabir zidova</string>
+    <string name="room_select_walls">Odaberite jedan ili više zidova</string>
+</resources>

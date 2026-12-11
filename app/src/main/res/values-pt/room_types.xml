@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Tipo de divisão</string>
+    <string name="room_kitchen">Cozinha</string>
+    <string name="room_living">Quarto</string>
+    <string name="room_corridor">Corredor</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Casa de banho</string>
+    <string name="room_other">Outro</string>
+    <string name="room_waterproof">Impermeabilização</string>
+    <string name="room_wet_brand">Escolher fabricante</string>
+    <string name="room_wet_note">Utilize um único sistema completo e compatível. Confirme o suporte, o consumo de primário e os acessórios reais de acordo com as instruções do fabricante.</string>
+    <string name="room_wet_measure">Introduza o comprimento medido da fita, número de cantos, diâmetros dos tubos e modelo do ralo. Os preços são opcionais.</string>
+    <string name="room_wet_conflict">A impermeabilização já está incluída num sistema de ladrilhos guardado. Elimine primeiro esse cálculo para evitar compras duplicadas.</string>
+</resources>

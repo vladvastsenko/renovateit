@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Tlocrt iz fotografije</string>
+    <string name="photo_flat_note">Koristite frontalnu fotografiju ravnog nacrta. Perspektivne fotografije prostorija ne daju točne dimenzije s jednom referencom.</string>
+    <string name="photo_replace_note">Novi tlocrt zamjenjuje obris, otvore i prepreke tek nakon spremanja uređenog modela.</string>
+    <string name="photo_capture">Snimi fotografiju</string>
+    <string name="photo_gallery">Odaberi fotografiju</string>
+    <string name="photo_reference">Referenca</string>
+    <string name="photo_outline">Obris</string>
+    <string name="photo_reference_note">Dodirnite oba kraja poznate udaljenosti.</string>
+    <string name="photo_outline_note">Dodirnite kutove redom. Obris se automatski zatvara.</string>
+    <string name="photo_clear">Očisti</string>
+    <string name="photo_known_length">Poznata udaljenost</string>
+    <string name="photo_flat_mode">Ravni nacrt</string>
+    <string name="photo_perspective_mode">Perspektiva</string>
+    <string name="photo_perspective_note">Označite poznati pravokutnik na istoj ravnini poda, primjerice pločicu. Ocrtajte samo vidljive rubove poda. Ručno provjerite mjere.</string>
+    <string name="photo_rectangle_note">Dodirnite četiri kuta referentnog pravokutnika redom: prva stranica je širina, sljedeća duljina.</string>
+    <string name="photo_known_depth">Duljina površine</string>
+    <string name="room_dimension_width">Širina prostorije</string>
+</resources>

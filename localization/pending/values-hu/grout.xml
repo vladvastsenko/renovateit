@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Fugázóanyag és hozzá illő szilikon</string>
+    <string name="grout_match">Hozzá illő szilikon</string>
+    <string name="grout_clear">Kiválasztás törlése</string>
+    <string name="grout_note">A gyártó árnyalatnevei és kódjai; a színmintákhoz nyissa meg a hivatalos színskálát. Ellenőrizze a fizikai mintákat és a termék alkalmasságát. A mennyiségeket nem számítjuk ki.</string>
+</resources>

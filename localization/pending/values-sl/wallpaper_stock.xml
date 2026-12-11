@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Obstoječi zvitki</string>
+    <string name="paper_new">Novi zvitki</string>
+    <string name="paper_existing_input">Obstoječi ostanki: dolžina faza (en na vrstico)</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Dodatni materijali</string>
+    <string name="helper_accessories_note">Neobavezni prijedlozi na temelju spremljenih obloga. Unesite potvrđenu pokrivnost i veličinu pakiranja. Dodane kupnje spremaju se kao dodaci; pregledajte nakon promjena.</string>
+    <string name="helper_tile_adhesive">Ljepilo za pločice</string>
+    <string name="helper_silicone">Silikon</string>
+    <string name="helper_threshold">Pragovi</string>
+    <string name="helper_tape">Zaštitna traka</string>
+    <string name="helper_film">Zaštitna folija</string>
+    <string name="helper_basis">Izmjerena osnova</string>
+    <string name="helper_rate">Potrošnja po jedinici</string>
+    <string name="helper_balanced">Malo uskih rezova</string>
+    <string name="helper_economical">Ekonomično</string>
+    <string name="helper_fewer_cuts">Manje rezova</string>
+</resources>

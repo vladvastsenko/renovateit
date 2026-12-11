@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">План приміщення</string>
+    <string name="floor_area">Чиста площа підлоги</string>
+    <string name="wall_area">Чиста площа стін</string>
+    <string name="perimeter">Периметр</string>
+    <string name="no_plan">Плану поки немає</string>
+    <string name="rectangle">Прямокутник</string>
+    <string name="l_shape">Г-подібна форма</string>
+    <string name="u_shape">П-подібна форма</string>
+    <string name="edit_plan">Редагувати план</string>
+    <string name="undo">Скасувати дію</string>
+    <string name="redo">Повторити</string>
+    <string name="plan_format">Одиниці: %1$s. Один рядок на елемент, значення розділені пробілами. Вершини: x y. Перешкоди: x y ширина довжина. Отвори: номер стіни (від 1), відстань, ширина, висота підвіконня, висота, DOOR або WINDOW.</string>
+    <string name="invalid_plan">Неприпустима геометрія або розміри.</string>
+    <string name="wall_height">Висота стіни</string>
+    <string name="vertices">Вершини: x y</string>
+    <string name="obstacles">Перешкоди: x y ширина довжина</string>
+    <string name="openings">Отвори</string>
+</resources>

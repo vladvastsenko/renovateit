@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">V místnosti jsou různé hydroizolační systémy. Použijte jeden systém nebo před změnou odstraňte ostatní aktivní výpočty pro mokré prostory.</string>
+    <string name="wet_grout_depth">Hloubka spáry</string>
+    <string name="wet_grout_factor">Ověřený faktor výrobce</string>
+    <string name="wet_grout_formula">Odhadnout spotřebu spárovací hmoty podle rozměrů dlaždic</string>
+    <string name="wet_add_variant">Přidat další velikost</string>
+</resources>

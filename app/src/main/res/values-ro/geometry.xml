@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Planul încăperii</string>
+    <string name="floor_area">Suprafața netă a pardoselii</string>
+    <string name="wall_area">Suprafața netă a pereților</string>
+    <string name="perimeter">Perimetru</string>
+    <string name="no_plan">Nu există încă un plan</string>
+    <string name="rectangle">Dreptunghi</string>
+    <string name="l_shape">Formă L</string>
+    <string name="u_shape">Formă U</string>
+    <string name="edit_plan">Editează planul</string>
+    <string name="undo">Anulează modificarea</string>
+    <string name="redo">Refă</string>
+    <string name="plan_format">Unități: %1$s. Un rând pentru fiecare element, valori separate prin spații. Vârfuri: x y. Obstacole: x y lățime lungime. Goluri: număr perete (de la 1), distanță, lățime, înălțime parapet, înălțime, DOOR sau WINDOW.</string>
+    <string name="invalid_plan">Geometrie sau dimensiuni nevalide.</string>
+    <string name="wall_height">Înălțimea peretelui</string>
+    <string name="vertices">Vârfuri: x y</string>
+    <string name="obstacles">Obstacole: x y lățime lungime</string>
+    <string name="openings">Goluri</string>
+</resources>

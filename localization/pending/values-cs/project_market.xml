@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">Země a měna projektu</string>
+    <string name="project_currency">Měna</string>
+    <string name="project_currency_locked">Před uložením výpočtů vyberte měnu. Ceny v jiných měnách je nutné zadat znovu.</string>
+</resources>

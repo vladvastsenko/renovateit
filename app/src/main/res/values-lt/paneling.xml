@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Medinės dailylentės</string>
+    <string name="panel_vertical">Vertikaliai</string>
+    <string name="panel_horizontal">Horizontaliai</string>
+    <string name="panel_coverage">Naudingasis lentos plotis</string>
+    <string name="panel_stock_length">Perkamos lentos ilgis</string>
+    <string name="panel_reserve" formatted="false">Atsarga (%)</string>
+    <string name="panel_net_area">Grynasis plotas</string>
+    <string name="panel_cut_length">Bendras detalių ilgis</string>
+    <string name="panel_stock">Lentos be atsargos</string>
+    <string name="panel_purchase">Perkamos lentos</string>
+    <string name="panel_conservative">Konservatyvus įvertis: viena lenta kiekvienai detalei, atraižos nenaudojamos pakartotinai. Patikrinkite sujungimus ir gamintojo reikalavimus. Kaina neįtraukta.</string>
+    <string name="panel_recalculate">Patalpa pasikeitė. Patikrinkite ir vėl išsaugokite išdėstymą.</string>
+</resources>

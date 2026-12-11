@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Новий ремонт</string>
+    <string name="repair_hello">Вітаємо!</string>
+    <string name="repair_question">Що ремонтуємо сьогодні?</string>
+    <string name="repair_manual">Ввести вручну</string>
+    <string name="repair_advanced">Розширені інструменти</string>
+    <string name="repair_dimensions">Підтвердити розміри</string>
+    <string name="repair_verify">Введіть виміряні розміри один раз. Виберіть поверхню та матеріал на плані; окремі стіни й отвори можна редагувати в редакторі плану.</string>
+    <string name="repair_finishes">Вибрати оздоблення</string>
+    <string name="repair_choose_surface">Торкніться стіни або підлоги на плані чи виберіть поверхню нижче.</string>
+    <string name="repair_choose_finish">Яке оздоблення бажаєте?</string>
+    <string name="repair_saved">Збережені розрахунки</string>
+</resources>

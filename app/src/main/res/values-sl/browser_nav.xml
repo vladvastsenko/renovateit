@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Naprej</string>
+    <string name="store_reload">Znova naloži stran</string>
+    <string name="store_close_browser">Zapri brskalnik</string>
+</resources>

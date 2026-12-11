@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Echipamente</string>
+    <string name="eq_add">Adaugă echipament</string>
+    <string name="eq_touch_wall">Atingeți sau trageți pe perete pentru a poziționa obiectul</string>
+    <string name="eq_reattach">Reatașează la perete</string>
+    <string name="eq_invalid">Obiectul nu încape pe peretele selectat sau în încăpere</string>
+    <string name="eq_offset">Distanță de la începutul peretelui</string>
+    <string name="eq_width">Lățime</string>
+    <string name="eq_depth">Adâncime</string>
+    <string name="eq_height">Înălțime</string>
+    <string name="eq_bottom">Înălțime de la pardoseală</string>
+    <string name="eq_vanity">Mobilier cu lavoar și lavoar</string>
+    <string name="eq_toilet">WC</string>
+    <string name="eq_shower">Duș</string>
+    <string name="eq_washer">Mașină de spălat rufe</string>
+    <string name="eq_dryer">Uscător de rufe</string>
+    <string name="eq_cabinet">Dulap</string>
+    <string name="eq_mirror">Oglindă</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Bancă de saună</string>
+    <string name="eq_heater">Sistem de încălzire pentru saună</string>
+    <string name="eq_socket">Priză</string>
+    <string name="eq_switch">Întrerupător</string>
+    <string name="eq_custom">Obiect personalizat</string>
+    <string name="eq_wall_mode">De-a lungul peretelui</string>
+    <string name="eq_free_mode">Amplasare liberă</string>
+    <string name="eq_touch_free">Atingeți sau trageți pentru a poziționa obiectul</string>
+    <string name="eq_rotate">Rotește cu 90°</string>
+    <string name="eq_free_invalid">Obiectul nu încape în încăpere</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Träpanel</string>
+    <string name="panel_vertical">Vertikalt</string>
+    <string name="panel_horizontal">Horisontellt</string>
+    <string name="panel_coverage">Brädans täckbredd</string>
+    <string name="panel_stock_length">Inköpslängd</string>
+    <string name="panel_reserve" formatted="false">Reserv (%)</string>
+    <string name="panel_net_area">Nettoarea</string>
+    <string name="panel_cut_length">Total kaplängd</string>
+    <string name="panel_stock">Brädor utan reserv</string>
+    <string name="panel_purchase">Brädor att köpa</string>
+    <string name="panel_conservative">Försiktig uppskattning: en bräda per kapad del, ingen återanvändning av spill. Kontrollera skarvar och tillverkarens krav. Inköpspris ingår inte.</string>
+    <string name="panel_recalculate">Rummet har ändrats. Granska och spara layouten igen.</string>
+</resources>

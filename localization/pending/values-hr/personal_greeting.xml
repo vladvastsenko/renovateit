@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Dobro jutro!</string>
+    <string name="greeting_morning_name">Dobro jutro, %1$s!</string>
+    <string name="greeting_day">Dobar dan!</string>
+    <string name="greeting_day_name">Dobar dan, %1$s!</string>
+    <string name="greeting_evening">Dobra večer!</string>
+    <string name="greeting_evening_name">Dobra večer, %1$s!</string>
+    <string name="greeting_night">Pozdrav!</string>
+    <string name="greeting_night_name">Pozdrav, %1$s!</string>
+    <string name="greeting_preferred_name">Vaše ime</string>
+    <string name="greeting_set_name">Postavi ime</string>
+    <string name="greeting_name_note">Neobavezno. Koristi se samo za pozdrav i uključuje se u osobnu ZIP sigurnosnu kopiju.</string>
+</resources>

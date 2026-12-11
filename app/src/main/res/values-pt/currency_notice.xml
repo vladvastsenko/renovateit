@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_price_currency_note">O preço noutra moeda não foi copiado. Introduza o preço na moeda do projeto.</string>
+</resources>

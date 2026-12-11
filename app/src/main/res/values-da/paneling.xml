@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Træpanel</string>
+    <string name="panel_vertical">Lodret</string>
+    <string name="panel_horizontal">Vandret</string>
+    <string name="panel_coverage">Brættets dækkende bredde</string>
+    <string name="panel_stock_length">Indkøbslængde</string>
+    <string name="panel_reserve" formatted="false">Reserve (%)</string>
+    <string name="panel_net_area">Nettoareal</string>
+    <string name="panel_cut_length">Samlet skærelængde</string>
+    <string name="panel_stock">Brædder uden reserve</string>
+    <string name="panel_purchase">Brædder til indkøb</string>
+    <string name="panel_conservative">Forsigtigt skøn: ét bræt pr. afskåret del, ingen genbrug af afskær. Kontrollér samlinger og producentkrav. Indkøbspris er ikke medregnet.</string>
+    <string name="panel_recalculate">Rummet er ændret. Kontrollér og gem layoutet igen.</string>
+</resources>

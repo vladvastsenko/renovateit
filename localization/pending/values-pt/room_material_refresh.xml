@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Recalcular disposições guardadas</string>
+    <string name="guide_opening_refresh">Adicionar, editar ou remover portas e janelas recalcula automaticamente as disposições guardadas. Reveja os cálculos que permaneçam desatualizados antes de exportar.</string>
+</resources>

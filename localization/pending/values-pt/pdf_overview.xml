@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Vista axonométrica da divisão</string>
+    <string name="pdf_axon_note">Vista em corte; teto e paredes em primeiro plano omitidos. Consulte os desenhos de execução para os cortes exatos.</string>
+    <string name="pdf_plan_views">Plantas do pavimento e teto</string>
+    <string name="pdf_elevations">Alçados das paredes</string>
+    <string name="pdf_elevation_note">Os esquemas são ajustados à página, sem escala fixa de impressão. As dimensões prevalecem.</string>
+    <string name="pdf_surface_key">Legenda das superfícies</string>
+    <string name="pdf_wet_key">Contorno azul tracejado: área de impermeabilização guardada; acessórios sem localização definida.</string>
+</resources>

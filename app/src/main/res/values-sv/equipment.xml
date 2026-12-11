@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Inredning och utrustning</string>
+    <string name="eq_add">Lägg till utrustning</string>
+    <string name="eq_touch_wall">Tryck eller dra längs en vägg för att placera föremålet</string>
+    <string name="eq_reattach">Fäst på väggen igen</string>
+    <string name="eq_invalid">Föremålet ryms inte på vald vägg eller i rummet</string>
+    <string name="eq_offset">Avstånd från väggens början</string>
+    <string name="eq_width">Bredd</string>
+    <string name="eq_depth">Djup</string>
+    <string name="eq_height">Höjd</string>
+    <string name="eq_bottom">Höjd från golvet</string>
+    <string name="eq_vanity">Tvättställsskåp</string>
+    <string name="eq_toilet">Toalett</string>
+    <string name="eq_shower">Dusch</string>
+    <string name="eq_washer">Tvättmaskin</string>
+    <string name="eq_dryer">Torktumlare</string>
+    <string name="eq_cabinet">Skåp</string>
+    <string name="eq_mirror">Spegel</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Bastulav</string>
+    <string name="eq_heater">Bastuaggregat</string>
+    <string name="eq_socket">Eluttag</string>
+    <string name="eq_switch">Strömbrytare</string>
+    <string name="eq_custom">Eget föremål</string>
+    <string name="eq_wall_mode">Vid väggen</string>
+    <string name="eq_free_mode">Fri placering</string>
+    <string name="eq_touch_free">Tryck eller dra för att placera föremålet</string>
+    <string name="eq_rotate">Rotera 90°</string>
+    <string name="eq_free_invalid">Föremålet ryms inte i rummet</string>
+</resources>

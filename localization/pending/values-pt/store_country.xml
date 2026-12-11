@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Toda a Europa</string>
+    <string name="store_other">Outra loja</string>
+    <string name="store_name_or_site">Nome ou site da loja</string>
+    <string name="store_manual_entry">Introduzir material manualmente</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Rybia kosť</string>
+    <string name="tile_herringbone_rule">Rybia kosť vyžaduje obdĺžnikové dlaždice s nerovnakými stranami. Skutočné rozmery dlaždíc a šírka škár zostávajú zachované.</string>
+    <string name="tile_area_min">Odhad podľa plochy</string>
+    <string name="tile_installed">Obložená plocha</string>
+</resources>

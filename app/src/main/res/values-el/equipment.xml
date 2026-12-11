@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Εξοπλισμός</string>
+    <string name="eq_add">Προσθήκη εξοπλισμού</string>
+    <string name="eq_touch_wall">Αγγίξτε ή σύρετε στον τοίχο για να τοποθετήσετε το αντικείμενο</string>
+    <string name="eq_reattach">Επανασύνδεση σε τοίχο</string>
+    <string name="eq_invalid">Το αντικείμενο δεν χωρά στον επιλεγμένο τοίχο ή χώρο</string>
+    <string name="eq_offset">Απόσταση από την αρχή του τοίχου</string>
+    <string name="eq_width">Πλάτος</string>
+    <string name="eq_depth">Βάθος</string>
+    <string name="eq_height">Ύψος</string>
+    <string name="eq_bottom">Ύψος από το δάπεδο</string>
+    <string name="eq_vanity">Έπιπλο νιπτήρα και νιπτήρας</string>
+    <string name="eq_toilet">Λεκάνη WC</string>
+    <string name="eq_shower">Ντους</string>
+    <string name="eq_washer">Πλυντήριο ρούχων</string>
+    <string name="eq_dryer">Στεγνωτήριο</string>
+    <string name="eq_cabinet">Ντουλάπι</string>
+    <string name="eq_mirror">Καθρέφτης</string>
+    <string name="eq_radiator">Θερμαντικό σώμα</string>
+    <string name="eq_bench">Πάγκος σάουνας</string>
+    <string name="eq_heater">Θερμαντήρας σάουνας</string>
+    <string name="eq_socket">Πρίζα</string>
+    <string name="eq_switch">Διακόπτης</string>
+    <string name="eq_custom">Προσαρμοσμένο αντικείμενο</string>
+    <string name="eq_wall_mode">Κατά μήκος του τοίχου</string>
+    <string name="eq_free_mode">Ελεύθερη τοποθέτηση</string>
+    <string name="eq_touch_free">Αγγίξτε ή σύρετε για να τοποθετήσετε το αντικείμενο</string>
+    <string name="eq_rotate">Περιστροφή 90°</string>
+    <string name="eq_free_invalid">Το αντικείμενο δεν χωρά στον χώρο</string>
+</resources>

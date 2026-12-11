@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Axonometrický pohľad na miestnosť</string>
+    <string name="pdf_axon_note">Rezový prehľad; strop a predné steny sú vynechané. Presné prírezy nájdete na pracovných výkresoch.</string>
+    <string name="pdf_plan_views">Pôdorysy podlahy a stropu</string>
+    <string name="pdf_elevations">Pohľady na steny</string>
+    <string name="pdf_elevation_note">Schémy sú prispôsobené stránke, nie pevnej mierke tlače. Rozhodujúce sú rozmery.</string>
+    <string name="pdf_surface_key">Legenda povrchov</string>
+    <string name="pdf_wet_key">Modrý prerušovaný obrys: uložená hydroizolačná plocha; poloha tvaroviek nie je určená.</string>
+</resources>

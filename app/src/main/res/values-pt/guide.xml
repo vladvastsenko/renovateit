@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Crie um projeto, adicione divisões e guarde os cálculos em cada divisão. Os cálculos rápidos não são guardados no projeto. Copie um projeto como modelo; restaure parâmetros anteriores do histórico.</string>
+    <string name="guide_geometry">Escolha uma planta retangular, em L ou U, ou introduza vértices. Adicione obstáculos e vãos com dimensões exatas. Guarde as alterações; os cálculos anteriores terão de ser refeitos.</string>
+    <string name="guide_tiles">Introduza dimensões dos ladrilhos, largura das juntas e do corte, padrão, rotação, reserva e preço da embalagem. Compare disposições e verifique cortes estreitos ou complexos antes da instalação. Exporte o desenho ou lista de cortes.</string>
+    <string name="guide_floor">Escolha parquet, laminado ou vinílico. Introduza dimensões das réguas, folga de dilatação, distâncias mínimas das juntas e preços. Verifique encaixes de fábrica e lista de cortes. A espinha de peixe só é suportada para réguas compatíveis com colagem.</string>
+    <string name="guide_paper">Escolha paredes, dimensões dos rolos, repetição e desfasamento, margens de corte e tipo de encaixe. Introduza sobras de largura total e fases iniciais. Verifique sentidos das faixas e lista de cortes dos rolos. A continuidade do padrão nos cantos não é automática.</string>
+    <string name="guide_paint">Atribua tinta e primário às paredes ou teto selecionados. Defina demãos, rendimento e reserva. Introduza tamanhos de embalagem e preços reais; compare custo mínimo e sobra mínima. As cores são ilustrativas.</string>
+    <string name="guide_shopping">Guarde primeiro os cálculos. Confirme o mesmo código apenas para produto, lote e cor idênticos. Verifique avisos, introduza o stock utilizável uma vez e marque compras. Exporte PDF ou CSV.</string>
+    <string name="guide_backup">Exporte um ZIP local e guarde-o em segurança; não está encriptado. Abra um ZIP, reveja e selecione projetos e restaure opcionalmente as definições. A importação cria novas cópias sem substituir projetos existentes. PDF/imagens exportados não estão incluídos.</string>
+</resources>

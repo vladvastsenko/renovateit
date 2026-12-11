@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Bestaande rollen</string>
+    <string name="paper_new">Nieuwe rollen</string>
+    <string name="paper_existing_input">Bestaande reststukken: lengte fase (één per regel)</string>
+</resources>

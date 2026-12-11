@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Дозвольте доступ до камери, щоб зробити фото. Можна також вибрати наявне зображення.</string>
+    <string name="photo_camera_failed">Не вдалося відкрити камеру. Спробуйте ще раз або виберіть наявне зображення.</string>
+    <string name="photo_read_failed">Не вдалося прочитати фото. Зробіть або виберіть інше зображення.</string>
+    <string name="photo_permission_settings">Відкрити налаштування застосунку</string>
+</resources>

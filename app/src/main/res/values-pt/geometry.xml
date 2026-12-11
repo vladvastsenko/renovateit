@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Planta da divisão</string>
+    <string name="floor_area">Área líquida do pavimento</string>
+    <string name="wall_area">Área líquida das paredes</string>
+    <string name="perimeter">Perímetro</string>
+    <string name="no_plan">Ainda sem planta</string>
+    <string name="rectangle">Retângulo</string>
+    <string name="l_shape">Forma em L</string>
+    <string name="u_shape">Forma em U</string>
+    <string name="edit_plan">Editar planta</string>
+    <string name="undo">Desfazer</string>
+    <string name="redo">Refazer</string>
+    <string name="plan_format">Unidades: %1$s. Uma linha por elemento, separado por espaços. Vértices: x y. Obstáculos: x y largura comprimento. Vãos: número da parede (a partir de 1), distância, largura, altura do peitoril, altura, DOOR ou WINDOW.</string>
+    <string name="invalid_plan">Geometria ou dimensões inválidas.</string>
+    <string name="wall_height">Altura da parede</string>
+    <string name="vertices">Vértices: x y</string>
+    <string name="obstacles">Obstáculos: x y largura comprimento</string>
+    <string name="openings">Vãos</string>
+</resources>

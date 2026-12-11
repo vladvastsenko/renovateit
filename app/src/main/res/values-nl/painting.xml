@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Verf</string>
+    <string name="paint_primer">Primer</string>
+    <string name="paint_ceiling">Plafond</string>
+    <string name="paint_materials">Materiaallijst</string>
+    <string name="paint_coats">Lagen</string>
+    <string name="paint_rate">Dekking / verbruik</string>
+    <string name="paint_required">Benodigd inclusief reserve</string>
+    <string name="paint_bought">Gekocht volume</string>
+    <string name="paint_leftover">Restant</string>
+    <string name="paint_depth">Lengte van de ruimte</string>
+    <string name="paint_openings">Openingen: wandnummer x breedte borstweringshoogte hoogte, één per regel</string>
+    <string name="paint_ceiling_exclude">Obstakels van plafond aftrekken</string>
+    <string name="paint_assumptions">Gebruik de werkelijke productdekking en verpakkingsprijzen. Verbruikswaarden zijn metrisch. Verschillende producten en kleuren mogen niet worden gemengd.</string>
+    <string name="paint_remove">Verwijderen</string>
+    <string name="paint_add">Materiaalgroep toevoegen</string>
+    <string name="paint_product">Product- / kleurnaam</string>
+    <string name="paint_color">Kleur (RGB hex)</string>
+    <string name="paint_cans">Verpakkingen: liters prijs, één per regel</string>
+    <string name="paint_min_cost">Minimale kosten</string>
+    <string name="paint_min_leftover">Minimaal restant</string>
+    <string name="paint_unassigned">Niet toegewezen</string>
+</resources>

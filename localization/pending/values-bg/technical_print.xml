@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Технически PDF в мащаб</string>
+    <string name="technical_actual_size" formatted="false">Печатайте в действителен размер (100%), без побиране в страницата.</string>
+    <string name="technical_too_large" formatted="false">Планът не се побира. Изберете по-голям лист или по-малък мащаб.</string>
+</resources>

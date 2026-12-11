@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Caută online</string>
+    <string name="catalog_internet_query">Nume, cod articol sau cod de bare</string>
+    <string name="catalog_internet_note">Căutarea se deschide în browser. Copiați aici linkul oficial al produsului pentru a importa datele disponibile. Verificați rezultatul înainte de utilizare.</string>
+    <string name="catalog_internet_manual">Căutarea se deschide în browser. Reveniți la formular pentru a introduce datele verificate; importul automat nu este disponibil pentru această categorie.</string>
+</resources>

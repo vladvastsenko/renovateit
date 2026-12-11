@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Maak een project, voeg ruimten toe en sla berekeningen per ruimte op. Snelle berekeningen worden niet in een project opgeslagen. Kopieer een project als sjabloon; herstel eerdere parameters uit de geschiedenis.</string>
+    <string name="guide_geometry">Kies een rechthoekige, L- of U-vormige plattegrond of voer hoekpunten in. Voeg obstakels en openingen met exacte maten toe. Sla wijzigingen op; eerdere berekeningen moeten daarna opnieuw worden uitgevoerd.</string>
+    <string name="guide_tiles">Voer tegelmaten, voegbreedte, zaagsnedebreedte, patroon, draaihoek, reserve en verpakkingsprijs in. Vergelijk indelingen en controleer smalle of complexe sneden voor plaatsing. Exporteer de tekening of zaaglijst.</string>
+    <string name="guide_floor">Kies parket, laminaat of vinyl. Voer plankmaten, uitzetvoeg, minimale voegafstanden en prijzen in. Controleer fabrieksverbindingen en zaaglijst. Visgraat wordt alleen ondersteund voor geschikte verlijmbare planken.</string>
+    <string name="guide_paper">Kies wanden, rolmaten, patroonherhaling en verspringing, snijmarges en aansluitmethode. Voer bestaande restanten op volle breedte en hun beginfasen in. Controleer de baanrichting en snijlijst. Patrooncontinuïteit bij hoeken is niet automatisch.</string>
+    <string name="guide_paint">Wijs verf en primer toe aan gekozen wanden of plafond. Stel lagen, dekking en reserve in. Voer verpakkingsgroottes en werkelijke prijzen in; vergelijk minimale kosten en minimaal restant. Kleuren zijn indicatief.</string>
+    <string name="guide_shopping">Sla eerst berekeningen op. Bevestig dezelfde productcode alleen voor identiek product, partij en kleur. Controleer waarschuwingen, voer bruikbare voorraad eenmaal in en markeer aankopen. Exporteer PDF of CSV.</string>
+    <string name="guide_backup">Exporteer een lokale ZIP en bewaar deze veilig; hij is niet versleuteld. Open een ZIP, controleer en selecteer projecten en herstel eventueel instellingen. Import maakt nieuwe kopieën zonder bestaande projecten te overschrijven. Geëxporteerde PDF’s/afbeeldingen zijn niet inbegrepen.</string>
+</resources>

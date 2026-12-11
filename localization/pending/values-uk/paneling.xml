@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Дерев’яна вагонка</string>
+    <string name="panel_vertical">Вертикально</string>
+    <string name="panel_horizontal">Горизонтально</string>
+    <string name="panel_coverage">Корисна ширина дошки</string>
+    <string name="panel_stock_length">Довжина дошки для закупівлі</string>
+    <string name="panel_reserve" formatted="false">Запас (%)</string>
+    <string name="panel_net_area">Чиста площа</string>
+    <string name="panel_cut_length">Сумарна довжина деталей</string>
+    <string name="panel_stock">Дошки без запасу</string>
+    <string name="panel_purchase">Дошки для закупівлі</string>
+    <string name="panel_conservative">Консервативна оцінка: одна дошка на кожну вирізану деталь, без повторного використання обрізків. Перевірте стики та вимоги постачальника. Ціна закупівлі не включена.</string>
+    <string name="panel_recalculate">Приміщення змінилося. Перевірте та збережіть розкладку знову.</string>
+</resources>

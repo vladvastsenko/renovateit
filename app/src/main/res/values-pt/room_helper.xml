@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">Na loja</string>
+    <string name="helper_compare">Comparar materiais</string>
+    <string name="helper_store_note">Selecione um produto para calcular a compra.</string>
+    <string name="helper_compare_note">Selecione até três produtos. O cálculo não altera o projeto até guardar.</string>
+    <string name="helper_defaults">Predefinições: ladrilhos centrados, folga de pavimento de 10 mm, margem de papel de parede de 50 mm em cada extremidade. Verifique os requisitos do fabricante; a cor de tinta em falta é mostrada a branco.</string>
+    <string name="helper_price_unknown">Preço não introduzido</string>
+    <string name="helper_unused">Não utilizado incl. cortes e reserva</string>
+    <string name="helper_replace_note">Substituir o acabamento nas superfícies selecionadas? As restantes superfícies e o histórico são mantidos. Verifique a adequação do produto e as definições.</string>
+    <string name="helper_steps">Etapas da renovação</string>
+    <string name="helper_prepared">Preparar suporte</string>
+    <string name="helper_bought">Comprar materiais</string>
+    <string name="helper_finished">Concluir trabalho</string>
+    <string name="helper_local_steps">As marcações manuais são guardadas neste dispositivo.</string>
+</resources>

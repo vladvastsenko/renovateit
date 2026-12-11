@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Cópia de segurança</string>
+    <string name="backup_note">A cópia ZIP local inclui projetos e definições guardados. O arquivo não está encriptado. Guarde-o num local seguro.</string>
+    <string name="backup_export">Exportar ZIP</string>
+    <string name="backup_open">Abrir ZIP</string>
+    <string name="backup_exported">Cópia de segurança exportada e verificada.</string>
+    <string name="backup_imported">Projetos importados: %1$d</string>
+    <string name="backup_invalid">Arquivo inválido, danificado ou não suportado.</string>
+    <string name="backup_settings_failed">%1$d projetos importados; não foi possível restaurar as definições.</string>
+    <string name="backup_preview">Pré-visualização do arquivo</string>
+    <string name="backup_counts">Projetos: %1$d · Divisões: %2$d</string>
+    <string name="backup_all">Selecionar tudo</string>
+    <string name="backup_none">Desmarcar tudo</string>
+    <string name="backup_detail">Divisões: %1$d · Cálculos: %2$d · Histórico: %3$d</string>
+    <string name="backup_settings">Restaurar também as definições</string>
+    <string name="backup_import">Importar</string>
+    <string name="backup_confirm">Importar %1$d projetos como novas cópias? Os projetos existentes não serão substituídos.</string>
+</resources>

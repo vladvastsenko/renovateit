@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Encaixe livre</string>
+    <string name="paper_straight">Encaixe reto</string>
+    <string name="paper_offset">Encaixe desfasado</string>
+    <string name="paper_reverse">Colar faixas alternadas em sentido inverso</string>
+    <string name="paper_assumptions">Siga as instruções do produto. Todos os rolos novos devem começar na fase indicada. Cada parede começa independentemente. A colagem invertida só está disponível com encaixe livre.</string>
+    <string name="paper_roll_width">Largura do rolo</string>
+    <string name="paper_roll_length">Comprimento do rolo</string>
+    <string name="paper_repeat">Repetição do padrão</string>
+    <string name="paper_drop">Desfasamento do padrão</string>
+    <string name="paper_top_trim">Margem de corte superior</string>
+    <string name="paper_bottom_trim">Margem de corte inferior</string>
+    <string name="paper_first_phase">Fase do padrão no teto</string>
+    <string name="paper_roll_phase">Fase no início do rolo</string>
+    <string name="paper_roll_price">Preço por rolo</string>
+    <string name="paper_glue_rate">Cola preparada (g/m²)</string>
+    <string name="paper_glue_pack">Embalagem de cola (kg)</string>
+    <string name="paper_glue_price">Preço da embalagem de cola</string>
+    <string name="paper_roll">Rolo</string>
+    <string name="paper_strip">Faixa</string>
+    <string name="paper_phase">Fase</string>
+    <string name="paper_remaining">Comprimento restante</string>
+    <string name="paper_skip">Desperdício por ajuste do padrão</string>
+    <string name="paper_pieces">Peças cortadas</string>
+    <string name="paper_rolls_used">Rolos utilizados</string>
+    <string name="paper_rolls_buy">Rolos a comprar</string>
+    <string name="paper_glue">Cola</string>
+    <string name="paper_legend">#peça/rolo · seta = sentido de colocação</string>
+    <string name="paper_quick_openings">Vãos: x largura altura do peitoril altura, um por linha</string>
+</resources>

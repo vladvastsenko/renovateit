@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Добро утро!</string>
+    <string name="greeting_morning_name">Добро утро, %1$s!</string>
+    <string name="greeting_day">Добър ден!</string>
+    <string name="greeting_day_name">Добър ден, %1$s!</string>
+    <string name="greeting_evening">Добър вечер!</string>
+    <string name="greeting_evening_name">Добър вечер, %1$s!</string>
+    <string name="greeting_night">Здравейте!</string>
+    <string name="greeting_night_name">Здравейте, %1$s!</string>
+    <string name="greeting_preferred_name">Вашето име</string>
+    <string name="greeting_set_name">Задаване на име</string>
+    <string name="greeting_name_note">По желание. Използва се само за поздрава и се включва в личното ви резервно копие ZIP.</string>
+</resources>

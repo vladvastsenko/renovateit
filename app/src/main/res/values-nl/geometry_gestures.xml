@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Hoekpunten verplaatsen</string>
+    <string name="pan_mode">Verschuiven en zoomen</string>
+    <string name="snap_grid">Uitlijnen op raster</string>
+</resources>

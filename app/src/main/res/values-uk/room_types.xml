@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Тип приміщення</string>
+    <string name="room_kitchen">Кухня</string>
+    <string name="room_living">Кімната</string>
+    <string name="room_corridor">Коридор</string>
+    <string name="room_toilet">Туалет</string>
+    <string name="room_bathroom">Ванна кімната</string>
+    <string name="room_other">Інше</string>
+    <string name="room_waterproof">Гідроізоляція</string>
+    <string name="room_wet_brand">Вибрати виробника</string>
+    <string name="room_wet_note">Використовуйте одну повну сумісну систему. Перевірте основу, витрату ґрунтовки та фактичні комплектувальні за інструкціями виробника.</string>
+    <string name="room_wet_measure">Введіть виміряну довжину стрічки, кількість кутів, діаметри труб і модель трапа. Ціни необов’язкові.</string>
+    <string name="room_wet_conflict">Гідроізоляція вже включена в збережену систему облицювання плиткою. Спочатку видаліть цей розрахунок, щоб уникнути подвійної закупівлі.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Različite obitelji hidroizolacijskih sustava u ovoj prostoriji. Koristite jedan sustav ili uklonite ostale aktivne izračune za mokre prostorije prije promjene.</string>
+    <string name="wet_grout_depth">Dubina fuge</string>
+    <string name="wet_grout_factor">Potvrđeni faktor proizvođača</string>
+    <string name="wet_grout_formula">Procijeni potrošnju mase za fugiranje iz dimenzija pločica</string>
+    <string name="wet_add_variant">Dodaj drugu veličinu</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Verschillende waterdichtingssystemen in deze ruimte. Gebruik één systeem of verwijder andere actieve berekeningen voor natte ruimten voordat u wijzigt.</string>
+    <string name="wet_grout_depth">Voegdiepte</string>
+    <string name="wet_grout_factor">Bevestigde factor van de fabrikant</string>
+    <string name="wet_grout_formula">Voegmiddelverbruik schatten aan de hand van tegelmaten</string>
+    <string name="wet_add_variant">Andere maat toevoegen</string>
+</resources>

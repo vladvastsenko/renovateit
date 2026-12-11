@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_project_pdf">Създаване на PDF</string>
+    <string name="project_pdf_creating">Създава се PDF…</string>
+    <string name="project_pdf_saved">PDF е запазен</string>
+</resources>

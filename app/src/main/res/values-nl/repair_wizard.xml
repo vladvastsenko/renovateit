@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Nieuwe renovatie</string>
+    <string name="repair_hello">Hallo!</string>
+    <string name="repair_question">Wat gaan we vandaag renoveren?</string>
+    <string name="repair_manual">Handmatig invoeren</string>
+    <string name="repair_advanced">Geavanceerde functies</string>
+    <string name="repair_dimensions">Maten bevestigen</string>
+    <string name="repair_verify">Voer de gemeten maten eenmaal in. Kies oppervlak en materiaal op de plattegrond; afzonderlijke wanden en openingen kunt u in de plattegrondeditor bewerken.</string>
+    <string name="repair_finishes">Afwerkingen kiezen</string>
+    <string name="repair_choose_surface">Tik op een wand of vloer in de plattegrond of kies hieronder een oppervlak.</string>
+    <string name="repair_choose_finish">Welke afwerking wilt u?</string>
+    <string name="repair_saved">Opgeslagen berekeningen</string>
+</resources>

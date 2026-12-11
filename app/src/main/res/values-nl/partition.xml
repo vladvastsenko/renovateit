@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Overeenkomende deuropeningen uitlijnen</string>
+    <string name="combined_door_failed">Uitlijnen niet mogelijk: gebruik één deuropening van gelijke breedte in elke tegenoverliggende wand.</string>
+</resources>

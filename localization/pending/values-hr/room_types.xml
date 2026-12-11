@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Vrsta prostorije</string>
+    <string name="room_kitchen">Kuhinja</string>
+    <string name="room_living">Soba</string>
+    <string name="room_corridor">Hodnik</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Kupaonica</string>
+    <string name="room_other">Ostalo</string>
+    <string name="room_waterproof">Hidroizolacija</string>
+    <string name="room_wet_brand">Odaberi proizvođača</string>
+    <string name="room_wet_note">Koristite jedan cjelovit kompatibilan sustav. Provjerite podlogu, potrošnju temeljnog premaza i stvarni pribor prema uputama proizvođača.</string>
+    <string name="room_wet_measure">Unesite izmjerenu duljinu trake, broj kutova, promjere cijevi i model slivnika. Cijene su neobavezne.</string>
+    <string name="room_wet_conflict">Hidroizolacija je već uključena u spremljeni sustav oblaganja. Prvo uklonite taj izračun kako biste izbjegli dvostruku kupnju.</string>
+</resources>

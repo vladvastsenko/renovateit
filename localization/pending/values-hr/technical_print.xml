@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Tehnički PDF u mjerilu</string>
+    <string name="technical_actual_size" formatted="false">Ispisujte u stvarnoj veličini (100 %), bez prilagodbe stranici.</string>
+    <string name="technical_too_large" formatted="false">Tlocrt ne stane. Odaberite veći list ili manje mjerilo.</string>
+</resources>

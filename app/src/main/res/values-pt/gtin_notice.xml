@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">A página do produto não confirma o código de barras lido. Verifique a embalagem exata ou introduza o material manualmente.</string>
+</resources>

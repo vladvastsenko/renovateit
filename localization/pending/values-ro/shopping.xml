@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Șablon</string>
+    <string name="shop_copy">Duplică</string>
+    <string name="shop_history">Istoricul calculelor</string>
+    <string name="shop_history_note">Parametri anteriori; modificarea geometriei necesită recalculare.</string>
+    <string name="shop_empty">Nu există articole</string>
+    <string name="shop_need">Necesar cu rezervă</string>
+    <string name="shop_inventory">Stoc existent</string>
+    <string name="shop_buy">De cumpărat</string>
+    <string name="shop_sku">Cod de produs confirmat</string>
+    <string name="shop_acquired">Achiziționat</string>
+    <string name="shop_incomplete">Verificați avertismentele înainte de cumpărare; rezumatul poate fi incomplet.</string>
+    <string name="shop_package_size">Dimensiunea ambalajului</string>
+    <string name="shop_refresh">Recalculează</string>
+    <string name="shop_sources">Surse de materiale</string>
+    <string name="shop_merge_note">Introduceți coduri identice numai pentru același produs, lot și culoare. Articolele neconfirmate rămân separate.</string>
+    <string name="shop_extra">Adaugă articol</string>
+    <string name="shop_stale">Calcul învechit exclus</string>
+    <string name="shop_invalid">Calcul nevalid sau neacceptat exclus</string>
+    <string name="shop_remnants">Resturile locale de tapet sunt excluse; introduceți rolele întregi confirmate în stocul proiectului.</string>
+    <string name="shop_conflict">Codurile de produs incompatibile rămân separate</string>
+    <string name="shop_inventory_note">Introduceți piesele întregi disponibile sau volumul/suprafața utilizabilă doar pentru acest rând. Nu numărați același stoc de două ori.</string>
+</resources>

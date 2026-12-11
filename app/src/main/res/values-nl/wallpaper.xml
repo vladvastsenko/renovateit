@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Vrije aansluiting</string>
+    <string name="paper_straight">Rechte aansluiting</string>
+    <string name="paper_offset">Verspringende aansluiting</string>
+    <string name="paper_reverse">Banen om en om omgekeerd plakken</string>
+    <string name="paper_assumptions">Volg de productinstructies. Alle nieuwe rollen moeten bij de ingevoerde patroonfase beginnen. Wanden beginnen onafhankelijk van elkaar. Omgekeerd plakken kan alleen bij vrije aansluiting.</string>
+    <string name="paper_roll_width">Rolbreedte</string>
+    <string name="paper_roll_length">Rollengte</string>
+    <string name="paper_repeat">Patroonherhaling</string>
+    <string name="paper_drop">Patroonverspringing</string>
+    <string name="paper_top_trim">Snijmarge boven</string>
+    <string name="paper_bottom_trim">Snijmarge onder</string>
+    <string name="paper_first_phase">Patroonfase bij plafond</string>
+    <string name="paper_roll_phase">Fase aan begin van de rol</string>
+    <string name="paper_roll_price">Prijs per rol</string>
+    <string name="paper_glue_rate">Aangemaakte lijm (g/m²)</string>
+    <string name="paper_glue_pack">Lijmverpakking (kg)</string>
+    <string name="paper_glue_price">Prijs per lijmverpakking</string>
+    <string name="paper_roll">Rol</string>
+    <string name="paper_strip">Baan</string>
+    <string name="paper_phase">Fase</string>
+    <string name="paper_remaining">Resterende lengte</string>
+    <string name="paper_skip">Patroonverlies</string>
+    <string name="paper_pieces">Gesneden stukken</string>
+    <string name="paper_rolls_used">Gebruikte rollen</string>
+    <string name="paper_rolls_buy">Te kopen rollen</string>
+    <string name="paper_glue">Lijm</string>
+    <string name="paper_legend">#stuk/rol · pijl = plakrichting</string>
+    <string name="paper_quick_openings">Openingen: x breedte borstweringshoogte hoogte, één per regel</string>
+</resources>

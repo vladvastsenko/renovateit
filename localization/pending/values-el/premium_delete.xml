@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Διαγραφή λογαριασμού</string>
+    <string name="premium_delete_warning">Διαγραφή του λογαριασμού Premium; Τα τοπικά έργα θα παραμείνουν. Αυτό δεν ακυρώνει τη συνδρομή Google Play. Αποσυνδεθείτε και συνδεθείτε ξανά αν χρειάζεται.</string>
+</resources>

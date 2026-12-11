@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Alaprajz fényképből</string>
+    <string name="photo_flat_note">Sík alaprajzról szemből készített fényképet használjon. A helyiség perspektivikus fotója egyetlen referenciával nem ad pontos méreteket.</string>
+    <string name="photo_replace_note">Az új alaprajz csak a szerkesztett modell mentése után cseréli le a körvonalat, nyílásokat és akadályokat.</string>
+    <string name="photo_capture">Fénykép készítése</string>
+    <string name="photo_gallery">Fénykép kiválasztása</string>
+    <string name="photo_reference">Referencia</string>
+    <string name="photo_outline">Körvonal</string>
+    <string name="photo_reference_note">Érintse meg egy ismert távolság két végét.</string>
+    <string name="photo_outline_note">Érintse meg sorban a sarkokat. A körvonal automatikusan záródik.</string>
+    <string name="photo_clear">Törlés</string>
+    <string name="photo_known_length">Ismert távolság</string>
+    <string name="photo_flat_mode">Sík alaprajz</string>
+    <string name="photo_perspective_mode">Perspektíva</string>
+    <string name="photo_perspective_note">Jelöljön ki ismert téglalapot ugyanazon a padlósíkon, például egy burkolólapot. Csak a látható padlóéleket rajzolja körbe. Ellenőrizze kézzel a méreteket.</string>
+    <string name="photo_rectangle_note">Érintse meg sorban a referenciatéglalap négy sarkát: az első oldal a szélesség, a következő a hosszúság.</string>
+    <string name="photo_known_depth">Felület hossza</string>
+    <string name="room_dimension_width">Helyiség szélessége</string>
+</resources>

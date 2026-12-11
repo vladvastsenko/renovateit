@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Einrichtung und Ausstattung</string>
+    <string name="eq_add">Ausstattung hinzufügen</string>
+    <string name="eq_touch_wall">Zum Platzieren an einer Wand tippen oder ziehen</string>
+    <string name="eq_reattach">Erneut an der Wand befestigen</string>
+    <string name="eq_invalid">Das Objekt passt nicht an die gewählte Wand oder in den Raum</string>
+    <string name="eq_offset">Abstand vom Wandanfang</string>
+    <string name="eq_width">Breite</string>
+    <string name="eq_depth">Tiefe</string>
+    <string name="eq_height">Höhe</string>
+    <string name="eq_bottom">Höhe über dem Boden</string>
+    <string name="eq_vanity">Waschtisch mit Unterschrank</string>
+    <string name="eq_toilet">WC</string>
+    <string name="eq_shower">Dusche</string>
+    <string name="eq_washer">Waschmaschine</string>
+    <string name="eq_dryer">Trockner</string>
+    <string name="eq_cabinet">Schrank</string>
+    <string name="eq_mirror">Spiegel</string>
+    <string name="eq_radiator">Heizkörper</string>
+    <string name="eq_bench">Saunabank</string>
+    <string name="eq_heater">Saunaofen</string>
+    <string name="eq_socket">Steckdose</string>
+    <string name="eq_switch">Schalter</string>
+    <string name="eq_custom">Eigenes Objekt</string>
+    <string name="eq_wall_mode">An der Wand</string>
+    <string name="eq_free_mode">Freie Platzierung</string>
+    <string name="eq_touch_free">Zum Platzieren tippen oder ziehen</string>
+    <string name="eq_rotate">Um 90° drehen</string>
+    <string name="eq_free_invalid">Das Objekt passt nicht in den Raum</string>
+</resources>

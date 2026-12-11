@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Přepočítat uložené pokládky</string>
+    <string name="guide_opening_refresh">Přidání, úprava nebo odebrání dveří a oken automaticky přepočítá uložené pokládky. Před exportem zkontrolujte zbývající zastaralé výpočty.</string>
+</resources>

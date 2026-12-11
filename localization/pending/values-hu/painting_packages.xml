@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Csomagok</string>
+    <string name="paint_package_volume">Térfogat (L)</string>
+    <string name="paint_add_package">Csomag hozzáadása</string>
+    <string name="paint_surface_area">Felület területe</string>
+    <string name="paint_price_note">A költségoptimalizáláshoz adja meg a tényleges árakat; a nulla ingyenes terméket jelent.</string>
+</resources>

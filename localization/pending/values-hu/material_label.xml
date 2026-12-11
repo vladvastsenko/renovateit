@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Anyagcímke fényképezése</string>
+    <string name="material_label_note">Ingyenes szövegfelismerés az eszközön. Ellenőrizze a keresőszöveget és a javasolt értékeket. Keresse meg a pontos terméket a böngészőben; az ismeretlen értékeket kézzel adja meg.</string>
+</resources>

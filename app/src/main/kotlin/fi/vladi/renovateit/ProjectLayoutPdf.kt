@@ -12,6 +12,7 @@ import fi.vladi.renovateit.settings.UnitSystem
  * provided once by the project shopping summary. Individual editor exports
  * remain available for detailed working drawings and cut lists. */
 internal fun appendProjectLayouts(doc:PdfDocument,context:Context,project:ProjectSnapshot,units:UnitSystem){
+    appendCombinedPlan(doc,context,project)
     for(room in project.rooms){
         if(Thread.currentThread().isInterrupted)throw InterruptedException()
         val plan=try{room.plan?.let(PlanCodec::decode)}

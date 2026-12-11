@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Общ план на помещенията</string>
+    <string name="combined_select">Изберете помещение за преместване</string>
+    <string name="combined_anchor">Разполагане спрямо помещение</string>
+    <string name="combined_gap">Разстояние / номинална дебелина на преградната стена</string>
+    <string name="combined_overlap">Помещенията се припокриват. Раздалечете ги преди запазване.</string>
+    <string name="combined_saved_only">Показват се само помещения със запазено положение.</string>
+</resources>

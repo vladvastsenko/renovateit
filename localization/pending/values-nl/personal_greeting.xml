@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Goedemorgen!</string>
+    <string name="greeting_morning_name">Goedemorgen, %1$s!</string>
+    <string name="greeting_day">Goedemiddag!</string>
+    <string name="greeting_day_name">Goedemiddag, %1$s!</string>
+    <string name="greeting_evening">Goedenavond!</string>
+    <string name="greeting_evening_name">Goedenavond, %1$s!</string>
+    <string name="greeting_night">Hallo!</string>
+    <string name="greeting_night_name">Hallo, %1$s!</string>
+    <string name="greeting_preferred_name">Uw naam</string>
+    <string name="greeting_set_name">Naam instellen</string>
+    <string name="greeting_name_note">Optioneel. Wordt alleen gebruikt voor de begroeting en opgenomen in uw persoonlijke ZIP-back-up.</string>
+</resources>

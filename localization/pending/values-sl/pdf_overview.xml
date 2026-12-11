@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Aksonometrični prikaz prostora</string>
+    <string name="pdf_axon_note">Prikaz v prerezu; strop in sprednje stene so izpuščeni. Za natančne reze glejte delovne načrte.</string>
+    <string name="pdf_plan_views">Tlorisa tal in stropa</string>
+    <string name="pdf_elevations">Pogledi sten</string>
+    <string name="pdf_elevation_note">Sheme so prilagojene strani, ne stalnemu merilu tiska. Odločilne so mere.</string>
+    <string name="pdf_surface_key">Legenda površin</string>
+    <string name="pdf_wet_key">Modra črtkana obroba: shranjena hidroizolacijska površina; položaji pribora niso določeni.</string>
+</resources>

@@ -3,6 +3,7 @@ package fi.vladi.renovateit
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,6 +41,10 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun RoomEditor(repository: ProjectRepository, roomId: String, name: String, units: UnitSystem, onBusy: (Boolean) -> Unit, onTiles: () -> Unit, onFlooring: () -> Unit, onWallpaper: () -> Unit, onPaint: () -> Unit) {
     var plan by remember(roomId) { mutableStateOf<RoomPlan?>(null) }
+    var equipment by remember(roomId){mutableStateOf<List<RoomEquipment>>(emptyList())}
+    var equipmentOpen by remember(roomId){mutableStateOf(false)}
+    var equipmentEditIndex by remember(roomId){mutableStateOf<Int?>(null)}
+    var panelOpen by remember(roomId){mutableStateOf(false)}
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
     var vertexMode by rememberSaveable(roomId) { mutableStateOf(false) }
@@ -57,7 +62,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
     var obstacles by rememberSaveable(roomId) { mutableStateOf("") }
     var openings by rememberSaveable(roomId) { mutableStateOf("") }
     LaunchedEffect(roomId) {
-        try { plan = repository.loadPlan(roomId); loaded = true }
+        try { plan = repository.loadPlan(roomId); equipment=repository.loadEquipment(roomId); loaded = true }
         catch (e: CancellationException) { throw e } catch (_: Exception) { failed = true }
     }
     DisposableEffect(roomId) { onDispose { onBusy(false) } }
@@ -110,7 +115,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
             Text(stringResource(R.string.wall_area) + ": " + nf.format(metrics.netWallM2*areaFactor) + " " + areaUnit)
             Text(stringResource(R.string.perimeter) + ": " + nf.format(metrics.perimeterM*(if(imperial) 3.280839895 else 1.0)) + if(imperial) " ft" else " m")
             OpeningManager(current,units,!busy,0){persist(it)}
-            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth()) { index, point ->
+            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth(),equipment,{i->equipmentEditIndex=i;equipmentOpen=true}) { index, point ->
                 val updated = current.vertices.toMutableList()
                 updated[index] = point
                 persist(current.copy(vertices=updated.toList()))
@@ -128,10 +133,12 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
         Column(Modifier.heightIn(max=actionHeight).verticalScroll(rememberScrollState())) {
         LayoutActions {
             if(current!=null) {
+                Button(enabled=!busy,onClick={equipmentEditIndex=null;equipmentOpen=true}) { Text(stringResource(R.string.eq_title)) }
                 Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
                 Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
                 Button(enabled=!busy,onClick=onWallpaper) { Text(stringResource(R.string.wallpaper)) }
                 Button(enabled=!busy,onClick=onPaint) { Text(stringResource(R.string.paint)) }
+                Button(enabled=!busy,onClick={panelOpen=true}) { Text(stringResource(R.string.panel_title)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=1}) { Text(stringResource(R.string.room_add_door)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
                 OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }
@@ -146,6 +153,16 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
         }
     }
     val currentPlan=plan
+    if(panelOpen && currentPlan!=null)PanelDialog(repository,roomId,currentPlan,units,onBusy){panelOpen=false}
+    if(equipmentOpen && currentPlan!=null)EquipmentEditor(currentPlan,equipment,units,busy,{equipmentOpen=false;equipmentEditIndex=null},initialIndex=equipmentEditIndex){next->
+        if(!busy){busy=true;onBusy(true);failed=false
+            scope.launch{
+                try{repository.saveEquipment(roomId,next);equipment=next;equipmentOpen=false}
+                catch(e:CancellationException){throw e}catch(_:Exception){failed=true;equipmentOpen=false}
+                finally{busy=false;onBusy(false)}
+            }
+        }
+    }
     if(addKind!=0 && currentPlan!=null) {
         AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
     }
@@ -184,12 +201,14 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     return Viewport((minX+maxX)/2.0,(minY+maxY)/2.0,scale,Offset(width/2,height/2),pan)
 }
 @Composable private fun PlanCanvas(plan: RoomPlan, units: UnitSystem, vertexMode: Boolean, snap: Boolean, enabled: Boolean,
-    modifier: Modifier, onMove: (Int, Point) -> Unit) {
+    modifier: Modifier, equipment:List<RoomEquipment>, onEquipment:(Int)->Unit, onMove: (Int, Point) -> Unit) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     var active by remember(plan) { mutableIntStateOf(-1) }
     var preview by remember(plan) { mutableStateOf<Point?>(null) }
     val latestMove by rememberUpdatedState(onMove)
+    val latestEquipment by rememberUpdatedState(equipment)
+    val latestEquipmentTap by rememberUpdatedState(onEquipment)
     val outlineColor = MaterialTheme.colorScheme.primary
     val fillColor = MaterialTheme.colorScheme.primaryContainer
     val obstacleColor = MaterialTheme.colorScheme.tertiary
@@ -219,6 +238,11 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
             }
         }
     } else Modifier.pointerInput(plan) {
+        detectTapGestures{touch->
+            val t=viewport(plan,size.width.toFloat(),size.height.toFloat(),48.dp.toPx(),zoom,pan)
+            equipmentAtTouch(plan,latestEquipment,touch,12.dp.toPx()){v->t.point(v.x.toDouble(),v.y.toDouble())}?.let(latestEquipmentTap)
+        }
+    }.pointerInput(plan) {
         detectTransformGestures { centroid,delta,scale,_ ->
             val old=zoom;zoom=(zoom*scale).coerceIn(0.5f,12f)
             val center=Offset(size.width/2f,size.height/2f)
@@ -236,6 +260,11 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         drawPath(boundary,fillColor)
         drawPath(boundary,outlineColor,style=Stroke(2.dp.toPx()))
         for(o in plan.obstacles) drawPath(path(o.vertices()),obstacleColor.copy(alpha=.65f))
+        for(item in equipment){
+            for(stroke in EquipmentDrawing.plan(item,plan)){
+                stroke.zipWithNext().forEach{(u,v)->drawLine(obstacleColor,p(u.u,u.v),p(v.u,v.v),1.5.dp.toPx())}
+            }
+        }
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
             fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)

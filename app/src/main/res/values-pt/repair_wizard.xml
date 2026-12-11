@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Nova renovação</string>
+    <string name="repair_hello">Olá!</string>
+    <string name="repair_question">O que vamos renovar hoje?</string>
+    <string name="repair_manual">Introduzir manualmente</string>
+    <string name="repair_advanced">Ferramentas avançadas</string>
+    <string name="repair_dimensions">Confirmar dimensões</string>
+    <string name="repair_verify">Introduza as dimensões medidas uma vez. Escolha a superfície e o material na planta; paredes e vãos individuais podem ser editados no editor de plantas.</string>
+    <string name="repair_finishes">Escolher acabamentos</string>
+    <string name="repair_choose_surface">Toque numa parede ou no pavimento da planta ou escolha uma superfície abaixo.</string>
+    <string name="repair_choose_finish">Que acabamento pretende?</string>
+    <string name="repair_saved">Cálculos guardados</string>
+</resources>

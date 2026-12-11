@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Išči v spletu</string>
+    <string name="catalog_internet_query">Ime, številka artikla ali črtna koda</string>
+    <string name="catalog_internet_note">Iskanje se odpre v brskalniku. Sem kopirajte uradno povezavo izdelka za uvoz razpoložljivih podatkov. Pred uporabo preverite rezultat.</string>
+    <string name="catalog_internet_manual">Iskanje se odpre v brskalniku. Vrnite se v obrazec materiala in vnesite preverjene podatke; samodejni uvoz za to kategorijo ni podprt.</string>
+</resources>

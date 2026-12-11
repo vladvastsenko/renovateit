@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Techniczny PDF w skali</string>
+    <string name="technical_actual_size" formatted="false">Drukuj w rzeczywistym rozmiarze (100 %), bez dopasowania do strony.</string>
+    <string name="technical_too_large" formatted="false">Rzut nie mieści się. Wybierz większy arkusz lub mniejszą skalę.</string>
+</resources>

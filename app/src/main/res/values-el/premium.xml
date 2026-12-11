@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Γίνετε ο βασιλιάς της ανακαίνισής σας!</string>
+    <string name="premium_features">Όλες οι λειτουργίες είναι δωρεάν. Το Premium καταργεί τις διαφημίσεις.</string>
+    <string name="premium_active">Το Premium είναι ενεργό</string>
+    <string name="premium_unavailable">Οι αγορές δεν είναι διαθέσιμες σε αυτή την έκδοση.</string>
+    <string name="premium_developer">Λειτουργία δοκιμής προγραμματιστή</string>
+    <string name="ad_privacy">Επιλογές απορρήτου</string>
+    <string name="premium_terms">Όροι χρήσης</string>
+</resources>

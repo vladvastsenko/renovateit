@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Zadat rozměry ručně</string>
+    <string name="catalog_manufacturers">Katalogy výrobců</string>
+    <string name="catalog_official">Oficiální katalog</string>
+    <string name="catalog_brand_select">Vybrat výrobce</string>
+    <string name="catalog_brand_note">Vyberte značku a z etikety nebo oficiálního katalogu zadejte přesné rozměry, opakování vzoru, balení a cenu.</string>
+</resources>

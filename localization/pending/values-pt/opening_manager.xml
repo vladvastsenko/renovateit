@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Porta</string>
+    <string name="room_window">Janela</string>
+    <string name="room_edit_opening">Editar vão</string>
+    <string name="room_no_openings">Ainda não foram adicionadas portas ou janelas.</string>
+</resources>

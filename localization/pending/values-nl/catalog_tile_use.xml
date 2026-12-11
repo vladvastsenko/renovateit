@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_tile_use">Toepassing tegel</string>
+    <string name="catalog_tile_walls">Wanden</string>
+    <string name="catalog_tile_both">Vloer en wanden</string>
+    <string name="catalog_tile_all">Alle</string>
+    <string name="catalog_tile_wrong_surface">Deze tegel is aan een ander oppervlak toegewezen. Kies een geschikte tegel of wis de selectie.</string>
+</resources>

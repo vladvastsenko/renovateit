@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_base">Brez rezerve</string>
+    <string name="paint_assignment_rule">Ena skupina barve in ena skupina temeljnega premaza na površino.</string>
+</resources>

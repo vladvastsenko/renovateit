@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Odfotografovať etiketu materiálu</string>
+    <string name="material_label_note">Bezplatné rozpoznávanie textu v zariadení. Skontrolujte text hľadania a navrhnuté hodnoty. Presný výrobok vyhľadajte v prehliadači; neznáme hodnoty zadajte ručne.</string>
+</resources>

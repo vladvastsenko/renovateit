@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Új felújítás</string>
+    <string name="repair_hello">Üdvözlöm!</string>
+    <string name="repair_question">Mit újítunk fel ma?</string>
+    <string name="repair_manual">Kézi megadás</string>
+    <string name="repair_advanced">Speciális eszközök</string>
+    <string name="repair_dimensions">Méretek megerősítése</string>
+    <string name="repair_verify">Egyszer adja meg a mért méreteket. Válassza ki a felületet és az anyagot az alaprajzon; az egyes falak és nyílások az alaprajzszerkesztőben módosíthatók.</string>
+    <string name="repair_finishes">Burkolatok kiválasztása</string>
+    <string name="repair_choose_surface">Érintsen meg egy falat vagy a padlót az alaprajzon, vagy válasszon felületet alább.</string>
+    <string name="repair_choose_finish">Milyen felületképzést szeretne?</string>
+    <string name="repair_saved">Mentett számítások</string>
+</resources>

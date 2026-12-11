@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materiais para zonas húmidas</string>
+    <string name="wet_note">Apenas uma estimativa. Confirme o suporte aprovado, primário, ralo e todos os componentes segundo as instruções atuais. Os consumos são totais, não por demão.</string>
+    <string name="wet_details">Confirme consumos, tamanhos reais de embalagens e preços. Introduza o comprimento medido da fita com sobreposições e cada acessório uma única vez. Inclua a membrana adicional para detalhes no seu consumo; a reserva geral segue a reserva dos ladrilhos. O silicone é estimado com uma junta retangular. Zero significa não utilizado.</string>
+    <string name="wet_rate">Consumo</string>
+    <string name="wet_quantity">Quantidade medida</string>
+    <string name="wet_width">Largura da junta de silicone</string>
+    <string name="wet_depth">Profundidade da junta de silicone</string>
+    <string name="wet_variant">Modelo / tamanho exato</string>
+    <string name="wet_invalid">Verifique consumos, embalagens, preços, variantes de acessórios e seleção de argamassa de juntas para paredes e pavimento.</string>
+    <string name="wet_choose_grout">Selecione primeiro uma cor de junta correspondente.</string>
+    <string name="wet_total">Custo dos materiais para zonas húmidas</string>
+</resources>

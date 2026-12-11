@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Različne družine hidroizolacijskih sistemov v prostoru. Uporabite en sistem ali pred spremembo odstranite druge aktivne izračune za mokre prostore.</string>
+    <string name="wet_grout_depth">Globina fuge</string>
+    <string name="wet_grout_factor">Potrjeni faktor proizvajalca</string>
+    <string name="wet_grout_formula">Oceni porabo fugirne mase iz mer ploščic</string>
+    <string name="wet_add_variant">Dodaj drugo velikost</string>
+</resources>

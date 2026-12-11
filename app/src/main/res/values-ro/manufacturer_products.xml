@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Șabloane de produse</string>
+    <string name="catalog_product_note">Dimensiuni verificate din paginile de produs asociate. Numărul de lamele este calculat din suprafețe de ambalaj rotunjite; confirmați numărul per pachet și introduceți prețul real înainte de salvare.</string>
+</resources>

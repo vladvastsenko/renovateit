@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Eliminar conta</string>
+    <string name="premium_delete_warning">Eliminar a sua conta Premium? Os projetos locais serão mantidos. Isto não cancela a subscrição do Google Play. Termine e volte a iniciar sessão se necessário.</string>
+</resources>

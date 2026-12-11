@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Sta cameratoegang toe om een foto te maken. U kunt ook een bestaande afbeelding kiezen.</string>
+    <string name="photo_camera_failed">De camera kon niet worden geopend. Probeer opnieuw of kies een bestaande afbeelding.</string>
+    <string name="photo_read_failed">De foto kon niet worden gelezen. Maak of kies een andere afbeelding.</string>
+    <string name="photo_permission_settings">App-instellingen openen</string>
+</resources>

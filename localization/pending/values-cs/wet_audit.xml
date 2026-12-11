@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Minimální tloušťka suché vrstvy (ověřit na stavbě)</string>
+    <string name="wet_audit_drain">KeraPro: vyberte Kiilto Kaivolaippa nebo Kiilto Easy Kaivolaippa a do varianty uveďte přesný model vpusti. Easy je určen pro kovové vpusti; ověřte aktuální pokyny. U vpusti: nejméně 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm pro nasákavou keramiku, až 10 mm pouze pro vhodné velkoformátové glazované dlaždice.</string>
+</resources>

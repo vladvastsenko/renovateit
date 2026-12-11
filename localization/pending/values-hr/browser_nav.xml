@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Naprijed</string>
+    <string name="store_reload">Ponovno učitaj stranicu</string>
+    <string name="store_close_browser">Zatvori preglednik</string>
+</resources>

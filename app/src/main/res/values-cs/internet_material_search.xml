@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Hledat online</string>
+    <string name="catalog_internet_query">Název, číslo výrobku nebo čárový kód</string>
+    <string name="catalog_internet_note">Hledání se otevře v prohlížeči. Zkopírujte sem odkaz na oficiální výrobek pro import dostupných údajů. Před použitím výsledek zkontrolujte.</string>
+    <string name="catalog_internet_manual">Hledání se otevře v prohlížeči. Vraťte se do formuláře materiálu a zadejte ověřené údaje; automatický import není pro tuto kategorii podporován.</string>
+</resources>

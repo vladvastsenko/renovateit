@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Šablona</string>
+    <string name="shop_copy">Duplikovat</string>
+    <string name="shop_history">Historie výpočtů</string>
+    <string name="shop_history_note">Předchozí parametry; změna geometrie vyžaduje přepočet.</string>
+    <string name="shop_empty">Žádné položky</string>
+    <string name="shop_need">Potřeba včetně rezervy</string>
+    <string name="shop_inventory">Stávající zásoby</string>
+    <string name="shop_buy">K nákupu</string>
+    <string name="shop_sku">Potvrzený kód výrobku</string>
+    <string name="shop_acquired">Zakoupeno</string>
+    <string name="shop_incomplete">Před nákupem zkontrolujte upozornění; souhrn může být neúplný.</string>
+    <string name="shop_package_size">Velikost balení</string>
+    <string name="shop_refresh">Přepočítat</string>
+    <string name="shop_sources">Zdroje materiálů</string>
+    <string name="shop_merge_note">Stejné kódy zadávejte pouze pro stejný výrobek, šarži a barvu. Nepotvrzené položky zůstávají oddělené.</string>
+    <string name="shop_extra">Přidat položku</string>
+    <string name="shop_stale">Zastaralý výpočet vyloučen</string>
+    <string name="shop_invalid">Neplatný nebo nepodporovaný výpočet vyloučen</string>
+    <string name="shop_remnants">Místní zbytky tapet vyloučeny; potvrzené celé role zadejte do zásob projektu.</string>
+    <string name="shop_conflict">Neslučitelné kódy výrobků zůstávají oddělené</string>
+    <string name="shop_inventory_note">Zadejte dostupné celé kusy nebo využitelný objem/plochu pouze pro tento řádek. Stejné zásoby nezapočítávejte dvakrát.</string>
+</resources>

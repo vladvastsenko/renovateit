@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Inventar og udstyr</string>
+    <string name="eq_add">Tilføj udstyr</string>
+    <string name="eq_touch_wall">Tryk eller træk langs en væg for at placere genstanden</string>
+    <string name="eq_reattach">Fastgør til væggen igen</string>
+    <string name="eq_invalid">Genstanden passer ikke på den valgte væg eller i rummet</string>
+    <string name="eq_offset">Afstand fra væggens start</string>
+    <string name="eq_width">Bredde</string>
+    <string name="eq_depth">Dybde</string>
+    <string name="eq_height">Højde</string>
+    <string name="eq_bottom">Højde fra gulvet</string>
+    <string name="eq_vanity">Vaskeskab</string>
+    <string name="eq_toilet">Toilet</string>
+    <string name="eq_shower">Bruser</string>
+    <string name="eq_washer">Vaskemaskine</string>
+    <string name="eq_dryer">Tørretumbler</string>
+    <string name="eq_cabinet">Skab</string>
+    <string name="eq_mirror">Spejl</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Saunabænk</string>
+    <string name="eq_heater">Saunaovn</string>
+    <string name="eq_socket">Stikkontakt</string>
+    <string name="eq_switch">Afbryder</string>
+    <string name="eq_custom">Egen genstand</string>
+    <string name="eq_wall_mode">Ved væggen</string>
+    <string name="eq_free_mode">Fri placering</string>
+    <string name="eq_touch_free">Tryk eller træk for at placere genstanden</string>
+    <string name="eq_rotate">Drej 90°</string>
+    <string name="eq_free_invalid">Genstanden passer ikke i rummet</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Innredning og utstyr</string>
+    <string name="eq_add">Legg til utstyr</string>
+    <string name="eq_touch_wall">Trykk eller dra langs en vegg for å plassere gjenstanden</string>
+    <string name="eq_reattach">Fest til veggen på nytt</string>
+    <string name="eq_invalid">Gjenstanden får ikke plass på valgt vegg eller i rommet</string>
+    <string name="eq_offset">Avstand fra veggens start</string>
+    <string name="eq_width">Bredde</string>
+    <string name="eq_depth">Dybde</string>
+    <string name="eq_height">Høyde</string>
+    <string name="eq_bottom">Høyde fra gulvet</string>
+    <string name="eq_vanity">Servantskap</string>
+    <string name="eq_toilet">Toalett</string>
+    <string name="eq_shower">Dusj</string>
+    <string name="eq_washer">Vaskemaskin</string>
+    <string name="eq_dryer">Tørketrommel</string>
+    <string name="eq_cabinet">Skap</string>
+    <string name="eq_mirror">Speil</string>
+    <string name="eq_radiator">Radiator</string>
+    <string name="eq_bench">Badstubenken</string>
+    <string name="eq_heater">Badstuovn</string>
+    <string name="eq_socket">Stikkontakt</string>
+    <string name="eq_switch">Bryter</string>
+    <string name="eq_custom">Egen gjenstand</string>
+    <string name="eq_wall_mode">Ved veggen</string>
+    <string name="eq_free_mode">Fri plassering</string>
+    <string name="eq_touch_free">Trykk eller dra for å plassere gjenstanden</string>
+    <string name="eq_rotate">Roter 90°</string>
+    <string name="eq_free_invalid">Gjenstanden får ikke plass i rommet</string>
+</resources>

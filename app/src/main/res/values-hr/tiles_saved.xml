@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Učitaj spremljene parametre</string>
+    <string name="tile_restored">Parametri su vraćeni. Ponovno izračunajte za prikaz.</string>
+    <string name="tile_not_saved">Nema spremljenog izračuna za ovu površinu.</string>
+    <string name="tile_stale">Geometrija prostorije se promijenila. Ponovno izračunajte prije uporabe rasporeda.</string>
+    <string name="tile_saved">Izračun spremljen.</string>
+</resources>

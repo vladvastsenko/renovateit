@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Gratuit · toate funcțiile disponibile</string>
+    <string name="premium_pending">Plată în așteptare</string>
+    <string name="premium_register">Plată verificată. Finalizați înregistrarea sau verificați e-mailul.</string>
+    <string name="premium_checking">Se verifică achiziția…</string>
+    <string name="premium_error">Achiziția sau autentificarea nu a putut fi verificată. Restaurați sau încercați din nou.</string>
+    <string name="premium_verify_email">Retrimite e-mailul de verificare</string>
+    <string name="premium_signout">Deconectare</string>
+    <string name="premium_buy">Treci la Premium</string>
+    <string name="premium_month">lună</string>
+    <string name="premium_restore">Restaurează achiziția</string>
+    <string name="premium_register_google">Înregistrare cu Google</string>
+    <string name="premium_signin_google">Autentificare cu Google</string>
+    <string name="premium_register_email">Înregistrare prin e-mail</string>
+    <string name="premium_signin_email">Autentificare prin e-mail</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Parolă</string>
+    <string name="premium_reset_password">Resetează parola</string>
+</resources>

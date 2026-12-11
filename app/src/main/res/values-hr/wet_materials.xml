@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materijali za mokre prostorije</string>
+    <string name="wet_note">Samo procjena. Prema aktualnim uputama provjerite odobrenu podlogu, temeljni premaz, slivnik i sve komponente. Potrošnje su ukupne, ne po sloju.</string>
+    <string name="wet_details">Provjerite potrošnje, stvarne veličine pakiranja i cijene. Unesite izmjerenu duljinu trake s preklopima i svaki dio pribora samo jednom. Dodatnu membranu za detalje uključite u njezinu potrošnju; opća rezerva prati rezervu pločica. Silikon se procjenjuje za pravokutnu fugu. Nula znači da se ne koristi.</string>
+    <string name="wet_rate">Potrošnja</string>
+    <string name="wet_quantity">Izmjerena količina</string>
+    <string name="wet_width">Širina silikonske fuge</string>
+    <string name="wet_depth">Dubina silikonske fuge</string>
+    <string name="wet_variant">Točan model / veličina</string>
+    <string name="wet_invalid">Provjerite potrošnje, veličine pakiranja, cijene, varijante pribora i odabir mase za fugiranje zida i poda.</string>
+    <string name="wet_choose_grout">Najprije odaberite odgovarajuću boju mase za fugiranje.</string>
+    <string name="wet_total">Trošak materijala za mokre prostorije</string>
+</resources>

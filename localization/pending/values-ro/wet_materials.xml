@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materiale pentru zone umede</string>
+    <string name="wet_note">Doar o estimare. Confirmați suportul aprobat, amorsa, sifonul și toate componentele conform instrucțiunilor actuale. Consumurile sunt totale, nu pe strat.</string>
+    <string name="wet_details">Confirmați consumurile, dimensiunile reale ale ambalajelor și prețurile. Introduceți lungimea măsurată a benzii cu suprapuneri și fiecare accesoriu o singură dată. Includeți membrana suplimentară pentru detalii în consumul acesteia; rezerva generală urmează rezerva plăcilor. Siliconul este estimat pentru un rost dreptunghiular. Zero înseamnă neutilizat.</string>
+    <string name="wet_rate">Consum</string>
+    <string name="wet_quantity">Cantitate măsurată</string>
+    <string name="wet_width">Lățimea rostului de silicon</string>
+    <string name="wet_depth">Adâncimea rostului de silicon</string>
+    <string name="wet_variant">Model / dimensiune exactă</string>
+    <string name="wet_invalid">Verificați consumurile, ambalajele, prețurile, variantele accesoriilor și alegerea chitului de rosturi pentru pereți și pardoseală.</string>
+    <string name="wet_choose_grout">Selectați mai întâi o culoare de chit corespunzătoare.</string>
+    <string name="wet_total">Costul materialelor pentru zone umede</string>
+</resources>

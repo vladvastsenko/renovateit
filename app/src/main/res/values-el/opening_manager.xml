@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Πόρτα</string>
+    <string name="room_window">Παράθυρο</string>
+    <string name="room_edit_opening">Επεξεργασία ανοίγματος</string>
+    <string name="room_no_openings">Δεν έχουν προστεθεί πόρτες ή παράθυρα.</string>
+</resources>

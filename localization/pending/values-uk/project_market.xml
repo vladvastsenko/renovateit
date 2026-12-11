@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">Країна та валюта проєкту</string>
+    <string name="project_currency">Валюта</string>
+    <string name="project_currency_locked">Виберіть валюту перед збереженням розрахунків. Ціни в інших валютах потрібно ввести повторно.</string>
+</resources>

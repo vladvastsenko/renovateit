@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Завантажити збережені параметри</string>
+    <string name="tile_restored">Параметри відновлено. Для перегляду перерахуйте.</string>
+    <string name="tile_not_saved">Для цієї поверхні немає збереженого розрахунку.</string>
+    <string name="tile_stale">Геометрія приміщення змінилася. Перерахуйте перед використанням розкладки.</string>
+    <string name="tile_saved">Розрахунок збережено.</string>
+</resources>

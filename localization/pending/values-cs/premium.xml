@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Buďte králem své rekonstrukce!</string>
+    <string name="premium_features">Všechny funkce jsou zdarma. Premium odstraní reklamy.</string>
+    <string name="premium_active">Premium je aktivní</string>
+    <string name="premium_unavailable">Nákupy nejsou v této verzi dostupné.</string>
+    <string name="premium_developer">Testovací režim vývojáře</string>
+    <string name="ad_privacy">Možnosti ochrany soukromí</string>
+    <string name="premium_terms">Podmínky použití</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Доброго ранку!</string>
+    <string name="greeting_morning_name">Доброго ранку, %1$s!</string>
+    <string name="greeting_day">Добрий день!</string>
+    <string name="greeting_day_name">Добрий день, %1$s!</string>
+    <string name="greeting_evening">Добрий вечір!</string>
+    <string name="greeting_evening_name">Добрий вечір, %1$s!</string>
+    <string name="greeting_night">Вітаємо!</string>
+    <string name="greeting_night_name">Вітаємо, %1$s!</string>
+    <string name="greeting_preferred_name">Ваше ім’я</string>
+    <string name="greeting_set_name">Указати ім’я</string>
+    <string name="greeting_name_note">Необов’язково. Використовується лише для привітання та входить до особистої резервної копії ZIP.</string>
+</resources>

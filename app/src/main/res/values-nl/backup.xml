@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Back-up</string>
+    <string name="backup_note">De lokale ZIP-back-up bevat opgeslagen projecten en instellingen. Het archief is niet versleuteld. Bewaar het op een veilige plaats.</string>
+    <string name="backup_export">ZIP exporteren</string>
+    <string name="backup_open">ZIP openen</string>
+    <string name="backup_exported">Back-up geëxporteerd en gecontroleerd.</string>
+    <string name="backup_imported">Geïmporteerde projecten: %1$d</string>
+    <string name="backup_invalid">Ongeldig, beschadigd of niet-ondersteund archief.</string>
+    <string name="backup_settings_failed">%1$d projecten geïmporteerd; instellingen konden niet worden hersteld.</string>
+    <string name="backup_preview">Archiefvoorbeeld</string>
+    <string name="backup_counts">Projecten: %1$d · Ruimten: %2$d</string>
+    <string name="backup_all">Alles selecteren</string>
+    <string name="backup_none">Niets selecteren</string>
+    <string name="backup_detail">Ruimten: %1$d · Berekeningen: %2$d · Geschiedenis: %3$d</string>
+    <string name="backup_settings">Ook instellingen herstellen</string>
+    <string name="backup_import">Importeren</string>
+    <string name="backup_confirm">%1$d projecten als nieuwe kopieën importeren? Bestaande projecten worden niet overschreven.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Nova obnova</string>
+    <string name="repair_hello">Pozdrav!</string>
+    <string name="repair_question">Što danas obnavljamo?</string>
+    <string name="repair_manual">Unesi ručno</string>
+    <string name="repair_advanced">Napredni alati</string>
+    <string name="repair_dimensions">Potvrdi dimenzije</string>
+    <string name="repair_verify">Unesite izmjerene dimenzije jednom. Odaberite površinu i materijal na tlocrtu; pojedini zidovi i otvori mogu se uređivati u uređivaču tlocrta.</string>
+    <string name="repair_finishes">Odaberi završne obloge</string>
+    <string name="repair_choose_surface">Dodirnite zid ili pod na tlocrtu ili odaberite površinu ispod.</string>
+    <string name="repair_choose_finish">Koju završnu oblogu želite?</string>
+    <string name="repair_saved">Spremljeni izračuni</string>
+</resources>

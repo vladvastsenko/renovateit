@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Calcule curente</string>
+    <string name="shop_archive_note">Eliminați din calculele active ale proiectului? Parametrii vor rămâne în istoric.</string>
+    <string name="shop_restore_note">Restaurați acești parametri? Calculul curent va fi arhivat.</string>
+    <string name="shop_overlap">Mai multe finisaje pe aceeași suprafață; verificați dacă toate sunt intenționate.</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Hitri izračun</string>
+    <string name="projects">Moji projekti</string>
+    <string name="layouts">Razporeditve materialov</string>
+    <string name="calculators">Kalkulatorji</string>
+    <string name="shopping">Nakupovalni seznam</string>
+    <string name="settings">Nastavitve</string>
+    <string name="manual">Uporabniški priročnik</string>
+    <string name="tiles">Ploščice</string>
+    <string name="flooring">Talne obloge</string>
+    <string name="wallpaper">Tapete</string>
+    <string name="paint">Barva in temeljni premaz</string>
+    <string name="rooms">Prostori</string>
+    <string name="choose_language">Izberite jezik</string>
+    <string name="continue_label">Nadaljuj</string>
+    <string name="back">Nazaj</string>
+    <string name="coming_soon">Ta funkcija v tej razvojni različici ni na voljo.</string>
+    <string name="units">Merske enote</string>
+    <string name="metric">Metrične</string>
+    <string name="imperial">Imperialne</string>
+    <string name="new_project">Nov projekt</string>
+    <string name="no_projects">Ni še projektov</string>
+    <string name="rename">Preimenuj</string>
+    <string name="delete">Izbriši</string>
+    <string name="name">Ime</string>
+    <string name="save">Shrani</string>
+    <string name="cancel">Prekliči</string>
+    <string name="delete_confirm">Izbrišem ta element in povezane podatke?</string>
+    <string name="new_room">Nov prostor</string>
+    <string name="no_rooms">Ni še prostorov</string>
+    <string name="operation_failed">Postopka ni bilo mogoče dokončati.</string>
+    <string name="manual_body">Ustvarite projekt in dodajte prostore. V Nastavitvah izberite jezik in merske enote. Moduli za izračun bodo dodani v poznejših različicah.</string>
+</resources>

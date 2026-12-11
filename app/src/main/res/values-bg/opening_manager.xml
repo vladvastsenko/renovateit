@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Врата</string>
+    <string name="room_window">Прозорец</string>
+    <string name="room_edit_opening">Редактиране на отвора</string>
+    <string name="room_no_openings">Все още няма добавени врати или прозорци.</string>
+</resources>

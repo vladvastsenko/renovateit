@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Verpakkingen</string>
+    <string name="paint_package_volume">Volume (L)</string>
+    <string name="paint_add_package">Verpakking toevoegen</string>
+    <string name="paint_surface_area">Oppervlakte</string>
+    <string name="paint_price_note">Voer werkelijke prijzen in voor kostenoptimalisatie; nul betekent gratis.</string>
+</resources>

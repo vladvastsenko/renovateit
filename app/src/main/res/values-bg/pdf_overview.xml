@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Аксонометричен изглед на помещението</string>
+    <string name="pdf_axon_note">Изглед в разрез; таванът и предните стени са пропуснати. Вижте работните чертежи за точните разрези.</string>
+    <string name="pdf_plan_views">Планове на пода и тавана</string>
+    <string name="pdf_elevations">Разгъвки на стените</string>
+    <string name="pdf_elevation_note">Схемите са побрани в страницата, не са в постоянен мащаб. Размерите са определящи.</string>
+    <string name="pdf_surface_key">Легенда на повърхностите</string>
+    <string name="pdf_wet_key">Син прекъснат контур: запазена хидроизолационна площ; местата на елементите не са определени.</string>
+</resources>

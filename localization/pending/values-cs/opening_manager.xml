@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Dveře</string>
+    <string name="room_window">Okno</string>
+    <string name="room_edit_opening">Upravit otvor</string>
+    <string name="room_no_openings">Dosud nebyly přidány dveře ani okna.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Ingyenes · minden funkció elérhető</string>
+    <string name="premium_pending">Fizetés függőben</string>
+    <string name="premium_register">Fizetés ellenőrizve. Fejezze be a regisztrációt vagy erősítse meg e-mail-címét.</string>
+    <string name="premium_checking">Vásárlás ellenőrzése…</string>
+    <string name="premium_error">A vásárlás vagy bejelentkezés nem ellenőrizhető. Állítsa vissza vagy próbálja újra.</string>
+    <string name="premium_verify_email">Ellenőrző e-mail újraküldése</string>
+    <string name="premium_signout">Kijelentkezés</string>
+    <string name="premium_buy">Premium megszerzése</string>
+    <string name="premium_month">hónap</string>
+    <string name="premium_restore">Vásárlás visszaállítása</string>
+    <string name="premium_register_google">Regisztráció Google-fiókkal</string>
+    <string name="premium_signin_google">Bejelentkezés Google-fiókkal</string>
+    <string name="premium_register_email">Regisztráció e-maillel</string>
+    <string name="premium_signin_email">Bejelentkezés e-maillel</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Jelszó</string>
+    <string name="premium_reset_password">Jelszó visszaállítása</string>
+</resources>

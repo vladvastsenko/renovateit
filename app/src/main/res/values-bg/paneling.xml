@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Дървена ламперия</string>
+    <string name="panel_vertical">Вертикално</string>
+    <string name="panel_horizontal">Хоризонтално</string>
+    <string name="panel_coverage">Полезна ширина на дъската</string>
+    <string name="panel_stock_length">Дължина на закупуваната дъска</string>
+    <string name="panel_reserve" formatted="false">Резерв (%)</string>
+    <string name="panel_net_area">Нетна площ</string>
+    <string name="panel_cut_length">Обща дължина на детайлите</string>
+    <string name="panel_stock">Дъски без резерв</string>
+    <string name="panel_purchase">Дъски за покупка</string>
+    <string name="panel_conservative">Консервативна оценка: една дъска за всеки изрязан детайл, без повторно използване на остатъци. Проверете съединенията и изискванията на доставчика. Покупната цена не е включена.</string>
+    <string name="panel_recalculate">Помещението е променено. Проверете и запазете разпределението отново.</string>
+</resources>
