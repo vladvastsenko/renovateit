@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import fi.vladi.renovateit.math.SharedProductLink
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,6 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.RoomKind
@@ -41,6 +44,8 @@ import fi.vladi.renovateit.shopping.ShoppingCodec
 import fi.vladi.renovateit.settings.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import fi.vladi.renovateit.math.StartupWelcome
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -62,6 +67,15 @@ class MainActivity : ComponentActivity() {
         val app = application as RenovateApplication
         setContent {
             val settings by app.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            var welcomeDone by rememberSaveable{mutableStateOf(false)}
+            var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
+            LaunchedEffect(settings?.chosen,welcomeDone){
+                if(settings?.chosen==true&&!welcomeDone){
+                    if(welcomeDeadline==0L)welcomeDeadline=SystemClock.elapsedRealtime()+StartupWelcome.DURATION_MS
+                    delay(StartupWelcome.remaining(welcomeDeadline,SystemClock.elapsedRealtime()))
+                    welcomeDone=true
+                }
+            }
             val host = LocalContext.current
             val configuration = LocalConfiguration.current
             val language = settings?.language ?: "en"
@@ -85,12 +99,14 @@ class MainActivity : ComponentActivity() {
                         WelcomeArtwork(current?.language ?: "en",current!=null&&!saving,failed){tag->
                             saving=true;failed=false
                             scope.launch{
-                                try{app.settings.chooseLanguage(tag)}
+                                try{app.settings.chooseLanguage(tag);welcomeDone=true}
                                 catch(e:CancellationException){throw e}
                                 catch(_:Exception){failed=true}
                                 finally{saving=false}
                             }
                         }
+                    }else if(!welcomeDone){
+                        LaunchGreeting(localGreeting(current.preferredName))
                     }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
@@ -100,6 +116,22 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Returning launch only: greeting above the intact artwork, like MyNest.
+ * The existing first-run language selector remains independent. */
+@Composable private fun LaunchGreeting(greeting:String){
+    Surface(Modifier.fillMaxSize(),color=Color.White){
+        Column(Modifier.fillMaxSize().safeDrawingPadding()){
+            Text(greeting,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+                color=MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.headlineMedium,
+                textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){
+                Image(painterResource(R.drawable.renovateitwelcome),contentDescription=null,
+                    modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
             }
         }
     }
@@ -281,7 +313,7 @@ private enum class Screen(val title: Int) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter){
             when (page) {
-                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)},settings.preferredName)
+                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,RoomKind.valueOf(newRepairKind),{editorBusy=it}) { projectId,roomId,projectName,roomName ->
