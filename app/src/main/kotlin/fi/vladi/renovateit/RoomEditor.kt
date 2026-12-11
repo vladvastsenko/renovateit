@@ -248,7 +248,11 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         drawPath(boundary,fillColor)
         drawPath(boundary,outlineColor,style=Stroke(2.dp.toPx()))
         for(o in plan.obstacles) drawPath(path(o.vertices()),obstacleColor.copy(alpha=.65f))
-        for(item in equipment){val fp=item.footprint(plan)?:continue;drawPath(path(fp),obstacleColor.copy(alpha=.25f));drawPath(path(fp),obstacleColor,style=Stroke(1.5.dp.toPx()))}
+        for(item in equipment){
+            for(stroke in EquipmentDrawing.plan(item,plan)){
+                stroke.zipWithNext().forEach{(u,v)->drawLine(obstacleColor,p(u.u,u.v),p(v.u,v.v),1.5.dp.toPx())}
+            }
+        }
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
             fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)

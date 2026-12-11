@@ -154,7 +154,7 @@ private fun overviewHeader(d:OverviewDraw,name:String,heading:String,note:String
     d.text(name,24f,48f,13f);d.text(note,24f,65f,10f)
     d.text(page.toString(),790f,576f,10f,40f)
 }
-private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean){
+private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Map<Int,Face>,units:UnitSystem,page:Int,opposite:Boolean,equipment:List<RoomEquipment>){
     val d=OverviewDraw(c)
     overviewHeader(d,name,context.getString(R.string.pdf_axon)+" · "+(if(opposite)"2/2"else"1/2"),context.getString(R.string.pdf_axon_note),page)
     // Elevated orthographic camera: floor at Z=0, full walls extend upward.
@@ -211,6 +211,14 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         if(i !in visible){d.line(p,q,0xff46545e.toInt(),1.7f);d.text((i+1).toString(),(p.x+q.x)/2,(p.y+q.y)/2+14,10f,40f,true)}
     }
     drawPlanOpenings(d,plan,::floorPoint)
+    // Wireframe volumes intentionally preserve the visible finish layout.
+    for(item in equipment){
+        for(stroke in EquipmentDrawing.volume(item,plan)){
+            stroke.zipWithNext().forEach{(u,v)->
+                d.line(project(raw(u.x,u.y,u.z)),project(raw(v.x,v.y,v.z)),0xff235c78.toInt(),1.1f)
+            }
+        }
+    }
     val unit=roomLengthUnit(units)
     d.text(context.getString(R.string.wall_height)+": "+dim(plan.wallHeight.toDouble(),units)+" "+unit,615f,97f,11f,200f)
     d.text(context.getString(R.string.pdf_surface_key),615f,118f,12f,200f)
@@ -219,7 +227,7 @@ private fun drawAxon(c:Canvas,context:Context,name:String,plan:RoomPlan,faces:Ma
         d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),615f,138f+j*24,10f,200f)
     }
 }
-private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null){
+private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:UnitSystem,openings:List<Opening> = emptyList(),plan:RoomPlan?=null,equipment:List<RoomEquipment> = emptyList(),equipmentPlan:RoomPlan?=plan){
     val unit=roomLengthUnit(units)
     d.text(title(context,f.id)+(if(f.finish.isNotEmpty())" · "+f.finish else ""),rect.left,rect.top+13,12f,rect.width())
     d.text(dim(f.width,units)+" × "+dim(f.height,units)+" "+unit,rect.left,rect.top+28,10f,rect.width())
@@ -235,24 +243,33 @@ private fun drawFlat(d:OverviewDraw,context:Context,f:Face,rect:RectF,units:Unit
             d.text(roomLengthText(o.width,units)+" × "+roomLengthText(o.height,units)+" "+unit,middle.x,middle.y,9f,available,center=true)
         }
     }
+    if(equipmentPlan!=null && f.id!=CEILING){
+        for(item in equipment){
+            val strokes=if(f.id==FLOOR)EquipmentDrawing.plan(item,equipmentPlan)else EquipmentDrawing.elevation(item,equipmentPlan,f.id)
+            for(stroke in strokes)stroke.zipWithNext().forEach{(u,v)->
+                d.line(project(P2(u.u,u.v)),project(P2(v.u,v.v)),0xff235c78.toInt(),1.0f)
+            }
+        }
+    }
 }
 
 internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room:RoomSnapshot,plan:RoomPlan,units:UnitSystem){
     val f=faces(context,room,plan)
+    val equipment=room.calculations.firstOrNull{it.kind==EquipmentCodec.KIND}?.payload?.let(EquipmentCodec::decode).orEmpty()
     fun page(draw:(Canvas,Int)->Unit){
         val number=doc.pages.size+1
         val p=doc.startPage(PdfDocument.PageInfo.Builder(842,595,number).create())
         try{draw(p.canvas,number)}finally{doc.finishPage(p)}
     }
-    page{c,n->drawAxon(c,context,name,plan,f,units,n,false)}
-    page{c,n->drawAxon(c,context,name,plan,f,units,n,true)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,false,equipment)}
+    page{c,n->drawAxon(c,context,name,plan,f,units,n,true,equipment)}
     page{c,n->
         val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_plan_views),context.getString(R.string.pdf_elevation_note),n)
         val ceiling=f.getValue(CEILING)
         if(ceiling.finish.isNotBlank()||ceiling.conflict){
-            drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan)
+            drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,410f,548f),units,plan=plan,equipment=equipment)
             drawFlat(d,context,ceiling,RectF(432f,82f,818f,548f),units)
-        }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan)
+        }else drawFlat(d,context,f.getValue(FLOOR),RectF(24f,82f,818f,548f),units,plan=plan,equipment=equipment)
     }
     // Ordered wall elevations, four per page, never omit walls of L/U-shaped rooms.
     for(group in plan.vertices.indices.toList().chunked(4)){
@@ -260,7 +277,7 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
             val d=OverviewDraw(c);overviewHeader(d,name,context.getString(R.string.pdf_elevations),context.getString(R.string.pdf_elevation_note),n)
             for((j,id) in group.withIndex()){
                 val x=24f+(j%2)*408f;val y=83f+(j/2)*234f
-                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id})
+                drawFlat(d,context,f.getValue(id),RectF(x,y,x+386f,y+224f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan)
             }
         }
     }
@@ -270,7 +287,29 @@ internal fun appendRoomOverview(doc:PdfDocument,context:Context,name:String,room
         page{c,n->
             val d=OverviewDraw(c)
             overviewHeader(d,name,title(context,id),context.getString(R.string.pdf_elevation_note),n)
-            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id})
+            drawFlat(d,context,f.getValue(id),RectF(24f,82f,818f,548f),units,plan.openings.filter{it.edge==id},equipment=equipment,equipmentPlan=plan)
+        }
+    }
+    // A paginated equipment schedule preserves every dimension, including stale
+    // wall attachments. Unattached objects are explicitly flagged, not rendered.
+    for(group in equipment.chunked(13)){
+        page{c,n->
+            val d=OverviewDraw(c)
+            overviewHeader(d,name,context.getString(R.string.eq_title),roomLengthUnit(units),n)
+            val headers=listOf(R.string.eq_title,R.string.eq_width,R.string.eq_depth,R.string.eq_height,R.string.eq_bottom,R.string.eq_offset)
+            val xs=listOf(24f,250f,340f,430f,520f,665f)
+            val widths=listOf(220f,85f,85f,85f,140f,150f)
+            headers.forEachIndexed{i,h->d.text(context.getString(h),xs[i],91f,10f,widths[i])}
+            group.forEachIndexed{i,item->
+                val y=112f+i*33f
+                val edge=item.edge(plan)
+                d.text(context.getString(equipmentLabel(item.kind)),xs[0],y,10f,widths[0])
+                d.text(if(item.footprint(plan)==null)context.getString(R.string.eq_reattach) else context.getString(R.string.tile_wall,requireNotNull(edge)+1),xs[0],y+12f,8f,widths[0])
+                listOf(item.width,item.depth,item.height,item.bottom,item.offset).forEachIndexed{j,value->
+                    d.text(roomLengthText(value,units),xs[j+1],y,10f,widths[j+1])
+                }
+                d.line(PointF(24f,y+17f),PointF(818f,y+17f))
+            }
         }
     }
 

@@ -49,13 +49,14 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
     var bottom by remember{mutableStateOf("")}
     var offset by remember{mutableStateOf("")}
     var deleting by remember{mutableStateOf<Int?>(null)}
+    var elevation by remember{mutableStateOf(false)}
     fun fmt(v:Long)=roomLengthText(v,units)
     fun start(k:EquipmentKind,i:Int?=null){
         val item=i?.let(items::get)
         editing=i;kind=k;wall=item?.edge(plan)?:0
         width=fmt(item?.width?:k.widthMm*1000);depth=fmt(item?.depth?:k.depthMm*1000)
         height=fmt(item?.height?:k.heightMm*1000);bottom=fmt(item?.bottom?:k.bottomMm*1000)
-        offset=fmt(item?.offset?:0);adding=true
+        offset=fmt(item?.offset?:0);elevation=false;adding=true
     }
     val draft=if(adding)runCatching{
         RoomEquipment.onWall(plan,wall,kind,roomLength(offset,units),roomLength(width,units),roomLength(depth,units),
@@ -85,11 +86,24 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
                     }
                 }else{
                     Text(stringResource(equipmentLabel(kind)),style=MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.eq_touch_wall))
-                    EquipmentPlanPreview(plan,items.filterIndexed{i,_->i!=editing},draft,!busy){edge,distance->
-                        wall=edge;offset=fmt(distance)
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        FilterChip(selected=!elevation,onClick={elevation=false},label={Text(stringResource(R.string.pdf_plan_views))})
+                        FilterChip(selected=elevation,onClick={elevation=true},label={Text(stringResource(R.string.pdf_elevations))})
                     }
-                    Text(stringResource(R.string.tile_wall,wall+1))
+                    val others=items.filterIndexed{i,_->i!=editing}
+                    if(!elevation){
+                        Text(stringResource(R.string.eq_touch_wall))
+                        EquipmentPlanPreview(plan,others,draft,!busy){edge,distance->wall=edge;offset=fmt(distance)}
+                    }else{
+                        EquipmentElevationPreview(plan,wall,others,draft,!busy){distance,fromFloor->
+                            offset=fmt(distance);bottom=fmt(fromFloor)
+                        }
+                    }
+                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        OutlinedButton(enabled=!busy,onClick={wall=(wall+plan.vertices.size-1)%plan.vertices.size;offset=fmt(0)}){Text("‹")}
+                        Text(stringResource(R.string.tile_wall,wall+1),modifier=Modifier.weight(1f).padding(top=12.dp))
+                        OutlinedButton(enabled=!busy,onClick={wall=(wall+1)%plan.vertices.size;offset=fmt(0)}){Text("›")}
+                    }
                     DimensionField(offset,{offset=it},R.string.eq_offset,units,350,!busy,allowZero=true,roomDimension=true)
                     DimensionField(width,{width=it},R.string.eq_width,units,800,!busy,roomDimension=true)
                     DimensionField(depth,{depth=it},R.string.eq_depth,units,450,!busy,roomDimension=true)
@@ -175,11 +189,61 @@ private fun eqViewport(plan:RoomPlan,w:Float,h:Float,pad:Float):EqViewport{
         for(item in items+listOfNotNull(draft)){
             val points=item.footprint(plan)?:continue
             val c=if(item===draft)primary else accent
-            drawPath(path(points),c.copy(alpha=.30f));drawPath(path(points),c,style=Stroke(1.5.dp.toPx()))
+            drawPath(path(points),c.copy(alpha=.12f))
+            for(stroke in EquipmentDrawing.plan(item,plan))stroke.zipWithNext().forEach{(u,v)->
+                drawLine(c,t.origin+Offset(((u.u-t.left)*t.scale).toFloat(),((u.v-t.top)*t.scale).toFloat()),
+                    t.origin+Offset(((v.u-t.left)*t.scale).toFloat(),((v.v-t.top)*t.scale).toFloat()),1.5.dp.toPx())
+            }
             val mid=(t.p(points[0])+t.p(points[2]))/2f
             val label=labels.getValue(item.kind)
             if((t.p(points[0])-t.p(points[1])).getDistance()>=textPaint.measureText(label))
                 drawContext.canvas.nativeCanvas.drawText(label,mid.x,mid.y,textPaint)
+        }
+    }
+}
+
+/** Touch the desired center of the fixture on the wall; its physical dimensions
+ * stay unchanged. Values are clamped at floor, ceiling and wall ends. */
+@Composable private fun EquipmentElevationPreview(plan:RoomPlan,edge:Int,items:List<RoomEquipment>,
+    draft:RoomEquipment?,enabled:Boolean,move:(Long,Long)->Unit){
+    val latestMove by rememberUpdatedState(move)
+    val latestDraft by rememberUpdatedState(draft)
+    val length=RoomGeometry.edgeLength(plan,edge)
+    val height=plan.wallHeight.toDouble()
+    val color=MaterialTheme.colorScheme.onSurface
+    val accent=MaterialTheme.colorScheme.primary
+    val bg=MaterialTheme.colorScheme.surfaceVariant
+    fun viewport(w:Float,h:Float,pad:Float):Triple<Double,Float,Float>{
+        val scale=minOf((w-pad).coerceAtLeast(1f)/length,(h-pad).coerceAtLeast(1f)/height)
+        return Triple(scale,((w-length*scale)/2).toFloat(),((h-height*scale)/2).toFloat())
+    }
+    fun target(touch:Offset,w:Float,h:Float,pad:Float){
+        val item=latestDraft?:return
+        val (s,x,y)=viewport(w,h,pad)
+        val off=((touch.x-x)/s-item.width/2.0).roundToLong().coerceIn(0L,(length-item.width).toLong().coerceAtLeast(0))
+        val bottom=(height-(touch.y-y)/s-item.height/2.0).roundToLong().coerceIn(0L,(plan.wallHeight-item.height).coerceAtLeast(0))
+        latestMove(off,bottom)
+    }
+    val gestures=if(!enabled)Modifier else Modifier.pointerInput(plan,edge){
+        detectTapGestures{p->target(p,size.width.toFloat(),size.height.toFloat(),32.dp.toPx())}
+    }.pointerInput(plan,edge){
+        detectDragGestures{change,_->change.consume();target(change.position,size.width.toFloat(),size.height.toFloat(),32.dp.toPx())}
+    }
+    Canvas(Modifier.fillMaxWidth().height(170.dp).then(gestures)){
+        val (s,x,y)=viewport(size.width,size.height,32.dp.toPx())
+        fun p(u:Double,v:Double)=Offset(x+(u*s).toFloat(),y+(v*s).toFloat())
+        val dimensions=androidx.compose.ui.geometry.Size((length*s).toFloat(),(height*s).toFloat())
+        drawRect(bg,Offset(x,y),dimensions)
+        drawRect(color,Offset(x,y),dimensions,style=Stroke(1.dp.toPx()))
+        for(o in plan.openings.filter{it.edge==edge}){
+            val pos=p(o.offset.toDouble(),height-o.sill-o.height)
+            val bounds=androidx.compose.ui.geometry.Size((o.width*s).toFloat(),(o.height*s).toFloat())
+            drawRect(color,pos,bounds,style=Stroke(1.dp.toPx()))
+        }
+        for(item in items+listOfNotNull(draft)){
+            for(stroke in EquipmentDrawing.elevation(item,plan,edge)){
+                stroke.zipWithNext().forEach{(u,v)->drawLine(if(item===draft)accent else color,p(u.u,u.v),p(v.u,v.v),1.5.dp.toPx())}
+            }
         }
     }
 }
