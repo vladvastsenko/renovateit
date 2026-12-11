@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Aktuálne výpočty</string>
+    <string name="shop_archive_note">Odobrať z aktívnych výpočtov projektu? Parametre zostanú v histórii.</string>
+    <string name="shop_restore_note">Obnoviť tieto parametre? Aktuálny výpočet bude archivovaný.</string>
+    <string name="shop_overlap">Viac povrchových úprav na rovnakej ploche; overte, či sú všetky zamýšľané.</string>
+</resources>

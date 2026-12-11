@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Account verwijderen</string>
+    <string name="premium_delete_warning">Uw Premium-account verwijderen? Lokale projecten blijven behouden. Uw Google Play-abonnement wordt hiermee niet opgezegd. Meld u indien nodig af en opnieuw aan.</string>
+</resources>

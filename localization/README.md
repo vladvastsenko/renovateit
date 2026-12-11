@@ -22,3 +22,5 @@ Fourth batch: 682 translated entries across 7 resource files for wallpaper and p
 Fifth batch: 440 translated entries across 9 resource files for wet-room waterproofing, grout, material estimates and room types. Source manufacturer names and numerical limits retained (translated, not independently revalidated). Total staged: 3366 entries, 37 of 82 resource files per target language. Pending locales remain disabled.
 
 Sixth batch: 671 translated entries across 17 resource files for personal materials, manufacturer catalogs, barcode and label capture, online product import, palettes and retail search. Total staged: 4037 entries, 54 of 82 resource files per target language. Pending locales remain disabled.
+
+Seventh batch: 957 translated entries across 14 resource files for shopping, retail capture, backups, Premium checkout/account, privacy and project currency. Existing payment and backup behavior unchanged; translations mirror the source text. Total staged: 4994 entries, 68 of 82 resource files per target language. Pending locales remain disabled.

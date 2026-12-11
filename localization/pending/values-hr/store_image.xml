@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Zadržite prst na slici proizvoda za ručni odabir.</string>
+    <string name="store_image_missing">Nijedna slika nije spremljena. Vratite se na stranicu proizvoda i zadržite prst na slici ili kasnije dodajte sliku iz galerije.</string>
+</resources>

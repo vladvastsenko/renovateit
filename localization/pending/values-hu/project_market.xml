@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">Projekt országa és pénzneme</string>
+    <string name="project_currency">Pénznem</string>
+    <string name="project_currency_locked">A számítások mentése előtt válassza ki a pénznemet. A más pénznemben megadott árakat újra be kell írni.</string>
+</resources>

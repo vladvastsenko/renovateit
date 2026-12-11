@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Heel Europa</string>
+    <string name="store_other">Andere winkel</string>
+    <string name="store_name_or_site">Winkelnaam of website</string>
+    <string name="store_manual_entry">Materiaal handmatig invoeren</string>
+</resources>

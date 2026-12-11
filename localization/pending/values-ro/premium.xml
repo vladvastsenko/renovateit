@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Fii regele renovării tale!</string>
+    <string name="premium_features">Toate funcțiile sunt gratuite. Premium elimină publicitatea.</string>
+    <string name="premium_active">Premium este activ</string>
+    <string name="premium_unavailable">Achizițiile nu sunt disponibile în această versiune.</string>
+    <string name="premium_developer">Mod de testare pentru dezvoltator</string>
+    <string name="ad_privacy">Opțiuni de confidențialitate</string>
+    <string name="premium_terms">Condiții de utilizare</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Добавяне на материал</string>
+    <string name="store_choose_product_note">Изберете точния продукт в сайта, след което натиснете Добавяне на материал.</string>
+    <string name="store_external_browser">Отваряне в браузъра</string>
+    <string name="store_browser_failed">Страницата не може да бъде заредена. Отворете я в браузъра и споделете връзката към продукта с RenovateIt.</string>
+    <string name="store_product_not_found">Не е намерен проверен продукт. Потърсете отново или въведете липсващите данни ръчно.</string>
+</resources>

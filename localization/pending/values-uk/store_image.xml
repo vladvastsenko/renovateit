@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Утримуйте зображення продукту, щоб вибрати його вручну.</string>
+    <string name="store_image_missing">Зображення не отримано. Поверніться на сторінку продукту й утримуйте зображення або додайте його з галереї пізніше.</string>
+</resources>

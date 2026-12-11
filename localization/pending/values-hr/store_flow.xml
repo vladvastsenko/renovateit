@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Dodaj materijal</string>
+    <string name="store_choose_product_note">Odaberite točan proizvod na web-stranici, zatim dodirnite Dodaj materijal.</string>
+    <string name="store_external_browser">Otvori u pregledniku</string>
+    <string name="store_browser_failed">Stranicu nije moguće učitati. Otvorite je u pregledniku i podijelite poveznicu proizvoda s RenovateIt.</string>
+    <string name="store_product_not_found">Nije pronađen provjeren proizvod. Pretražite ponovno ili ručno unesite nedostajuće podatke.</string>
+</resources>

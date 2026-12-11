@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Biztonsági mentés</string>
+    <string name="backup_note">A helyi ZIP-mentés a mentett projekteket és beállításokat tartalmazza. Az archívum nincs titkosítva. Tartsa biztonságos helyen.</string>
+    <string name="backup_export">ZIP exportálása</string>
+    <string name="backup_open">ZIP megnyitása</string>
+    <string name="backup_exported">Biztonsági mentés exportálva és ellenőrizve.</string>
+    <string name="backup_imported">Importált projektek: %1$d</string>
+    <string name="backup_invalid">Érvénytelen, sérült vagy nem támogatott archívum.</string>
+    <string name="backup_settings_failed">%1$d projekt importálva; a beállítások nem állíthatók vissza.</string>
+    <string name="backup_preview">Archívum előnézete</string>
+    <string name="backup_counts">Projektek: %1$d · Helyiségek: %2$d</string>
+    <string name="backup_all">Összes kijelölése</string>
+    <string name="backup_none">Kijelölés törlése</string>
+    <string name="backup_detail">Helyiségek: %1$d · Számítások: %2$d · Előzmények: %3$d</string>
+    <string name="backup_settings">Beállítások visszaállítása is</string>
+    <string name="backup_import">Importálás</string>
+    <string name="backup_confirm">Importál %1$d projektet új másolatként? A meglévő projektek nem íródnak felül.</string>
+</resources>

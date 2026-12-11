@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Изтриване на акаунта</string>
+    <string name="premium_delete_warning">Да се изтрие ли вашият Premium акаунт? Локалните проекти ще останат. Това не отменя абонамента ви в Google Play. При необходимост излезте и влезте отново.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Mantenha premida a imagem do produto para a selecionar manualmente.</string>
+    <string name="store_image_missing">Nenhuma imagem capturada. Volte à página do produto e mantenha premida a imagem ou adicione uma da galeria mais tarde.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Pridržite sliko izdelka za ročno izbiro.</string>
+    <string name="store_image_missing">Slika ni bila zajeta. Vrnite se na stran izdelka in pridržite sliko ali jo pozneje dodajte iz galerije.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Záloha</string>
+    <string name="backup_note">Místní záloha ZIP obsahuje uložené projekty a nastavení. Archiv není šifrován. Uchovávejte jej na bezpečném místě.</string>
+    <string name="backup_export">Exportovat ZIP</string>
+    <string name="backup_open">Otevřít ZIP</string>
+    <string name="backup_exported">Záloha exportována a ověřena.</string>
+    <string name="backup_imported">Importované projekty: %1$d</string>
+    <string name="backup_invalid">Neplatný, poškozený nebo nepodporovaný archiv.</string>
+    <string name="backup_settings_failed">Importováno %1$d projektů; nastavení se nepodařilo obnovit.</string>
+    <string name="backup_preview">Náhled archivu</string>
+    <string name="backup_counts">Projekty: %1$d · Místnosti: %2$d</string>
+    <string name="backup_all">Vybrat vše</string>
+    <string name="backup_none">Zrušit výběr</string>
+    <string name="backup_detail">Místnosti: %1$d · Výpočty: %2$d · Historie: %3$d</string>
+    <string name="backup_settings">Obnovit také nastavení</string>
+    <string name="backup_import">Importovat</string>
+    <string name="backup_confirm">Importovat %1$d projektů jako nové kopie? Stávající projekty nebudou přepsány.</string>
+</resources>

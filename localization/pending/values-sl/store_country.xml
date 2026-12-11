@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Vsa Evropa</string>
+    <string name="store_other">Druga trgovina</string>
+    <string name="store_name_or_site">Ime ali spletna stran trgovine</string>
+    <string name="store_manual_entry">Ročno vnesi material</string>
+</resources>

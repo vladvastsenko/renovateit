@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Бъдете крал на своя ремонт!</string>
+    <string name="premium_features">Всички функции са безплатни. Premium премахва рекламите.</string>
+    <string name="premium_active">Premium е активен</string>
+    <string name="premium_unavailable">Покупките не са достъпни в тази версия.</string>
+    <string name="premium_developer">Тестов режим за разработчика</string>
+    <string name="ad_privacy">Опции за поверителност</string>
+    <string name="premium_terms">Условия за ползване</string>
+</resources>
