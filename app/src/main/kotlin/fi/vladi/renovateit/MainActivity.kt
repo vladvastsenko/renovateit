@@ -185,7 +185,7 @@ private val RenovateBlue = lightColorScheme(
 )
 
 private enum class Screen(val title: Int) {
-    HOME(R.string.app_name), MATERIALS(R.string.catalog_title), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
+    HOME(R.string.app_name), MATERIALS(R.string.catalog_title), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects), DESIGN_PROJECTS(R.string.room_design),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
     FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping), BACKUP(R.string.backup_title)
@@ -194,6 +194,7 @@ private enum class Screen(val title: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun RenovateScreen(settings: UserSettings, preferences: SettingsRepository, repository: ProjectRepository) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    var designMode by rememberSaveable { mutableStateOf(false) }
     var newRepairKind by rememberSaveable{mutableStateOf(RoomKind.OTHER.name)}
     var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
@@ -255,7 +256,7 @@ private enum class Screen(val title: Int) {
             Screen.MANUAL -> open(Screen.valueOf(guideReturn))
             Screen.ROOM_EDITOR -> open(Screen.valueOf(roomEditReturn))
             Screen.FINISH_ROOM -> open(Screen.ROOMS)
-            Screen.ROOMS -> open(Screen.PROJECTS)
+            Screen.ROOMS -> open(if(designMode) Screen.DESIGN_PROJECTS else Screen.PROJECTS)
             Screen.PROJECT_SHOPPING -> open(Screen.valueOf(shoppingOrigin))
             Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.valueOf(editorReturn)) } else open(Screen.valueOf(origin))
             Screen.FLOORING -> if(tileRoom != null) { tileRoom=null; open(Screen.valueOf(editorReturn)) } else open(Screen.valueOf(origin))
@@ -264,7 +265,7 @@ private enum class Screen(val title: Int) {
             else -> open(Screen.HOME)
         }
     }
-    val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
+    val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.DESIGN_PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
     MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy)
     if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
@@ -313,7 +314,7 @@ private enum class Screen(val title: Int) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter){
             when (page) {
-                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)})
+                Screen.HOME -> RepairHome({kind->designMode=false;newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {designMode=false;open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {designMode=true;open(Screen.DESIGN_PROJECTS)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,RoomKind.valueOf(newRepairKind),{editorBusy=it}) { projectId,roomId,projectName,roomName ->
@@ -366,14 +367,14 @@ private enum class Screen(val title: Int) {
                         }
                     }
                 }
-                Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
+                Screen.PROJECTS, Screen.DESIGN_PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
                 }, onError = { error = true })
                 Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;shoppingOrigin=Screen.SHOPPING.name;open(Screen.PROJECT_SHOPPING) }
                 Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it,settings.units) }
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, settings.units, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
+                    if (id != null) Rooms(repository, id, selectedName, settings.units, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; if(designMode){roomEditReturn=Screen.ROOMS.name;open(Screen.ROOM_EDITOR)}else open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.ROOM_EDITOR -> {

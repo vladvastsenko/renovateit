@@ -5,6 +5,7 @@ on:
     branches: [feature/room-equipment-design]
     paths:
       - '.github/workflows/signed-test-apk.yml'
+      - 'app/build.gradle.kts'
 permissions:
   contents: read
 jobs:

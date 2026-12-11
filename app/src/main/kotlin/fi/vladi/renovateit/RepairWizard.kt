@@ -59,7 +59,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
         }
     }
 }
-@Composable internal fun RepairHome(start:(RoomKind)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit){
+@Composable internal fun RepairHome(start:(RoomKind)->Unit,projects:()->Unit,advanced:()->Unit,materials:()->Unit,design:()->Unit){
     val gap=if(compactWindow())8.dp else 12.dp
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(gap)){
         Text(stringResource(R.string.repair_question),style=MaterialTheme.typography.titleLarge)
@@ -72,6 +72,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             HomeRoomCard(RoomKind.ROOM,R.drawable.home_living,Modifier.weight(1f)){start(RoomKind.ROOM)}
         }
         Button(onClick={start(RoomKind.OTHER)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_choose_other))}
+        Button(onClick=design,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.room_design))}
         OutlinedButton(onClick=projects,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.projects))}
         OutlinedButton(onClick=materials,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.catalog_title))}
         OutlinedButton(onClick=advanced,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.repair_advanced))}
