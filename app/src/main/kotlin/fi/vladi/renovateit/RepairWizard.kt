@@ -20,6 +20,7 @@ import fi.vladi.renovateit.painting.PaintAssignments
 import fi.vladi.renovateit.painting.ProductKind
 import fi.vladi.renovateit.flooring.FloorSavedCodec
 import fi.vladi.renovateit.flooring.FloorMaterial
+import fi.vladi.renovateit.flooring.FloorEngine
 import fi.vladi.renovateit.wallpaper.PaperSavedCodec
 import fi.vladi.renovateit.tiles.TileSavedCodec
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -198,6 +199,22 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             Text(stringResource(R.string.repair_choose_surface))
             PlanPick(p,selected,chosenWalls.toSet(),Modifier.fillMaxWidth().height(if(compactWindow())120.dp else 230.dp),finishes.mapNotNull{f->f.rgb?.let{f.surface to Color(0xff000000.toInt() or it)}}.toMap(),previews){if(!removing){if(it>=0)toggleWall(it)else chooseSpecial(it)}}
             previews.firstOrNull{it.surface==(if(selected==-2)-2 else -1)}?.let{PreviewLimit(it)}
+            val savedFloor=remember(p,recorded){
+                recorded.firstOrNull{it.kind=="flooring"}?.let{record->
+                    runCatching{FloorSavedCodec.decode(record.payload)}.getOrNull()?.takeIf{it.planHash==FloorSavedCodec.fingerprint(p)}
+                }
+            }
+            if(savedFloor!=null&&selected!=-2){
+                OutlinedButton(enabled=!removing&&!typeBusy,onClick={
+                    removing=true;failed=false;onBusy(true)
+                    scope.launch{try{
+                        val rotated=savedFloor.spec.quarterTurn()
+                        runInterruptible(Dispatchers.Default){FloorEngine.layout(p,rotated)}
+                        repo.saveRoomCalculation(roomId,"flooring",FloorSavedCodec.encode(savedFloor.copy(spec=rotated)))
+                        recorded=repo.currentCalculations(roomId)
+                    }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}finally{removing=false;onBusy(false)}}
+                },modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.flooring)+" · ↻ "+stringResource(R.string.eq_rotate)+" · "+savedFloor.spec.angle+"°")}
+            }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                 FilterChip(selected=selected==-1,onClick={chooseSpecial(-1)},label={Text(stringResource(R.string.tile_floor))},enabled=!removing)
                 FilterChip(selected=selected==-3&&walls.size==p.vertices.size,onClick={

@@ -48,6 +48,9 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
     var loaded by remember(roomId) { mutableStateOf(false) }
     var failed by remember(roomId) { mutableStateOf(false) }
     var vertexMode by rememberSaveable(roomId) { mutableStateOf(false) }
+    var toolGroup by rememberSaveable(roomId) { mutableIntStateOf(0) }
+    var viewReset by remember(roomId) { mutableIntStateOf(0) }
+    var heightOpen by remember(roomId) { mutableStateOf(false) }
     var snap by rememberSaveable(roomId) { mutableStateOf(true) }
     var busy by remember(roomId) { mutableStateOf(false) }
     var invalid by remember(roomId) { mutableStateOf(false) }
@@ -111,48 +114,71 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
             val imperial = units == UnitSystem.IMPERIAL
             val areaFactor = if(imperial) 10.7639104167 else 1.0
             val areaUnit = if(imperial) "ft²" else "m²"
-            Text(stringResource(R.string.floor_area) + ": " + nf.format(metrics.netFloorM2*areaFactor) + " " + areaUnit)
-            Text(stringResource(R.string.wall_area) + ": " + nf.format(metrics.netWallM2*areaFactor) + " " + areaUnit)
-            Text(stringResource(R.string.perimeter) + ": " + nf.format(metrics.perimeterM*(if(imperial) 3.280839895 else 1.0)) + if(imperial) " ft" else " m")
-            OpeningManager(current,units,!busy,0){persist(it)}
-            PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth(),equipment,{i->equipmentEditIndex=i;equipmentOpen=true}) { index, point ->
-                val updated = current.vertices.toMutableList()
-                updated[index] = point
-                persist(current.copy(vertices=updated.toList()))
+            Text(stringResource(R.string.floor_area)+": "+nf.format(metrics.netFloorM2*areaFactor)+" "+areaUnit+" · "+stringResource(R.string.wall_area)+": "+nf.format(metrics.netWallM2*areaFactor)+" "+areaUnit,style=MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                FilterChip(selected=!vertexMode,onClick={vertexMode=false},enabled=!busy,label={Text(stringResource(R.string.pan_mode))},modifier=Modifier.weight(1f))
+                FilterChip(selected=vertexMode,onClick={vertexMode=true},enabled=!busy,label={Text(stringResource(R.string.vertex_mode))},modifier=Modifier.weight(1f))
+                OutlinedButton(enabled=!busy,onClick={viewReset++}){Text("⌂")}
             }
-            if(invalid && !edit) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
-            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-                TextButton(enabled=!busy,onClick={vertexMode=!vertexMode}) { Text(stringResource(if(vertexMode) R.string.pan_mode else R.string.vertex_mode)) }
-                if(vertexMode) {
-                    Checkbox(checked=snap,onCheckedChange={snap=it})
-                    Text(stringResource(R.string.snap_grid))
+            key(viewReset){
+                PlanCanvas(current,units,vertexMode,snap,!busy,Modifier.weight(1f).fillMaxWidth(),equipment,{i->equipmentEditIndex=i;equipmentOpen=true}) { index, point ->
+                    val updated = current.vertices.toMutableList()
+                    updated[index] = point
+                    persist(current.copy(vertices=updated.toList()))
                 }
             }
-        } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
-        val actionHeight=if(compactWindow())112.dp else 240.dp
-        Column(Modifier.heightIn(max=actionHeight).verticalScroll(rememberScrollState())) {
-        LayoutActions {
-            if(current!=null) {
-                Button(enabled=!busy,onClick={equipmentEditIndex=null;equipmentOpen=true}) { Text(stringResource(R.string.eq_title)) }
-                Button(enabled=!busy,onClick=onTiles) { Text(stringResource(R.string.tiles)) }
-                Button(enabled=!busy,onClick=onFlooring) { Text(stringResource(R.string.flooring)) }
-                Button(enabled=!busy,onClick=onWallpaper) { Text(stringResource(R.string.wallpaper)) }
-                Button(enabled=!busy,onClick=onPaint) { Text(stringResource(R.string.paint)) }
-                Button(enabled=!busy,onClick={panelOpen=true}) { Text(stringResource(R.string.panel_title)) }
-                OutlinedButton(enabled=!busy,onClick={addKind=1}) { Text(stringResource(R.string.room_add_door)) }
-                OutlinedButton(enabled=!busy,onClick={addKind=2}) { Text(stringResource(R.string.room_add_window)) }
-                OutlinedButton(enabled=!busy,onClick={addKind=3}) { Text(stringResource(R.string.room_add_obstacle)) }
+            if(invalid && !edit) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
+            if(vertexMode) Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                Checkbox(checked=snap,onCheckedChange={snap=it},enabled=!busy)
+                Text(stringResource(R.string.snap_grid))
             }
-            OutlinedButton(enabled=!busy,onClick={shape=1}) { Text(stringResource(R.string.rectangle)) }
-            OutlinedButton(enabled=!busy,onClick={shape=2}) { Text(stringResource(R.string.l_shape)) }
-            OutlinedButton(enabled=!busy,onClick={shape=3}) { Text(stringResource(R.string.u_shape)) }
-            Button(enabled=!busy,onClick={if(current==null){vertices="";height="";obstacles="";openings="";invalid=false;edit=true}else editPlan(current)}) { Text(stringResource(R.string.edit_plan)) }
-            TextButton(enabled=!busy && history.isNotEmpty(),onClick={persist(history.last(),-1)}) { Text(stringResource(R.string.undo)) }
-            TextButton(enabled=!busy && future.isNotEmpty(),onClick={persist(future.last(),1)}) { Text(stringResource(R.string.redo)) }
+        } else { Box(Modifier.weight(1f)) { Text(stringResource(R.string.no_plan)) } }
+        if(current!=null){
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                FilterChip(selected=toolGroup==0,onClick={toolGroup=0},label={Text(stringResource(R.string.room_editor))},modifier=Modifier.weight(1f))
+                FilterChip(selected=toolGroup==1,onClick={toolGroup=1},label={Text(stringResource(R.string.eq_title))},modifier=Modifier.weight(1f))
+                FilterChip(selected=toolGroup==2,onClick={toolGroup=2},label={Text(stringResource(R.string.repair_finishes))},modifier=Modifier.weight(1f))
+            }
         }
+        Column(Modifier.heightIn(max=if(compactWindow())72.dp else 150.dp).verticalScroll(rememberScrollState())){
+            LayoutActions {
+                if(current==null||toolGroup==0){
+                    if(current!=null){
+                        OpeningManager(current,units,!busy,0){persist(it)}
+                        OutlinedButton(enabled=!busy,onClick={heightOpen=true}){Text(stringResource(R.string.wall_height))}
+                        OutlinedButton(enabled=!busy,onClick={addKind=3}){Text(stringResource(R.string.room_add_obstacle))}
+                    }
+                    OutlinedButton(enabled=!busy,onClick={shape=1}){Text(stringResource(R.string.rectangle))}
+                    OutlinedButton(enabled=!busy,onClick={shape=2}){Text(stringResource(R.string.l_shape))}
+                    OutlinedButton(enabled=!busy,onClick={shape=3}){Text(stringResource(R.string.u_shape))}
+                    if(current!=null){
+                        TextButton(enabled=!busy,onClick={editPlan(current)}){Text(stringResource(R.string.edit_plan))}
+                        TextButton(enabled=!busy&&history.isNotEmpty(),onClick={persist(history.last(),-1)}){Text(stringResource(R.string.undo))}
+                        TextButton(enabled=!busy&&future.isNotEmpty(),onClick={persist(future.last(),1)}){Text(stringResource(R.string.redo))}
+                    }
+                }else if(toolGroup==1){
+                    Button(enabled=!busy,onClick={equipmentEditIndex=null;equipmentOpen=true}){Text(stringResource(R.string.eq_add))}
+                    Text(stringResource(R.string.eq_title)+" · "+equipment.size,modifier=Modifier.padding(8.dp))
+                }else{
+                    Button(enabled=!busy,onClick=onTiles){Text(stringResource(R.string.tiles))}
+                    Button(enabled=!busy,onClick=onFlooring){Text(stringResource(R.string.flooring))}
+                    Button(enabled=!busy,onClick=onWallpaper){Text(stringResource(R.string.wallpaper))}
+                    Button(enabled=!busy,onClick=onPaint){Text(stringResource(R.string.paint))}
+                    Button(enabled=!busy,onClick={panelOpen=true}){Text(stringResource(R.string.panel_title))}
+                }
+            }
         }
     }
     val currentPlan=plan
+    if(heightOpen&&currentPlan!=null){
+        var newHeight by remember(currentPlan){mutableStateOf(writeLength(currentPlan.wallHeight,units))}
+        AlertDialog(onDismissRequest={heightOpen=false},title={Text(stringResource(R.string.wall_height))},text={
+            DimensionField(newHeight,{newHeight=it},R.string.wall_height,units,2500,!busy,roomDimension=true)
+        },confirmButton={TextButton(enabled=!busy&&dimensionValid(newHeight,units,roomDimension=true),onClick={
+            val next=runCatching{currentPlan.copy(wallHeight=readLength(newHeight,units))}.getOrNull()
+            if(next!=null){heightOpen=false;persist(next)}
+        }){Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={heightOpen=false}){Text(stringResource(R.string.cancel))}})
+    }
     if(panelOpen && currentPlan!=null)PanelDialog(repository,roomId,currentPlan,units,onBusy){panelOpen=false}
     if(equipmentOpen && currentPlan!=null)EquipmentEditor(currentPlan,equipment,units,busy,{equipmentOpen=false;equipmentEditIndex=null},initialIndex=equipmentEditIndex){next->
         if(!busy){busy=true;onBusy(true);failed=false
@@ -166,7 +192,7 @@ private fun writeLength(value: Long, units: UnitSystem)=roomLengthText(value,uni
     if(addKind!=0 && currentPlan!=null) {
         AddRoomElement(currentPlan,units,addKind,{addKind=0}) { next -> addKind=0;persist(next) }
     }
-    if(shape!=0)key(shape){RoomShapeDimensions(shape,units,{shape=0}){next->shape=0;editPlan(next)}}
+    if(shape!=0)key(shape){RoomShapeDimensions(shape,units,{shape=0}){next->shape=0;if(currentPlan==null)persist(next)else editPlan(next)}}
     if(edit) {
         AlertDialog(onDismissRequest={if(!busy) edit=false},title={Text(stringResource(R.string.edit_plan))},
             text={
@@ -210,9 +236,9 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
     val latestEquipment by rememberUpdatedState(equipment)
     val latestEquipmentTap by rememberUpdatedState(onEquipment)
     val outlineColor = MaterialTheme.colorScheme.primary
-    val fillColor = MaterialTheme.colorScheme.primaryContainer
+    val fillColor = MaterialTheme.colorScheme.surface
     val obstacleColor = MaterialTheme.colorScheme.tertiary
-    val openingColor = androidx.compose.ui.graphics.Color(0xffD00000)
+    val openingColor = MaterialTheme.colorScheme.primary
     val labelColor=MaterialTheme.colorScheme.onSurface
     val gestures=if(!enabled) Modifier else if(vertexMode) Modifier.pointerInput(plan,units,snap) {
         var finger=Offset.Zero
@@ -258,9 +284,10 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         val points=plan.vertices.mapIndexed { i,v -> if(i==active) preview ?: v else v }
         val boundary=path(points)
         drawPath(boundary,fillColor)
-        drawPath(boundary,outlineColor,style=Stroke(2.dp.toPx()))
+        drawPath(boundary,labelColor,style=Stroke(6.dp.toPx()))
         for(o in plan.obstacles) drawPath(path(o.vertices()),obstacleColor.copy(alpha=.65f))
         for(item in equipment){
+            item.footprint(plan)?.let{drawPath(path(it),obstacleColor.copy(alpha=.12f))}
             for(stroke in EquipmentDrawing.plan(item,plan)){
                 stroke.zipWithNext().forEach{(u,v)->drawLine(obstacleColor,p(u.u,u.v),p(v.u,v.v),1.5.dp.toPx())}
             }
@@ -268,7 +295,10 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         for(o in plan.openings) {
             val a=plan.vertices[o.edge]; val b=plan.vertices[(o.edge+1)%plan.vertices.size]; val len=RoomGeometry.edgeLength(plan,o.edge)
             fun along(d: Long)=p(a.x+(b.x-a.x)*d.toDouble()/len,a.y+(b.y-a.y)*d.toDouble()/len)
-            drawLine(openingColor,along(o.offset),along(o.offset+o.width),5.dp.toPx())
+            val from=along(o.offset);val to=along(o.offset+o.width)
+            drawLine(fillColor,from,to,7.dp.toPx())
+            if(o.kind==OpeningKind.WINDOW)drawLine(openingColor,from,to,3.dp.toPx())
+            else drawLine(openingColor,from,to,1.dp.toPx())
         }
         val textPaint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color=labelColor.toArgb();textSize=12.dp.toPx();textAlign=android.graphics.Paint.Align.CENTER
@@ -276,7 +306,7 @@ private fun viewport(plan: RoomPlan,width: Float,height: Float,margin: Float,zoo
         for(i in points.indices) {
             val v=points[i];val b=points[(i+1)%points.size]
             val a=p(v.x.toDouble(),v.y.toDouble());val end=p(b.x.toDouble(),b.y.toDouble())
-            drawCircle(outlineColor,if(vertexMode) 6.dp.toPx() else 3.dp.toPx(),a)
+            if(vertexMode){drawCircle(outlineColor,7.dp.toPx(),a);drawCircle(fillColor,3.dp.toPx(),a)}
             val len=kotlin.math.hypot((b.x-v.x).toDouble(),(b.y-v.y).toDouble())
             val label="${i+1}: "+BigDecimal.valueOf(len/factor(units)).setScale(if(units==UnitSystem.METRIC) 1 else 2,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()+" "+roomLengthUnit(units)
             if((end-a).getDistance()>textPaint.measureText(label)+10.dp.toPx()) {
