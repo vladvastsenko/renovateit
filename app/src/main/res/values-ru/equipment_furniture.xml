@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Диван</string>
+    <string name="eq_armchair">Кресло</string>
+    <string name="eq_bed">Кровать</string>
+    <string name="eq_table">Стол</string>
+    <string name="eq_chair">Стул</string>
+    <string name="eq_desk">Письменный стол</string>
+    <string name="eq_fridge">Холодильник</string>
+    <string name="eq_stove">Плита</string>
+    <string name="eq_dishwasher">Посудомоечная машина</string>
+    <string name="eq_bathtub">Ванна</string>
+    <string name="eq_wardrobe">Шкаф для одежды</string>
+    <string name="eq_cat_bath">Ванная и туалет</string>
+    <string name="eq_cat_kitchen">Кухня</string>
+    <string name="eq_cat_living">Гостиная и кабинет</string>
+    <string name="eq_cat_bed">Спальня</string>
+    <string name="eq_cat_utility">Прачечная и сауна</string>
+    <string name="eq_cat_other">Прочее оборудование</string>
+    <string name="eq_layout_note">Упрощённое проектирование помещений. Предметы схематичны и редактируемы. Это не полноценный мебельный или инженерный конструктор.</string>
+</resources>

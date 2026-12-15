@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Diivan</string>
+    <string name="eq_armchair">Tugitool</string>
+    <string name="eq_bed">Voodi</string>
+    <string name="eq_table">Laud</string>
+    <string name="eq_chair">Tool</string>
+    <string name="eq_desk">Kirjutuslaud</string>
+    <string name="eq_fridge">Külmik</string>
+    <string name="eq_stove">Pliit</string>
+    <string name="eq_dishwasher">Nõudepesumasin</string>
+    <string name="eq_bathtub">Vann</string>
+    <string name="eq_wardrobe">Riidekapp</string>
+    <string name="eq_cat_bath">Vannituba ja WC</string>
+    <string name="eq_cat_kitchen">Köök</string>
+    <string name="eq_cat_living">Elutuba ja kabinet</string>
+    <string name="eq_cat_bed">Magamistuba</string>
+    <string name="eq_cat_utility">Pesuruum ja saun</string>
+    <string name="eq_cat_other">Muu varustus</string>
+    <string name="eq_layout_note">Lihtsustatud ruumiplaneerimine. Esemed on skemaatilised ja muudetavad, mitte täisväärtuslik mööbli- või inseneriprojekteerimine.</string>
+</resources>

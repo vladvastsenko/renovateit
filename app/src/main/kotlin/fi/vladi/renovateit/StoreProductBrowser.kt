@@ -95,7 +95,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
             val prior=partial
             if(prior==null){if(v.readyForCalculation&&!dimensioned)return v;partial=v}
             if(prior!=null&&v.barcode.isNotBlank()&&prior.barcode.isNotBlank()&&!StoreDraft.sameVerifiedCode(v.barcode,prior.barcode))throw ProductBarcodeMismatch()
-            if(dimensioned&&(prior==null||StoreDraft.sameVerifiedCode(prior.barcode,v.barcode)))rememberSource(v)
+            if(dimensioned&&(prior==null||StoreDraft.sameVerifiedCode(prior.barcode,v.barcode)||MaterialLabelParser.normalized(prior.name)==MaterialLabelParser.normalized(v.name)))rememberSource(v)
             if(prior!=null&&StoreDraft.sameVerifiedCode(v.barcode,prior.barcode)&&!dimensioned&&v.readyForCalculation)return v.copy(currency=prior.currency)
         }catch(e:ProductBarcodeMismatch){throw e}
         catch(e:InterruptedException){throw e}
@@ -304,7 +304,10 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
                 if(v.photo.isBlank())Text(stringResource(R.string.store_image_missing),style=MaterialTheme.typography.bodySmall)
                 Text(v.displayName,style=MaterialTheme.typography.titleLarge)
                 if(v.barcode.isNotBlank())Text(v.barcode)
-                if(v.width.isNotBlank()&&v.length.isNotBlank())Text(v.width+" × "+v.length+" mm")
+                if(v.width.isNotBlank())Text(stringResource(R.string.eq_width)+": "+v.width+" mm")
+                if(v.length.isNotBlank())Text("L: "+v.length+" mm")
+                if(v.packAreaM2.isNotBlank())Text(v.packAreaM2+" m² / "+stringResource(R.string.tile_per_pack))
+                if(v.thicknessMm.isNotBlank())Text(v.thicknessMm+" mm")
                 if(v.pack.isNotBlank())Text(stringResource(if(v.kind==CatalogKind.WATERPROOFING)R.string.shop_package_size else R.string.tile_per_pack)+": "+v.pack+" "+v.wetUnit)
                 if(v.kind==CatalogKind.WALLPAPER){
                     if(v.repeat.isNotBlank())Text(stringResource(R.string.paper_repeat)+": "+v.repeat+" mm")

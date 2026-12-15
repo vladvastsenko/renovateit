@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Canapea</string>
+    <string name="eq_armchair">Fotoliu</string>
+    <string name="eq_bed">Pat</string>
+    <string name="eq_table">Masă</string>
+    <string name="eq_chair">Scaun</string>
+    <string name="eq_desk">Birou</string>
+    <string name="eq_fridge">Frigider</string>
+    <string name="eq_stove">Aragaz</string>
+    <string name="eq_dishwasher">Mașină de spălat vase</string>
+    <string name="eq_bathtub">Cadă</string>
+    <string name="eq_wardrobe">Dulap de haine</string>
+    <string name="eq_cat_bath">Baie și WC</string>
+    <string name="eq_cat_kitchen">Bucătărie</string>
+    <string name="eq_cat_living">Living și birou</string>
+    <string name="eq_cat_bed">Dormitor</string>
+    <string name="eq_cat_utility">Spălătorie și saună</string>
+    <string name="eq_cat_other">Alte echipamente</string>
+    <string name="eq_layout_note">Planificare simplificată cu obiecte schematice editabile, nu un sistem CAD complet.</string>
+</resources>

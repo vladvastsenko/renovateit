@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Dīvāns</string>
+    <string name="eq_armchair">Atzveltnes krēsls</string>
+    <string name="eq_bed">Gulta</string>
+    <string name="eq_table">Galds</string>
+    <string name="eq_chair">Krēsls</string>
+    <string name="eq_desk">Rakstāmgalds</string>
+    <string name="eq_fridge">Ledusskapis</string>
+    <string name="eq_stove">Plīts</string>
+    <string name="eq_dishwasher">Trauku mazgājamā mašīna</string>
+    <string name="eq_bathtub">Vanna</string>
+    <string name="eq_wardrobe">Drēbju skapis</string>
+    <string name="eq_cat_bath">Vannasistaba un WC</string>
+    <string name="eq_cat_kitchen">Virtuve</string>
+    <string name="eq_cat_living">Dzīvojamā istaba un kabinets</string>
+    <string name="eq_cat_bed">Guļamistaba</string>
+    <string name="eq_cat_utility">Veļas telpa un sauna</string>
+    <string name="eq_cat_other">Cits aprīkojums</string>
+    <string name="eq_layout_note">Vienkāršota telpu plānošana ar rediģējamiem shematiskiem objektiem, ne pilnvērtīga CAD sistēma.</string>
+</resources>

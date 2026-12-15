@@ -29,6 +29,15 @@ object EquipmentDrawing {
             else listOf(rect())+(0..2).flatMap{i->(0..2).map{j->oval(.08+i*.30,.08+j*.30,.22,.22)}}
         EquipmentKind.SOCKET->if(front)listOf(rect(),oval(.15,.15,.70,.70),oval(.30,.46,.10,.10),oval(.60,.46,.10,.10))else listOf(rect())
         EquipmentKind.SWITCH->if(front)listOf(rect(),rect(.19,.12,.62,.76),line(.19,.5,.81,.5))else listOf(rect())
+        EquipmentKind.SOFA,EquipmentKind.ARMCHAIR->if(front)listOf(rect(),rect(.08,.38,.84,.38),line(.08,.76,.08,1.0),line(.92,.76,.92,1.0))else listOf(rect(),rect(.12,.22,.76,.70),line(.12,.22,.12,.92),line(.88,.22,.88,.92))
+        EquipmentKind.BED->if(front)listOf(rect(),line(0.0,.36,1.0,.36),line(.08,.72,.08,1.0),line(.92,.72,.92,1.0))else listOf(rect(),rect(.06,.05,.41,.22),rect(.53,.05,.41,.22),rect(.06,.32,.88,.62))
+        EquipmentKind.TABLE,EquipmentKind.DESK->if(front)listOf(rect(0.0,0.0,1.0,.12),line(.08,.12,.08,1.0),line(.92,.12,.92,1.0))else listOf(rect())
+        EquipmentKind.CHAIR->if(front)listOf(rect(.10,0.0,.80,.52),line(.10,.52,.10,1.0),line(.90,.52,.90,1.0))else listOf(rect(),rect(.10,.20,.80,.70),line(.10,.20,.90,.20))
+        EquipmentKind.FRIDGE->if(front)listOf(rect(),line(0.0,.35,1.0,.35),line(.82,.12,.82,.29),line(.82,.42,.82,.62))else listOf(rect(),line(0.0,.88,1.0,.88))
+        EquipmentKind.STOVE->if(front)listOf(rect(),rect(.10,.25,.80,.55),line(.10,.13,.90,.13))else listOf(rect(),oval(.10,.10,.32,.32),oval(.58,.10,.32,.32),oval(.10,.58,.32,.32),oval(.58,.58,.32,.32))
+        EquipmentKind.DISHWASHER->if(front)listOf(rect(),line(0.0,.18,1.0,.18),line(.25,.10,.75,.10))else listOf(rect(),line(0.0,.88,1.0,.88))
+        EquipmentKind.BATHTUB->if(front)listOf(rect(),line(.05,.18,.95,.18))else listOf(rect(),oval(.08,.12,.84,.76),oval(.79,.44,.10,.12))
+        EquipmentKind.WARDROBE->if(front)listOf(rect(),line(.5,0.0,.5,1.0),line(.43,.42,.43,.58),line(.57,.42,.57,.58))else listOf(rect(),line(0.0,.90,1.0,.90))
         EquipmentKind.CUSTOM->listOf(rect(),line(0.0,0.0,1.0,1.0),line(1.0,0.0,0.0,1.0))
     }
     fun plan(item:RoomEquipment,room:RoomPlan):List<List<SymbolPoint>> {

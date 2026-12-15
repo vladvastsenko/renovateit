@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sofa</string>
+    <string name="eq_armchair">Lænestol</string>
+    <string name="eq_bed">Seng</string>
+    <string name="eq_table">Bord</string>
+    <string name="eq_chair">Stol</string>
+    <string name="eq_desk">Skrivebord</string>
+    <string name="eq_fridge">Køleskab</string>
+    <string name="eq_stove">Komfur</string>
+    <string name="eq_dishwasher">Opvaskemaskine</string>
+    <string name="eq_bathtub">Badekar</string>
+    <string name="eq_wardrobe">Garderobeskab</string>
+    <string name="eq_cat_bath">Bad og toilet</string>
+    <string name="eq_cat_kitchen">Køkken</string>
+    <string name="eq_cat_living">Stue og kontor</string>
+    <string name="eq_cat_bed">Soveværelse</string>
+    <string name="eq_cat_utility">Vaskerum og sauna</string>
+    <string name="eq_cat_other">Andet udstyr</string>
+    <string name="eq_layout_note">Forenklet rumplanlægning med skematiske, redigerbare objekter, ikke et fuldt møbel- eller CAD-system.</string>
+</resources>

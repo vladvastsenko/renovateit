@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Καναπές</string>
+    <string name="eq_armchair">Πολυθρόνα</string>
+    <string name="eq_bed">Κρεβάτι</string>
+    <string name="eq_table">Τραπέζι</string>
+    <string name="eq_chair">Καρέκλα</string>
+    <string name="eq_desk">Γραφείο</string>
+    <string name="eq_fridge">Ψυγείο</string>
+    <string name="eq_stove">Κουζίνα μαγειρέματος</string>
+    <string name="eq_dishwasher">Πλυντήριο πιάτων</string>
+    <string name="eq_bathtub">Μπανιέρα</string>
+    <string name="eq_wardrobe">Ντουλάπα</string>
+    <string name="eq_cat_bath">Μπάνιο και WC</string>
+    <string name="eq_cat_kitchen">Κουζίνα</string>
+    <string name="eq_cat_living">Σαλόνι και γραφείο</string>
+    <string name="eq_cat_bed">Υπνοδωμάτιο</string>
+    <string name="eq_cat_utility">Πλυσταριό και σάουνα</string>
+    <string name="eq_cat_other">Λοιπός εξοπλισμός</string>
+    <string name="eq_layout_note">Απλοποιημένος σχεδιασμός χώρων με επεξεργάσιμα σχηματικά αντικείμενα, όχι πλήρες σύστημα CAD.</string>
+</resources>

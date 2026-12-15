@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Bank</string>
+    <string name="eq_armchair">Fauteuil</string>
+    <string name="eq_bed">Bed</string>
+    <string name="eq_table">Tafel</string>
+    <string name="eq_chair">Stoel</string>
+    <string name="eq_desk">Bureau</string>
+    <string name="eq_fridge">Koelkast</string>
+    <string name="eq_stove">Fornuis</string>
+    <string name="eq_dishwasher">Vaatwasser</string>
+    <string name="eq_bathtub">Badkuip</string>
+    <string name="eq_wardrobe">Kledingkast</string>
+    <string name="eq_cat_bath">Badkamer en toilet</string>
+    <string name="eq_cat_kitchen">Keuken</string>
+    <string name="eq_cat_living">Woonkamer en kantoor</string>
+    <string name="eq_cat_bed">Slaapkamer</string>
+    <string name="eq_cat_utility">Wasruimte en sauna</string>
+    <string name="eq_cat_other">Overige apparatuur</string>
+    <string name="eq_layout_note">Vereenvoudigde ruimteplanning met schematische, bewerkbare objecten, geen volledig CAD-systeem.</string>
+</resources>

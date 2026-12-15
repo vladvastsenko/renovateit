@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sohva</string>
+    <string name="eq_armchair">Nojatuoli</string>
+    <string name="eq_bed">Sänky</string>
+    <string name="eq_table">Pöytä</string>
+    <string name="eq_chair">Tuoli</string>
+    <string name="eq_desk">Työpöytä</string>
+    <string name="eq_fridge">Jääkaappi</string>
+    <string name="eq_stove">Liesi</string>
+    <string name="eq_dishwasher">Astianpesukone</string>
+    <string name="eq_bathtub">Kylpyamme</string>
+    <string name="eq_wardrobe">Vaatekaappi</string>
+    <string name="eq_cat_bath">Kylpyhuone ja WC</string>
+    <string name="eq_cat_kitchen">Keittiö</string>
+    <string name="eq_cat_living">Olohuone ja työhuone</string>
+    <string name="eq_cat_bed">Makuuhuone</string>
+    <string name="eq_cat_utility">Kodinhoitohuone ja sauna</string>
+    <string name="eq_cat_other">Muut varusteet</string>
+    <string name="eq_layout_note">Yksinkertaistettu tilasuunnittelu. Kohteet ovat kaaviomaisia ja muokattavia, ei täydellinen kaluste- tai tekninen CAD-järjestelmä.</string>
+</resources>

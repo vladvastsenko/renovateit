@@ -35,10 +35,32 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
     EquipmentKind.SOCKET->R.string.eq_socket
     EquipmentKind.SWITCH->R.string.eq_switch
     EquipmentKind.CUSTOM->R.string.eq_custom
+    EquipmentKind.SOFA->R.string.eq_sofa
+    EquipmentKind.ARMCHAIR->R.string.eq_armchair
+    EquipmentKind.BED->R.string.eq_bed
+    EquipmentKind.TABLE->R.string.eq_table
+    EquipmentKind.CHAIR->R.string.eq_chair
+    EquipmentKind.DESK->R.string.eq_desk
+    EquipmentKind.FRIDGE->R.string.eq_fridge
+    EquipmentKind.STOVE->R.string.eq_stove
+    EquipmentKind.DISHWASHER->R.string.eq_dishwasher
+    EquipmentKind.BATHTUB->R.string.eq_bathtub
+    EquipmentKind.WARDROBE->R.string.eq_wardrobe
 }
+
+private val equipmentCategories=listOf(
+    R.string.eq_cat_bath to listOf(EquipmentKind.VANITY,EquipmentKind.TOILET,EquipmentKind.SHOWER,EquipmentKind.BATHTUB,EquipmentKind.MIRROR),
+    R.string.eq_cat_kitchen to listOf(EquipmentKind.FRIDGE,EquipmentKind.STOVE,EquipmentKind.DISHWASHER,EquipmentKind.TABLE,EquipmentKind.CHAIR,EquipmentKind.CABINET),
+    R.string.eq_cat_living to listOf(EquipmentKind.SOFA,EquipmentKind.ARMCHAIR,EquipmentKind.TABLE,EquipmentKind.CHAIR,EquipmentKind.DESK),
+    R.string.eq_cat_bed to listOf(EquipmentKind.BED,EquipmentKind.WARDROBE,EquipmentKind.DESK),
+    R.string.eq_cat_utility to listOf(EquipmentKind.WASHER,EquipmentKind.DRYER,EquipmentKind.SAUNA_BENCH,EquipmentKind.SAUNA_HEATER),
+    R.string.eq_cat_other to listOf(EquipmentKind.RADIATOR,EquipmentKind.SOCKET,EquipmentKind.SWITCH,EquipmentKind.CUSTOM)
+)
+private val freestandingFurniture=setOf(EquipmentKind.SOFA,EquipmentKind.ARMCHAIR,EquipmentKind.BED,EquipmentKind.TABLE,EquipmentKind.CHAIR,EquipmentKind.DESK)
 
 @Composable internal fun EquipmentEditor(plan:RoomPlan,items:List<RoomEquipment>,units:UnitSystem,
     busy:Boolean,close:()->Unit,initialIndex:Int?=null,save:(List<RoomEquipment>)->Unit){
+    var category by remember{mutableStateOf<Int?>(null)}
     var editing by remember{mutableStateOf<Int?>(null)}
     var adding by remember{mutableStateOf(false)}
     var kind by remember{mutableStateOf(EquipmentKind.VANITY)}
@@ -60,7 +82,7 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
         width=fmt(item?.width?:k.widthMm*1000);depth=fmt(item?.depth?:k.depthMm*1000)
         height=fmt(item?.height?:k.heightMm*1000);bottom=fmt(item?.bottom?:k.bottomMm*1000)
         offset=fmt(item?.offset?:0);elevation=false;adding=true
-        free=item?.freeCenter!=null;turns=item?.quarterTurns?:0
+        free=if(item!=null)item.freeCenter!=null else k in freestandingFurniture;turns=item?.quarterTurns?:0
         center=item?.freeCenter?:item?.footprint(plan)?.let{p->Point((p[0].x+p[2].x)/2,(p[0].y+p[2].y)/2)}
             ?:Point((plan.vertices.minOf{it.x}+plan.vertices.maxOf{it.x})/2,(plan.vertices.minOf{it.y}+plan.vertices.maxOf{it.y})/2)
     }
@@ -89,10 +111,16 @@ internal fun equipmentLabel(kind:EquipmentKind):Int=when(kind){
                             TextButton(enabled=!busy,onClick={deleting=i}){Text(stringResource(R.string.delete))}
                         }
                     }
-                    Text(stringResource(R.string.eq_add))
-                    EquipmentKind.entries.forEach{k->
-                        OutlinedButton(enabled=!busy&&items.size<128,onClick={start(k)},modifier=Modifier.fillMaxWidth()){
-                            Text(stringResource(equipmentLabel(k)))
+                    Text(stringResource(R.string.eq_layout_note),style=MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.eq_add),style=MaterialTheme.typography.titleMedium)
+                    equipmentCategories.forEach{(label,kinds)->
+                        OutlinedButton(enabled=!busy,onClick={category=if(category==label)null else label},modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(label)+if(category==label)"  −" else "  +")
+                        }
+                        if(category==label)kinds.forEach{k->
+                            OutlinedButton(enabled=!busy&&items.size<128,onClick={start(k)},modifier=Modifier.fillMaxWidth().padding(start=12.dp)){
+                                Text(stringResource(equipmentLabel(k)))
+                            }
                         }
                     }
                 }else{

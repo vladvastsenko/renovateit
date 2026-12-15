@@ -24,5 +24,15 @@ class RoomEquipmentTest {
         assertNull(item.copy(bottom=2000000).footprint(plan))
         assertNull(item.copy(depth=2600000).footprint(plan))
     }
+    @Test fun newFurnitureCanBeResizedMovedAndRestored(){
+        val room=RoomPlan.rectangle(5000000,4000000,2500000)
+        for(kind in listOf(EquipmentKind.SOFA,EquipmentKind.ARMCHAIR,EquipmentKind.BED,EquipmentKind.TABLE,EquipmentKind.CHAIR,EquipmentKind.DESK,EquipmentKind.FRIDGE,EquipmentKind.STOVE,EquipmentKind.DISHWASHER,EquipmentKind.BATHTUB,EquipmentKind.WARDROBE)){
+            val item=RoomEquipment.free(kind,Point(2500000,2000000),1,kind.widthMm*1000,kind.depthMm*1000,kind.heightMm*1000,0)
+            assertNotNull(item.footprint(room))
+            val edited=item.copy(width=item.width+10000,freeCenter=Point(2600000,2000000),quarterTurns=2)
+            assertNotNull(edited.footprint(room))
+            assertEquals(listOf(edited),EquipmentCodec.decode(EquipmentCodec.encode(listOf(edited))))
+        }
+    }
     @Test(expected=IllegalArgumentException::class) fun rejectMalformed(){EquipmentCodec.decode("1|VANITY")}
 }

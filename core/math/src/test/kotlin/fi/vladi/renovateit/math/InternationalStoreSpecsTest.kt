@@ -50,6 +50,16 @@ class InternationalStoreSpecsTest {
         assertEquals("",RetailPackage.area("24.52 sq ft per pallet"))
     }
 
+    @Test fun finnishProductDimensionsAndPackLabels(){
+        val html=rows("Laminaatti", "Tuotteen leveys (mm)" to "190","Tuotteen pituus (mm)" to "1200",
+            "Paketin pinta-ala" to "1.824 m²","Kpl pakkauksessa" to "8","Pakkauksen leveys" to "200 mm")
+        val item=SelectedProductSpecs.read("https://example.fi/laminaatti",CatalogKind.LAMINATE,html,"")
+        assertEquals("190",item.width)
+        assertEquals("1200",item.length)
+        assertEquals("1.824",item.packAreaM2)
+        assertEquals("8",item.pack)
+        assertTrue(item.readyForCalculation)
+    }
     @Test fun conflictingProductWidthRemainsUnknown(){
         val url="https://other.example/floor/sku"
         val html=rows("Oak laminate 200 x 1000 mm", "Brand" to "Brand","Sku" to "sku",
