@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Kopējais telpu plāns</string>
+    <string name="combined_select">Izvēlieties pārvietojamo telpu</string>
+    <string name="combined_anchor">Novietot attiecībā pret telpu</string>
+    <string name="combined_gap">Atstarpe / nominālais starpsienas biezums</string>
+    <string name="combined_overlap">Telpas pārklājas. Pirms saglabāšanas atdaliet tās.</string>
+    <string name="combined_saved_only">Tiek rādītas tikai telpas ar saglabātu novietojumu.</string>
+</resources>

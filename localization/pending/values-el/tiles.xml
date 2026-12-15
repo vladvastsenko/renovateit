@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Πλάτος επιφάνειας</string>
+    <string name="tile_surface_h">Ύψος επιφάνειας</string>
+    <string name="tile_floor">Δάπεδο</string>
+    <string name="tile_wall">Τοίχος %1$d</string>
+    <string name="tile_width">Πλάτος πλακιδίου</string>
+    <string name="tile_height">Ύψος πλακιδίου</string>
+    <string name="tile_joint">Πλάτος αρμού</string>
+    <string name="tile_kerf">Πλάτος κοπής πριονιού</string>
+    <string name="tile_narrow_limit">Όριο στενών κοπών</string>
+    <string name="tile_straight">Ευθεία διάταξη</string>
+    <string name="tile_half">Μετατόπιση κατά το ήμισυ</string>
+    <string name="tile_third">Μετατόπιση κατά το ένα τρίτο</string>
+    <string name="tile_angle">Γωνία (μοίρες)</string>
+    <string name="tile_shift_x">Οριζόντια μετατόπιση</string>
+    <string name="tile_shift_y">Κατακόρυφη μετατόπιση</string>
+    <string name="tile_centered">Κεντραρισμένη διάταξη</string>
+    <string name="tile_per_pack">Πλακίδια ανά συσκευασία</string>
+    <string name="tile_reserve">Απόθεμα (%)</string>
+    <string name="tile_price">Τιμή ανά συσκευασία</string>
+    <string name="tile_calculate">Υπολογισμός</string>
+    <string name="tile_compare">Σύγκριση παραλλαγών</string>
+    <string name="tile_best">Καλύτερες παραλλαγές που βρέθηκαν: απαιτούμενα πλακίδια / στενές κοπές</string>
+    <string name="tile_full">Ολόκληρα πλακίδια</string>
+    <string name="tile_cut">Κομμένα τεμάχια</string>
+    <string name="tile_stock">Απαιτούμενα πλακίδια</string>
+    <string name="tile_packs">Συσκευασίες</string>
+    <string name="tile_purchased">Αγορασμένα πλακίδια</string>
+    <string name="tile_total">Συνολικό κόστος</string>
+    <string name="tile_narrow_count">Στενές κοπές</string>
+    <string name="tile_review">Σύνθετες κοπές: απαιτείται έλεγχος</string>
+    <string name="tile_cut_list">Λίστα κοπών</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Fotografirajte etiketo izdelka. Aplikacija lokalno prebere besedilo in morebitno vidno črtno kodo.</string>
+    <string name="store_capture_review">Ni natančnega ujemanja v katalogu. Preverite prepoznane podatke in dopolnite manjkajoča polja.</string>
+</resources>

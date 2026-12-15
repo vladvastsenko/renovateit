@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Modelo</string>
+    <string name="shop_copy">Duplicar</string>
+    <string name="shop_history">Histórico de cálculos</string>
+    <string name="shop_history_note">Parâmetros anteriores; alterações de geometria exigem novo cálculo.</string>
+    <string name="shop_empty">Sem artigos</string>
+    <string name="shop_need">Necessário com reserva</string>
+    <string name="shop_inventory">Stock existente</string>
+    <string name="shop_buy">A comprar</string>
+    <string name="shop_sku">Código de produto confirmado</string>
+    <string name="shop_acquired">Adquirido</string>
+    <string name="shop_incomplete">Reveja os avisos antes de comprar; o resumo pode estar incompleto.</string>
+    <string name="shop_package_size">Tamanho da embalagem</string>
+    <string name="shop_refresh">Recalcular</string>
+    <string name="shop_sources">Fontes de materiais</string>
+    <string name="shop_merge_note">Introduza códigos idênticos apenas para o mesmo produto, lote e cor. Os artigos não confirmados permanecem separados.</string>
+    <string name="shop_extra">Adicionar artigo</string>
+    <string name="shop_stale">Cálculo desatualizado excluído</string>
+    <string name="shop_invalid">Cálculo inválido ou não suportado excluído</string>
+    <string name="shop_remnants">Sobras locais de papel de parede excluídas; introduza rolos inteiros confirmados no stock do projeto.</string>
+    <string name="shop_conflict">Códigos de produto incompatíveis permanecem separados</string>
+    <string name="shop_inventory_note">Introduza apenas as peças inteiras ou o volume/área utilizável disponível para esta linha. Não conte o mesmo stock duas vezes.</string>
+</resources>

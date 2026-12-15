@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Імпортувати від виробника</string>
+    <string name="catalog_online_note">Відкрийте каталог виробника, виберіть продукт і вставте сюди посилання на його сторінку. Зчитується одна публічна сторінка; вибрані дані зберігаються локально.</string>
+    <string name="catalog_product_link">URL офіційної сторінки продукту</string>
+    <string name="catalog_load_product">Завантажити продукт</string>
+    <string name="catalog_import_failed">Не вдалося прочитати сторінку продукту. Перевірте посилання або введіть дані вручну.</string>
+    <string name="catalog_confirm_import">Перевірте розміри й суміщення малюнка. Заповніть відсутні значення та фактичну ціну перед збереженням.</string>
+    <string name="catalog_use_data">Використати ці дані</string>
+</resources>

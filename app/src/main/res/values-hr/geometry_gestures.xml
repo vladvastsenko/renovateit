@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Pomicanje vrhova</string>
+    <string name="pan_mode">Pomicanje i zumiranje</string>
+    <string name="snap_grid">Poravnaj s mrežom</string>
+</resources>

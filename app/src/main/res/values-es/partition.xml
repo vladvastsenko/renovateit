@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Alinear huecos de puerta</string>
+    <string name="combined_door_failed">No se pueden alinear: cada pared enfrentada debe tener un hueco de igual anchura.</string>
+</resources>

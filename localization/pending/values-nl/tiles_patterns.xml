@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Visgraat</string>
+    <string name="tile_herringbone_rule">Visgraat vereist rechthoekige tegels met ongelijke zijden. De werkelijke tegelmaten en voegbreedte blijven behouden.</string>
+    <string name="tile_area_min">Schatting op basis van oppervlakte</string>
+    <string name="tile_installed">Betegelde oppervlakte</string>
+</resources>

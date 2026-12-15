@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Переміщати вершини</string>
+    <string name="pan_mode">Панорамування та масштабування</string>
+    <string name="snap_grid">Прив’язка до сітки</string>
+</resources>

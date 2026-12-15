@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting_morning">Jó reggelt!</string>
+    <string name="greeting_morning_name">Jó reggelt, %1$s!</string>
+    <string name="greeting_day">Jó napot!</string>
+    <string name="greeting_day_name">Jó napot, %1$s!</string>
+    <string name="greeting_evening">Jó estét!</string>
+    <string name="greeting_evening_name">Jó estét, %1$s!</string>
+    <string name="greeting_night">Üdvözlöm!</string>
+    <string name="greeting_night_name">Üdvözlöm, %1$s!</string>
+    <string name="greeting_preferred_name">Az Ön neve</string>
+    <string name="greeting_set_name">Név beállítása</string>
+    <string name="greeting_name_note">Opcionális. Csak az üdvözléshez használjuk, és a személyes ZIP biztonsági mentés része.</string>
+</resources>

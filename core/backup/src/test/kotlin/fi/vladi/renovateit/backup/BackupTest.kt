@@ -208,6 +208,13 @@ class BackupTest{
         BackupArchive.write(d,f.outputStream());val restored=BackupArchive.read(f);assertEquals(d,restored)
         assertEquals(cards,fi.vladi.renovateit.math.CatalogCodec.decode(requireNotNull(restored.catalog)))
     }
+    @Test fun allSupportedLanguagesSurviveArchive()=file{f->
+        for(tag in fi.vladi.renovateit.math.SupportedLanguages.tags){
+            val original=data.copy(settings=data.settings.copy(language=tag))
+            BackupArchive.write(original,f.outputStream())
+            assertEquals(original,BackupArchive.read(f))
+        }
+    }
     @Test fun roundTrip()=file{f->BackupArchive.write(data,f.outputStream());assertEquals(data,BackupArchive.read(f))}
     @Test fun emptyProjects()=file{f->val d=data.copy(projects=emptyList());BackupArchive.write(d,f.outputStream());assertEquals(d,BackupArchive.read(f))}
     @Test fun emptyFileAndEmptyZipAreRejected()=file{f->

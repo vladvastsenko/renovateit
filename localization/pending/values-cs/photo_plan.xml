@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Půdorys z fotografie</string>
+    <string name="photo_flat_note">Použijte čelní fotografii plochého výkresu. Perspektivní fotografie místnosti neposkytne přesné rozměry s jedinou referencí.</string>
+    <string name="photo_replace_note">Nový půdorys nahradí obrys, otvory a překážky až po uložení upraveného modelu.</string>
+    <string name="photo_capture">Pořídit fotografii</string>
+    <string name="photo_gallery">Vybrat fotografii</string>
+    <string name="photo_reference">Reference</string>
+    <string name="photo_outline">Obrys</string>
+    <string name="photo_reference_note">Klepněte na oba konce známé vzdálenosti.</string>
+    <string name="photo_outline_note">Klepněte postupně na rohy. Obrys se automaticky uzavře.</string>
+    <string name="photo_clear">Vymazat</string>
+    <string name="photo_known_length">Známá vzdálenost</string>
+    <string name="photo_flat_mode">Plochý výkres</string>
+    <string name="photo_perspective_mode">Perspektiva</string>
+    <string name="photo_perspective_note">Označte známý obdélník ve stejné rovině podlahy, například dlaždici. Obkreslete pouze viditelné hrany podlahy. Rozměry ověřte ručně.</string>
+    <string name="photo_rectangle_note">Klepněte postupně na čtyři rohy referenčního obdélníku: první strana je šířka, další délka.</string>
+    <string name="photo_known_depth">Délka plochy</string>
+    <string name="room_dimension_width">Šířka místnosti</string>
+</resources>

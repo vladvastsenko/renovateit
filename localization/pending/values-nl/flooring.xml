@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parket</string>
+    <string name="floor_laminate">Laminaat</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Klikverbinding</string>
+    <string name="floor_glue">Verlijmen</string>
+    <string name="floor_compatibility">Volg de grenzen van de fabrikant. Visgraat vereist een geschikt rechthoekig verlijmbaar product. Ondervloer en plinten zijn hoeveelheidsschattingen; nul schakelt de inkoopberekening uit.</string>
+    <string name="floor_board_length">Planklengte</string>
+    <string name="floor_gap">Uitzetvoeg</string>
+    <string name="floor_min_end">Minimale lengte van eindstukken</string>
+    <string name="floor_min_width">Minimale plankbreedte</string>
+    <string name="floor_min_stagger">Minimale voegverspringing</string>
+    <string name="floor_offset">Verspringing per rij</string>
+    <string name="floor_per_pack">Planken per pak</string>
+    <string name="floor_underlay_pack">Oppervlakte ondervloer per pak</string>
+    <string name="floor_underlay_price">Prijs per pak ondervloer</string>
+    <string name="floor_skirting_length">Lengte plint</string>
+    <string name="floor_skirting_price">Prijs per plint</string>
+    <string name="floor_row">Rij</string>
+    <string name="floor_stock">Benodigde planken</string>
+    <string name="floor_purchased">Te kopen planken</string>
+    <string name="floor_reused">Hergebruikte reststukken</string>
+    <string name="floor_underlay">Ondervloer</string>
+    <string name="floor_skirting">Plinten</string>
+    <string name="floor_short">Korte stukken</string>
+    <string name="floor_stagger_warning">Onvoldoende voegverspringing</string>
+    <string name="floor_warning">Controlewaarschuwing: controleer maten, naden en complexe sneden voor plaatsing.</string>
+</resources>

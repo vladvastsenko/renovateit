@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Εμπρός</string>
+    <string name="store_reload">Επαναφόρτωση σελίδας</string>
+    <string name="store_close_browser">Κλείσιμο προγράμματος περιήγησης</string>
+</resources>

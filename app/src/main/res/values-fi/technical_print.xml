@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Mittakaavallinen PDF-piirros</string>
+    <string name="technical_actual_size" formatted="false">Tulosta todellisessa koossa (100 %) ilman sivulle sovittamista.</string>
+    <string name="technical_too_large" formatted="false">Piirros ei mahdu. Valitse suurempi arkki tai pienempi mittakaava.</string>
+</resources>

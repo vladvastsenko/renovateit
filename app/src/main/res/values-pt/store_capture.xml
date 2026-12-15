@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Fotografe o rótulo do produto. A aplicação lê localmente o texto e qualquer código de barras visível.</string>
+    <string name="store_capture_review">Sem correspondência exata no catálogo. Verifique os dados reconhecidos e complete os campos em falta.</string>
+</resources>

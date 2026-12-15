@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_tile_use">Použití dlaždice</string>
+    <string name="catalog_tile_walls">Stěny</string>
+    <string name="catalog_tile_both">Podlaha a stěny</string>
+    <string name="catalog_tile_all">Vše</string>
+    <string name="catalog_tile_wrong_surface">Tato dlaždice je přiřazena jiné ploše. Vyberte vhodnou dlaždici nebo zrušte výběr.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">V trgovini</string>
+    <string name="helper_compare">Primerjaj materiale</string>
+    <string name="helper_store_note">Izberite en izdelek za izračun nakupa.</string>
+    <string name="helper_compare_note">Izberite do tri izdelke. Izračun ne spremeni projekta do shranjevanja.</string>
+    <string name="helper_defaults">Privzete nastavitve: sredinsko poravnane ploščice, talna reža 10 mm, dodatek tapet 50 mm na vsakem koncu. Preverite zahteve proizvajalca; manjkajoča barva je prikazana belo.</string>
+    <string name="helper_price_unknown">Cena ni vnesena</string>
+    <string name="helper_unused">Neuporabljeno vklj. rezi in rezerva</string>
+    <string name="helper_replace_note">Zamenjam oblogo izbranih površin? Druge površine in zgodovina ostanejo. Preverite primernost izdelka in nastavitve.</string>
+    <string name="helper_steps">Koraki prenove</string>
+    <string name="helper_prepared">Pripravi podlago</string>
+    <string name="helper_bought">Kupi materiale</string>
+    <string name="helper_finished">Zaključi delo</string>
+    <string name="helper_local_steps">Ročne oznake so shranjene v tej napravi.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Planta conjunta</string>
+    <string name="combined_select">Selecione a divisão a deslocar</string>
+    <string name="combined_anchor">Posicionar em relação a uma divisão</string>
+    <string name="combined_gap">Intervalo / espessura nominal da divisória</string>
+    <string name="combined_overlap">As divisões sobrepõem-se. Separe-as antes de guardar.</string>
+    <string name="combined_saved_only">Apenas são apresentadas as divisões com posição guardada.</string>
+</resources>

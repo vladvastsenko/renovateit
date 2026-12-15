@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Rýchly výpočet</string>
+    <string name="projects">Moje projekty</string>
+    <string name="layouts">Rozloženie materiálov</string>
+    <string name="calculators">Kalkulačky</string>
+    <string name="shopping">Nákupný zoznam</string>
+    <string name="settings">Nastavenia</string>
+    <string name="manual">Používateľská príručka</string>
+    <string name="tiles">Obklady a dlažba</string>
+    <string name="flooring">Podlahové krytiny</string>
+    <string name="wallpaper">Tapety</string>
+    <string name="paint">Farba a penetrácia</string>
+    <string name="rooms">Miestnosti</string>
+    <string name="choose_language">Vyberte jazyk</string>
+    <string name="continue_label">Pokračovať</string>
+    <string name="back">Späť</string>
+    <string name="coming_soon">Táto funkcia nie je v tejto vývojovej verzii dostupná.</string>
+    <string name="units">Jednotky</string>
+    <string name="metric">Metrické</string>
+    <string name="imperial">Imperiálne</string>
+    <string name="new_project">Nový projekt</string>
+    <string name="no_projects">Zatiaľ žiadne projekty</string>
+    <string name="rename">Premenovať</string>
+    <string name="delete">Odstrániť</string>
+    <string name="name">Názov</string>
+    <string name="save">Uložiť</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="delete_confirm">Odstrániť túto položku a súvisiace údaje?</string>
+    <string name="new_room">Nová miestnosť</string>
+    <string name="no_rooms">Zatiaľ žiadne miestnosti</string>
+    <string name="operation_failed">Operáciu sa nepodarilo dokončiť.</string>
+    <string name="manual_body">Vytvorte projekt a pridajte miestnosti. V Nastaveniach vyberte jazyk a jednotky. Výpočtové moduly pribudnú v ďalších verziách.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Grosimea minimă a peliculei uscate (verificați pe șantier)</string>
+    <string name="wet_audit_drain">KeraPro: selectați Kiilto Kaivolaippa sau Kiilto Easy Kaivolaippa și modelul exact al sifonului în variantă. Easy este destinat sifoanelor metalice; verificați instrucțiunile actuale. La sifon: minimum 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm pentru ceramică absorbantă, până la 10 mm numai pentru plăci glazurate mari adecvate.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repair_title">Renovare nouă</string>
+    <string name="repair_hello">Salut!</string>
+    <string name="repair_question">Ce renovăm astăzi?</string>
+    <string name="repair_manual">Introdu manual</string>
+    <string name="repair_advanced">Instrumente avansate</string>
+    <string name="repair_dimensions">Confirmă dimensiunile</string>
+    <string name="repair_verify">Introduceți o singură dată dimensiunile măsurate. Alegeți suprafața și materialul pe plan; pereții și golurile individuale pot fi editate în editorul de plan.</string>
+    <string name="repair_finishes">Alege finisajele</string>
+    <string name="repair_choose_surface">Atingeți un perete sau pardoseala pe plan ori alegeți o suprafață mai jos.</string>
+    <string name="repair_choose_finish">Ce finisaj doriți?</string>
+    <string name="repair_saved">Calcule salvate</string>
+</resources>

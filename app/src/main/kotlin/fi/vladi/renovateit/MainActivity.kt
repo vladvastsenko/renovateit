@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import fi.vladi.renovateit.math.SharedProductLink
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,6 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fi.vladi.renovateit.database.ProjectRepository
 import fi.vladi.renovateit.geometry.RoomKind
@@ -41,6 +44,8 @@ import fi.vladi.renovateit.shopping.ShoppingCodec
 import fi.vladi.renovateit.settings.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import fi.vladi.renovateit.math.StartupWelcome
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -62,6 +67,15 @@ class MainActivity : ComponentActivity() {
         val app = application as RenovateApplication
         setContent {
             val settings by app.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            var welcomeDone by rememberSaveable{mutableStateOf(false)}
+            var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
+            LaunchedEffect(settings?.chosen,welcomeDone){
+                if(settings?.chosen==true&&!welcomeDone){
+                    if(welcomeDeadline==0L)welcomeDeadline=SystemClock.elapsedRealtime()+StartupWelcome.DURATION_MS
+                    delay(StartupWelcome.remaining(welcomeDeadline,SystemClock.elapsedRealtime()))
+                    welcomeDone=true
+                }
+            }
             val host = LocalContext.current
             val configuration = LocalConfiguration.current
             val language = settings?.language ?: "en"
@@ -85,12 +99,14 @@ class MainActivity : ComponentActivity() {
                         WelcomeArtwork(current?.language ?: "en",current!=null&&!saving,failed){tag->
                             saving=true;failed=false
                             scope.launch{
-                                try{app.settings.chooseLanguage(tag)}
+                                try{app.settings.chooseLanguage(tag);welcomeDone=true}
                                 catch(e:CancellationException){throw e}
                                 catch(_:Exception){failed=true}
                                 finally{saving=false}
                             }
                         }
+                    }else if(!welcomeDone){
+                        LaunchGreeting(localGreeting(current.preferredName))
                     }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
@@ -101,6 +117,22 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Returning launch only: greeting below the intact artwork, like MyNest.
+ * The existing first-run language selector remains independent. */
+@Composable private fun LaunchGreeting(greeting:String){
+    Surface(Modifier.fillMaxSize(),color=Color.White){
+        Column(Modifier.fillMaxSize().safeDrawingPadding()){
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){
+                Image(painterResource(R.drawable.renovateitwelcome),contentDescription=null,
+                    modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
+            }
+            Text(greeting,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),
+                color=MaterialTheme.colorScheme.onSurface,style=MaterialTheme.typography.headlineMedium,
+                textAlign=TextAlign.Center,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
     }
 }
@@ -153,7 +185,7 @@ private val RenovateBlue = lightColorScheme(
 )
 
 private enum class Screen(val title: Int) {
-    HOME(R.string.app_name), MATERIALS(R.string.catalog_title), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects),
+    HOME(R.string.app_name), MATERIALS(R.string.catalog_title), ADVANCED(R.string.repair_advanced), NEW_REPAIR(R.string.repair_title), FINISH_ROOM(R.string.repair_finishes), QUICK(R.string.quick), PROJECTS(R.string.projects), DESIGN_PROJECTS(R.string.room_design),
     LAYOUTS(R.string.layouts), CALCULATORS(R.string.calculators), SHOPPING(R.string.shopping),
     SETTINGS(R.string.settings), MANUAL(R.string.manual), TILES(R.string.tiles),
     FLOORING(R.string.flooring), WALLPAPER(R.string.wallpaper), PAINT(R.string.paint), ROOMS(R.string.rooms), ROOM_EDITOR(R.string.room_editor), PROJECT_SHOPPING(R.string.shopping), BACKUP(R.string.backup_title)
@@ -162,6 +194,7 @@ private enum class Screen(val title: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun RenovateScreen(settings: UserSettings, preferences: SettingsRepository, repository: ProjectRepository) {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    var designMode by rememberSaveable { mutableStateOf(false) }
     var newRepairKind by rememberSaveable{mutableStateOf(RoomKind.OTHER.name)}
     var selectedProject by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedRoom by rememberSaveable { mutableStateOf<String?>(null) }
@@ -223,7 +256,7 @@ private enum class Screen(val title: Int) {
             Screen.MANUAL -> open(Screen.valueOf(guideReturn))
             Screen.ROOM_EDITOR -> open(Screen.valueOf(roomEditReturn))
             Screen.FINISH_ROOM -> open(Screen.ROOMS)
-            Screen.ROOMS -> open(Screen.PROJECTS)
+            Screen.ROOMS -> open(if(designMode) Screen.DESIGN_PROJECTS else Screen.PROJECTS)
             Screen.PROJECT_SHOPPING -> open(Screen.valueOf(shoppingOrigin))
             Screen.TILES -> if(tileRoom != null) { tileRoom=null; open(Screen.valueOf(editorReturn)) } else open(Screen.valueOf(origin))
             Screen.FLOORING -> if(tileRoom != null) { tileRoom=null; open(Screen.valueOf(editorReturn)) } else open(Screen.valueOf(origin))
@@ -232,7 +265,7 @@ private enum class Screen(val title: Int) {
             else -> open(Screen.HOME)
         }
     }
-    val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
+    val adPlacement=when(page){Screen.HOME,Screen.ADVANCED,Screen.QUICK,Screen.CALCULATORS,Screen.LAYOUTS->fi.vladi.renovateit.ads.Placement.HOME;Screen.PROJECTS,Screen.DESIGN_PROJECTS,Screen.ROOMS,Screen.SHOPPING->fi.vladi.renovateit.ads.Placement.PROJECT_LIST;else->fi.vladi.renovateit.ads.Placement.EDITOR}
     MonetizationLifecycle(monetization,adPlacement,page.name,settings.chosen&&!premiumOpen&&!editorBusy&&!pdfBusy)
     if(premiumOpen)PremiumDialog(monetization){premiumOpen=false}
     val showBack=settings.chosen && page!=Screen.HOME
@@ -281,7 +314,7 @@ private enum class Screen(val title: Int) {
             }
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter){
             when (page) {
-                Screen.HOME -> RepairHome({kind->newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)},settings.preferredName)
+                Screen.HOME -> RepairHome({kind->designMode=false;newRepairKind=kind.name;open(Screen.NEW_REPAIR)}, {designMode=false;open(Screen.PROJECTS)}, {open(Screen.ADVANCED)}, {open(Screen.MATERIALS)}, {designMode=true;open(Screen.DESIGN_PROJECTS)})
                 Screen.MATERIALS -> MaterialCatalogScreen(preferences){catalogBack[0]=it}
                 Screen.ADVANCED -> Menu(listOf(Screen.QUICK, Screen.LAYOUTS, Screen.CALCULATORS, Screen.SHOPPING, Screen.BACKUP, Screen.SETTINGS)) { open(it) }
                 Screen.NEW_REPAIR -> NewRepair(repository,settings.units,RoomKind.valueOf(newRepairKind),{editorBusy=it}) { projectId,roomId,projectName,roomName ->
@@ -334,14 +367,14 @@ private enum class Screen(val title: Int) {
                         }
                     }
                 }
-                Screen.PROJECTS -> Projects(repository, onOpen = { id, name ->
+                Screen.PROJECTS, Screen.DESIGN_PROJECTS -> Projects(repository, onOpen = { id, name ->
                     selectedProject = id; selectedName = name; open(Screen.ROOMS)
                 }, onError = { error = true })
                 Screen.SHOPPING -> ShoppingProjects(repository) { id,name -> selectedProject=id;selectedName=name;shoppingOrigin=Screen.SHOPPING.name;open(Screen.PROJECT_SHOPPING) }
                 Screen.PROJECT_SHOPPING -> selectedProject?.let { ProjectShopping(repository,it,settings.units) }
                 Screen.ROOMS -> {
                     val id = selectedProject
-                    if (id != null) Rooms(repository, id, selectedName, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
+                    if (id != null) Rooms(repository, id, selectedName, settings.units, onOpen = { roomId, name -> selectedRoom = roomId; selectedRoomName = name; if(designMode){roomEditReturn=Screen.ROOMS.name;open(Screen.ROOM_EDITOR)}else open(Screen.FINISH_ROOM) }, onError = { error = true }, onShopping = { shoppingOrigin=Screen.ROOMS.name;open(Screen.PROJECT_SHOPPING) })
                     else Text(stringResource(R.string.operation_failed))
                 }
                 Screen.ROOM_EDITOR -> {
@@ -364,7 +397,7 @@ private enum class Screen(val title: Int) {
 }
 
 @Composable private fun LanguageFlag(tag:String){
-    val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;else->R.drawable.flag_en}
+    val flag=when(tag){"en"->R.drawable.flag_en;"fi"->R.drawable.flag_fi;"ru"->R.drawable.flag_ru;"et"->R.drawable.flag_et;"sv"->R.drawable.flag_sv;"nb"->R.drawable.flag_nb;"da"->R.drawable.flag_da;"de"->R.drawable.flag_de;"fr"->R.drawable.flag_fr;"es"->R.drawable.flag_es;"it"->R.drawable.flag_it;"pl"->R.drawable.flag_pl;"lt"->R.drawable.flag_lt;"lv"->R.drawable.flag_lv;"nl"->R.drawable.flag_nl;"pt"->R.drawable.flag_pt;"cs"->R.drawable.flag_cs;"sk"->R.drawable.flag_sk;"hu"->R.drawable.flag_hu;"ro"->R.drawable.flag_ro;"bg"->R.drawable.flag_bg;"hr"->R.drawable.flag_hr;"sl"->R.drawable.flag_sl;"el"->R.drawable.flag_el;"uk"->R.drawable.flag_uk;else->R.drawable.flag_en}
     Image(painterResource(flag),contentDescription=null,modifier=Modifier.size(30.dp,20.dp))
 }
 
@@ -446,7 +479,8 @@ private enum class Screen(val title: Int) {
         DeleteDialog({ deleting = null }, { deleting = null; perform { repository.delete(id) } })
     }
 }
-@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, onOpen: (String, String) -> Unit, onError: () -> Unit, onShopping:()->Unit) {
+@Composable private fun Rooms(repository: ProjectRepository, id: String, projectName: String, units: UnitSystem, onOpen: (String, String) -> Unit, onError: () -> Unit, onShopping:()->Unit) {
+    var combined by remember(id){mutableStateOf(false)}
     val flow = remember(id) { repository.rooms(id) }
     val rooms by flow.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
@@ -461,6 +495,7 @@ private enum class Screen(val title: Int) {
     }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(projectName, style = MaterialTheme.typography.titleLarge) }
+        item { OutlinedButton(onClick={combined=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.combined_plan))} }
         item { Button(onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))} }
         item { Button(onClick = { name = ""; newKind=RoomKind.OTHER.name; adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.new_room)) } }
         if (rooms.isEmpty()) item { Text(stringResource(R.string.no_rooms)) }
@@ -478,6 +513,7 @@ private enum class Screen(val title: Int) {
             }
         }
     }
+    if(combined)CombinedPlanDialog(repository,id,units,{combined=false})
     copying?.let { rid -> NameDialog(name,{name=it},{copying=null},{val n=name;copying=null;perform{if(asTemplate)repository.renameRoom(rid,n)else repository.duplicateRoom(rid,id,n)}}) }
     if(adding)AlertDialog(onDismissRequest={adding=false},title={Text(stringResource(R.string.new_room))},text={
         Column(verticalArrangement=Arrangement.spacedBy(8.dp)){

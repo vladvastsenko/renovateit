@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Kanapé</string>
+    <string name="eq_armchair">Fotel</string>
+    <string name="eq_bed">Ágy</string>
+    <string name="eq_table">Asztal</string>
+    <string name="eq_chair">Szék</string>
+    <string name="eq_desk">Íróasztal</string>
+    <string name="eq_fridge">Hűtőszekrény</string>
+    <string name="eq_stove">Tűzhely</string>
+    <string name="eq_dishwasher">Mosogatógép</string>
+    <string name="eq_bathtub">Fürdőkád</string>
+    <string name="eq_wardrobe">Ruhásszekrény</string>
+    <string name="eq_cat_bath">Fürdőszoba és WC</string>
+    <string name="eq_cat_kitchen">Konyha</string>
+    <string name="eq_cat_living">Nappali és dolgozószoba</string>
+    <string name="eq_cat_bed">Hálószoba</string>
+    <string name="eq_cat_utility">Mosókonyha és szauna</string>
+    <string name="eq_cat_other">Egyéb felszerelés</string>
+    <string name="eq_layout_note">Egyszerűsített helyiségtervezés szerkeszthető sematikus elemekkel, nem teljes CAD-rendszer.</string>
+</resources>

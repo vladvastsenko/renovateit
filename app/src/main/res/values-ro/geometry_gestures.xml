@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vertex_mode">Mută vârfurile</string>
+    <string name="pan_mode">Deplasează și mărește</string>
+    <string name="snap_grid">Aliniază la grilă</string>
+</resources>

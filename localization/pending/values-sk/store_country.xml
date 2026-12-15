@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Celá Európa</string>
+    <string name="store_other">Iný obchod</string>
+    <string name="store_name_or_site">Názov alebo web obchodu</string>
+    <string name="store_manual_entry">Zadať materiál ručne</string>
+</resources>

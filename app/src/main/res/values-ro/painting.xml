@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Vopsea</string>
+    <string name="paint_primer">Amorsă</string>
+    <string name="paint_ceiling">Tavan</string>
+    <string name="paint_materials">Listă de materiale</string>
+    <string name="paint_coats">Straturi</string>
+    <string name="paint_rate">Acoperire / consum</string>
+    <string name="paint_required">Necesar cu rezervă</string>
+    <string name="paint_bought">Volum cumpărat</string>
+    <string name="paint_leftover">Rest</string>
+    <string name="paint_depth">Lungimea încăperii</string>
+    <string name="paint_openings">Goluri: număr perete x lățime înălțime parapet înălțime, unul pe rând</string>
+    <string name="paint_ceiling_exclude">Scade obstacolele din suprafața tavanului</string>
+    <string name="paint_assumptions">Folosiți randamentul real al produsului și prețurile ambalajelor. Consumurile sunt în unități metrice. Nu amestecați produse și culori diferite.</string>
+    <string name="paint_remove">Elimină</string>
+    <string name="paint_add">Adaugă grup de materiale</string>
+    <string name="paint_product">Denumire produs / culoare</string>
+    <string name="paint_color">Culoare (RGB hex)</string>
+    <string name="paint_cans">Ambalaje: litri preț, unul pe rând</string>
+    <string name="paint_min_cost">Cost minim</string>
+    <string name="paint_min_leftover">Rest minim</string>
+    <string name="paint_unassigned">Neatribuit</string>
+</resources>

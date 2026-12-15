@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Kleurenpaletten van fabrikanten</string>
+    <string name="palette_search">Zoeken op kleurcode of naam</string>
+    <string name="palette_note">Alleen geselecteerde digitale kleuren; controleer de werkelijke verf met een fysiek kleurstaal.</string>
+    <string name="palette_source">Officiële kleurpagina</string>
+</resources>

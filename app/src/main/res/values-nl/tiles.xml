@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Breedte van het oppervlak</string>
+    <string name="tile_surface_h">Hoogte van het oppervlak</string>
+    <string name="tile_floor">Vloer</string>
+    <string name="tile_wall">Wand %1$d</string>
+    <string name="tile_width">Tegelbreedte</string>
+    <string name="tile_height">Tegelhoogte</string>
+    <string name="tile_joint">Voegbreedte</string>
+    <string name="tile_kerf">Zaagsnedebreedte</string>
+    <string name="tile_narrow_limit">Grens voor smalle stukken</string>
+    <string name="tile_straight">Recht</string>
+    <string name="tile_half">Halve verspringing</string>
+    <string name="tile_third">Verspringing van een derde</string>
+    <string name="tile_angle">Hoek (graden)</string>
+    <string name="tile_shift_x">Horizontale verschuiving</string>
+    <string name="tile_shift_y">Verticale verschuiving</string>
+    <string name="tile_centered">Gecentreerde indeling</string>
+    <string name="tile_per_pack">Tegels per pak</string>
+    <string name="tile_reserve">Reserve (%)</string>
+    <string name="tile_price">Prijs per pak</string>
+    <string name="tile_calculate">Berekenen</string>
+    <string name="tile_compare">Varianten vergelijken</string>
+    <string name="tile_best">Beste gevonden varianten: benodigde tegels / smalle stukken</string>
+    <string name="tile_full">Hele tegels</string>
+    <string name="tile_cut">Gesneden stukken</string>
+    <string name="tile_stock">Benodigde tegels</string>
+    <string name="tile_packs">Pakken</string>
+    <string name="tile_purchased">Gekochte tegels</string>
+    <string name="tile_total">Totale kosten</string>
+    <string name="tile_narrow_count">Smalle stukken</string>
+    <string name="tile_review">Complexe sneden: controle vereist</string>
+    <string name="tile_cut_list">Zaaglijst</string>
+</resources>

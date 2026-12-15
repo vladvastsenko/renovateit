@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">Țara și moneda proiectului</string>
+    <string name="project_currency">Monedă</string>
+    <string name="project_currency_locked">Alegeți moneda înainte de salvarea calculelor. Prețurile în alte monede trebuie introduse din nou.</string>
+</resources>

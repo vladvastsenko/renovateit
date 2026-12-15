@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Postojeće role</string>
+    <string name="paper_new">Nove role</string>
+    <string name="paper_existing_input">Postojeći ostaci: duljina faza (jedan po retku)</string>
+</resources>

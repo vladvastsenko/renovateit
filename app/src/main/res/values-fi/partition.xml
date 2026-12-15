@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Kohdista oviaukot</string>
+    <string name="combined_door_failed">Kohdistus ei onnistu: vastakkaisilla seinillä on oltava yksi samanlevyinen oviaukko.</string>
+</resources>

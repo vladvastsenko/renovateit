@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Продуктовата страница не потвърждава сканирания баркод. Проверете точната опаковка или въведете материала ръчно.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Vytvořte projekt, přidejte místnosti a v každé uložte výpočty. Rychlé výpočty se do projektu neukládají. Zkopírujte projekt jako šablonu; obnovte předchozí parametry z historie.</string>
+    <string name="guide_geometry">Vyberte obdélníkový půdorys, tvar L či U nebo zadejte vrcholy. Přidejte překážky a otvory s přesnými rozměry. Uložte změny; předchozí výpočty je pak třeba přepočítat.</string>
+    <string name="guide_tiles">Zadejte rozměry dlaždic, spáru, šířku řezu, vzor, otočení, rezervu a cenu balení. Porovnejte pokládky a před montáží zkontrolujte úzké či složité přířezy. Exportujte výkres nebo seznam přířezů.</string>
+    <string name="guide_floor">Vyberte parkety, laminát nebo vinyl. Zadejte rozměry prken, dilatační mezeru, minimální vzdálenosti spojů a ceny. Zkontrolujte výrobní zámky a seznam přířezů. Rybí kost je podporována pouze pro kompatibilní lepená prkna.</string>
+    <string name="guide_paper">Vyberte stěny, rozměry rolí, opakování a posun vzoru, přídavky a typ sesazení. Zadejte zbytky v plné šířce a jejich počáteční fáze. Zkontrolujte směry pásů a seznam řezů rolí. Návaznost vzoru v rozích není automatická.</string>
+    <string name="guide_paint">Přiřaďte barvu a penetraci vybraným stěnám nebo stropu. Nastavte vrstvy, vydatnost a rezervu. Zadejte velikosti balení a skutečné ceny; porovnejte minimální cenu a minimální zbytek. Barvy jsou ilustrativní.</string>
+    <string name="guide_shopping">Nejprve uložte výpočty. Stejný kód potvrďte pouze pro totožný výrobek, šarži a barvu. Zkontrolujte upozornění, zadejte použitelné zásoby jednou a označte nákupy. Exportujte PDF nebo CSV.</string>
+    <string name="guide_backup">Exportujte místní ZIP a bezpečně jej uložte; není šifrovaný. Otevřete ZIP, zkontrolujte a vyberte projekty, případně obnovte nastavení. Import vytvoří nové kopie bez přepsání stávajících projektů. Exportované PDF/obrázky nejsou zahrnuty.</string>
+</resources>

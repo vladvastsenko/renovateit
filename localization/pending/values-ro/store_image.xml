@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Țineți apăsată imaginea produsului pentru a o selecta manual.</string>
+    <string name="store_image_missing">Nu a fost capturată nicio imagine. Reveniți la pagina produsului și țineți apăsată imaginea sau adăugați ulterior una din galerie.</string>
+</resources>

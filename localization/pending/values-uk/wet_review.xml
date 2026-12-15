@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Різні сімейства гідроізоляційних систем у цьому приміщенні. Використовуйте одну систему або видаліть інші активні розрахунки для вологих приміщень перед зміною.</string>
+    <string name="wet_grout_depth">Глибина шва</string>
+    <string name="wet_grout_factor">Підтверджений коефіцієнт виробника</string>
+    <string name="wet_grout_formula">Оцінити витрату затирки за розмірами плитки</string>
+    <string name="wet_add_variant">Додати інший розмір</string>
+</resources>

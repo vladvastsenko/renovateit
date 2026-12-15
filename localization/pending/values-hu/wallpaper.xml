@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Illesztés nélkül</string>
+    <string name="paper_straight">Egyenes illesztés</string>
+    <string name="paper_offset">Eltolt illesztés</string>
+    <string name="paper_reverse">Váltakozó csíkok megfordítása</string>
+    <string name="paper_assumptions">Kövesse a termék útmutatóját. Minden új tekercsnek a megadott mintafázisnál kell kezdődnie. A falak egymástól függetlenül indulnak. Fordított felrakás csak illesztés nélküli mintánál érhető el.</string>
+    <string name="paper_roll_width">Tekercs szélessége</string>
+    <string name="paper_roll_length">Tekercs hossza</string>
+    <string name="paper_repeat">Minta ismétlődése</string>
+    <string name="paper_drop">Minta eltolása</string>
+    <string name="paper_top_trim">Felső ráhagyás</string>
+    <string name="paper_bottom_trim">Alsó ráhagyás</string>
+    <string name="paper_first_phase">Mintafázis a mennyezetnél</string>
+    <string name="paper_roll_phase">Fázis a tekercs elején</string>
+    <string name="paper_roll_price">Tekercs ára</string>
+    <string name="paper_glue_rate">Elkészített ragasztó (g/m²)</string>
+    <string name="paper_glue_pack">Ragasztócsomag (kg)</string>
+    <string name="paper_glue_price">Ragasztócsomag ára</string>
+    <string name="paper_roll">Tekercs</string>
+    <string name="paper_strip">Csík</string>
+    <string name="paper_phase">Fázis</string>
+    <string name="paper_remaining">Maradék hossz</string>
+    <string name="paper_skip">Illesztési veszteség</string>
+    <string name="paper_pieces">Vágott darabok</string>
+    <string name="paper_rolls_used">Felhasznált tekercsek</string>
+    <string name="paper_rolls_buy">Megvásárolandó tekercsek</string>
+    <string name="paper_glue">Ragasztó</string>
+    <string name="paper_legend">#darab/tekercs · nyíl = felrakási irány</string>
+    <string name="paper_quick_openings">Nyílások: x szélesség parapetmagasság magasság, soronként egy</string>
+</resources>

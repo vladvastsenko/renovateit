@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Permiteți accesul la cameră pentru a face o fotografie. Puteți alege și o imagine existentă.</string>
+    <string name="photo_camera_failed">Camera nu a putut fi deschisă. Încercați din nou sau alegeți o imagine existentă.</string>
+    <string name="photo_read_failed">Fotografia nu a putut fi citită. Faceți sau alegeți altă imagine.</string>
+    <string name="photo_permission_settings">Deschide setările aplicației</string>
+</resources>

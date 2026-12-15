@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Sjabloon</string>
+    <string name="shop_copy">Dupliceren</string>
+    <string name="shop_history">Berekeningsgeschiedenis</string>
+    <string name="shop_history_note">Eerdere parameters; bij gewijzigde geometrie opnieuw berekenen.</string>
+    <string name="shop_empty">Geen artikelen</string>
+    <string name="shop_need">Benodigd inclusief reserve</string>
+    <string name="shop_inventory">Bestaande voorraad</string>
+    <string name="shop_buy">Te kopen</string>
+    <string name="shop_sku">Bevestigde productcode</string>
+    <string name="shop_acquired">Aangeschaft</string>
+    <string name="shop_incomplete">Controleer waarschuwingen voor aankoop; het overzicht kan onvolledig zijn.</string>
+    <string name="shop_package_size">Verpakkingsgrootte</string>
+    <string name="shop_refresh">Opnieuw berekenen</string>
+    <string name="shop_sources">Materiaalbronnen</string>
+    <string name="shop_merge_note">Voer alleen identieke productcodes in voor hetzelfde product, dezelfde partij en kleur. Onbevestigde artikelen blijven afzonderlijk.</string>
+    <string name="shop_extra">Artikel toevoegen</string>
+    <string name="shop_stale">Verouderde berekening uitgesloten</string>
+    <string name="shop_invalid">Ongeldige of niet-ondersteunde berekening uitgesloten</string>
+    <string name="shop_remnants">Lokale behangrestanten uitgesloten; voer bevestigde hele rollen in bij de projectvoorraad.</string>
+    <string name="shop_conflict">Onverenigbare productcodes blijven afzonderlijk</string>
+    <string name="shop_inventory_note">Voer alleen voor deze regel beschikbare hele stuks of bruikbaar volume/oppervlak in. Tel dezelfde voorraad niet tweemaal.</string>
+</resources>

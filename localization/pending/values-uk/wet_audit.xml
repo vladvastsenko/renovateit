@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Мінімальна товщина сухого шару (перевірити на об’єкті)</string>
+    <string name="wet_audit_drain">KeraPro: виберіть Kiilto Kaivolaippa або Kiilto Easy Kaivolaippa та точну модель трапа у варіанті. Easy призначений для металевих трапів; перевірте актуальні інструкції. Біля трапа: щонайменше 1,2 мм.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 мм для вбирної кераміки, до 10 мм лише для відповідної великоформатної глазурованої плитки.</string>
+</resources>

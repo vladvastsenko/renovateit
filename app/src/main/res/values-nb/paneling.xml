@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Trepanel</string>
+    <string name="panel_vertical">Vertikalt</string>
+    <string name="panel_horizontal">Horisontalt</string>
+    <string name="panel_coverage">Effektiv bordbredde</string>
+    <string name="panel_stock_length">Innkjøpslengde</string>
+    <string name="panel_reserve" formatted="false">Reserve (%)</string>
+    <string name="panel_net_area">Nettoareal</string>
+    <string name="panel_cut_length">Samlet kappelengde</string>
+    <string name="panel_stock">Bord uten reserve</string>
+    <string name="panel_purchase">Bord som skal kjøpes</string>
+    <string name="panel_conservative">Konservativt estimat: ett bord per kappet del, ingen gjenbruk av kapp. Kontroller skjøter og produsentkrav. Innkjøpspris er ikke inkludert.</string>
+    <string name="panel_recalculate">Rommet er endret. Kontroller og lagre oppsettet på nytt.</string>
+</resources>

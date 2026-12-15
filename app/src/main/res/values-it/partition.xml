@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Allinea le aperture delle porte</string>
+    <string name="combined_door_failed">Impossibile allineare: ogni parete opposta deve avere una sola apertura della stessa larghezza.</string>
+</resources>

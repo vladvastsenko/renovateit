@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Diferentes famílias de impermeabilização nesta divisão. Utilize um único sistema ou elimine outros cálculos ativos de zonas húmidas antes de alterar.</string>
+    <string name="wet_grout_depth">Profundidade da junta</string>
+    <string name="wet_grout_factor">Fator confirmado pelo fabricante</string>
+    <string name="wet_grout_formula">Estimar o consumo de argamassa pelas dimensões do ladrilho</string>
+    <string name="wet_add_variant">Adicionar outro tamanho</string>
+</resources>

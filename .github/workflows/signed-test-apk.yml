@@ -1,11 +1,16 @@
 name: Build signed RenovateIt test APK
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/room-equipment-design]
+    paths:
+      - '.github/workflows/signed-test-apk.yml'
+      - 'app/build.gradle.kts'
 permissions:
   contents: read
 jobs:
   signed:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/room-equipment-design'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -22,7 +27,7 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
-      - name: Build with permanent signing key (test ads, checkout disabled)
+      - name: Build with permanent signing key (developer Premium, test ads, checkout disabled)
         env:
           RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
           RENOVATE_KEYSTORE_PASSWORD: ${{ secrets.RENOVATE_KEYSTORE_PASSWORD }}
@@ -39,7 +44,7 @@ jobs:
           test "$RENOVATE_KEY_ALIAS" = renovateit
           printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$RENOVATE_KEYSTORE_PATH"
           unset RENOVATE_KEYSTORE_BASE64
-          gradle --no-daemon -PrenovateSigned=true -PpremiumCheckout=false :app:assembleDebug
+          gradle --no-daemon -PrenovateSigned=true -PsignedDeveloperTest=true -PpremiumCheckout=false :app:assembleDebug
       - name: Verify registered certificate and package
         run: |
           set -euo pipefail

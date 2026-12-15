@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Importovat od výrobce</string>
+    <string name="catalog_online_note">Otevřete katalog výrobce, vyberte výrobek a vložte sem odkaz na jeho stránku. Přečte se jedna veřejná stránka; vybrané údaje se uloží místně.</string>
+    <string name="catalog_product_link">URL oficiální stránky výrobku</string>
+    <string name="catalog_load_product">Načíst výrobek</string>
+    <string name="catalog_import_failed">Stránku výrobku se nepodařilo přečíst. Zkontrolujte odkaz nebo zadejte údaje ručně.</string>
+    <string name="catalog_confirm_import">Ověřte rozměry a sesazení vzoru. Před uložením doplňte chybějící hodnoty a skutečnou cenu.</string>
+    <string name="catalog_use_data">Použít tyto údaje</string>
+</resources>

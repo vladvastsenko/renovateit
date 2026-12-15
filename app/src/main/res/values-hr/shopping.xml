@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Predložak</string>
+    <string name="shop_copy">Dupliciraj</string>
+    <string name="shop_history">Povijest izračuna</string>
+    <string name="shop_history_note">Prethodni parametri; promjena geometrije zahtijeva ponovni izračun.</string>
+    <string name="shop_empty">Nema stavki</string>
+    <string name="shop_need">Potrebno s rezervom</string>
+    <string name="shop_inventory">Postojeće zalihe</string>
+    <string name="shop_buy">Za kupnju</string>
+    <string name="shop_sku">Potvrđena šifra proizvoda</string>
+    <string name="shop_acquired">Kupljeno</string>
+    <string name="shop_incomplete">Provjerite upozorenja prije kupnje; sažetak može biti nepotpun.</string>
+    <string name="shop_package_size">Veličina pakiranja</string>
+    <string name="shop_refresh">Ponovno izračunaj</string>
+    <string name="shop_sources">Izvori materijala</string>
+    <string name="shop_merge_note">Unesite jednake šifre samo za isti proizvod, seriju i boju. Nepotvrđene stavke ostaju odvojene.</string>
+    <string name="shop_extra">Dodaj stavku</string>
+    <string name="shop_stale">Zastarjeli izračun isključen</string>
+    <string name="shop_invalid">Neispravan ili nepodržan izračun isključen</string>
+    <string name="shop_remnants">Lokalni ostaci tapeta isključeni; unesite potvrđene cijele role u zalihe projekta.</string>
+    <string name="shop_conflict">Nekompatibilne šifre proizvoda ostaju odvojene</string>
+    <string name="shop_inventory_note">Unesite raspoložive cijele komade ili iskoristivi volumen/površinu samo za ovaj redak. Ne računajte iste zalihe dvaput.</string>
+</resources>

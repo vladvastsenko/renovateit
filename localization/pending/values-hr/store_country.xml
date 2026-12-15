@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Cijela Europa</string>
+    <string name="store_other">Druga trgovina</string>
+    <string name="store_name_or_site">Naziv ili web-stranica trgovine</string>
+    <string name="store_manual_entry">Ručno unesi materijal</string>
+</resources>

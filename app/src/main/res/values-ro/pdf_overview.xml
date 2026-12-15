@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Vedere axonometrică a încăperii</string>
+    <string name="pdf_axon_note">Vedere în secțiune; tavanul și pereții din prim-plan sunt omiși. Consultați desenele de execuție pentru tăieturile exacte.</string>
+    <string name="pdf_plan_views">Planurile pardoselii și tavanului</string>
+    <string name="pdf_elevations">Elevațiile pereților</string>
+    <string name="pdf_elevation_note">Schemele sunt adaptate paginii, nu unei scări fixe de imprimare. Dimensiunile sunt determinante.</string>
+    <string name="pdf_surface_key">Legenda suprafețelor</string>
+    <string name="pdf_wet_key">Contur albastru întrerupt: suprafață de hidroizolație salvată; accesoriile nu sunt localizate.</string>
+</resources>

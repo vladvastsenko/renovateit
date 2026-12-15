@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Přidat materiál</string>
+    <string name="store_choose_product_note">Vyberte přesný výrobek na webu a klepněte na Přidat materiál.</string>
+    <string name="store_external_browser">Otevřít v prohlížeči</string>
+    <string name="store_browser_failed">Stránku se nepodařilo načíst. Otevřete ji v prohlížeči a sdílejte odkaz na výrobek s RenovateIt.</string>
+    <string name="store_product_not_found">Nebyl nalezen ověřený výrobek. Hledejte znovu nebo doplňte údaje ručně.</string>
+</resources>

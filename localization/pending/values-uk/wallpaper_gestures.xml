@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_move_layout">Перемістити смуги</string>
+    <string name="paper_phase_marks">Лінії = фаза рапорту (не фактичний малюнок)</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Mijn materialen</string>
+    <string name="catalog_scan">Barcode scannen</string>
+    <string name="catalog_add">Materiaal toevoegen</string>
+    <string name="catalog_search">Zoeken op naam of barcode</string>
+    <string name="catalog_empty">Geen materialen</string>
+    <string name="catalog_choose">Kiezen uit mijn materialen</string>
+    <string name="catalog_brand">Fabrikant</string>
+    <string name="catalog_barcode">Barcode</string>
+    <string name="catalog_photo">Foto van verpakking</string>
+    <string name="catalog_color">Kleur</string>
+    <string name="catalog_note">Scan de barcode op de verpakking en voer de productgegevens in. De barcode alleen geeft geen afmetingen of prijs.</string>
+    <string name="catalog_error">Controleer de productgegevens of dubbele barcode.</string>
+    <string name="catalog_restore">Materialen herstellen (samenvoegen)</string>
+    <string name="guide_welcome">Welkom bij RenovateIt!</string>
+    <string name="guide_reminder">Lees de gebruikershandleiding voordat u begint. Deze legt ruimten, materialen, berekeningen en PDF-rapporten uit.</string>
+    <string name="guide_read">Handleiding lezen</string>
+    <string name="guide_continue">Doorgaan</string>
+    <string name="guide_hide">Niet meer tonen</string>
+</resources>

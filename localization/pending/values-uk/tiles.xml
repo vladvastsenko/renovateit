@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Ширина поверхні</string>
+    <string name="tile_surface_h">Висота поверхні</string>
+    <string name="tile_floor">Підлога</string>
+    <string name="tile_wall">Стіна %1$d</string>
+    <string name="tile_width">Ширина плитки</string>
+    <string name="tile_height">Висота плитки</string>
+    <string name="tile_joint">Ширина шва</string>
+    <string name="tile_kerf">Ширина пропилу</string>
+    <string name="tile_narrow_limit">Межа вузьких підрізок</string>
+    <string name="tile_straight">Пряма</string>
+    <string name="tile_half">Зсув на половину</string>
+    <string name="tile_third">Зсув на третину</string>
+    <string name="tile_angle">Кут (градуси)</string>
+    <string name="tile_shift_x">Горизонтальний зсув</string>
+    <string name="tile_shift_y">Вертикальний зсув</string>
+    <string name="tile_centered">Центрована розкладка</string>
+    <string name="tile_per_pack">Плиток в упаковці</string>
+    <string name="tile_reserve">Запас (%)</string>
+    <string name="tile_price">Ціна упаковки</string>
+    <string name="tile_calculate">Розрахувати</string>
+    <string name="tile_compare">Порівняти варіанти</string>
+    <string name="tile_best">Найкращі знайдені варіанти: потрібні плитки / вузькі підрізки</string>
+    <string name="tile_full">Цілі плитки</string>
+    <string name="tile_cut">Підрізані деталі</string>
+    <string name="tile_stock">Потрібні плитки</string>
+    <string name="tile_packs">Упаковки</string>
+    <string name="tile_purchased">Придбані плитки</string>
+    <string name="tile_total">Загальна вартість</string>
+    <string name="tile_narrow_count">Вузькі підрізки</string>
+    <string name="tile_review">Складні підрізки: потрібна перевірка</string>
+    <string name="tile_cut_list">Список підрізок</string>
+</resources>

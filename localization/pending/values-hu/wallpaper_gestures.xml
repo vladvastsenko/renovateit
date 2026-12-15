@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_move_layout">Csíkok mozgatása</string>
+    <string name="paper_phase_marks">Vonalak = ismétlődési fázis (nem a tényleges motívum)</string>
+</resources>

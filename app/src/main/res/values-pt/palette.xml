@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Paletas dos fabricantes</string>
+    <string name="palette_search">Pesquisar código ou nome da cor</string>
+    <string name="palette_note">Apenas cores digitais selecionadas; confirme a tinta real com uma amostra física.</string>
+    <string name="palette_source">Página oficial da cor</string>
+</resources>

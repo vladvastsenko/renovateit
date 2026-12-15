@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Сфотографувати етикетку матеріалу</string>
+    <string name="material_label_note">Безкоштовне розпізнавання тексту на пристрої. Перевірте текст пошуку та запропоновані значення. Знайдіть точний продукт у браузері; невідомі значення введіть вручну.</string>
+</resources>

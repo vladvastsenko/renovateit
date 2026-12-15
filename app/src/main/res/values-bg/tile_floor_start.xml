@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Цяла плочка от пода</string>
+    <string name="tile_from_floor_note">Всички шарки остават налични. Мрежата започва от пода; страничните парчета се проверяват. Разместените шарки и рибената кост може да изискват срезове за запазване на шарката.</string>
+</resources>

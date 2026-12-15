@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Lapraszter mozgatása</string>
+    <string name="room_add_door">Ajtó hozzáadása</string>
+    <string name="room_add_window">Ablak hozzáadása</string>
+    <string name="room_add_obstacle">Akadály hozzáadása</string>
+    <string name="room_offset">Távolság a fal kezdetétől</string>
+    <string name="room_sill">Parapetmagasság</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Yhteinen pohjapiirros</string>
+    <string name="combined_select">Valitse siirrettävä huone</string>
+    <string name="combined_anchor">Sijoita suhteessa huoneeseen</string>
+    <string name="combined_gap">Väli / väliseinän nimellispaksuus</string>
+    <string name="combined_overlap">Huoneet menevät päällekkäin. Siirrä ne erilleen ennen tallennusta.</string>
+    <string name="combined_saved_only">Vain huoneet, joiden sijainti on tallennettu, näytetään.</string>
+</resources>

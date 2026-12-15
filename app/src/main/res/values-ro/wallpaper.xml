@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Potrivire liberă</string>
+    <string name="paper_straight">Potrivire dreaptă</string>
+    <string name="paper_offset">Potrivire decalată</string>
+    <string name="paper_reverse">Inversarea fâșiilor alternative</string>
+    <string name="paper_assumptions">Respectați instrucțiunile produsului. Toate rolele noi trebuie să înceapă la faza introdusă. Fiecare perete începe independent. Montarea inversată este disponibilă numai pentru potrivirea liberă.</string>
+    <string name="paper_roll_width">Lățimea rolei</string>
+    <string name="paper_roll_length">Lungimea rolei</string>
+    <string name="paper_repeat">Repetarea modelului</string>
+    <string name="paper_drop">Decalajul modelului</string>
+    <string name="paper_top_trim">Rezervă de tăiere sus</string>
+    <string name="paper_bottom_trim">Rezervă de tăiere jos</string>
+    <string name="paper_first_phase">Faza modelului la tavan</string>
+    <string name="paper_roll_phase">Faza la începutul rolei</string>
+    <string name="paper_roll_price">Preț per rolă</string>
+    <string name="paper_glue_rate">Adeziv preparat (g/m²)</string>
+    <string name="paper_glue_pack">Pachet adeziv (kg)</string>
+    <string name="paper_glue_price">Prețul pachetului de adeziv</string>
+    <string name="paper_roll">Rolă</string>
+    <string name="paper_strip">Fâșie</string>
+    <string name="paper_phase">Fază</string>
+    <string name="paper_remaining">Lungime rămasă</string>
+    <string name="paper_skip">Pierdere pentru potrivirea modelului</string>
+    <string name="paper_pieces">Piese tăiate</string>
+    <string name="paper_rolls_used">Role utilizate</string>
+    <string name="paper_rolls_buy">Role de cumpărat</string>
+    <string name="paper_glue">Adeziv</string>
+    <string name="paper_legend">#piesă/rolă · săgeată = direcția de montare</string>
+    <string name="paper_quick_openings">Goluri: x lățime înălțime parapet înălțime, unul pe rând</string>
+</resources>

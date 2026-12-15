@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Uvozi od proizvajalca</string>
+    <string name="catalog_online_note">Odprite katalog proizvajalca, izberite izdelek in sem prilepite povezavo do strani. Prebere se ena javna stran; izbrani podatki so shranjeni lokalno.</string>
+    <string name="catalog_product_link">URL uradne strani izdelka</string>
+    <string name="catalog_load_product">Naloži izdelek</string>
+    <string name="catalog_import_failed">Strani izdelka ni bilo mogoče prebrati. Preverite povezavo ali ročno vnesite podatke.</string>
+    <string name="catalog_confirm_import">Preverite mere in ujemanje vzorca. Pred shranjevanjem dopolnite manjkajoče vrednosti in dejansko ceno.</string>
+    <string name="catalog_use_data">Uporabi te podatke</string>
+</resources>

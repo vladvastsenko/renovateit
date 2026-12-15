@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Ostali materijali</string>
+    <string name="grout_waterproofing">Hidroizolacija</string>
+    <string name="grout_adhesive">Ljepilo za pločice</string>
+    <string name="grout_reference_note">Samo reference proizvoda. Provjerite odobreni sustav za stvarnu podlogu i izloženost. Ne kombinirajte sustave na temelju ovog popisa.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Κάτοψη χώρου</string>
+    <string name="floor_area">Καθαρή επιφάνεια δαπέδου</string>
+    <string name="wall_area">Καθαρή επιφάνεια τοίχων</string>
+    <string name="perimeter">Περίμετρος</string>
+    <string name="no_plan">Δεν υπάρχει ακόμη κάτοψη</string>
+    <string name="rectangle">Ορθογώνιο</string>
+    <string name="l_shape">Σχήμα L</string>
+    <string name="u_shape">Σχήμα U</string>
+    <string name="edit_plan">Επεξεργασία κάτοψης</string>
+    <string name="undo">Αναίρεση</string>
+    <string name="redo">Επανάληψη</string>
+    <string name="plan_format">Μονάδες: %1$s. Μία γραμμή ανά στοιχείο, τιμές χωρισμένες με κενά. Κορυφές: x y. Εμπόδια: x y πλάτος μήκος. Ανοίγματα: αριθμός τοίχου (από 1), απόσταση, πλάτος, ύψος ποδιάς, ύψος, DOOR ή WINDOW.</string>
+    <string name="invalid_plan">Μη έγκυρη γεωμετρία ή διαστάσεις.</string>
+    <string name="wall_height">Ύψος τοίχου</string>
+    <string name="vertices">Κορυφές: x y</string>
+    <string name="obstacles">Εμπόδια: x y πλάτος μήκος</string>
+    <string name="openings">Ανοίγματα</string>
+</resources>

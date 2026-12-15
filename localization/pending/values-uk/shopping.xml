@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Шаблон</string>
+    <string name="shop_copy">Дублювати</string>
+    <string name="shop_history">Історія розрахунків</string>
+    <string name="shop_history_note">Попередні параметри; зміна геометрії потребує перерахунку.</string>
+    <string name="shop_empty">Позицій немає</string>
+    <string name="shop_need">Потрібно із запасом</string>
+    <string name="shop_inventory">Наявні запаси</string>
+    <string name="shop_buy">До закупівлі</string>
+    <string name="shop_sku">Підтверджений код продукту</string>
+    <string name="shop_acquired">Придбано</string>
+    <string name="shop_incomplete">Перевірте попередження перед купівлею; підсумок може бути неповним.</string>
+    <string name="shop_package_size">Розмір упаковки</string>
+    <string name="shop_refresh">Перерахувати</string>
+    <string name="shop_sources">Джерела матеріалів</string>
+    <string name="shop_merge_note">Вводьте однакові коди лише для того самого продукту, партії та кольору. Непідтверджені позиції залишаються окремими.</string>
+    <string name="shop_extra">Додати позицію</string>
+    <string name="shop_stale">Застарілий розрахунок виключено</string>
+    <string name="shop_invalid">Неприпустимий або непідтримуваний розрахунок виключено</string>
+    <string name="shop_remnants">Локальні залишки шпалер виключено; введіть підтверджені цілі рулони в запаси проєкту.</string>
+    <string name="shop_conflict">Несумісні коди продуктів залишаються окремими</string>
+    <string name="shop_inventory_note">Введіть наявні цілі штуки або придатний об’єм/площу лише для цього рядка. Не враховуйте ті самі запаси двічі.</string>
+</resources>

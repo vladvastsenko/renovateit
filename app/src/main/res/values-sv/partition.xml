@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Rikta in dörröppningar</string>
+    <string name="combined_door_failed">Kan inte rikta in: varje motstående vägg måste ha en lika bred dörröppning.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Фарба</string>
+    <string name="paint_primer">Ґрунтовка</string>
+    <string name="paint_ceiling">Стеля</string>
+    <string name="paint_materials">Список матеріалів</string>
+    <string name="paint_coats">Шари</string>
+    <string name="paint_rate">Покривність / витрата</string>
+    <string name="paint_required">Потрібно із запасом</string>
+    <string name="paint_bought">Придбаний об’єм</string>
+    <string name="paint_leftover">Залишок</string>
+    <string name="paint_depth">Довжина приміщення</string>
+    <string name="paint_openings">Отвори: номер стіни x ширина висота підвіконня висота, по одному на рядок</string>
+    <string name="paint_ceiling_exclude">Відняти перешкоди від площі стелі</string>
+    <string name="paint_assumptions">Використовуйте фактичну покривність матеріалу та ціни упаковок. Норми витрат наведено в метричних одиницях. Не змішуйте різні продукти й кольори.</string>
+    <string name="paint_remove">Вилучити</string>
+    <string name="paint_add">Додати групу матеріалів</string>
+    <string name="paint_product">Назва продукту / кольору</string>
+    <string name="paint_color">Колір (RGB hex)</string>
+    <string name="paint_cans">Упаковки: літри ціна, по одній на рядок</string>
+    <string name="paint_min_cost">Мінімальна вартість</string>
+    <string name="paint_min_leftover">Мінімальний залишок</string>
+    <string name="paint_unassigned">Не призначено</string>
+</resources>

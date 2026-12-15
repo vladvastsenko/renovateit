@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_selected_walls">Избрани стени: %1$d</string>
+    <string name="room_clear_walls">Изчистване на избора на стени</string>
+    <string name="room_select_walls">Изберете една или повече стени</string>
+</resources>

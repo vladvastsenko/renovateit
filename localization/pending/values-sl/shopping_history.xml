@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Trenutni izračuni</string>
+    <string name="shop_archive_note">Odstranim iz aktivnih izračunov projekta? Parametri bodo ostali v zgodovini.</string>
+    <string name="shop_restore_note">Obnovim te parametre? Trenutni izračun bo arhiviran.</string>
+    <string name="shop_overlap">Več zaključnih oblog na isti površini; preverite, ali so vse predvidene.</string>
+</resources>

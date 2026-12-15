@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Espinha de peixe</string>
+    <string name="tile_herringbone_rule">A espinha de peixe requer ladrilhos retangulares com lados desiguais. As dimensões reais e a largura das juntas são preservadas.</string>
+    <string name="tile_area_min">Estimativa baseada na área</string>
+    <string name="tile_installed">Área revestida</string>
+</resources>

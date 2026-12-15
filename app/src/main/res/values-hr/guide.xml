@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Izradite projekt, dodajte prostorije i spremite izračune u svakoj prostoriji. Brzi izračuni ne spremaju se u projekt. Kopirajte projekt kao predložak; vratite prethodne parametre iz povijesti.</string>
+    <string name="guide_geometry">Odaberite pravokutni tlocrt, oblik L ili U ili unesite vrhove. Dodajte prepreke i otvore točnih dimenzija. Spremite promjene; prethodne izračune tada treba ponoviti.</string>
+    <string name="guide_tiles">Unesite dimenzije pločica, širinu fuga i reza, uzorak, rotaciju, rezervu i cijenu pakiranja. Usporedite rasporede i provjerite uske ili složene rezove prije ugradnje. Izvezite nacrt ili popis rezova.</string>
+    <string name="guide_floor">Odaberite parket, laminat ili vinil. Unesite dimenzije dasaka, dilatacijski razmak, minimalne udaljenosti spojeva i cijene. Provjerite tvorničke spojeve i popis rezova. Riblja kost podržana je samo za kompatibilne daske za lijepljenje.</string>
+    <string name="guide_paper">Odaberite zidove, dimenzije rola, ponavljanje i pomak uzorka, dodatke za rezanje i vrstu usklađivanja. Unesite ostatke pune širine i njihove početne faze. Provjerite smjerove traka i popis rezova rola. Kontinuitet uzorka u kutovima nije automatski.</string>
+    <string name="guide_paint">Dodijelite boju i temeljni premaz odabranim zidovima ili stropu. Postavite slojeve, pokrivnost i rezervu. Unesite veličine pakiranja i stvarne cijene; usporedite najmanji trošak i ostatak. Boje su ilustrativne.</string>
+    <string name="guide_shopping">Najprije spremite izračune. Potvrdite istu šifru samo za identičan proizvod, seriju i boju. Provjerite upozorenja, unesite iskoristive zalihe jednom i označite kupnje. Izvezite PDF ili CSV.</string>
+    <string name="guide_backup">Izvezite lokalni ZIP i čuvajte ga sigurno; nije šifriran. Otvorite ZIP, pregledajte i odaberite projekte te po želji vratite postavke. Uvoz stvara nove kopije bez prepisivanja postojećih projekata. Izvezeni PDF/slike nisu uključeni.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Ширина на повърхността</string>
+    <string name="tile_surface_h">Височина на повърхността</string>
+    <string name="tile_floor">Под</string>
+    <string name="tile_wall">Стена %1$d</string>
+    <string name="tile_width">Ширина на плочката</string>
+    <string name="tile_height">Височина на плочката</string>
+    <string name="tile_joint">Ширина на фугата</string>
+    <string name="tile_kerf">Ширина на среза</string>
+    <string name="tile_narrow_limit">Граница за тесни парчета</string>
+    <string name="tile_straight">Право редене</string>
+    <string name="tile_half">Разместване с половин плочка</string>
+    <string name="tile_third">Разместване с една трета</string>
+    <string name="tile_angle">Ъгъл (градуси)</string>
+    <string name="tile_shift_x">Хоризонтално отместване</string>
+    <string name="tile_shift_y">Вертикално отместване</string>
+    <string name="tile_centered">Центрирано редене</string>
+    <string name="tile_per_pack">Плочки в пакет</string>
+    <string name="tile_reserve">Резерв (%)</string>
+    <string name="tile_price">Цена на пакет</string>
+    <string name="tile_calculate">Изчисляване</string>
+    <string name="tile_compare">Сравняване на варианти</string>
+    <string name="tile_best">Най-добри намерени варианти: необходими плочки / тесни парчета</string>
+    <string name="tile_full">Цели плочки</string>
+    <string name="tile_cut">Изрязани парчета</string>
+    <string name="tile_stock">Необходими плочки</string>
+    <string name="tile_packs">Пакети</string>
+    <string name="tile_purchased">Закупени плочки</string>
+    <string name="tile_total">Обща цена</string>
+    <string name="tile_narrow_count">Тесни парчета</string>
+    <string name="tile_review">Сложни срезове: необходима проверка</string>
+    <string name="tile_cut_list">Списък за рязане</string>
+</resources>

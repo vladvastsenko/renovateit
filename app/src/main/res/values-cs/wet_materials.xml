@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materiály pro mokré prostory</string>
+    <string name="wet_note">Pouze odhad. Podle aktuálních pokynů ověřte schválený podklad, penetraci, vpusť a všechny součásti. Spotřeby jsou celkové, nikoli na jednu vrstvu.</string>
+    <string name="wet_details">Ověřte spotřeby, skutečné velikosti balení a ceny. Zadejte změřenou délku pásky včetně přesahů a každou tvarovku pouze jednou. Dodatečnou hydroizolační membránu pro detaily zahrňte do její spotřeby; obecná rezerva odpovídá rezervě dlaždic. Silikon je odhadnut pro obdélníkovou spáru. Nula znamená nepoužito.</string>
+    <string name="wet_rate">Spotřeba</string>
+    <string name="wet_quantity">Změřené množství</string>
+    <string name="wet_width">Šířka silikonové spáry</string>
+    <string name="wet_depth">Hloubka silikonové spáry</string>
+    <string name="wet_variant">Přesný model / velikost</string>
+    <string name="wet_invalid">Zkontrolujte spotřeby, velikosti balení, ceny, varianty tvarovek a výběr spárovací hmoty na stěny a podlahu.</string>
+    <string name="wet_choose_grout">Nejprve vyberte odpovídající barvu spárovací hmoty.</string>
+    <string name="wet_total">Cena materiálů pro mokré prostory</string>
+</resources>

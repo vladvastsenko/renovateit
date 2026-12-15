@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Dvere</string>
+    <string name="room_window">Okno</string>
+    <string name="room_edit_opening">Upraviť otvor</string>
+    <string name="room_no_openings">Zatiaľ neboli pridané dvere ani okná.</string>
+</resources>

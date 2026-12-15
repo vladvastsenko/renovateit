@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Γρήγορος υπολογισμός</string>
+    <string name="projects">Τα έργα μου</string>
+    <string name="layouts">Διατάξεις υλικών</string>
+    <string name="calculators">Υπολογιστές</string>
+    <string name="shopping">Λίστα αγορών</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="manual">Οδηγός χρήσης</string>
+    <string name="tiles">Πλακίδια</string>
+    <string name="flooring">Επενδύσεις δαπέδου</string>
+    <string name="wallpaper">Ταπετσαρία</string>
+    <string name="paint">Χρώμα και αστάρι</string>
+    <string name="rooms">Χώροι</string>
+    <string name="choose_language">Επιλογή γλώσσας</string>
+    <string name="continue_label">Συνέχεια</string>
+    <string name="back">Πίσω</string>
+    <string name="coming_soon">Αυτή η λειτουργία δεν είναι διαθέσιμη σε αυτή την έκδοση ανάπτυξης.</string>
+    <string name="units">Μονάδες</string>
+    <string name="metric">Μετρικές</string>
+    <string name="imperial">Αγγλοσαξονικές</string>
+    <string name="new_project">Νέο έργο</string>
+    <string name="no_projects">Δεν υπάρχουν ακόμη έργα</string>
+    <string name="rename">Μετονομασία</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="name">Όνομα</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="cancel">Ακύρωση</string>
+    <string name="delete_confirm">Να διαγραφεί αυτό το στοιχείο και τα σχετικά δεδομένα;</string>
+    <string name="new_room">Νέος χώρος</string>
+    <string name="no_rooms">Δεν υπάρχουν ακόμη χώροι</string>
+    <string name="operation_failed">Δεν ήταν δυνατή η ολοκλήρωση της ενέργειας.</string>
+    <string name="manual_body">Δημιουργήστε ένα έργο και προσθέστε χώρους. Επιλέξτε τη γλώσσα και τις μονάδες στις Ρυθμίσεις. Οι ενότητες υπολογισμού θα προστεθούν σε μεταγενέστερες εκδόσεις.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Prepočítať uložené pokládky</string>
+    <string name="guide_opening_refresh">Pridanie, úprava alebo odstránenie dverí a okien automaticky prepočíta uložené pokládky. Pred exportom skontrolujte zostávajúce zastarané výpočty.</string>
+</resources>

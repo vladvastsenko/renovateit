@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Prosto ujemanje</string>
+    <string name="paper_straight">Ravno ujemanje</string>
+    <string name="paper_offset">Ujemanje z zamikom</string>
+    <string name="paper_reverse">Izmenično obračanje trakov</string>
+    <string name="paper_assumptions">Upoštevajte navodila za izdelek. Vsi novi zvitki se morajo začeti pri vneseni fazi vzorca. Vsaka stena se začne neodvisno. Obrnjeno lepljenje je na voljo samo pri prostem ujemanju.</string>
+    <string name="paper_roll_width">Širina zvitka</string>
+    <string name="paper_roll_length">Dolžina zvitka</string>
+    <string name="paper_repeat">Ponovitev vzorca</string>
+    <string name="paper_drop">Zamik vzorca</string>
+    <string name="paper_top_trim">Dodatek za obrezovanje zgoraj</string>
+    <string name="paper_bottom_trim">Dodatek za obrezovanje spodaj</string>
+    <string name="paper_first_phase">Faza vzorca pri stropu</string>
+    <string name="paper_roll_phase">Faza na začetku zvitka</string>
+    <string name="paper_roll_price">Cena na zvitek</string>
+    <string name="paper_glue_rate">Pripravljeno lepilo (g/m²)</string>
+    <string name="paper_glue_pack">Pakiranje lepila (kg)</string>
+    <string name="paper_glue_price">Cena pakiranja lepila</string>
+    <string name="paper_roll">Zvitek</string>
+    <string name="paper_strip">Trak</string>
+    <string name="paper_phase">Faza</string>
+    <string name="paper_remaining">Preostala dolžina</string>
+    <string name="paper_skip">Odpadek pri usklajevanju vzorca</string>
+    <string name="paper_pieces">Odrezani kosi</string>
+    <string name="paper_rolls_used">Uporabljeni zvitki</string>
+    <string name="paper_rolls_buy">Zvitki za nakup</string>
+    <string name="paper_glue">Lepilo</string>
+    <string name="paper_legend">#kos/zvitek · puščica = smer lepljenja</string>
+    <string name="paper_quick_openings">Odprtine: x širina višina parapeta višina, ena na vrstico</string>
+</resources>

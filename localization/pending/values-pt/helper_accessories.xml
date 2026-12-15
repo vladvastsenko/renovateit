@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Materiais adicionais</string>
+    <string name="helper_accessories_note">Sugestões opcionais com base nos acabamentos guardados. Introduza rendimento confirmado e tamanho da embalagem. As compras adicionadas são guardadas como extras; reveja após alterações.</string>
+    <string name="helper_tile_adhesive">Cola para ladrilhos</string>
+    <string name="helper_silicone">Silicone</string>
+    <string name="helper_threshold">Soleiras</string>
+    <string name="helper_tape">Fita de mascarar</string>
+    <string name="helper_film">Película protetora</string>
+    <string name="helper_basis">Base medida</string>
+    <string name="helper_rate">Consumo por unidade</string>
+    <string name="helper_balanced">Poucos cortes estreitos</string>
+    <string name="helper_economical">Económico</string>
+    <string name="helper_fewer_cuts">Menos cortes</string>
+</resources>

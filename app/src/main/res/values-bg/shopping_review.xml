@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_no_calculations">Помещението няма запазени изчисления</string>
+    <string name="shop_remaining_cost">Оставащи разходи за покупки</string>
+</resources>

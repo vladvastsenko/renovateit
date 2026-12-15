@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sofa</string>
+    <string name="eq_armchair">Sessel</string>
+    <string name="eq_bed">Bett</string>
+    <string name="eq_table">Tisch</string>
+    <string name="eq_chair">Stuhl</string>
+    <string name="eq_desk">Schreibtisch</string>
+    <string name="eq_fridge">Kühlschrank</string>
+    <string name="eq_stove">Herd</string>
+    <string name="eq_dishwasher">Geschirrspüler</string>
+    <string name="eq_bathtub">Badewanne</string>
+    <string name="eq_wardrobe">Kleiderschrank</string>
+    <string name="eq_cat_bath">Bad und WC</string>
+    <string name="eq_cat_kitchen">Küche</string>
+    <string name="eq_cat_living">Wohnzimmer und Büro</string>
+    <string name="eq_cat_bed">Schlafzimmer</string>
+    <string name="eq_cat_utility">Waschküche und Sauna</string>
+    <string name="eq_cat_other">Sonstige Ausstattung</string>
+    <string name="eq_layout_note">Vereinfachte Raumplanung mit schematischen, bearbeitbaren Objekten, kein vollständiges Möbel- oder CAD-System.</string>
+</resources>

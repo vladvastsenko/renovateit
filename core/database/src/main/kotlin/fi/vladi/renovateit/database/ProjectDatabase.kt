@@ -101,7 +101,7 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     }
     @Transaction suspend fun currentCalculations(roomId:String):List<CalculationHistoryEntity>{
         return tileList(roomId).map{CalculationHistoryEntity("",roomId,"tiles",it.surface,it.payload,0)}+
-            calculationList(roomId).filter{it.kind!="room_type"}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
+            calculationList(roomId).filter{it.kind !in setOf("room_type","equipment","room_position")}.map{CalculationHistoryEntity("",roomId,it.kind,-1,it.payload,0)}
     }
     /** Compare active inputs before atomically updating plan and saved parameters. */
     @Transaction suspend fun replacePlanAndCalculations(roomId:String,expectedPlan:String,expected:List<CalculationHistoryEntity>,newPlan:String,updates:List<CalculationHistoryEntity>,now:Long){
@@ -146,7 +146,7 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     @Transaction suspend fun insertTypedRoom(room:RoomEntity,kind:String){
         insertRoom(room);saveRoomCalculation(RoomCalculationEntity(room.id,"room_type",kind))
     }
-    @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String){
+    @Transaction suspend fun copyRoom(sourceId:String,destProject:String,newId:String,name:String,keepPosition:Boolean=false){
         val original=requireNotNull(room(sourceId))
         if(original.projectId!=destProject){
             val a=shopping(original.projectId)?.let(ShoppingCodec::decode)?.market?:ProjectMarket()
@@ -156,14 +156,14 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
         insertRoom(original.copy(id=newId,projectId=destProject,name=name))
         plan(sourceId)?.let{savePlan(RoomPlanEntity(newId,it))}
         for(v in tileList(sourceId))saveTileCalculation(v.copy(roomId=newId))
-        for(v in calculationList(sourceId))saveRoomCalculation(v.copy(roomId=newId))
+        for(v in calculationList(sourceId))if(keepPosition||v.kind!="room_position")saveRoomCalculation(v.copy(roomId=newId))
     }
     @Transaction suspend fun copyProject(sourceId:String,newId:String,name:String,template:Boolean,now:Long){
         requireNotNull(project(sourceId))
         insert(ProjectEntity(newId,name,now,now,template))
         val market=shopping(sourceId)?.let(ShoppingCodec::decode)?.market?:ProjectMarket()
         if(market!=ProjectMarket())upsertShopping(ProjectShoppingEntity(newId,ShoppingCodec.encode(ShoppingState(market=market))))
-        for(r in roomList(sourceId))copyRoom(r.id,newId,UUID.randomUUID().toString(),r.name)
+        for(r in roomList(sourceId))copyRoom(r.id,newId,UUID.randomUUID().toString(),r.name,true)
     }
     @Query("UPDATE rooms SET name=:name WHERE id=:id") suspend fun renameRoom(id:String,name:String):Int
     @Query("DELETE FROM projects WHERE id = :id") suspend fun delete(id: String): Int
@@ -174,6 +174,11 @@ data class ProjectSnapshot(val project:ProjectEntity,val rooms:List<RoomSnapshot
     @Query("SELECT payload FROM tile_calculations WHERE roomId=:roomId AND surface=:surface") suspend fun tileCalculation(roomId:String,surface:Int):String?
     @Upsert suspend fun saveTileCalculation(value:TileCalculationEntity)
     @Query("SELECT payload FROM room_calculations WHERE roomId=:roomId AND kind=:kind") suspend fun roomCalculation(roomId:String,kind:String):String?
+    @Transaction suspend fun saveProjectPositions(projectId:String,positions:Map<String,String>){
+        val valid=roomList(projectId).map{it.id}.toSet()
+        require(positions.keys.all{it in valid})
+        for((id,value) in positions)saveRoomCalculation(RoomCalculationEntity(id,"room_position",value))
+    }
     @Upsert suspend fun saveRoomCalculation(value:RoomCalculationEntity)
     @Insert suspend fun insertRoom(room: RoomEntity)
     @Query("DELETE FROM rooms WHERE id = :id") suspend fun deleteRoom(id: String): Int
@@ -263,6 +268,14 @@ class ProjectRepository(private val dao: ProjectDao) {
         require(surface in -1..127 && payload.length in 1..4096)
         dao.recordCalculation(roomId,"tiles",surface,payload,System.currentTimeMillis())
     }
+    suspend fun loadEquipment(roomId:String):List<fi.vladi.renovateit.geometry.RoomEquipment> =
+        dao.roomCalculation(roomId,"equipment")?.let(fi.vladi.renovateit.geometry.EquipmentCodec::decode)?:emptyList()
+    suspend fun saveEquipment(roomId:String,items:List<fi.vladi.renovateit.geometry.RoomEquipment>){
+        val plan=requireNotNull(loadPlan(roomId))
+        val old=loadEquipment(roomId)
+        require(items.filter{it.footprint(plan)==null}.all{it in old})
+        dao.saveRoomCalculation(RoomCalculationEntity(roomId,"equipment",fi.vladi.renovateit.geometry.EquipmentCodec.encode(items)))
+    }
     suspend fun loadRoomCalculation(roomId:String,kind:String):String? {
         require(kind.matches(Regex("[a-z_]{1,32}")))
         return dao.roomCalculation(roomId,kind)
@@ -270,6 +283,9 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun saveRoomCalculation(roomId:String,kind:String,payload:String) {
         require(kind.matches(Regex("[a-z_]{1,32}")) && payload.length in 1..64000)
         dao.recordCalculation(roomId,kind,-1,payload,System.currentTimeMillis())
+    }
+    suspend fun saveProjectPositions(projectId:String,positions:Map<String,fi.vladi.renovateit.geometry.RoomPosition>){
+        dao.saveProjectPositions(projectId,positions.mapValues{fi.vladi.renovateit.geometry.RoomPositionCodec.encode(it.value)})
     }
     suspend fun snapshot(id:String)=dao.snapshot(id)
     suspend fun backupSnapshots()=dao.backupSnapshots()

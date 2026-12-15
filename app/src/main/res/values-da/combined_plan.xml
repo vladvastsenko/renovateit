@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Fælles plantegning</string>
+    <string name="combined_select">Vælg rum, der skal flyttes</string>
+    <string name="combined_anchor">Placer i forhold til rum</string>
+    <string name="combined_gap">Mellemrum / nominel skillevægstykkelse</string>
+    <string name="combined_overlap">Rummene overlapper. Flyt dem fra hinanden før lagring.</string>
+    <string name="combined_saved_only">Kun rum med gemt placering vises.</string>
+</resources>

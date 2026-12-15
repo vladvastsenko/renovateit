@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_incomplete">Onvolledig: vul de berekeningsvelden in voor gebruik.</string>
+    <string name="catalog_draft_note">Sla materiaal ook op als gegevens ontbreken. Prijs is optioneel; vul afmetingen en verpakkingsgegevens in vóór berekening.</string>
+</resources>

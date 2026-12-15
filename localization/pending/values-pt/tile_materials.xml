@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Outros materiais</string>
+    <string name="grout_waterproofing">Impermeabilização</string>
+    <string name="grout_adhesive">Cola para ladrilhos</string>
+    <string name="grout_reference_note">Apenas referências de produtos. Confirme o sistema aprovado para o suporte e a exposição reais. Não misture sistemas com base nesta lista.</string>
+</resources>

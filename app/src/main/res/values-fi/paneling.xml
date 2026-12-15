@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Panelointi</string>
+    <string name="panel_vertical">Pystysuoraan</string>
+    <string name="panel_horizontal">Vaakasuoraan</string>
+    <string name="panel_coverage">Paneelin hyötyleveys</string>
+    <string name="panel_stock_length">Ostopaneelin pituus</string>
+    <string name="panel_reserve" formatted="false">Hukkavara (%)</string>
+    <string name="panel_net_area">Nettoala</string>
+    <string name="panel_cut_length">Katkaistujen osien yhteispituus</string>
+    <string name="panel_stock">Paneelit ilman hukkaa</string>
+    <string name="panel_purchase">Ostettavat paneelit</string>
+    <string name="panel_conservative">Varovainen arvio: yksi paneeli kutakin osaa kohti, hukkapaloja ei käytetä uudelleen. Tarkista jatkokset ja valmistajan ohjeet. Hintaa ei ole huomioitu ostoslistassa.</string>
+    <string name="panel_recalculate">Huone on muuttunut. Tarkista ja tallenna ladonta uudelleen.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Упаковки</string>
+    <string name="paint_package_volume">Об’єм (л)</string>
+    <string name="paint_add_package">Додати упаковку</string>
+    <string name="paint_surface_area">Площа поверхні</string>
+    <string name="paint_price_note">Введіть фактичні ціни для оптимізації вартості; нуль означає безкоштовно.</string>
+</resources>

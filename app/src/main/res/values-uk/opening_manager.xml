@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_door">Двері</string>
+    <string name="room_window">Вікно</string>
+    <string name="room_edit_opening">Редагувати отвір</string>
+    <string name="room_no_openings">Двері або вікна ще не додано.</string>
+</resources>

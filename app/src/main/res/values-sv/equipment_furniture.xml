@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Soffa</string>
+    <string name="eq_armchair">Fåtölj</string>
+    <string name="eq_bed">Säng</string>
+    <string name="eq_table">Bord</string>
+    <string name="eq_chair">Stol</string>
+    <string name="eq_desk">Skrivbord</string>
+    <string name="eq_fridge">Kylskåp</string>
+    <string name="eq_stove">Spis</string>
+    <string name="eq_dishwasher">Diskmaskin</string>
+    <string name="eq_bathtub">Badkar</string>
+    <string name="eq_wardrobe">Garderob</string>
+    <string name="eq_cat_bath">Badrum och WC</string>
+    <string name="eq_cat_kitchen">Kök</string>
+    <string name="eq_cat_living">Vardagsrum och kontor</string>
+    <string name="eq_cat_bed">Sovrum</string>
+    <string name="eq_cat_utility">Tvättstuga och bastu</string>
+    <string name="eq_cat_other">Övrig utrustning</string>
+    <string name="eq_layout_note">Förenklad rumsplanering med schematiska, redigerbara objekt, inte ett fullständigt möbel- eller CAD-system.</string>
+</resources>

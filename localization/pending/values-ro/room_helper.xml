@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">În magazin</string>
+    <string name="helper_compare">Compară materiale</string>
+    <string name="helper_store_note">Selectați un produs pentru a calcula achiziția.</string>
+    <string name="helper_compare_note">Selectați maximum trei produse. Calculul nu modifică proiectul până la salvare.</string>
+    <string name="helper_defaults">Valori implicite: plăci centrate, rost de pardoseală de 10 mm, rezervă de tapet de 50 mm la fiecare capăt. Verificați cerințele producătorului; culoarea lipsă a vopselei este afișată alb.</string>
+    <string name="helper_price_unknown">Preț neintrodus</string>
+    <string name="helper_unused">Neutilizat incl. tăieturi și rezervă</string>
+    <string name="helper_replace_note">Înlocuiți finisajul suprafețelor selectate? Celelalte suprafețe și istoricul sunt păstrate. Verificați adecvarea produsului și setările.</string>
+    <string name="helper_steps">Etapele renovării</string>
+    <string name="helper_prepared">Pregătește suportul</string>
+    <string name="helper_bought">Cumpără materiale</string>
+    <string name="helper_finished">Finalizează lucrările</string>
+    <string name="helper_local_steps">Marcajele manuale sunt stocate pe acest dispozitiv.</string>
+</resources>

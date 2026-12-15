@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Scaled technical PDF</string>
+    <string name="technical_actual_size" formatted="false">Print at actual size (100%), without fitting to page.</string>
+    <string name="technical_too_large" formatted="false">Plan does not fit. Select a larger sheet or smaller scale.</string>
+</resources>

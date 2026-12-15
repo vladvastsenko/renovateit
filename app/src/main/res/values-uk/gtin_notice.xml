@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Сторінка продукту не підтверджує відсканований штрихкод. Перевірте точну упаковку або введіть матеріал вручну.</string>
+</resources>

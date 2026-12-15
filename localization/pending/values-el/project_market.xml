@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="project_market">Χώρα και νόμισμα έργου</string>
+    <string name="project_currency">Νόμισμα</string>
+    <string name="project_currency_locked">Επιλέξτε νόμισμα πριν αποθηκεύσετε υπολογισμούς. Οι τιμές σε άλλα νομίσματα πρέπει να εισαχθούν ξανά.</string>
+</resources>

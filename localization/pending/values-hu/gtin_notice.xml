@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">A termékoldal nem igazolja a beolvasott vonalkódot. Ellenőrizze a pontos csomagolást vagy adja meg az anyagot kézzel.</string>
+</resources>

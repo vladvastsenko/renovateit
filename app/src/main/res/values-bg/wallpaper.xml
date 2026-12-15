@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Свободно съвпадение</string>
+    <string name="paper_straight">Право съвпадение</string>
+    <string name="paper_offset">Разместено съвпадение</string>
+    <string name="paper_reverse">Обръщане на всяка втора лента</string>
+    <string name="paper_assumptions">Спазвайте указанията за продукта. Всички нови ролки трябва да започват от въведената фаза на шарката. Всяка стена започва независимо. Обърнатото лепене е достъпно само при свободно съвпадение.</string>
+    <string name="paper_roll_width">Ширина на ролката</string>
+    <string name="paper_roll_length">Дължина на ролката</string>
+    <string name="paper_repeat">Повторение на шарката</string>
+    <string name="paper_drop">Отместване на шарката</string>
+    <string name="paper_top_trim">Добавка за рязане отгоре</string>
+    <string name="paper_bottom_trim">Добавка за рязане отдолу</string>
+    <string name="paper_first_phase">Фаза на шарката при тавана</string>
+    <string name="paper_roll_phase">Фаза в началото на ролката</string>
+    <string name="paper_roll_price">Цена на ролка</string>
+    <string name="paper_glue_rate">Приготвено лепило (g/m²)</string>
+    <string name="paper_glue_pack">Опаковка лепило (kg)</string>
+    <string name="paper_glue_price">Цена на опаковка лепило</string>
+    <string name="paper_roll">Ролка</string>
+    <string name="paper_strip">Лента</string>
+    <string name="paper_phase">Фаза</string>
+    <string name="paper_remaining">Оставаща дължина</string>
+    <string name="paper_skip">Отпадък при съвпадение на шарката</string>
+    <string name="paper_pieces">Изрязани парчета</string>
+    <string name="paper_rolls_used">Използвани ролки</string>
+    <string name="paper_rolls_buy">Ролки за покупка</string>
+    <string name="paper_glue">Лепило</string>
+    <string name="paper_legend">#парче/ролка · стрелка = посока на лепене</string>
+    <string name="paper_quick_openings">Отвори: x ширина височина на перваза височина, по един на ред</string>
+</resources>

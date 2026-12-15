@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Πρόσθετα υλικά</string>
+    <string name="helper_accessories_note">Προαιρετικές προτάσεις βάσει αποθηκευμένων επενδύσεων. Εισαγάγετε επιβεβαιωμένη καλυπτικότητα και μέγεθος συσκευασίας. Οι πρόσθετες αγορές αποθηκεύονται ως επιπλέον είδη· ελέγξτε μετά τις αλλαγές.</string>
+    <string name="helper_tile_adhesive">Κόλλα πλακιδίων</string>
+    <string name="helper_silicone">Σιλικόνη</string>
+    <string name="helper_threshold">Κατώφλια</string>
+    <string name="helper_tape">Χαρτοταινία</string>
+    <string name="helper_film">Προστατευτική μεμβράνη</string>
+    <string name="helper_basis">Μετρημένη βάση</string>
+    <string name="helper_rate">Κατανάλωση ανά μονάδα</string>
+    <string name="helper_balanced">Λίγες στενές κοπές</string>
+    <string name="helper_economical">Οικονομικό</string>
+    <string name="helper_fewer_cuts">Λιγότερες κοπές</string>
+</resources>

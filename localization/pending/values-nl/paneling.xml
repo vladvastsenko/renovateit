@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Houten wandbekleding</string>
+    <string name="panel_vertical">Verticaal</string>
+    <string name="panel_horizontal">Horizontaal</string>
+    <string name="panel_coverage">Werkende plankbreedte</string>
+    <string name="panel_stock_length">Inkooplengte van de plank</string>
+    <string name="panel_reserve" formatted="false">Reserve (%)</string>
+    <string name="panel_net_area">Netto-oppervlak</string>
+    <string name="panel_cut_length">Totale zaaglengte</string>
+    <string name="panel_stock">Planken zonder reserve</string>
+    <string name="panel_purchase">Te kopen planken</string>
+    <string name="panel_conservative">Conservatieve schatting: één plank per gezaagd onderdeel, zonder hergebruik van reststukken. Controleer de naden en de voorschriften van de leverancier. De aankoopprijs is niet inbegrepen.</string>
+    <string name="panel_recalculate">De ruimte is gewijzigd. Controleer en sla de indeling opnieuw op.</string>
+</resources>

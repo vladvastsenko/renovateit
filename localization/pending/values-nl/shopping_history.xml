@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Huidige berekeningen</string>
+    <string name="shop_archive_note">Uit actieve projectberekeningen verwijderen? De parameters blijven in de geschiedenis.</string>
+    <string name="shop_restore_note">Deze parameters herstellen? De huidige berekening wordt gearchiveerd.</string>
+    <string name="shop_overlap">Meerdere afwerkingen op hetzelfde oppervlak; controleer of ze allemaal bedoeld zijn.</string>
+</resources>

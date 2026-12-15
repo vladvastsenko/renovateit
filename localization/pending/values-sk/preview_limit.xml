@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_preview_limit">Náhľad: %1$d z %2$d dielov; množstvo zahŕňa všetky diely.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Palete proizvođača</string>
+    <string name="palette_search">Traži prema šifri ili nazivu nijanse</string>
+    <string name="palette_note">Samo odabrane digitalne nijanse; stvarnu boju provjerite fizičkim uzorkom.</string>
+    <string name="palette_source">Službena stranica nijanse</string>
+</resources>

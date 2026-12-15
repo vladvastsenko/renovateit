@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Различни хидроизолационни системи в помещението. Използвайте една система или премахнете другите активни изчисления за мокри помещения преди промяна.</string>
+    <string name="wet_grout_depth">Дълбочина на фугата</string>
+    <string name="wet_grout_factor">Потвърден коефициент на производителя</string>
+    <string name="wet_grout_formula">Оценка на разхода на фугираща смес според размерите на плочките</string>
+    <string name="wet_add_variant">Добавяне на друг размер</string>
+</resources>

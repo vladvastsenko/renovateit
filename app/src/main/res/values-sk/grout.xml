@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Škárovacia hmota a zodpovedajúci silikón</string>
+    <string name="grout_match">Zodpovedajúci silikón</string>
+    <string name="grout_clear">Zrušiť výber</string>
+    <string name="grout_note">Názvy a kódy odtieňov výrobcu; pre ukážky farieb otvorte oficiálny vzorkovník. Overte fyzické vzorky a vhodnosť výrobku. Množstvá sa nevypočítavajú.</string>
+</resources>

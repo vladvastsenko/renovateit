@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parket</string>
+    <string name="floor_laminate">Laminat</string>
+    <string name="floor_vinyl">Vinil</string>
+    <string name="floor_click">Klik spoj</string>
+    <string name="floor_glue">Lepljenje</string>
+    <string name="floor_compatibility">Upoštevajte omejitve proizvajalca. Ribja kost zahteva združljiv pravokotni izdelek za lepljenje. Podloga in zaključne letve so ocene količine; nič izklopi izračun nakupa.</string>
+    <string name="floor_board_length">Dolžina deske</string>
+    <string name="floor_gap">Dilatacijska reža</string>
+    <string name="floor_min_end">Najmanjša dolžina končnega kosa</string>
+    <string name="floor_min_width">Najmanjša širina deske</string>
+    <string name="floor_min_stagger">Najmanjši zamik spojev</string>
+    <string name="floor_offset">Zamik vrste</string>
+    <string name="floor_per_pack">Deske na paket</string>
+    <string name="floor_underlay_pack">Površina podloge na paket</string>
+    <string name="floor_underlay_price">Cena paketa podloge</string>
+    <string name="floor_skirting_length">Dolžina zaključne letve</string>
+    <string name="floor_skirting_price">Cena na zaključno letev</string>
+    <string name="floor_row">Vrsta</string>
+    <string name="floor_stock">Potrebne deske</string>
+    <string name="floor_purchased">Deske za nakup</string>
+    <string name="floor_reused">Ponovno uporabljeni odrezki</string>
+    <string name="floor_underlay">Podloga</string>
+    <string name="floor_skirting">Zaključne letve</string>
+    <string name="floor_short">Kratki kosi</string>
+    <string name="floor_stagger_warning">Nezadosten zamik spojev</string>
+    <string name="floor_warning">Opozorilo: pred polaganjem preverite mere, spoje in zapletene reze.</string>
+</resources>

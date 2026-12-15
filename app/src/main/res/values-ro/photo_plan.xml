@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Plan din fotografie</string>
+    <string name="photo_flat_note">Utilizați o fotografie frontală a unui plan plat. Fotografiile în perspectivă ale încăperilor nu oferă dimensiuni exacte cu o singură referință.</string>
+    <string name="photo_replace_note">Noul plan înlocuiește conturul, golurile și obstacolele numai după salvarea modelului editat.</string>
+    <string name="photo_capture">Fă fotografie</string>
+    <string name="photo_gallery">Alege fotografie</string>
+    <string name="photo_reference">Referință</string>
+    <string name="photo_outline">Contur</string>
+    <string name="photo_reference_note">Atingeți cele două capete ale unei distanțe cunoscute.</string>
+    <string name="photo_outline_note">Atingeți colțurile în ordine. Conturul se închide automat.</string>
+    <string name="photo_clear">Șterge</string>
+    <string name="photo_known_length">Distanță cunoscută</string>
+    <string name="photo_flat_mode">Plan plat</string>
+    <string name="photo_perspective_mode">Perspectivă</string>
+    <string name="photo_perspective_note">Marcați un dreptunghi cunoscut pe același plan al pardoselii, de exemplu o placă. Trasați doar marginile vizibile ale pardoselii. Verificați manual măsurătorile.</string>
+    <string name="photo_rectangle_note">Atingeți în ordine cele patru colțuri ale dreptunghiului de referință: prima latură este lățimea, următoarea lungimea.</string>
+    <string name="photo_known_depth">Lungimea suprafeței</string>
+    <string name="room_dimension_width">Lățimea încăperii</string>
+</resources>

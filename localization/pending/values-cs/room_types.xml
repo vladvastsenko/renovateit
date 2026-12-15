@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Typ místnosti</string>
+    <string name="room_kitchen">Kuchyně</string>
+    <string name="room_living">Pokoj</string>
+    <string name="room_corridor">Chodba</string>
+    <string name="room_toilet">Toaleta</string>
+    <string name="room_bathroom">Koupelna</string>
+    <string name="room_other">Jiné</string>
+    <string name="room_waterproof">Hydroizolace</string>
+    <string name="room_wet_brand">Vybrat výrobce</string>
+    <string name="room_wet_note">Použijte jeden kompletní kompatibilní systém. Ověřte podklad, spotřebu penetrace a skutečné tvarovky podle pokynů výrobce.</string>
+    <string name="room_wet_measure">Zadejte změřenou délku pásky, počty rohů, průměry trubek a model vpusti. Ceny jsou volitelné.</string>
+    <string name="room_wet_conflict">Hydroizolace je již zahrnuta v uloženém systému obkladů. Nejprve tento výpočet odstraňte, abyste zabránili dvojímu nákupu.</string>
+</resources>

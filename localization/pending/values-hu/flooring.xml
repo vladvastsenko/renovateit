@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parketta</string>
+    <string name="floor_laminate">Laminált padló</string>
+    <string name="floor_vinyl">Vinil</string>
+    <string name="floor_click">Klikkes kötés</string>
+    <string name="floor_glue">Ragasztás</string>
+    <string name="floor_compatibility">Tartsa be a gyártói határértékeket. A halszálkához megfelelő téglalap alakú ragasztható termék kell. Az alátét és a szegélyléc mennyiségi becslés; a nulla kikapcsolja a beszerzési számítást.</string>
+    <string name="floor_board_length">Deszka hossza</string>
+    <string name="floor_gap">Dilatációs hézag</string>
+    <string name="floor_min_end">Minimális végdarabhossz</string>
+    <string name="floor_min_width">Minimális deszkaszélesség</string>
+    <string name="floor_min_stagger">Minimális illesztéseltolás</string>
+    <string name="floor_offset">Sor eltolása</string>
+    <string name="floor_per_pack">Deszkák csomagonként</string>
+    <string name="floor_underlay_pack">Alátét területe csomagonként</string>
+    <string name="floor_underlay_price">Alátétcsomag ára</string>
+    <string name="floor_skirting_length">Szegélyléc hossza</string>
+    <string name="floor_skirting_price">Szegélyléc darabára</string>
+    <string name="floor_row">Sor</string>
+    <string name="floor_stock">Szükséges deszkák</string>
+    <string name="floor_purchased">Megvásárolandó deszkák</string>
+    <string name="floor_reused">Újrahasznált levágások</string>
+    <string name="floor_underlay">Alátét</string>
+    <string name="floor_skirting">Szegélyléc</string>
+    <string name="floor_short">Rövid darabok</string>
+    <string name="floor_stagger_warning">Elégtelen illesztéseltolás</string>
+    <string name="floor_warning">Ellenőrzési figyelmeztetés: lerakás előtt ellenőrizze a méreteket, illesztéseket és összetett vágásokat.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Вид помещение</string>
+    <string name="room_kitchen">Кухня</string>
+    <string name="room_living">Стая</string>
+    <string name="room_corridor">Коридор</string>
+    <string name="room_toilet">Тоалетна</string>
+    <string name="room_bathroom">Баня</string>
+    <string name="room_other">Друго</string>
+    <string name="room_waterproof">Хидроизолация</string>
+    <string name="room_wet_brand">Избор на производител</string>
+    <string name="room_wet_note">Използвайте една пълна съвместима система. Проверете основата, разхода на грунд и действителните елементи според указанията на производителя.</string>
+    <string name="room_wet_measure">Въведете измерената дължина на лентата, броя на ъглите, диаметрите на тръбите и модела на сифона. Цените са незадължителни.</string>
+    <string name="room_wet_conflict">Хидроизолацията вече е включена в запазена система за облицовка. Първо премахнете това изчисление, за да избегнете двойни покупки.</string>
+</resources>

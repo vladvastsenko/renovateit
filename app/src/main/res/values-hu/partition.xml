@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Egyező ajtónyílások igazítása</string>
+    <string name="combined_door_failed">Az igazítás nem lehetséges: mindkét szemben lévő falon egy-egy azonos szélességű ajtónyílás szükséges.</string>
+</resources>

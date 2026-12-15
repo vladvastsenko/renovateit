@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Перемістити сітку плитки</string>
+    <string name="room_add_door">Додати двері</string>
+    <string name="room_add_window">Додати вікно</string>
+    <string name="room_add_obstacle">Додати перешкоду</string>
+    <string name="room_offset">Відстань від початку стіни</string>
+    <string name="room_sill">Висота підвіконня</string>
+</resources>

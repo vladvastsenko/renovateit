@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Видалити обліковий запис</string>
+    <string name="premium_delete_warning">Видалити обліковий запис Premium? Локальні проєкти залишаться. Це не скасовує передплату Google Play. За потреби вийдіть і ввійдіть знову.</string>
+</resources>

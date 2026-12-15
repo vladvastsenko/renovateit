@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Skalenlig teknisk PDF</string>
+    <string name="technical_actual_size" formatted="false">Skriv ut i faktisk storlek (100 %) utan sidanpassning.</string>
+    <string name="technical_too_large" formatted="false">Ritningen får inte plats. Välj större ark eller mindre skala.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_price_currency_note">A más pénznemben megadott ár nem lett átmásolva. Adja meg az árat a projekt pénznemében.</string>
+</resources>

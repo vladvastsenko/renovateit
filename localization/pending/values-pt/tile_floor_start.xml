@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Ladrilho inteiro a partir do pavimento</string>
+    <string name="tile_from_floor_note">Todos os padrões continuam disponíveis. A grelha começa no pavimento; os cortes laterais são verificados. Os padrões desfasados e em espinha de peixe podem exigir cortes para preservar o padrão.</string>
+</resources>

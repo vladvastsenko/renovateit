@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_projects">Ustvarite projekt, dodajte prostore in v vsakem shranite izračune. Hitri izračuni se ne shranijo v projekt. Kopirajte projekt kot predlogo; obnovite prejšnje parametre iz zgodovine.</string>
+    <string name="guide_geometry">Izberite pravokotni tloris, obliko L ali U ali vnesite oglišča. Dodajte ovire in odprtine z natančnimi merami. Shranite spremembe; prejšnje izračune je nato treba ponoviti.</string>
+    <string name="guide_tiles">Vnesite mere ploščic, širino fug in reza, vzorec, zasuk, rezervo in ceno paketa. Primerjajte razporeditve in pred polaganjem preverite ozke ali zapletene reze. Izvozite risbo ali seznam rezov.</string>
+    <string name="guide_floor">Izberite parket, laminat ali vinil. Vnesite mere desk, dilatacijsko režo, najmanjše razdalje spojev in cene. Preverite tovarniške spoje in seznam rezov. Ribja kost je podprta le za združljive deske za lepljenje.</string>
+    <string name="guide_paper">Izberite stene, mere zvitkov, ponovitev in zamik vzorca, dodatke za obrezovanje in vrsto ujemanja. Vnesite ostanke polne širine in njihove začetne faze. Preverite smeri trakov in seznam rezov zvitkov. Kontinuiteta vzorca v vogalih ni samodejna.</string>
+    <string name="guide_paint">Dodelite barvo in temeljni premaz izbranim stenam ali stropu. Nastavite nanose, pokrivnost in rezervo. Vnesite velikosti pakiranj in dejanske cene; primerjajte najnižji strošek in najmanjši ostanek. Barve so informativne.</string>
+    <string name="guide_shopping">Najprej shranite izračune. Enako kodo potrdite samo za enak izdelek, serijo in barvo. Preverite opozorila, uporabno zalogo vnesite enkrat in označite nakupe. Izvozite PDF ali CSV.</string>
+    <string name="guide_backup">Izvozite lokalni ZIP in ga varno shranite; ni šifriran. Odprite ZIP, preglejte in izberite projekte ter po želji obnovite nastavitve. Uvoz ustvari nove kopije brez prepisovanja obstoječih projektov. Izvoženi PDF-ji/slike niso vključeni.</string>
+</resources>

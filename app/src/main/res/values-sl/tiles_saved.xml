@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Naloži shranjene parametre</string>
+    <string name="tile_restored">Parametri obnovljeni. Za prikaz ponovno izračunajte.</string>
+    <string name="tile_not_saved">Za to površino ni shranjenega izračuna.</string>
+    <string name="tile_stale">Geometrija prostora se je spremenila. Pred uporabo razporeditve ponovno izračunajte.</string>
+    <string name="tile_saved">Izračun shranjen.</string>
+</resources>

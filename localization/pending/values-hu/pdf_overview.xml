@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">A helyiség axonometrikus nézete</string>
+    <string name="pdf_axon_note">Metszeti áttekintés; a mennyezet és az előtér falai elhagyva. A pontos vágásokhoz lásd a munkarajzokat.</string>
+    <string name="pdf_plan_views">Padló- és mennyezeti alaprajzok</string>
+    <string name="pdf_elevations">Falnézetek</string>
+    <string name="pdf_elevation_note">Az ábrák az oldalhoz igazodnak, nem rögzített nyomtatási méretarányhoz. A méretek az irányadók.</string>
+    <string name="pdf_surface_key">Felületek jelmagyarázata</string>
+    <string name="pdf_wet_key">Kék szaggatott körvonal: mentett vízszigetelési terület; a szerelvények helye nincs megadva.</string>
+</resources>

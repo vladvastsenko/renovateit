@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Вагонка</string>
+    <string name="panel_vertical">Вертикально</string>
+    <string name="panel_horizontal">Горизонтально</string>
+    <string name="panel_coverage">Полезная ширина доски</string>
+    <string name="panel_stock_length">Длина покупаемой доски</string>
+    <string name="panel_reserve" formatted="false">Запас (%)</string>
+    <string name="panel_net_area">Чистая площадь</string>
+    <string name="panel_cut_length">Суммарная длина деталей</string>
+    <string name="panel_stock">Досок без запаса</string>
+    <string name="panel_purchase">Досок к покупке</string>
+    <string name="panel_conservative">Расчёт с запасом: одна доска на каждую деталь, без повторного использования обрезков. Проверьте стыки и требования производителя. Цена в списке покупок не учтена.</string>
+    <string name="panel_recalculate">Помещение изменилось. Проверьте и сохраните раскладку заново.</string>
+</resources>

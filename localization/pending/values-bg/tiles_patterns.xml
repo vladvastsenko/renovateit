@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Рибена кост</string>
+    <string name="tile_herringbone_rule">Рибената кост изисква правоъгълни плочки с неравни страни. Реалните размери на плочките и ширината на фугата се запазват.</string>
+    <string name="tile_area_min">Оценка по площ</string>
+    <string name="tile_installed">Облицована площ</string>
+</resources>

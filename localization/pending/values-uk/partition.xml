@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Сумістити відповідні дверні отвори</string>
+    <string name="combined_door_failed">Не вдалося сумістити: використайте по одному дверному отвору однакової ширини на кожній із протилежних стін.</string>
+</resources>

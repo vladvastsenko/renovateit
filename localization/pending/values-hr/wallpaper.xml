@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Slobodno usklađivanje</string>
+    <string name="paper_straight">Ravno usklađivanje</string>
+    <string name="paper_offset">Pomaknuto usklađivanje</string>
+    <string name="paper_reverse">Naizmjenično okretanje traka</string>
+    <string name="paper_assumptions">Slijedite upute za proizvod. Sve nove role moraju početi u unesenoj fazi uzorka. Svaki zid počinje neovisno. Obrnuto lijepljenje dostupno je samo kod slobodnog usklađivanja.</string>
+    <string name="paper_roll_width">Širina role</string>
+    <string name="paper_roll_length">Duljina role</string>
+    <string name="paper_repeat">Ponavljanje uzorka</string>
+    <string name="paper_drop">Pomak uzorka</string>
+    <string name="paper_top_trim">Dodatak za rezanje gore</string>
+    <string name="paper_bottom_trim">Dodatak za rezanje dolje</string>
+    <string name="paper_first_phase">Faza uzorka pri stropu</string>
+    <string name="paper_roll_phase">Faza na početku role</string>
+    <string name="paper_roll_price">Cijena po roli</string>
+    <string name="paper_glue_rate">Pripremljeno ljepilo (g/m²)</string>
+    <string name="paper_glue_pack">Pakiranje ljepila (kg)</string>
+    <string name="paper_glue_price">Cijena pakiranja ljepila</string>
+    <string name="paper_roll">Rola</string>
+    <string name="paper_strip">Traka</string>
+    <string name="paper_phase">Faza</string>
+    <string name="paper_remaining">Preostala duljina</string>
+    <string name="paper_skip">Otpad pri usklađivanju uzorka</string>
+    <string name="paper_pieces">Izrezani dijelovi</string>
+    <string name="paper_rolls_used">Upotrijebljene role</string>
+    <string name="paper_rolls_buy">Role za kupnju</string>
+    <string name="paper_glue">Ljepilo</string>
+    <string name="paper_legend">#dio/rola · strelica = smjer lijepljenja</string>
+    <string name="paper_quick_openings">Otvori: x širina visina parapeta visina, jedan po retku</string>
+</resources>

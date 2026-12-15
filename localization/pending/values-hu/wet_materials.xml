@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Nedves helyiségek anyagai</string>
+    <string name="wet_note">Csak becslés. Az aktuális utasítások alapján ellenőrizze a jóváhagyott aljzatot, alapozót, lefolyót és minden összetevőt. A fogyási értékek összesítettek, nem rétegenkéntiek.</string>
+    <string name="wet_details">Ellenőrizze a fogyást, a tényleges csomagméreteket és árakat. Adja meg az átfedésekkel együtt mért szalaghosszt és minden szerelvényt egyszer. A részletekhez szükséges többletmembránt vegye figyelembe annak fogyásában; az általános tartalék a burkolólap tartalékát követi. A szilikon becslése téglalap alakú hézagon alapul. A nulla nem használt anyagot jelent.</string>
+    <string name="wet_rate">Fogyás</string>
+    <string name="wet_quantity">Mért mennyiség</string>
+    <string name="wet_width">Szilikonhézag szélessége</string>
+    <string name="wet_depth">Szilikonhézag mélysége</string>
+    <string name="wet_variant">Pontos típus / méret</string>
+    <string name="wet_invalid">Ellenőrizze a fogyást, csomagméreteket, árakat, szerelvényváltozatokat és a fal- és padlófugázó kiválasztását.</string>
+    <string name="wet_choose_grout">Először válasszon megfelelő fugaszínt.</string>
+    <string name="wet_total">Nedves helyiségek anyagköltsége</string>
+</resources>

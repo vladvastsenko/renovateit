@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Bendras patalpų planas</string>
+    <string name="combined_select">Pasirinkite perkeliamą patalpą</string>
+    <string name="combined_anchor">Išdėstyti kitos patalpos atžvilgiu</string>
+    <string name="combined_gap">Tarpas / nominalus pertvaros storis</string>
+    <string name="combined_overlap">Patalpos persidengia. Prieš išsaugodami jas atskirkite.</string>
+    <string name="combined_saved_only">Rodomos tik patalpos su išsaugota vieta.</string>
+</resources>

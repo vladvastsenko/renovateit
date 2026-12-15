@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Диван</string>
+    <string name="eq_armchair">Фотьойл</string>
+    <string name="eq_bed">Легло</string>
+    <string name="eq_table">Маса</string>
+    <string name="eq_chair">Стол</string>
+    <string name="eq_desk">Бюро</string>
+    <string name="eq_fridge">Хладилник</string>
+    <string name="eq_stove">Печка</string>
+    <string name="eq_dishwasher">Съдомиялна</string>
+    <string name="eq_bathtub">Вана</string>
+    <string name="eq_wardrobe">Гардероб</string>
+    <string name="eq_cat_bath">Баня и тоалетна</string>
+    <string name="eq_cat_kitchen">Кухня</string>
+    <string name="eq_cat_living">Дневна и кабинет</string>
+    <string name="eq_cat_bed">Спалня</string>
+    <string name="eq_cat_utility">Перално помещение и сауна</string>
+    <string name="eq_cat_other">Друго оборудване</string>
+    <string name="eq_layout_note">Опростено планиране с редактируеми схематични обекти, не пълноценна CAD система.</string>
+</resources>

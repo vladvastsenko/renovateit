@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_image_hold">Houd de productafbeelding ingedrukt om deze handmatig te selecteren.</string>
+    <string name="store_image_missing">Geen afbeelding vastgelegd. Ga terug naar de productpagina en houd de afbeelding ingedrukt, of voeg later een afbeelding toe uit de galerij.</string>
+</resources>

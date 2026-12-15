@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Ενιαία κάτοψη χώρων</string>
+    <string name="combined_select">Επιλέξτε χώρο για μετακίνηση</string>
+    <string name="combined_anchor">Τοποθέτηση σε σχέση με άλλον χώρο</string>
+    <string name="combined_gap">Διάκενο / ονομαστικό πάχος χωρίσματος</string>
+    <string name="combined_overlap">Οι χώροι επικαλύπτονται. Διαχωρίστε τους πριν από την αποθήκευση.</string>
+    <string name="combined_saved_only">Εμφανίζονται μόνο χώροι με αποθηκευμένη θέση.</string>
+</resources>

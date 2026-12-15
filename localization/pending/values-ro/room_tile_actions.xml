@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Mută grila de plăci</string>
+    <string name="room_add_door">Adaugă ușă</string>
+    <string name="room_add_window">Adaugă fereastră</string>
+    <string name="room_add_obstacle">Adaugă obstacol</string>
+    <string name="room_offset">Distanță de la începutul peretelui</string>
+    <string name="room_sill">Înălțime parapet</string>
+</resources>

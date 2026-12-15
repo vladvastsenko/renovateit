@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Egész lap a padlótól</string>
+    <string name="tile_from_floor_note">Minden minta elérhető marad. A rács a padlótól indul; az oldalsó vágásokat ellenőrizzük. Eltolt és halszálkaminták esetén a minta megtartásához vágások szükségesek lehetnek.</string>
+</resources>

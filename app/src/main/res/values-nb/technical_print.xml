@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Målestokkriktig teknisk PDF</string>
+    <string name="technical_actual_size" formatted="false">Skriv ut i faktisk størrelse (100 %) uten sidetilpasning.</string>
+    <string name="technical_too_large" formatted="false">Tegningen får ikke plass. Velg større ark eller mindre målestokk.</string>
+</resources>

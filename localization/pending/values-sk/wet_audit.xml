@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Minimálna hrúbka suchej vrstvy (overiť na stavbe)</string>
+    <string name="wet_audit_drain">KeraPro: vyberte Kiilto Kaivolaippa alebo Kiilto Easy Kaivolaippa a do variantu uveďte presný model vpustu. Easy je určený pre kovové vpusty; overte aktuálne pokyny. Pri vpuste: najmenej 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm pre nasiakavú keramiku, až 10 mm len pre vhodné veľkoformátové glazované dlaždice.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Importar do fabricante</string>
+    <string name="catalog_online_note">Abra o catálogo do fabricante, escolha um produto e cole aqui a ligação da página. É lida uma página pública; os dados selecionados são guardados localmente.</string>
+    <string name="catalog_product_link">URL da página oficial do produto</string>
+    <string name="catalog_load_product">Carregar produto</string>
+    <string name="catalog_import_failed">Não foi possível ler a página. Verifique a ligação ou introduza os dados manualmente.</string>
+    <string name="catalog_confirm_import">Confirme as dimensões e o encaixe do padrão. Preencha os valores em falta e o preço real antes de guardar.</string>
+    <string name="catalog_use_data">Utilizar estes dados</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Φόρτωση αποθηκευμένων παραμέτρων</string>
+    <string name="tile_restored">Οι παράμετροι επαναφέρθηκαν. Υπολογίστε ξανά για προβολή.</string>
+    <string name="tile_not_saved">Δεν υπάρχει αποθηκευμένος υπολογισμός για αυτή την επιφάνεια.</string>
+    <string name="tile_stale">Η γεωμετρία του χώρου άλλαξε. Υπολογίστε ξανά πριν χρησιμοποιήσετε τη διάταξη.</string>
+    <string name="tile_saved">Ο υπολογισμός αποθηκεύτηκε.</string>
+</resources>

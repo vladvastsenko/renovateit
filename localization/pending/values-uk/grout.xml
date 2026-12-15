@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Затирка та відповідний силікон</string>
+    <string name="grout_match">Відповідний силікон</string>
+    <string name="grout_clear">Очистити вибір</string>
+    <string name="grout_note">Назви й коди відтінків виробника; відкрийте офіційну таблицю кольорів для зразків. Перевірте фізичні зразки та придатність продукту. Кількість не розраховується.</string>
+</resources>

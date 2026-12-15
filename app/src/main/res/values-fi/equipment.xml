@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Kalusteet ja varusteet</string>
+    <string name="eq_add">Lisää varuste</string>
+    <string name="eq_touch_wall">Sijoita varuste koskettamalla tai vetämällä seinällä</string>
+    <string name="eq_reattach">Kiinnitä uudelleen seinään</string>
+    <string name="eq_invalid">Varuste ei mahdu valitulle seinälle tai huoneeseen</string>
+    <string name="eq_offset">Etäisyys seinän alusta</string>
+    <string name="eq_width">Leveys</string>
+    <string name="eq_depth">Syvyys</string>
+    <string name="eq_height">Korkeus</string>
+    <string name="eq_bottom">Korkeus lattiasta</string>
+    <string name="eq_vanity">Allaskaappi</string>
+    <string name="eq_toilet">WC-istuin</string>
+    <string name="eq_shower">Suihku</string>
+    <string name="eq_washer">Pesukone</string>
+    <string name="eq_dryer">Kuivausrumpu</string>
+    <string name="eq_cabinet">Kaappi</string>
+    <string name="eq_mirror">Peili</string>
+    <string name="eq_radiator">Patteri</string>
+    <string name="eq_bench">Saunan laude</string>
+    <string name="eq_heater">Kiuas</string>
+    <string name="eq_socket">Pistorasia</string>
+    <string name="eq_switch">Kytkin</string>
+    <string name="eq_custom">Oma varuste</string>
+    <string name="eq_wall_mode">Seinän vieressä</string>
+    <string name="eq_free_mode">Vapaa sijoittelu</string>
+    <string name="eq_touch_free">Sijoita varuste koskettamalla tai vetämällä</string>
+    <string name="eq_rotate">Kierrä 90°</string>
+    <string name="eq_free_invalid">Varuste ei mahdu huoneeseen</string>
+</resources>

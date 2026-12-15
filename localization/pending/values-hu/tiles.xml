@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Felület szélessége</string>
+    <string name="tile_surface_h">Felület magassága</string>
+    <string name="tile_floor">Padló</string>
+    <string name="tile_wall">%1$d. fal</string>
+    <string name="tile_width">Burkolólap szélessége</string>
+    <string name="tile_height">Burkolólap magassága</string>
+    <string name="tile_joint">Fugaszélesség</string>
+    <string name="tile_kerf">Fűrészvágás szélessége</string>
+    <string name="tile_narrow_limit">Keskeny vágások határértéke</string>
+    <string name="tile_straight">Egyenes</string>
+    <string name="tile_half">Fél lapnyi eltolás</string>
+    <string name="tile_third">Harmad lapnyi eltolás</string>
+    <string name="tile_angle">Szög (fok)</string>
+    <string name="tile_shift_x">Vízszintes eltolás</string>
+    <string name="tile_shift_y">Függőleges eltolás</string>
+    <string name="tile_centered">Középre igazított kiosztás</string>
+    <string name="tile_per_pack">Lapok csomagonként</string>
+    <string name="tile_reserve">Tartalék (%)</string>
+    <string name="tile_price">Csomag ára</string>
+    <string name="tile_calculate">Számítás</string>
+    <string name="tile_compare">Változatok összehasonlítása</string>
+    <string name="tile_best">Legjobb talált változatok: szükséges lapok / keskeny vágások</string>
+    <string name="tile_full">Egész lapok</string>
+    <string name="tile_cut">Vágott darabok</string>
+    <string name="tile_stock">Szükséges lapok</string>
+    <string name="tile_packs">Csomagok</string>
+    <string name="tile_purchased">Megvásárolt lapok</string>
+    <string name="tile_total">Teljes költség</string>
+    <string name="tile_narrow_count">Keskeny vágások</string>
+    <string name="tile_review">Összetett vágások: ellenőrzés szükséges</string>
+    <string name="tile_cut_list">Vágási lista</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Импорт от производителя</string>
+    <string name="catalog_online_note">Отворете каталога на производителя, изберете продукт и поставете тук връзката към страницата. Чете се една публична страница; избраните данни се запазват локално.</string>
+    <string name="catalog_product_link">URL на официалната продуктова страница</string>
+    <string name="catalog_load_product">Зареждане на продукт</string>
+    <string name="catalog_import_failed">Продуктовата страница не може да бъде прочетена. Проверете връзката или въведете данните ръчно.</string>
+    <string name="catalog_confirm_import">Проверете размерите и съвпадението на шарката. Попълнете липсващите стойности и действителната цена преди запазване.</string>
+    <string name="catalog_use_data">Използване на тези данни</string>
+</resources>

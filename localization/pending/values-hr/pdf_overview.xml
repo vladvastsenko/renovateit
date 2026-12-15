@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Aksonometrijski prikaz prostorije</string>
+    <string name="pdf_axon_note">Prikaz u presjeku; strop i prednji zidovi su izostavljeni. Za točne rezove pogledajte radne nacrte.</string>
+    <string name="pdf_plan_views">Tlocrt poda i stropa</string>
+    <string name="pdf_elevations">Pogledi zidova</string>
+    <string name="pdf_elevation_note">Sheme su prilagođene stranici, a ne fiksnom mjerilu ispisa. Mjerodavne su navedene dimenzije.</string>
+    <string name="pdf_surface_key">Legenda površina</string>
+    <string name="pdf_wet_key">Plavi isprekidani obris: spremljena hidroizolacijska površina; položaji pribora nisu određeni.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Avançar</string>
+    <string name="store_reload">Recarregar página</string>
+    <string name="store_close_browser">Fechar navegador</string>
+</resources>

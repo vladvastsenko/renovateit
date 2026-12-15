@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Modelos de produto</string>
+    <string name="catalog_product_note">Dimensões verificadas nas páginas de produto associadas. As quantidades de réguas são calculadas a partir de áreas de embalagem arredondadas; confirme a quantidade por embalagem e introduza o preço real antes de guardar.</string>
+</resources>

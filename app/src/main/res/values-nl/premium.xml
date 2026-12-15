@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Wees de koning van uw renovatie!</string>
+    <string name="premium_features">Alle functies zijn gratis. Premium verwijdert advertenties.</string>
+    <string name="premium_active">Premium is actief</string>
+    <string name="premium_unavailable">Aankopen zijn niet beschikbaar in deze versie.</string>
+    <string name="premium_developer">Testmodus voor ontwikkelaars</string>
+    <string name="ad_privacy">Privacyopties</string>
+    <string name="premium_terms">Gebruiksvoorwaarden</string>
+</resources>

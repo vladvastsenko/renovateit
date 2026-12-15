@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Fényképezze le a termékcímkét. Az alkalmazás helyben olvassa be a szöveget és a látható vonalkódot.</string>
+    <string name="store_capture_review">Nincs pontos katalógustalálat. Ellenőrizze a felismert adatokat, és töltse ki a hiányzó mezőket.</string>
+</resources>

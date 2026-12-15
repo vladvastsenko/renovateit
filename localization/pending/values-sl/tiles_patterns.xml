@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Ribja kost</string>
+    <string name="tile_herringbone_rule">Ribja kost zahteva pravokotne ploščice z neenakimi stranicami. Dejanske mere ploščic in širina fug ostanejo nespremenjene.</string>
+    <string name="tile_area_min">Ocena na podlagi površine</string>
+    <string name="tile_installed">Obložena površina</string>
+</resources>

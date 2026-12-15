@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">Az üzletben</string>
+    <string name="helper_compare">Anyagok összehasonlítása</string>
+    <string name="helper_store_note">Válasszon egy terméket a beszerzés kiszámításához.</string>
+    <string name="helper_compare_note">Legfeljebb három terméket válasszon. A számítás mentésig nem módosítja a projektet.</string>
+    <string name="helper_defaults">Alapértelmezések: középre igazított lapok, 10 mm padlóhézag, 50 mm tapétaráhagyás mindkét végen. Ellenőrizze a gyártó előírásait; hiányzó festékszín esetén fehér jelenik meg.</string>
+    <string name="helper_price_unknown">Nincs megadott ár</string>
+    <string name="helper_unused">Fel nem használt, vágásokkal és tartalékkal</string>
+    <string name="helper_replace_note">Lecseréli a kiválasztott felületek burkolatát? A többi felület és az előzmények megmaradnak. Ellenőrizze a termék alkalmasságát és a beállításokat.</string>
+    <string name="helper_steps">Felújítási lépések</string>
+    <string name="helper_prepared">Aljzat előkészítése</string>
+    <string name="helper_bought">Anyagok beszerzése</string>
+    <string name="helper_finished">Munka befejezése</string>
+    <string name="helper_local_steps">A kézi jelölések ezen az eszközön tárolódnak.</string>
+</resources>

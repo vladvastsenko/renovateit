@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Riblja kost</string>
+    <string name="tile_herringbone_rule">Riblja kost zahtijeva pravokutne pločice nejednakih stranica. Stvarne dimenzije pločica i širina fuga ostaju sačuvane.</string>
+    <string name="tile_area_min">Procjena prema površini</string>
+    <string name="tile_installed">Obložena površina</string>
+</resources>

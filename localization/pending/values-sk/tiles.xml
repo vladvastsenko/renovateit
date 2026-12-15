@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Šírka plochy</string>
+    <string name="tile_surface_h">Výška plochy</string>
+    <string name="tile_floor">Podlaha</string>
+    <string name="tile_wall">Stena %1$d</string>
+    <string name="tile_width">Šírka dlaždice</string>
+    <string name="tile_height">Výška dlaždice</string>
+    <string name="tile_joint">Šírka škáry</string>
+    <string name="tile_kerf">Šírka rezu píly</string>
+    <string name="tile_narrow_limit">Hranica úzkych prírezov</string>
+    <string name="tile_straight">Rovná pokládka</string>
+    <string name="tile_half">Posun o polovicu</string>
+    <string name="tile_third">Posun o tretinu</string>
+    <string name="tile_angle">Uhol (stupne)</string>
+    <string name="tile_shift_x">Vodorovný posun</string>
+    <string name="tile_shift_y">Zvislý posun</string>
+    <string name="tile_centered">Vycentrovaná pokládka</string>
+    <string name="tile_per_pack">Dlaždice v balení</string>
+    <string name="tile_reserve">Rezerva (%)</string>
+    <string name="tile_price">Cena za balenie</string>
+    <string name="tile_calculate">Vypočítať</string>
+    <string name="tile_compare">Porovnať varianty</string>
+    <string name="tile_best">Najlepšie nájdené varianty: potrebné dlaždice / úzke prírezy</string>
+    <string name="tile_full">Celé dlaždice</string>
+    <string name="tile_cut">Prírezy</string>
+    <string name="tile_stock">Potrebné dlaždice</string>
+    <string name="tile_packs">Balenia</string>
+    <string name="tile_purchased">Zakúpené dlaždice</string>
+    <string name="tile_total">Celková cena</string>
+    <string name="tile_narrow_count">Úzke prírezy</string>
+    <string name="tile_review">Zložité rezy: potrebná kontrola</string>
+    <string name="tile_cut_list">Zoznam prírezov</string>
+</resources>

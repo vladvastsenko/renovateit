@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Υπάρχοντα ρολά</string>
+    <string name="paper_new">Νέα ρολά</string>
+    <string name="paper_existing_input">Υπάρχοντα υπολείμματα: μήκος φάση (ένα ανά γραμμή)</string>
+</resources>

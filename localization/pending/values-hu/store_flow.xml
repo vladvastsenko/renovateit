@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Anyag hozzáadása</string>
+    <string name="store_choose_product_note">Válassza ki a pontos terméket a weboldalon, majd érintse meg az Anyag hozzáadása gombot.</string>
+    <string name="store_external_browser">Megnyitás böngészőben</string>
+    <string name="store_browser_failed">Az oldal nem tölthető be. Nyissa meg a böngészőben, és ossza meg a terméklinket a RenovateIt alkalmazással.</string>
+    <string name="store_product_not_found">Nem található ellenőrzött termék. Keressen újra, vagy adja meg kézzel a hiányzó adatokat.</string>
+</resources>

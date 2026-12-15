@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_gtin_unconfirmed">Pagina produsului nu confirmă codul de bare scanat. Verificați ambalajul exact sau introduceți materialul manual.</string>
+</resources>

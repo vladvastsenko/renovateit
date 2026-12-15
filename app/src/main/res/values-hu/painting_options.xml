@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_base">Tartalék nélkül</string>
+    <string name="paint_assignment_rule">Felületenként egy festék- és egy alapozócsoport.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Станьте королем свого ремонту!</string>
+    <string name="premium_features">Усі функції безкоштовні. Premium прибирає рекламу.</string>
+    <string name="premium_active">Premium активний</string>
+    <string name="premium_unavailable">Покупки недоступні в цій версії.</string>
+    <string name="premium_developer">Тестовий режим розробника</string>
+    <string name="ad_privacy">Параметри конфіденційності</string>
+    <string name="premium_terms">Умови використання</string>
+</resources>

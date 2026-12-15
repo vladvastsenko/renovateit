@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Ruimtetype</string>
+    <string name="room_kitchen">Keuken</string>
+    <string name="room_living">Kamer</string>
+    <string name="room_corridor">Gang</string>
+    <string name="room_toilet">Toilet</string>
+    <string name="room_bathroom">Badkamer</string>
+    <string name="room_other">Overig</string>
+    <string name="room_waterproof">Waterdichting</string>
+    <string name="room_wet_brand">Fabrikant kiezen</string>
+    <string name="room_wet_note">Gebruik één volledig compatibel systeem. Controleer ondergrond, primerverbruik en werkelijke hulpstukken aan de hand van de instructies van de fabrikant.</string>
+    <string name="room_wet_measure">Voer de gemeten bandlengte, aantallen hoeken, leidingdiameters en het afvoermodel in. Prijzen zijn optioneel.</string>
+    <string name="room_wet_conflict">Waterdichting is al opgenomen in een opgeslagen tegelsysteem. Verwijder eerst die berekening om dubbele aankopen te voorkomen.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Αντίγραφο ασφαλείας</string>
+    <string name="backup_note">Το τοπικό αντίγραφο ZIP περιλαμβάνει αποθηκευμένα έργα και ρυθμίσεις. Το αρχείο δεν είναι κρυπτογραφημένο. Φυλάξτε το σε ασφαλές μέρος.</string>
+    <string name="backup_export">Εξαγωγή ZIP</string>
+    <string name="backup_open">Άνοιγμα ZIP</string>
+    <string name="backup_exported">Το αντίγραφο ασφαλείας εξήχθη και επαληθεύτηκε.</string>
+    <string name="backup_imported">Εισαγόμενα έργα: %1$d</string>
+    <string name="backup_invalid">Μη έγκυρο, κατεστραμμένο ή μη υποστηριζόμενο αρχείο.</string>
+    <string name="backup_settings_failed">Εισήχθησαν %1$d έργα· δεν ήταν δυνατή η επαναφορά ρυθμίσεων.</string>
+    <string name="backup_preview">Προεπισκόπηση αρχείου</string>
+    <string name="backup_counts">Έργα: %1$d · Χώροι: %2$d</string>
+    <string name="backup_all">Επιλογή όλων</string>
+    <string name="backup_none">Κατάργηση επιλογής</string>
+    <string name="backup_detail">Χώροι: %1$d · Υπολογισμοί: %2$d · Ιστορικό: %3$d</string>
+    <string name="backup_settings">Επαναφορά και των ρυθμίσεων</string>
+    <string name="backup_import">Εισαγωγή</string>
+    <string name="backup_confirm">Εισαγωγή %1$d έργων ως νέα αντίγραφα; Τα υπάρχοντα έργα δεν θα αντικατασταθούν.</string>
+</resources>

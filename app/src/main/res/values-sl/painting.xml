@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Barva</string>
+    <string name="paint_primer">Temeljni premaz</string>
+    <string name="paint_ceiling">Strop</string>
+    <string name="paint_materials">Seznam materialov</string>
+    <string name="paint_coats">Nanosi</string>
+    <string name="paint_rate">Pokrivnost / poraba</string>
+    <string name="paint_required">Potrebno z rezervo</string>
+    <string name="paint_bought">Kupljena prostornina</string>
+    <string name="paint_leftover">Ostanek</string>
+    <string name="paint_depth">Dolžina prostora</string>
+    <string name="paint_openings">Odprtine: številka stene x širina višina parapeta višina, ena na vrstico</string>
+    <string name="paint_ceiling_exclude">Odštej ovire od površine stropa</string>
+    <string name="paint_assumptions">Uporabite dejansko pokrivnost izdelka in cene pakiranj. Poraba je podana v metričnih enotah. Različnih izdelkov in barv ne mešajte.</string>
+    <string name="paint_remove">Odstrani</string>
+    <string name="paint_add">Dodaj skupino materialov</string>
+    <string name="paint_product">Ime izdelka / barve</string>
+    <string name="paint_color">Barva (RGB hex)</string>
+    <string name="paint_cans">Pakiranja: litri cena, eno na vrstico</string>
+    <string name="paint_min_cost">Najnižji strošek</string>
+    <string name="paint_min_leftover">Najmanjši ostanek</string>
+    <string name="paint_unassigned">Ni dodeljeno</string>
+</resources>

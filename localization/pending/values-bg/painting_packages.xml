@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Опаковки</string>
+    <string name="paint_package_volume">Обем (L)</string>
+    <string name="paint_add_package">Добавяне на опаковка</string>
+    <string name="paint_surface_area">Площ на повърхността</string>
+    <string name="paint_price_note">Въведете действителните цени за оптимизиране на разходите; нула означава безплатно.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Predlošci proizvoda</string>
+    <string name="catalog_product_note">Provjerene dimenzije s povezanih stranica proizvoda. Broj dasaka izračunava se iz zaokruženih površina pakiranja; provjerite broj u pakiranju i unesite stvarnu cijenu prije spremanja.</string>
+</resources>

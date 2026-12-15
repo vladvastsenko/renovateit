@@ -33,6 +33,8 @@ data class FloorSpec(val length:Long,val width:Long,val gap:Long,val kerf:Long,v
         // Generic click profiles cannot be assumed compatible with alternating A/B boards.
         require(pattern!=FloorPattern.HERRINGBONE || (connection==Connection.GLUE && length>width))
     }
+    /** Rotate the board direction, not the room or product dimensions. */
+    fun quarterTurn():FloorSpec=copy(angle=((angle+90.0)%360.0+360.0)%360.0)
     val boardAreaM2 get()=BigDecimal.valueOf(length,6)*BigDecimal.valueOf(width,6)
     val packageSize get()=perPack?.let { BigDecimal.valueOf(it.toLong()) } ?: requireNotNull(packAreaM2)
     fun requiredQuantity(stock:Int):BigDecimal {

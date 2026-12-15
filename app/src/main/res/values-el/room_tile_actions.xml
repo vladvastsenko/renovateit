@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Μετακίνηση πλέγματος πλακιδίων</string>
+    <string name="room_add_door">Προσθήκη πόρτας</string>
+    <string name="room_add_window">Προσθήκη παραθύρου</string>
+    <string name="room_add_obstacle">Προσθήκη εμποδίου</string>
+    <string name="room_offset">Απόσταση από την αρχή του τοίχου</string>
+    <string name="room_sill">Ύψος ποδιάς</string>
+</resources>

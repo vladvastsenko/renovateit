@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Aliniază golurile de ușă corespunzătoare</string>
+    <string name="combined_door_failed">Alinierea nu este posibilă: utilizați câte un gol de ușă de aceeași lățime pe fiecare perete opus.</string>
+</resources>

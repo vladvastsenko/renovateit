@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Balenia</string>
+    <string name="paint_package_volume">Objem (L)</string>
+    <string name="paint_add_package">Pridať balenie</string>
+    <string name="paint_surface_area">Plocha</string>
+    <string name="paint_price_note">Na optimalizáciu nákladov zadajte skutočné ceny; nula znamená zadarmo.</string>
+</resources>

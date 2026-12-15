@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Boazeria</string>
+    <string name="panel_vertical">Pionowo</string>
+    <string name="panel_horizontal">Poziomo</string>
+    <string name="panel_coverage">Szerokość krycia deski</string>
+    <string name="panel_stock_length">Długość kupowanej deski</string>
+    <string name="panel_reserve" formatted="false">Zapas (%)</string>
+    <string name="panel_net_area">Powierzchnia netto</string>
+    <string name="panel_cut_length">Łączna długość elementów</string>
+    <string name="panel_stock">Deski bez zapasu</string>
+    <string name="panel_purchase">Deski do zakupu</string>
+    <string name="panel_conservative">Ostrożne oszacowanie: jedna deska na każdy element, bez ponownego użycia odpadów. Sprawdź łączenia i wymagania producenta. Cena zakupu nie jest uwzględniona.</string>
+    <string name="panel_recalculate">Pomieszczenie uległo zmianie. Sprawdź i zapisz układ ponownie.</string>
+</resources>

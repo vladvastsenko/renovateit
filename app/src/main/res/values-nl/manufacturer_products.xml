@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_products">Productsjablonen</string>
+    <string name="catalog_product_note">Gecontroleerde afmetingen uit de gekoppelde productpagina’s. Plankaantallen zijn berekend uit afgeronde verpakkingsoppervlakten; controleer het aantal per verpakking en voer de werkelijke prijs in voor opslaan.</string>
+</resources>

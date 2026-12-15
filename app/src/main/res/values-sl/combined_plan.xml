@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Skupni tloris</string>
+    <string name="combined_select">Izberite prostor za premik</string>
+    <string name="combined_anchor">Postavi glede na prostor</string>
+    <string name="combined_gap">Razmik / nazivna debelina predelne stene</string>
+    <string name="combined_overlap">Prostori se prekrivajo. Pred shranjevanjem jih ločite.</string>
+    <string name="combined_saved_only">Prikazani so samo prostori s shranjenim položajem.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Aktuális számítások</string>
+    <string name="shop_archive_note">Eltávolítja a projekt aktív számításai közül? A paraméterek az előzményekben maradnak.</string>
+    <string name="shop_restore_note">Visszaállítja ezeket a paramétereket? A jelenlegi számítás archiválásra kerül.</string>
+    <string name="shop_overlap">Többféle burkolat ugyanazon a felületen; ellenőrizze, hogy mindegyik szándékos-e.</string>
+</resources>

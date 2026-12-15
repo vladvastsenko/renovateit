@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sofá</string>
+    <string name="eq_armchair">Poltrona</string>
+    <string name="eq_bed">Cama</string>
+    <string name="eq_table">Mesa</string>
+    <string name="eq_chair">Cadeira</string>
+    <string name="eq_desk">Secretária</string>
+    <string name="eq_fridge">Frigorífico</string>
+    <string name="eq_stove">Fogão</string>
+    <string name="eq_dishwasher">Máquina de lavar loiça</string>
+    <string name="eq_bathtub">Banheira</string>
+    <string name="eq_wardrobe">Roupeiro</string>
+    <string name="eq_cat_bath">Casa de banho e WC</string>
+    <string name="eq_cat_kitchen">Cozinha</string>
+    <string name="eq_cat_living">Sala e escritório</string>
+    <string name="eq_cat_bed">Quarto</string>
+    <string name="eq_cat_utility">Lavandaria e sauna</string>
+    <string name="eq_cat_other">Outros equipamentos</string>
+    <string name="eq_layout_note">Planeamento simplificado com objetos esquemáticos editáveis, não um sistema CAD completo.</string>
+</resources>

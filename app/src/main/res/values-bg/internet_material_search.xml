@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Онлайн търсене</string>
+    <string name="catalog_internet_query">Име, артикул или баркод</string>
+    <string name="catalog_internet_note">Търсенето се отваря в браузъра. Копирайте тук официалната връзка към продукта, за да импортирате наличните данни. Проверете резултата преди употреба.</string>
+    <string name="catalog_internet_manual">Търсенето се отваря в браузъра. Върнете се във формуляра, за да въведете проверени данни; автоматичен импорт не се поддържа за тази категория.</string>
+</resources>

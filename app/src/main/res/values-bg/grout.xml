@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Фугираща смес и съответстващ силикон</string>
+    <string name="grout_match">Съответстващ силикон</string>
+    <string name="grout_clear">Изчистване на избора</string>
+    <string name="grout_note">Имена и кодове на цветовете от производителя; отворете официалната цветова таблица за мостри. Проверете физическите мостри и пригодността на продукта. Количествата не се изчисляват.</string>
+</resources>

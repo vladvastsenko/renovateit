@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Combined floor plan</string>
+    <string name="combined_select">Select a room to move</string>
+    <string name="combined_anchor">Place relative to room</string>
+    <string name="combined_gap">Gap / nominal partition thickness</string>
+    <string name="combined_overlap">Rooms overlap. Move them apart before saving.</string>
+    <string name="combined_saved_only">Only rooms with saved positions are shown.</string>
+</resources>

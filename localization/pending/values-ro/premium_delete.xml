@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_delete_account">Șterge contul</string>
+    <string name="premium_delete_warning">Ștergeți contul Premium? Proiectele locale vor rămâne. Aceasta nu anulează abonamentul Google Play. Deconectați-vă și autentificați-vă din nou dacă este necesar.</string>
+</resources>

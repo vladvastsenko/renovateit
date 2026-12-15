@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sofa</string>
+    <string name="eq_armchair">Fotelis</string>
+    <string name="eq_bed">Lova</string>
+    <string name="eq_table">Stalas</string>
+    <string name="eq_chair">Kėdė</string>
+    <string name="eq_desk">Rašomasis stalas</string>
+    <string name="eq_fridge">Šaldytuvas</string>
+    <string name="eq_stove">Viryklė</string>
+    <string name="eq_dishwasher">Indaplovė</string>
+    <string name="eq_bathtub">Vonia</string>
+    <string name="eq_wardrobe">Drabužių spinta</string>
+    <string name="eq_cat_bath">Vonios kambarys ir WC</string>
+    <string name="eq_cat_kitchen">Virtuvė</string>
+    <string name="eq_cat_living">Svetainė ir kabinetas</string>
+    <string name="eq_cat_bed">Miegamasis</string>
+    <string name="eq_cat_utility">Skalbykla ir pirtis</string>
+    <string name="eq_cat_other">Kita įranga</string>
+    <string name="eq_layout_note">Supaprastintas patalpų planavimas su redaguojamais scheminiais objektais, ne visavertė CAD sistema.</string>
+</resources>

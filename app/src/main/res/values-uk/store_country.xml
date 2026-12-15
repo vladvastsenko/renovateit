@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Уся Європа</string>
+    <string name="store_other">Інший магазин</string>
+    <string name="store_name_or_site">Назва або сайт магазину</string>
+    <string name="store_manual_entry">Ввести матеріал вручну</string>
+</resources>

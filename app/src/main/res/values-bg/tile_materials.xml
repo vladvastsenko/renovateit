@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Други материали</string>
+    <string name="grout_waterproofing">Хидроизолация</string>
+    <string name="grout_adhesive">Лепило за плочки</string>
+    <string name="grout_reference_note">Само продуктови справки. Проверете одобрената система за действителната основа и натоварване. Не смесвайте системи въз основа на този списък.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Tloris prostora</string>
+    <string name="floor_area">Neto površina tal</string>
+    <string name="wall_area">Neto površina sten</string>
+    <string name="perimeter">Obseg</string>
+    <string name="no_plan">Tlorisa še ni</string>
+    <string name="rectangle">Pravokotnik</string>
+    <string name="l_shape">Oblika L</string>
+    <string name="u_shape">Oblika U</string>
+    <string name="edit_plan">Uredi tloris</string>
+    <string name="undo">Razveljavi</string>
+    <string name="redo">Uveljavi znova</string>
+    <string name="plan_format">Enote: %1$s. Ena vrstica na element, vrednosti ločene s presledki. Oglišča: x y. Ovire: x y širina dolžina. Odprtine: številka stene (od 1), razdalja, širina, višina parapeta, višina, DOOR ali WINDOW.</string>
+    <string name="invalid_plan">Neveljavna geometrija ali mere.</string>
+    <string name="wall_height">Višina stene</string>
+    <string name="vertices">Oglišča: x y</string>
+    <string name="obstacles">Ovire: x y širina dolžina</string>
+    <string name="openings">Odprtine</string>
+</resources>

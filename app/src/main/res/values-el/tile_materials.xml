@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Άλλα υλικά</string>
+    <string name="grout_waterproofing">Στεγανοποίηση</string>
+    <string name="grout_adhesive">Κόλλα πλακιδίων</string>
+    <string name="grout_reference_note">Μόνο αναφορές προϊόντων. Ελέγξτε το εγκεκριμένο σύστημα για το πραγματικό υπόστρωμα και την έκθεση. Μην συνδυάζετε συστήματα βάσει αυτής της λίστας.</string>
+</resources>

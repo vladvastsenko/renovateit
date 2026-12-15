@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parquet</string>
+    <string name="floor_laminate">Laminado</string>
+    <string name="floor_vinyl">Vinílico</string>
+    <string name="floor_click">Encaixe de clique</string>
+    <string name="floor_glue">Colagem</string>
+    <string name="floor_compatibility">Respeite os limites do fabricante. A espinha de peixe exige um produto retangular compatível com colagem. A manta e os rodapés são estimativas de quantidade; zero desativa o cálculo de compra.</string>
+    <string name="floor_board_length">Comprimento da régua</string>
+    <string name="floor_gap">Folga de dilatação</string>
+    <string name="floor_min_end">Comprimento mínimo da peça de extremidade</string>
+    <string name="floor_min_width">Largura mínima da régua</string>
+    <string name="floor_min_stagger">Desfasamento mínimo das juntas</string>
+    <string name="floor_offset">Desfasamento da fila</string>
+    <string name="floor_per_pack">Réguas por embalagem</string>
+    <string name="floor_underlay_pack">Área de manta por embalagem</string>
+    <string name="floor_underlay_price">Preço da embalagem de manta</string>
+    <string name="floor_skirting_length">Comprimento do rodapé</string>
+    <string name="floor_skirting_price">Preço por peça de rodapé</string>
+    <string name="floor_row">Fila</string>
+    <string name="floor_stock">Réguas necessárias</string>
+    <string name="floor_purchased">Réguas a comprar</string>
+    <string name="floor_reused">Sobras reutilizadas</string>
+    <string name="floor_underlay">Manta</string>
+    <string name="floor_skirting">Rodapés</string>
+    <string name="floor_short">Peças curtas</string>
+    <string name="floor_stagger_warning">Desfasamento de juntas insuficiente</string>
+    <string name="floor_warning">Aviso de revisão: verifique dimensões, juntas e cortes complexos antes da instalação.</string>
+</resources>

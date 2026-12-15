@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Cálculo rápido</string>
+    <string name="projects">Os meus projetos</string>
+    <string name="layouts">Disposição de materiais</string>
+    <string name="calculators">Calculadoras</string>
+    <string name="shopping">Lista de compras</string>
+    <string name="settings">Definições</string>
+    <string name="manual">Manual do utilizador</string>
+    <string name="tiles">Azulejos</string>
+    <string name="flooring">Pavimentos</string>
+    <string name="wallpaper">Papel de parede</string>
+    <string name="paint">Tinta e primário</string>
+    <string name="rooms">Divisões</string>
+    <string name="choose_language">Escolher idioma</string>
+    <string name="continue_label">Continuar</string>
+    <string name="back">Voltar</string>
+    <string name="coming_soon">Esta função não está disponível nesta versão de desenvolvimento.</string>
+    <string name="units">Unidades</string>
+    <string name="metric">Métricas</string>
+    <string name="imperial">Imperiais</string>
+    <string name="new_project">Novo projeto</string>
+    <string name="no_projects">Ainda não há projetos</string>
+    <string name="rename">Mudar nome</string>
+    <string name="delete">Eliminar</string>
+    <string name="name">Nome</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_confirm">Eliminar este item e os dados associados?</string>
+    <string name="new_room">Nova divisão</string>
+    <string name="no_rooms">Ainda não há divisões</string>
+    <string name="operation_failed">Não foi possível concluir a operação.</string>
+    <string name="manual_body">Crie um projeto e adicione divisões. Escolha o idioma e as unidades nas Definições. Serão adicionados módulos de cálculo em versões posteriores.</string>
+</resources>

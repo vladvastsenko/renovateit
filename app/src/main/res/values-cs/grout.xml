@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Spárovací hmota a odpovídající silikon</string>
+    <string name="grout_match">Odpovídající silikon</string>
+    <string name="grout_clear">Zrušit výběr</string>
+    <string name="grout_note">Názvy a kódy odstínů výrobce; pro ukázky barev otevřete oficiální vzorník. Ověřte fyzické vzorky a vhodnost výrobku. Množství se nevypočítává.</string>
+</resources>

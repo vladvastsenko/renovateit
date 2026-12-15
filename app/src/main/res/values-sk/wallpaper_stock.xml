@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_existing">Existujúce rolky</string>
+    <string name="paper_new">Nové rolky</string>
+    <string name="paper_existing_input">Existujúce zvyšky: dĺžka fáza (jeden na riadok)</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Διαφορετικές οικογένειες συστημάτων στεγανοποίησης στον χώρο. Χρησιμοποιήστε ένα σύστημα ή αφαιρέστε τους άλλους ενεργούς υπολογισμούς υγρών χώρων πριν από την αλλαγή.</string>
+    <string name="wet_grout_depth">Βάθος αρμού</string>
+    <string name="wet_grout_factor">Επιβεβαιωμένος συντελεστής κατασκευαστή</string>
+    <string name="wet_grout_formula">Εκτίμηση κατανάλωσης αρμόστοκου από τις διαστάσεις των πλακιδίων</string>
+    <string name="wet_add_variant">Προσθήκη άλλου μεγέθους</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Ruimteplattegrond</string>
+    <string name="floor_area">Netto vloeroppervlak</string>
+    <string name="wall_area">Netto wandoppervlak</string>
+    <string name="perimeter">Omtrek</string>
+    <string name="no_plan">Nog geen plattegrond</string>
+    <string name="rectangle">Rechthoek</string>
+    <string name="l_shape">L-vorm</string>
+    <string name="u_shape">U-vorm</string>
+    <string name="edit_plan">Plattegrond bewerken</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="redo">Opnieuw</string>
+    <string name="plan_format">Eenheden: %1$s. Eén regel per element, gescheiden door spaties. Hoekpunten: x y. Obstakels: x y breedte lengte. Openingen: wandnummer (vanaf 1), afstand, breedte, borstweringshoogte, hoogte, DOOR of WINDOW.</string>
+    <string name="invalid_plan">Ongeldige geometrie of afmetingen.</string>
+    <string name="wall_height">Wandhoogte</string>
+    <string name="vertices">Hoekpunten: x y</string>
+    <string name="obstacles">Obstakels: x y breedte lengte</string>
+    <string name="openings">Openingen</string>
+</resources>

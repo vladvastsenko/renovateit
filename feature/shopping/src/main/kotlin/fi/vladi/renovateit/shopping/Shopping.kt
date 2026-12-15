@@ -56,12 +56,12 @@ object DemandEngine {
     fun collect(rooms:List<SourceRoom>):SourceResult {
         val demands=mutableListOf<Demand>();val warnings=mutableListOf<Warning>();val accessories=mutableListOf<RoomAccessoryRef>()
         for(room in rooms){
-            if(room.calculations.none{it.kind !in setOf("room_type","waterproofing")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
+            if(room.calculations.none{it.kind !in setOf("room_type","waterproofing","equipment","room_position")})warnings.add(Warning(room.id,Issue.NO_CALCULATIONS))
             val active=mutableSetOf<Int>();var overlap=false
             fun register(ids:List<Int>){for(id in ids)if(!active.add(id))overlap=true}
             for(c in room.calculations){
             if(Thread.currentThread().isInterrupted)throw InterruptedException()
-            if(c.kind in setOf("room_type","waterproofing"))continue
+            if(c.kind in setOf("room_type","waterproofing","equipment","room_position"))continue
             try{
                 val p=room.plan?.let(PlanCodec::decode)
                 if(p==null){warnings.add(Warning(c.id,Issue.STALE));continue}
@@ -107,6 +107,16 @@ object DemandEngine {
                             if(s.gluePackKg.signum()>0)add(Material.GLUE,Measure.KG,reserved(r.glueKg,s.reserve),s.gluePackKg,s.gluePrice,"glue",suffix=Material.GLUE.name+suffix)
                             register(v.walls)
                             }
+                        }
+                        "paneling"->{
+                            val v=PanelCodec.decode(c.payload)
+                            if(v.hash!=fingerprint){warnings.add(Warning(c.id,Issue.STALE));continue}
+                            val r=PanelEngine.layout(p,v.spec,v.surfaces)
+                            // Use the existing board category, but keep wood
+                            // panel stock separate from flooring and other sizes.
+                            add(Material.BOARD,Measure.PIECE,bd(r.purchaseBoards),BigDecimal.ONE,BigDecimal.ZERO,
+                                "paneling/${v.spec.coverage}/${v.spec.stockLength}",name="Wood panel")
+                            register(v.surfaces)
                         }
                         "painting"->{
                             val v=PaintSavedCodec.decode(c.payload)

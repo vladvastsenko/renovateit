@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Τα υλικά μου</string>
+    <string name="catalog_scan">Σάρωση γραμμωτού κώδικα</string>
+    <string name="catalog_add">Προσθήκη υλικού</string>
+    <string name="catalog_search">Αναζήτηση ονόματος ή γραμμωτού κώδικα</string>
+    <string name="catalog_empty">Δεν υπάρχουν υλικά</string>
+    <string name="catalog_choose">Επιλογή από τα υλικά μου</string>
+    <string name="catalog_brand">Κατασκευαστής</string>
+    <string name="catalog_barcode">Γραμμωτός κώδικας</string>
+    <string name="catalog_photo">Φωτογραφία συσκευασίας</string>
+    <string name="catalog_color">Χρώμα</string>
+    <string name="catalog_note">Σαρώστε τον γραμμωτό κώδικα της συσκευασίας και εισαγάγετε τα στοιχεία προϊόντος. Ο κώδικας από μόνος του δεν παρέχει διαστάσεις ή τιμή.</string>
+    <string name="catalog_error">Ελέγξτε τα στοιχεία προϊόντος ή τον διπλό γραμμωτό κώδικα.</string>
+    <string name="catalog_restore">Επαναφορά υλικών (συγχώνευση)</string>
+    <string name="guide_welcome">Καλώς ήρθατε στο RenovateIt!</string>
+    <string name="guide_reminder">Διαβάστε τον οδηγό πριν ξεκινήσετε. Εξηγεί τους χώρους, τα υλικά, τους υπολογισμούς και τις αναφορές PDF.</string>
+    <string name="guide_read">Διαβάστε τον οδηγό</string>
+    <string name="guide_continue">Συνέχεια</string>
+    <string name="guide_hide">Να μην εμφανιστεί ξανά</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Sofa</string>
+    <string name="eq_armchair">Armchair</string>
+    <string name="eq_bed">Bed</string>
+    <string name="eq_table">Table</string>
+    <string name="eq_chair">Chair</string>
+    <string name="eq_desk">Desk</string>
+    <string name="eq_fridge">Refrigerator</string>
+    <string name="eq_stove">Stove</string>
+    <string name="eq_dishwasher">Dishwasher</string>
+    <string name="eq_bathtub">Bathtub</string>
+    <string name="eq_wardrobe">Wardrobe</string>
+    <string name="eq_cat_bath">Bathroom</string>
+    <string name="eq_cat_kitchen">Kitchen</string>
+    <string name="eq_cat_living">Living room and office</string>
+    <string name="eq_cat_bed">Bedroom</string>
+    <string name="eq_cat_utility">Laundry and sauna</string>
+    <string name="eq_cat_other">Other equipment</string>
+    <string name="eq_layout_note">Simplified room planning. Objects are schematic and editable; this is not a full furniture or engineering CAD system.</string>
+</resources>

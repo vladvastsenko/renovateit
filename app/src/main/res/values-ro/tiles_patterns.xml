@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Spic</string>
+    <string name="tile_herringbone_rule">Modelul spic necesită plăci dreptunghiulare cu laturi inegale. Dimensiunile reale ale plăcilor și lățimea rosturilor sunt păstrate.</string>
+    <string name="tile_area_min">Estimare pe baza suprafeței</string>
+    <string name="tile_installed">Suprafață placată</string>
+</resources>

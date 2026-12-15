@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Online zoeken</string>
+    <string name="catalog_internet_query">Naam, artikelnummer of barcode</string>
+    <string name="catalog_internet_note">De zoekopdracht opent in uw browser. Kopieer hier de officiële productlink om beschikbare gegevens te importeren. Controleer het resultaat voor gebruik.</string>
+    <string name="catalog_internet_manual">De zoekopdracht opent in uw browser. Ga terug naar het materiaalformulier om gecontroleerde productgegevens in te voeren; automatische import wordt voor deze categorie niet ondersteund.</string>
+</resources>

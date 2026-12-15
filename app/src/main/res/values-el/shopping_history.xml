@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Τρέχοντες υπολογισμοί</string>
+    <string name="shop_archive_note">Αφαίρεση από τους ενεργούς υπολογισμούς του έργου; Οι παράμετροι θα παραμείνουν στο ιστορικό.</string>
+    <string name="shop_restore_note">Επαναφορά αυτών των παραμέτρων; Ο τρέχων υπολογισμός θα αρχειοθετηθεί.</string>
+    <string name="shop_overlap">Πολλαπλές επενδύσεις στην ίδια επιφάνεια· ελέγξτε αν είναι όλες σκόπιμες.</string>
+</resources>

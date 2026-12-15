@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Πρότυπο</string>
+    <string name="shop_copy">Δημιουργία αντιγράφου</string>
+    <string name="shop_history">Ιστορικό υπολογισμών</string>
+    <string name="shop_history_note">Προηγούμενες παράμετροι· οι αλλαγές γεωμετρίας απαιτούν νέο υπολογισμό.</string>
+    <string name="shop_empty">Δεν υπάρχουν είδη</string>
+    <string name="shop_need">Απαιτούμενα με απόθεμα</string>
+    <string name="shop_inventory">Υπάρχον απόθεμα</string>
+    <string name="shop_buy">Προς αγορά</string>
+    <string name="shop_sku">Επιβεβαιωμένος κωδικός προϊόντος</string>
+    <string name="shop_acquired">Αγορασμένο</string>
+    <string name="shop_incomplete">Ελέγξτε τις προειδοποιήσεις πριν αγοράσετε· η σύνοψη μπορεί να είναι ελλιπής.</string>
+    <string name="shop_package_size">Μέγεθος συσκευασίας</string>
+    <string name="shop_refresh">Νέος υπολογισμός</string>
+    <string name="shop_sources">Πηγές υλικών</string>
+    <string name="shop_merge_note">Εισαγάγετε ίδιους κωδικούς μόνο για το ίδιο προϊόν, παρτίδα και χρώμα. Τα μη επιβεβαιωμένα είδη παραμένουν χωριστά.</string>
+    <string name="shop_extra">Προσθήκη είδους</string>
+    <string name="shop_stale">Παρωχημένος υπολογισμός εξαιρέθηκε</string>
+    <string name="shop_invalid">Μη έγκυρος ή μη υποστηριζόμενος υπολογισμός εξαιρέθηκε</string>
+    <string name="shop_remnants">Τοπικά υπολείμματα ταπετσαρίας εξαιρέθηκαν· εισαγάγετε επιβεβαιωμένα ολόκληρα ρολά στο απόθεμα του έργου.</string>
+    <string name="shop_conflict">Ασύμβατοι κωδικοί προϊόντος παραμένουν χωριστά</string>
+    <string name="shop_inventory_note">Εισαγάγετε διαθέσιμα ολόκληρα τεμάχια ή χρησιμοποιήσιμο όγκο/επιφάνεια μόνο για αυτή τη γραμμή. Μη μετράτε το ίδιο απόθεμα δύο φορές.</string>
+</resources>

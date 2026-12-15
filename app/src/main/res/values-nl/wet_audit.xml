@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Minimale droge laagdikte (ter plaatse controleren)</string>
+    <string name="wet_audit_drain">KeraPro: kies Kiilto Kaivolaippa of Kiilto Easy Kaivolaippa en voer het exacte afvoermodel in bij de variant. Easy is bedoeld voor metalen afvoeren; controleer de actuele instructies. Bij de afvoer: minstens 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm voor absorberend keramiek, tot 10 mm uitsluitend voor geschikte grote geglazuurde tegels.</string>
+</resources>

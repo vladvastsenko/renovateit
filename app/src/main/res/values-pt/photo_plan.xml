@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Planta a partir de fotografia</string>
+    <string name="photo_flat_note">Use uma fotografia frontal de uma planta plana. Fotografias de divisões em perspetiva não fornecem dimensões exatas com uma única referência.</string>
+    <string name="photo_replace_note">A nova planta só substitui o contorno, os vãos e os obstáculos depois de guardar o modelo editado.</string>
+    <string name="photo_capture">Tirar fotografia</string>
+    <string name="photo_gallery">Escolher fotografia</string>
+    <string name="photo_reference">Referência</string>
+    <string name="photo_outline">Contorno</string>
+    <string name="photo_reference_note">Toque nas duas extremidades de uma distância conhecida.</string>
+    <string name="photo_outline_note">Toque nos cantos pela ordem correta. O contorno fecha automaticamente.</string>
+    <string name="photo_clear">Limpar</string>
+    <string name="photo_known_length">Distância conhecida</string>
+    <string name="photo_flat_mode">Planta plana</string>
+    <string name="photo_perspective_mode">Perspetiva</string>
+    <string name="photo_perspective_note">Marque um retângulo conhecido no mesmo plano do pavimento, por exemplo um ladrilho. Trace apenas as arestas visíveis. Verifique as medidas manualmente.</string>
+    <string name="photo_rectangle_note">Toque nos quatro cantos do retângulo de referência pela ordem correta: o primeiro lado é a largura, o seguinte o comprimento.</string>
+    <string name="photo_known_depth">Comprimento da superfície</string>
+    <string name="room_dimension_width">Largura da divisão</string>
+</resources>

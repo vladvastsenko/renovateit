@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Χρώμα</string>
+    <string name="paint_primer">Αστάρι</string>
+    <string name="paint_ceiling">Οροφή</string>
+    <string name="paint_materials">Λίστα υλικών</string>
+    <string name="paint_coats">Στρώσεις</string>
+    <string name="paint_rate">Καλυπτικότητα / κατανάλωση</string>
+    <string name="paint_required">Απαιτούμενη ποσότητα με απόθεμα</string>
+    <string name="paint_bought">Αγορασμένος όγκος</string>
+    <string name="paint_leftover">Υπόλοιπο</string>
+    <string name="paint_depth">Μήκος χώρου</string>
+    <string name="paint_openings">Ανοίγματα: αριθμός τοίχου x πλάτος ύψος ποδιάς ύψος, ένα ανά γραμμή</string>
+    <string name="paint_ceiling_exclude">Αφαίρεση εμποδίων από την επιφάνεια οροφής</string>
+    <string name="paint_assumptions">Χρησιμοποιήστε την πραγματική καλυπτικότητα του προϊόντος και τις τιμές συσκευασίας. Οι τιμές κατανάλωσης είναι σε μετρικές μονάδες. Μην αναμειγνύετε διαφορετικά προϊόντα και χρώματα.</string>
+    <string name="paint_remove">Αφαίρεση</string>
+    <string name="paint_add">Προσθήκη ομάδας υλικών</string>
+    <string name="paint_product">Όνομα προϊόντος / χρώματος</string>
+    <string name="paint_color">Χρώμα (RGB hex)</string>
+    <string name="paint_cans">Συσκευασίες: λίτρα τιμή, μία ανά γραμμή</string>
+    <string name="paint_min_cost">Ελάχιστο κόστος</string>
+    <string name="paint_min_leftover">Ελάχιστο υπόλοιπο</string>
+    <string name="paint_unassigned">Μη αντιστοιχισμένο</string>
+</resources>

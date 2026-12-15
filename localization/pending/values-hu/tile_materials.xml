@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Egyéb anyagok</string>
+    <string name="grout_waterproofing">Vízszigetelés</string>
+    <string name="grout_adhesive">Csemperagasztó</string>
+    <string name="grout_reference_note">Csak termékhivatkozások. Ellenőrizze a tényleges aljzathoz és igénybevételhez jóváhagyott rendszert. A lista alapján ne keverje a rendszereket.</string>
+</resources>

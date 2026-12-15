@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Ελάχιστο πάχος ξηρής μεμβράνης (επιτόπιος έλεγχος)</string>
+    <string name="wet_audit_drain">KeraPro: επιλέξτε Kiilto Kaivolaippa ή Kiilto Easy Kaivolaippa και το ακριβές μοντέλο σιφωνιού στην παραλλαγή. Το Easy προορίζεται για μεταλλικά σιφώνια· ελέγξτε τις τρέχουσες οδηγίες. Στο σιφώνι: τουλάχιστον 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm για απορροφητικά κεραμικά, έως 10 mm μόνο για κατάλληλα μεγάλα εφυαλωμένα πλακίδια.</string>
+</resources>

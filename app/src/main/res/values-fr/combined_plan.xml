@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Plan commun des pièces</string>
+    <string name="combined_select">Sélectionnez une pièce à déplacer</string>
+    <string name="combined_anchor">Placer par rapport à une pièce</string>
+    <string name="combined_gap">Écart / épaisseur nominale de cloison</string>
+    <string name="combined_overlap">Les pièces se chevauchent. Séparez-les avant de sauvegarder.</string>
+    <string name="combined_saved_only">Seules les pièces dont la position est enregistrée sont affichées.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Plan comun al încăperilor</string>
+    <string name="combined_select">Selectați încăperea de mutat</string>
+    <string name="combined_anchor">Amplasare în raport cu o încăpere</string>
+    <string name="combined_gap">Spațiu / grosime nominală a peretelui despărțitor</string>
+    <string name="combined_overlap">Încăperile se suprapun. Separați-le înainte de salvare.</string>
+    <string name="combined_saved_only">Sunt afișate doar încăperile cu poziția salvată.</string>
+</resources>

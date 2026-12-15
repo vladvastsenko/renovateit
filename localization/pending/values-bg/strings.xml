@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RenovateIt</string>
+    <string name="quick">Бързо изчисление</string>
+    <string name="projects">Моите проекти</string>
+    <string name="layouts">Разпределение на материалите</string>
+    <string name="calculators">Калкулатори</string>
+    <string name="shopping">Списък за покупки</string>
+    <string name="settings">Настройки</string>
+    <string name="manual">Ръководство за потребителя</string>
+    <string name="tiles">Плочки</string>
+    <string name="flooring">Подови настилки</string>
+    <string name="wallpaper">Тапети</string>
+    <string name="paint">Боя и грунд</string>
+    <string name="rooms">Помещения</string>
+    <string name="choose_language">Избор на език</string>
+    <string name="continue_label">Продължи</string>
+    <string name="back">Назад</string>
+    <string name="coming_soon">Тази функция не е налична в тази версия за разработка.</string>
+    <string name="units">Мерни единици</string>
+    <string name="metric">Метрични</string>
+    <string name="imperial">Имперски</string>
+    <string name="new_project">Нов проект</string>
+    <string name="no_projects">Все още няма проекти</string>
+    <string name="rename">Преименуване</string>
+    <string name="delete">Изтриване</string>
+    <string name="name">Име</string>
+    <string name="save">Запазване</string>
+    <string name="cancel">Отказ</string>
+    <string name="delete_confirm">Да се изтрие ли този елемент и свързаните с него данни?</string>
+    <string name="new_room">Ново помещение</string>
+    <string name="no_rooms">Все още няма помещения</string>
+    <string name="operation_failed">Операцията не можа да бъде завършена.</string>
+    <string name="manual_body">Създайте проект и добавете помещения. Изберете език и мерни единици в Настройки. Модулите за изчисление ще бъдат добавени в следващи версии.</string>
+</resources>

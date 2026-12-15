@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_add_selected">Додати матеріал</string>
+    <string name="store_choose_product_note">Виберіть точний продукт на сайті, потім натисніть Додати матеріал.</string>
+    <string name="store_external_browser">Відкрити в браузері</string>
+    <string name="store_browser_failed">Не вдалося завантажити сторінку. Відкрийте її в браузері та поділіться посиланням на продукт із RenovateIt.</string>
+    <string name="store_product_not_found">Перевірений продукт не знайдено. Повторіть пошук або введіть відсутні дані вручну.</string>
+</resources>

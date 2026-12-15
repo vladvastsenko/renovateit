@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Ponovno izračunaj spremljene rasporede</string>
+    <string name="guide_opening_refresh">Dodavanje, uređivanje ili uklanjanje vrata i prozora automatski ponovno izračunava spremljene rasporede. Prije izvoza pregledajte preostale zastarjele izračune.</string>
+</resources>

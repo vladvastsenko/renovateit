@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Ввести розміри вручну</string>
+    <string name="catalog_manufacturers">Каталоги виробників</string>
+    <string name="catalog_official">Офіційний каталог</string>
+    <string name="catalog_brand_select">Вибрати виробника</string>
+    <string name="catalog_brand_note">Виберіть марку, а потім введіть точні розміри, рапорт малюнка, упаковку й ціну з етикетки або офіційного каталогу.</string>
+</resources>

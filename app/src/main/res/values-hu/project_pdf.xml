@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_project_pdf">PDF létrehozása</string>
+    <string name="project_pdf_creating">PDF létrehozása…</string>
+    <string name="project_pdf_saved">PDF mentve</string>
+</resources>

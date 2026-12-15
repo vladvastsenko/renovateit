@@ -15,7 +15,7 @@ import java.security.MessageDigest
 import java.util.zip.*
 
 data class BackupSettings(val language:String,val chosen:Boolean,val units:String,val storeCountry:String?=null,val preferredName:String?=null){
-    init { require(language in setOf("en","fi","ru","et","sv","nb","da","de","fr","es","it","pl","lt","lv") && units in setOf("METRIC","IMPERIAL")); require(storeCountry==null||storeCountry.isEmpty()||storeCountry in fi.vladi.renovateit.math.EuropeanRetailers.countries); require(preferredName==null||fi.vladi.renovateit.math.PersonalGreeting.cleanName(preferredName)==preferredName) }
+    init { require(language in fi.vladi.renovateit.math.SupportedLanguages.tags && units in setOf("METRIC","IMPERIAL")); require(storeCountry==null||storeCountry.isEmpty()||storeCountry in fi.vladi.renovateit.math.EuropeanRetailers.countries); require(preferredName==null||fi.vladi.renovateit.math.PersonalGreeting.cleanName(preferredName)==preferredName) }
 }
 data class BackupCalculation(val kind:String,val surface:Int,val payload:String)
 data class BackupHistory(val calculation:BackupCalculation,val savedAt:Long)
@@ -40,6 +40,9 @@ object BackupArchive {
         require(c.surface in -1..127 && c.payload.length in 1..64000)
         if(c.kind!="tiles")require(c.surface==-1)
         when(c.kind){
+            "paneling"->fi.vladi.renovateit.geometry.PanelCodec.decode(c.payload)
+            "room_position"->fi.vladi.renovateit.geometry.RoomPositionCodec.decode(c.payload)
+            "equipment"->fi.vladi.renovateit.geometry.EquipmentCodec.decode(c.payload)
             "room_type"->fi.vladi.renovateit.geometry.RoomKind.valueOf(c.payload)
             "waterproofing"->fi.vladi.renovateit.tiles.WaterproofCodec.decode(c.payload)
             "tiles"->TileSavedCodec.decode(c.payload).spec.let{decimal(it.reserve,it.packPrice)}
@@ -60,7 +63,7 @@ object BackupArchive {
                 if(Thread.currentThread().isInterrupted)throw InterruptedException()
                 require(validId(r.id) && roomIds.add(r.id) && roomIds.size<=MAX_ROOMS);name(r.name)
                 r.plan?.let(PlanCodec::decode)
-                require(r.calculations.size<=134 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
+                require(r.calculations.size<=137 && r.calculations.map{it.kind to it.surface}.distinct().size==r.calculations.size)
                 require(r.history.groupingBy{it.calculation.kind to it.calculation.surface}.eachCount().values.all{it<=20})
                 records+=r.calculations.size+r.history.size;require(records<=MAX_RECORDS)
                 r.calculations.forEach(::validate)
@@ -114,7 +117,7 @@ object BackupArchive {
                 val id=d.str();val name=d.str();val created=d.readLong();val updated=d.readLong();val template=d.flag();val shopping=d.optional()
                 val roomList=List(d.count(MAX_ROOMS-rooms).also{rooms+=it}){
                     val rid=d.str();val rn=d.str();val plan=d.optional()
-                    val calcs=List(d.count(minOf(134,MAX_RECORDS-records)).also{records+=it}){d.calc()}
+                    val calcs=List(d.count(minOf(137,MAX_RECORDS-records)).also{records+=it}){d.calc()}
                     val history=List(d.count(minOf(2620,MAX_RECORDS-records)).also{records+=it}){BackupHistory(d.calc(),d.readLong())}
                     BackupRoom(rid,rn,plan,calcs,history)
                 }

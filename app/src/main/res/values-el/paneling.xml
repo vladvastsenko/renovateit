@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Ξύλινη επένδυση</string>
+    <string name="panel_vertical">Κατακόρυφα</string>
+    <string name="panel_horizontal">Οριζόντια</string>
+    <string name="panel_coverage">Ωφέλιμο πλάτος σανίδας</string>
+    <string name="panel_stock_length">Μήκος σανίδας αγοράς</string>
+    <string name="panel_reserve" formatted="false">Απόθεμα (%)</string>
+    <string name="panel_net_area">Καθαρή επιφάνεια</string>
+    <string name="panel_cut_length">Συνολικό μήκος κομμένων τεμαχίων</string>
+    <string name="panel_stock">Σανίδες χωρίς απόθεμα</string>
+    <string name="panel_purchase">Σανίδες για αγορά</string>
+    <string name="panel_conservative">Συντηρητική εκτίμηση: μία σανίδα ανά κομμένο τεμάχιο, χωρίς επαναχρησιμοποίηση υπολειμμάτων. Επιβεβαιώστε τις ενώσεις και τις απαιτήσεις του προμηθευτή. Η τιμή αγοράς δεν περιλαμβάνεται.</string>
+    <string name="panel_recalculate">Ο χώρος άλλαξε. Ελέγξτε και αποθηκεύστε ξανά τη διάταξη.</string>
+</resources>

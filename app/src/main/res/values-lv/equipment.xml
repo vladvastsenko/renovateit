@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Mēbeles un aprīkojums</string>
+    <string name="eq_add">Pievienot aprīkojumu</string>
+    <string name="eq_touch_wall">Lai novietotu priekšmetu, pieskarieties sienai vai velciet gar to</string>
+    <string name="eq_reattach">Atkārtoti piestiprināt pie sienas</string>
+    <string name="eq_invalid">Priekšmets neietilpst pie izvēlētās sienas vai telpā</string>
+    <string name="eq_offset">Attālums no sienas sākuma</string>
+    <string name="eq_width">Platums</string>
+    <string name="eq_depth">Dziļums</string>
+    <string name="eq_height">Augstums</string>
+    <string name="eq_bottom">Augstums no grīdas</string>
+    <string name="eq_vanity">Skapītis ar izlietni</string>
+    <string name="eq_toilet">Tualetes pods</string>
+    <string name="eq_shower">Duša</string>
+    <string name="eq_washer">Veļas mašīna</string>
+    <string name="eq_dryer">Žāvētājs</string>
+    <string name="eq_cabinet">Skapis</string>
+    <string name="eq_mirror">Spogulis</string>
+    <string name="eq_radiator">Radiators</string>
+    <string name="eq_bench">Saunas lāva</string>
+    <string name="eq_heater">Saunas krāsns</string>
+    <string name="eq_socket">Kontaktligzda</string>
+    <string name="eq_switch">Slēdzis</string>
+    <string name="eq_custom">Pielāgots priekšmets</string>
+    <string name="eq_wall_mode">Pie sienas</string>
+    <string name="eq_free_mode">Brīva novietošana</string>
+    <string name="eq_touch_free">Pieskarieties vai velciet priekšmetu</string>
+    <string name="eq_rotate">Pagriezt par 90°</string>
+    <string name="eq_free_invalid">Priekšmets neietilpst telpā</string>
+</resources>

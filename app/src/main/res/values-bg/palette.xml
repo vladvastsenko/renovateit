@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Палитри на производители</string>
+    <string name="palette_search">Търсене по код или име на оттенък</string>
+    <string name="palette_note">Само избрани цифрови оттенъци; проверете действителната боя с физическа мостра.</string>
+    <string name="palette_source">Официална страница на оттенъка</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_accessories">Doplnkové materiály</string>
+    <string name="helper_accessories_note">Voliteľné návrhy podľa uložených povrchových úprav. Zadajte overenú výdatnosť a veľkosť balenia. Pridané nákupy sa ukladajú ako doplnky; po zmenách ich skontrolujte.</string>
+    <string name="helper_tile_adhesive">Lepidlo na dlaždice</string>
+    <string name="helper_silicone">Silikón</string>
+    <string name="helper_threshold">Prahy</string>
+    <string name="helper_tape">Maskovacia páska</string>
+    <string name="helper_film">Ochranná fólia</string>
+    <string name="helper_basis">Zmeraný základ</string>
+    <string name="helper_rate">Spotreba na jednotku</string>
+    <string name="helper_balanced">Málo úzkych prírezov</string>
+    <string name="helper_economical">Úsporné</string>
+    <string name="helper_fewer_cuts">Menej rezov</string>
+</resources>

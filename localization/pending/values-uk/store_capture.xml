@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Сфотографуйте етикетку продукту. Застосунок локально зчитує текст і будь-який видимий штрихкод.</string>
+    <string name="store_capture_review">Точного збігу в каталозі немає. Перевірте розпізнані дані та заповніть відсутні поля.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Introduzir dimensões manualmente</string>
+    <string name="catalog_manufacturers">Catálogos dos fabricantes</string>
+    <string name="catalog_official">Catálogo oficial</string>
+    <string name="catalog_brand_select">Escolher fabricante</string>
+    <string name="catalog_brand_note">Selecione uma marca e introduza as dimensões exatas, a repetição do padrão, a embalagem e o preço a partir do rótulo ou catálogo oficial.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Tipul încăperii</string>
+    <string name="room_kitchen">Bucătărie</string>
+    <string name="room_living">Cameră</string>
+    <string name="room_corridor">Coridor</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Baie</string>
+    <string name="room_other">Altele</string>
+    <string name="room_waterproof">Hidroizolație</string>
+    <string name="room_wet_brand">Alege producătorul</string>
+    <string name="room_wet_note">Utilizați un singur sistem complet și compatibil. Confirmați suportul, consumul de amorsă și accesoriile reale conform instrucțiunilor producătorului.</string>
+    <string name="room_wet_measure">Introduceți lungimea măsurată a benzii, numărul de colțuri, diametrele țevilor și modelul sifonului de pardoseală. Prețurile sunt opționale.</string>
+    <string name="room_wet_conflict">Hidroizolația este deja inclusă într-un sistem de placare salvat. Eliminați mai întâi acel calcul pentru a evita achizițiile duble.</string>
+</resources>

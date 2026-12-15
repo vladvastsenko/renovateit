@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_price_currency_note">Cena v jiné měně nebyla zkopírována. Zadejte cenu v měně projektu.</string>
+</resources>

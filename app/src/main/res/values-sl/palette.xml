@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="palette_title">Palete proizvajalcev</string>
+    <string name="palette_search">Išči po kodi ali imenu odtenka</string>
+    <string name="palette_note">Samo izbrani digitalni odtenki; dejansko barvo preverite s fizičnim vzorcem.</string>
+    <string name="palette_source">Uradna stran odtenka</string>
+</resources>

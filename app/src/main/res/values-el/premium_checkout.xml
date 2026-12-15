@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Δωρεάν · όλες οι λειτουργίες διαθέσιμες</string>
+    <string name="premium_pending">Εκκρεμεί πληρωμή</string>
+    <string name="premium_register">Η πληρωμή επαληθεύτηκε. Ολοκληρώστε την εγγραφή ή επαληθεύστε το email σας.</string>
+    <string name="premium_checking">Έλεγχος αγοράς…</string>
+    <string name="premium_error">Δεν ήταν δυνατή η επαλήθευση αγοράς ή σύνδεσης. Κάντε επαναφορά ή δοκιμάστε ξανά.</string>
+    <string name="premium_verify_email">Επανάληψη αποστολής email επαλήθευσης</string>
+    <string name="premium_signout">Αποσύνδεση</string>
+    <string name="premium_buy">Αποκτήστε Premium</string>
+    <string name="premium_month">μήνας</string>
+    <string name="premium_restore">Επαναφορά αγοράς</string>
+    <string name="premium_register_google">Εγγραφή με Google</string>
+    <string name="premium_signin_google">Σύνδεση με Google</string>
+    <string name="premium_register_email">Εγγραφή με email</string>
+    <string name="premium_signin_email">Σύνδεση με email</string>
+    <string name="premium_email">Email</string>
+    <string name="premium_password">Κωδικός πρόσβασης</string>
+    <string name="premium_reset_password">Επαναφορά κωδικού πρόσβασης</string>
+</resources>

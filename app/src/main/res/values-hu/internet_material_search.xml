@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Online keresés</string>
+    <string name="catalog_internet_query">Név, cikkszám vagy vonalkód</string>
+    <string name="catalog_internet_note">A keresés a böngészőben nyílik meg. Másolja ide a hivatalos terméklinket az elérhető adatok importálásához. Használat előtt ellenőrizze az eredményt.</string>
+    <string name="catalog_internet_manual">A keresés a böngészőben nyílik meg. Térjen vissza az anyag adatlapjára, és adja meg az ellenőrzött adatokat; az automatikus import nem támogatott ebben a kategóriában.</string>
+</resources>

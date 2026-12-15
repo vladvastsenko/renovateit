@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Încarcă parametrii salvați</string>
+    <string name="tile_restored">Parametri restaurați. Recalculați pentru vizualizare.</string>
+    <string name="tile_not_saved">Nu există calcul salvat pentru această suprafață.</string>
+    <string name="tile_stale">Geometria încăperii s-a modificat. Recalculați înainte de utilizarea dispunerii.</string>
+    <string name="tile_saved">Calcul salvat.</string>
+</resources>

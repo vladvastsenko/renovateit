@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_internet_search">Traži na internetu</string>
+    <string name="catalog_internet_query">Naziv, šifra artikla ili barkod</string>
+    <string name="catalog_internet_note">Pretraživanje se otvara u pregledniku. Kopirajte ovdje službenu poveznicu proizvoda za uvoz dostupnih podataka. Provjerite rezultat prije uporabe.</string>
+    <string name="catalog_internet_manual">Pretraživanje se otvara u pregledniku. Vratite se na obrazac materijala i unesite provjerene podatke; automatski uvoz nije podržan za ovu kategoriju.</string>
+</resources>

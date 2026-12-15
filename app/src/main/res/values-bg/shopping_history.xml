@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_current">Текущи изчисления</string>
+    <string name="shop_archive_note">Да се премахне от активните изчисления на проекта? Параметрите ще останат в историята.</string>
+    <string name="shop_restore_note">Да се възстановят тези параметри? Текущото изчисление ще бъде архивирано.</string>
+    <string name="shop_overlap">Няколко покрития на една повърхност; проверете дали всички са предвидени.</string>
+</resources>

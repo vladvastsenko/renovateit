@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_axon">Аксонометричний вигляд приміщення</string>
+    <string name="pdf_axon_note">Огляд у розрізі; стелю та передні стіни не показано. Точні підрізки дивіться на робочих кресленнях.</string>
+    <string name="pdf_plan_views">Плани підлоги та стелі</string>
+    <string name="pdf_elevations">Розгортки стін</string>
+    <string name="pdf_elevation_note">Схеми підігнані під сторінку, а не під фіксований масштаб друку. Визначальними є зазначені розміри.</string>
+    <string name="pdf_surface_key">Умовні позначення поверхонь</string>
+    <string name="pdf_wet_key">Синій штриховий контур: збережена площа гідроізоляції; місця розташування комплектувальних не визначено.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_mix">Familii diferite de hidroizolație în această încăpere. Utilizați un singur sistem sau eliminați celelalte calcule active pentru zone umede înainte de modificare.</string>
+    <string name="wet_grout_depth">Adâncimea rostului</string>
+    <string name="wet_grout_factor">Factor confirmat de producător</string>
+    <string name="wet_grout_formula">Estimează consumul de chit din dimensiunile plăcilor</string>
+    <string name="wet_add_variant">Adaugă altă dimensiune</string>
+</resources>

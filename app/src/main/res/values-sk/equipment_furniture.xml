@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Pohovka</string>
+    <string name="eq_armchair">Kreslo</string>
+    <string name="eq_bed">Posteľ</string>
+    <string name="eq_table">Stôl</string>
+    <string name="eq_chair">Stolička</string>
+    <string name="eq_desk">Písací stôl</string>
+    <string name="eq_fridge">Chladnička</string>
+    <string name="eq_stove">Sporák</string>
+    <string name="eq_dishwasher">Umývačka riadu</string>
+    <string name="eq_bathtub">Vaňa</string>
+    <string name="eq_wardrobe">Šatníková skriňa</string>
+    <string name="eq_cat_bath">Kúpeľňa a WC</string>
+    <string name="eq_cat_kitchen">Kuchyňa</string>
+    <string name="eq_cat_living">Obývačka a pracovňa</string>
+    <string name="eq_cat_bed">Spálňa</string>
+    <string name="eq_cat_utility">Práčovňa a sauna</string>
+    <string name="eq_cat_other">Ostatné vybavenie</string>
+    <string name="eq_layout_note">Zjednodušené plánovanie s upraviteľnými schematickými objektmi, nie plnohodnotný CAD systém.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Pôdorys miestnosti</string>
+    <string name="floor_area">Čistá plocha podlahy</string>
+    <string name="wall_area">Čistá plocha stien</string>
+    <string name="perimeter">Obvod</string>
+    <string name="no_plan">Zatiaľ bez pôdorysu</string>
+    <string name="rectangle">Obdĺžnik</string>
+    <string name="l_shape">Tvar L</string>
+    <string name="u_shape">Tvar U</string>
+    <string name="edit_plan">Upraviť pôdorys</string>
+    <string name="undo">Späť</string>
+    <string name="redo">Znova</string>
+    <string name="plan_format">Jednotky: %1$s. Jeden riadok na prvok, hodnoty oddelené medzerami. Vrcholy: x y. Prekážky: x y šírka dĺžka. Otvory: číslo steny (od 1), vzdialenosť, šírka, výška parapetu, výška, DOOR alebo WINDOW.</string>
+    <string name="invalid_plan">Neplatná geometria alebo rozmery.</string>
+    <string name="wall_height">Výška steny</string>
+    <string name="vertices">Vrcholy: x y</string>
+    <string name="obstacles">Prekážky: x y šírka dĺžka</string>
+    <string name="openings">Otvory</string>
+</resources>

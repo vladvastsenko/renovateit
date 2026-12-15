@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Varnostna kopija</string>
+    <string name="backup_note">Lokalna kopija ZIP vključuje shranjene projekte in nastavitve. Arhiv ni šifriran. Hranite ga na varnem mestu.</string>
+    <string name="backup_export">Izvozi ZIP</string>
+    <string name="backup_open">Odpri ZIP</string>
+    <string name="backup_exported">Varnostna kopija izvožena in preverjena.</string>
+    <string name="backup_imported">Uvoženi projekti: %1$d</string>
+    <string name="backup_invalid">Neveljaven, poškodovan ali nepodprt arhiv.</string>
+    <string name="backup_settings_failed">Uvoženih projektov: %1$d; nastavitev ni bilo mogoče obnoviti.</string>
+    <string name="backup_preview">Predogled arhiva</string>
+    <string name="backup_counts">Projekti: %1$d · Prostori: %2$d</string>
+    <string name="backup_all">Izberi vse</string>
+    <string name="backup_none">Počisti izbiro</string>
+    <string name="backup_detail">Prostori: %1$d · Izračuni: %2$d · Zgodovina: %3$d</string>
+    <string name="backup_settings">Obnovi tudi nastavitve</string>
+    <string name="backup_import">Uvozi</string>
+    <string name="backup_confirm">Uvozim %1$d projektov kot nove kopije? Obstoječi projekti ne bodo prepisani.</string>
+</resources>

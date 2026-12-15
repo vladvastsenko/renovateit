@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Центрована розкладка передбачає крайові підрізки щонайменше 50% кожного розміру плитки. Складні форми можуть вимагати менших підрізок.</string>
+    <string name="tile_half_warning" formatted="false">Підрізки менші за 50% — перевірте розкладку</string>
+</resources>

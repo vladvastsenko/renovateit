@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_move_grid">Преместване на мрежата за плочки</string>
+    <string name="room_add_door">Добавяне на врата</string>
+    <string name="room_add_window">Добавяне на прозорец</string>
+    <string name="room_add_obstacle">Добавяне на препятствие</string>
+    <string name="room_offset">Разстояние от началото на стената</string>
+    <string name="room_sill">Височина на перваза</string>
+</resources>

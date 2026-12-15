@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Kauč</string>
+    <string name="eq_armchair">Fotelja</string>
+    <string name="eq_bed">Krevet</string>
+    <string name="eq_table">Stol</string>
+    <string name="eq_chair">Stolica</string>
+    <string name="eq_desk">Pisaći stol</string>
+    <string name="eq_fridge">Hladnjak</string>
+    <string name="eq_stove">Štednjak</string>
+    <string name="eq_dishwasher">Perilica posuđa</string>
+    <string name="eq_bathtub">Kada</string>
+    <string name="eq_wardrobe">Ormar</string>
+    <string name="eq_cat_bath">Kupaonica i WC</string>
+    <string name="eq_cat_kitchen">Kuhinja</string>
+    <string name="eq_cat_living">Dnevni boravak i ured</string>
+    <string name="eq_cat_bed">Spavaća soba</string>
+    <string name="eq_cat_utility">Praonica i sauna</string>
+    <string name="eq_cat_other">Ostala oprema</string>
+    <string name="eq_layout_note">Pojednostavljeno planiranje s uređivim shematskim objektima, nije potpuni CAD sustav.</string>
+</resources>

@@ -45,6 +45,13 @@ object SavedMaterialRefresh {
                     }
                     if(changed==groups)payload else PaperSavedCodec.encodeAll(changed)
                 }
+                "paneling"->{
+                    val s=PanelCodec.decode(payload)
+                    if(!eligible(s.hash))payload else {
+                        PanelEngine.layout(next,s.spec,s.surfaces)
+                        PanelCodec.encode(s.copy(hash=hash))
+                    }
+                }
                 "painting"->{
                     val s=PaintSavedCodec.decode(payload)
                     if(!eligible(s.hash))payload else {PaintEngine.calculate(next,s.coatings,s.excludeCeilingObstacles);PaintSavedCodec.encode(s.copy(hash=hash))}

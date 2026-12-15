@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Tloris iz fotografije</string>
+    <string name="photo_flat_note">Uporabite čelno fotografijo ravnega načrta. Perspektivne fotografije prostora z eno referenco ne dajo natančnih mer.</string>
+    <string name="photo_replace_note">Novi tloris zamenja obris, odprtine in ovire šele po shranjevanju urejenega modela.</string>
+    <string name="photo_capture">Posnemi fotografijo</string>
+    <string name="photo_gallery">Izberi fotografijo</string>
+    <string name="photo_reference">Referenca</string>
+    <string name="photo_outline">Obris</string>
+    <string name="photo_reference_note">Dotaknite se obeh koncev znane razdalje.</string>
+    <string name="photo_outline_note">Dotaknite se vogalov po vrstnem redu. Obris se samodejno zapre.</string>
+    <string name="photo_clear">Počisti</string>
+    <string name="photo_known_length">Znana razdalja</string>
+    <string name="photo_flat_mode">Ravni načrt</string>
+    <string name="photo_perspective_mode">Perspektiva</string>
+    <string name="photo_perspective_note">Označite znan pravokotnik v isti ravnini tal, na primer ploščico. Obrišite le vidne robove tal. Mere preverite ročno.</string>
+    <string name="photo_rectangle_note">Dotaknite se štirih vogalov referenčnega pravokotnika po vrstnem redu: prva stranica je širina, naslednja dolžina.</string>
+    <string name="photo_known_depth">Dolžina površine</string>
+    <string name="room_dimension_width">Širina prostora</string>
+</resources>

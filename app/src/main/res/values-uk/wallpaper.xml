@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paper_free">Вільне суміщення</string>
+    <string name="paper_straight">Пряме суміщення</string>
+    <string name="paper_offset">Зміщене суміщення</string>
+    <string name="paper_reverse">Перевертати кожну другу смугу</string>
+    <string name="paper_assumptions">Дотримуйтеся інструкцій виробника. Усі нові рулони мають починатися з введеної фази малюнка. Кожна стіна починається незалежно. Зворотне наклеювання доступне лише за вільного суміщення.</string>
+    <string name="paper_roll_width">Ширина рулону</string>
+    <string name="paper_roll_length">Довжина рулону</string>
+    <string name="paper_repeat">Рапорт малюнка</string>
+    <string name="paper_drop">Зміщення малюнка</string>
+    <string name="paper_top_trim">Припуск зверху</string>
+    <string name="paper_bottom_trim">Припуск знизу</string>
+    <string name="paper_first_phase">Фаза малюнка біля стелі</string>
+    <string name="paper_roll_phase">Фаза на початку рулону</string>
+    <string name="paper_roll_price">Ціна рулону</string>
+    <string name="paper_glue_rate">Готовий клей (г/м²)</string>
+    <string name="paper_glue_pack">Упаковка клею (кг)</string>
+    <string name="paper_glue_price">Ціна упаковки клею</string>
+    <string name="paper_roll">Рулон</string>
+    <string name="paper_strip">Смуга</string>
+    <string name="paper_phase">Фаза</string>
+    <string name="paper_remaining">Залишкова довжина</string>
+    <string name="paper_skip">Відходи на суміщення малюнка</string>
+    <string name="paper_pieces">Підрізані деталі</string>
+    <string name="paper_rolls_used">Використані рулони</string>
+    <string name="paper_rolls_buy">Рулони для закупівлі</string>
+    <string name="paper_glue">Клей</string>
+    <string name="paper_legend">#деталь/рулон · стрілка = напрям наклеювання</string>
+    <string name="paper_quick_openings">Отвори: x ширина висота підвіконня висота, по одному на рядок</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Ponovno izračunaj shranjene razporeditve</string>
+    <string name="guide_opening_refresh">Dodajanje, urejanje ali odstranjevanje vrat in oken samodejno ponovno izračuna shranjene razporeditve. Pred izvozom preglejte preostale zastarele izračune.</string>
+</resources>

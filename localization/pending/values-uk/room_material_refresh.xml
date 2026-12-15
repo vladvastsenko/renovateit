@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Перерахувати збережені розкладки</string>
+    <string name="guide_opening_refresh">Додавання, редагування або видалення дверей і вікон автоматично перераховує збережені розкладки. Перевірте решту застарілих розрахунків перед експортом.</string>
+</resources>

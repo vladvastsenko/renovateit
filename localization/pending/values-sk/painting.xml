@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_finish">Farba</string>
+    <string name="paint_primer">Penetrácia</string>
+    <string name="paint_ceiling">Strop</string>
+    <string name="paint_materials">Zoznam materiálov</string>
+    <string name="paint_coats">Vrstvy</string>
+    <string name="paint_rate">Výdatnosť / spotreba</string>
+    <string name="paint_required">Potrebné vrátane rezervy</string>
+    <string name="paint_bought">Zakúpený objem</string>
+    <string name="paint_leftover">Zvyšok</string>
+    <string name="paint_depth">Dĺžka miestnosti</string>
+    <string name="paint_openings">Otvory: číslo steny x šírka výška parapetu výška, jeden na riadok</string>
+    <string name="paint_ceiling_exclude">Odpočítať prekážky od plochy stropu</string>
+    <string name="paint_assumptions">Použite skutočnú výdatnosť výrobku a ceny balení. Údaje o spotrebe sú v metrických jednotkách. Nemiešajte rôzne výrobky ani farby.</string>
+    <string name="paint_remove">Odobrať</string>
+    <string name="paint_add">Pridať skupinu materiálov</string>
+    <string name="paint_product">Názov výrobku / odtieňa</string>
+    <string name="paint_color">Farba (RGB hex)</string>
+    <string name="paint_cans">Balenia: litre cena, jedno na riadok</string>
+    <string name="paint_min_cost">Minimálna cena</string>
+    <string name="paint_min_leftover">Minimálny zvyšok</string>
+    <string name="paint_unassigned">Nepriradené</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Vystředěná pokládka usiluje o krajní přířezy nejméně 50% každého rozměru dlaždice. Složité tvary mohou vyžadovat menší přířezy.</string>
+    <string name="tile_half_warning" formatted="false">Přířezy pod 50% — zkontrolujte pokládku</string>
+</resources>

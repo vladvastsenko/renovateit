@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Technické PDF v měřítku</string>
+    <string name="technical_actual_size" formatted="false">Tiskněte ve skutečné velikosti (100 %), bez přizpůsobení stránce.</string>
+    <string name="technical_too_large" formatted="false">Výkres se nevejde. Zvolte větší list nebo menší měřítko.</string>
+</resources>

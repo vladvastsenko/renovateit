@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_manual_size">Méretek kézi megadása</string>
+    <string name="catalog_manufacturers">Gyártói katalógusok</string>
+    <string name="catalog_official">Hivatalos katalógus</string>
+    <string name="catalog_brand_select">Gyártó kiválasztása</string>
+    <string name="catalog_brand_note">Válasszon márkát, majd a címkéről vagy hivatalos katalógusból adja meg a pontos méreteket, minta ismétlődését, csomagolást és árat.</string>
+</resources>

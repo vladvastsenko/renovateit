@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Joonda ukseavad</string>
+    <string name="combined_door_failed">Joondamine ei õnnestu: vastasseintel peab olema üks sama laiusega ukseava.</string>
+</resources>

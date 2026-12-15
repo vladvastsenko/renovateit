@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="floor_parquet">Parkety</string>
+    <string name="floor_laminate">Laminát</string>
+    <string name="floor_vinyl">Vinyl</string>
+    <string name="floor_click">Zámkový spoj</string>
+    <string name="floor_glue">Lepení</string>
+    <string name="floor_compatibility">Dodržujte limity výrobce. Rybí kost vyžaduje kompatibilní obdélníkový lepený výrobek. Podložka a soklové lišty jsou množstevní odhady; nula vypne výpočet nákupu.</string>
+    <string name="floor_board_length">Délka prkna</string>
+    <string name="floor_gap">Dilatační mezera</string>
+    <string name="floor_min_end">Minimální délka krajního dílu</string>
+    <string name="floor_min_width">Minimální šířka prkna</string>
+    <string name="floor_min_stagger">Minimální přesazení spojů</string>
+    <string name="floor_offset">Posun řady</string>
+    <string name="floor_per_pack">Prkna v balení</string>
+    <string name="floor_underlay_pack">Plocha podložky v balení</string>
+    <string name="floor_underlay_price">Cena balení podložky</string>
+    <string name="floor_skirting_length">Délka soklové lišty</string>
+    <string name="floor_skirting_price">Cena za soklovou lištu</string>
+    <string name="floor_row">Řada</string>
+    <string name="floor_stock">Potřebná prkna</string>
+    <string name="floor_purchased">Prkna k nákupu</string>
+    <string name="floor_reused">Znovu použité odřezky</string>
+    <string name="floor_underlay">Podložka</string>
+    <string name="floor_skirting">Soklové lišty</string>
+    <string name="floor_short">Krátké díly</string>
+    <string name="floor_stagger_warning">Nedostatečné přesazení spojů</string>
+    <string name="floor_warning">Upozornění: před pokládkou zkontrolujte rozměry, spoje a složité řezy.</string>
+</resources>

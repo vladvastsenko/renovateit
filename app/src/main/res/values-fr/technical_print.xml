@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">PDF technique à échelle fixe</string>
+    <string name="technical_actual_size" formatted="false">Imprimez en taille réelle (100 %), sans ajustement à la page.</string>
+    <string name="technical_too_large" formatted="false">Le plan ne tient pas. Choisissez une feuille plus grande ou une échelle plus petite.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Безкоштовно · усі функції доступні</string>
+    <string name="premium_pending">Очікується оплата</string>
+    <string name="premium_register">Оплату підтверджено. Завершіть реєстрацію або підтвердьте електронну пошту.</string>
+    <string name="premium_checking">Перевірка покупки…</string>
+    <string name="premium_error">Не вдалося підтвердити покупку або вхід. Відновіть покупку або спробуйте ще раз.</string>
+    <string name="premium_verify_email">Повторно надіслати лист підтвердження</string>
+    <string name="premium_signout">Вийти</string>
+    <string name="premium_buy">Отримати Premium</string>
+    <string name="premium_month">місяць</string>
+    <string name="premium_restore">Відновити покупку</string>
+    <string name="premium_register_google">Реєстрація через Google</string>
+    <string name="premium_signin_google">Вхід через Google</string>
+    <string name="premium_register_email">Реєстрація електронною поштою</string>
+    <string name="premium_signin_email">Вхід електронною поштою</string>
+    <string name="premium_email">Електронна пошта</string>
+    <string name="premium_password">Пароль</string>
+    <string name="premium_reset_password">Скинути пароль</string>
+</resources>

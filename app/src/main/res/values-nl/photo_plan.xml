@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Plattegrond van foto</string>
+    <string name="photo_flat_note">Gebruik een recht van voren gemaakte foto van een vlakke plattegrond. Perspectieffoto’s van ruimten geven met één referentie geen nauwkeurige maten.</string>
+    <string name="photo_replace_note">De nieuwe plattegrond vervangt de omtrek, openingen en obstakels pas wanneer u het bewerkte model opslaat.</string>
+    <string name="photo_capture">Foto maken</string>
+    <string name="photo_gallery">Foto kiezen</string>
+    <string name="photo_reference">Referentie</string>
+    <string name="photo_outline">Omtrek</string>
+    <string name="photo_reference_note">Tik op beide uiteinden van een bekende afstand.</string>
+    <string name="photo_outline_note">Tik in volgorde op de hoeken. De omtrek sluit automatisch.</string>
+    <string name="photo_clear">Wissen</string>
+    <string name="photo_known_length">Bekende afstand</string>
+    <string name="photo_flat_mode">Vlakke plattegrond</string>
+    <string name="photo_perspective_mode">Perspectief</string>
+    <string name="photo_perspective_note">Markeer een bekende rechthoek op hetzelfde vloervlak, bijvoorbeeld een tegel. Teken alleen zichtbare vloerranden na. Controleer maten handmatig.</string>
+    <string name="photo_rectangle_note">Tik in volgorde op de vier hoeken van de referentierechthoek: de eerste zijde is de breedte, de volgende de lengte.</string>
+    <string name="photo_known_depth">Lengte oppervlak</string>
+    <string name="room_dimension_width">Breedte ruimte</string>
+</resources>

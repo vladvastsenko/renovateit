@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_template">Sablon</string>
+    <string name="shop_copy">Másolat készítése</string>
+    <string name="shop_history">Számítási előzmények</string>
+    <string name="shop_history_note">Korábbi paraméterek; a geometria változása újraszámítást igényel.</string>
+    <string name="shop_empty">Nincsenek tételek</string>
+    <string name="shop_need">Szükséges tartalékkal együtt</string>
+    <string name="shop_inventory">Meglévő készlet</string>
+    <string name="shop_buy">Megvásárolandó</string>
+    <string name="shop_sku">Megerősített termékkód</string>
+    <string name="shop_acquired">Beszerezve</string>
+    <string name="shop_incomplete">Vásárlás előtt ellenőrizze a figyelmeztetéseket; az összesítés hiányos lehet.</string>
+    <string name="shop_package_size">Csomagméret</string>
+    <string name="shop_refresh">Újraszámítás</string>
+    <string name="shop_sources">Anyagforrások</string>
+    <string name="shop_merge_note">Csak azonos termékhez, gyártási tételhez és színhez adjon meg azonos kódot. A nem megerősített tételek külön maradnak.</string>
+    <string name="shop_extra">Tétel hozzáadása</string>
+    <string name="shop_stale">Elavult számítás kizárva</string>
+    <string name="shop_invalid">Érvénytelen vagy nem támogatott számítás kizárva</string>
+    <string name="shop_remnants">A helyi tapétamaradékok kizárva; a megerősített egész tekercseket a projektkészlethez adja meg.</string>
+    <string name="shop_conflict">A nem kompatibilis termékkódok külön maradnak</string>
+    <string name="shop_inventory_note">Csak ehhez a sorhoz adja meg a rendelkezésre álló egész darabokat vagy használható térfogatot/területet. Ugyanazt a készletet ne számolja kétszer.</string>
+</resources>

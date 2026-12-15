@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paint_packages">Pakiranja</string>
+    <string name="paint_package_volume">Volumen (L)</string>
+    <string name="paint_add_package">Dodaj pakiranje</string>
+    <string name="paint_surface_area">Površina</string>
+    <string name="paint_price_note">Unesite stvarne cijene za optimizaciju troškova; nula znači besplatno.</string>
+</resources>

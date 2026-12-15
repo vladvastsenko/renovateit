@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recalculate_materials">Επανυπολογισμός αποθηκευμένων διατάξεων</string>
+    <string name="guide_opening_refresh">Η προσθήκη, επεξεργασία ή αφαίρεση θυρών και παραθύρων επανυπολογίζει αυτόματα τις αποθηκευμένες διατάξεις. Ελέγξτε τυχόν υπόλοιπους παρωχημένους υπολογισμούς πριν την εξαγωγή.</string>
+</resources>

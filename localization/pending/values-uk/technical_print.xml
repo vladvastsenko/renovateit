@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Технічний PDF у масштабі</string>
+    <string name="technical_actual_size" formatted="false">Друкуйте у фактичному розмірі (100%), без підгонки під сторінку.</string>
+    <string name="technical_too_large" formatted="false">План не поміщається. Виберіть більший аркуш або менший масштаб.</string>
+</resources>

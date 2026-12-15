@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Povolte přístup k fotoaparátu pro pořízení snímku. Můžete také vybrat existující obrázek.</string>
+    <string name="photo_camera_failed">Fotoaparát se nepodařilo otevřít. Zkuste znovu nebo vyberte existující obrázek.</string>
+    <string name="photo_read_failed">Fotografii se nepodařilo přečíst. Pořiďte nebo vyberte jiný obrázek.</string>
+    <string name="photo_permission_settings">Otevřít nastavení aplikace</string>
+</resources>

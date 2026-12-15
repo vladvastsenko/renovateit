@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_audit_film">Минимална дебелина на сухия слой (проверете на обекта)</string>
+    <string name="wet_audit_drain">KeraPro: изберете Kiilto Kaivolaippa или Kiilto Easy Kaivolaippa и точния модел на сифона във варианта. Easy е предназначен за метални сифони; проверете актуалните указания. При сифона: най-малко 1,2 mm.</string>
+    <string name="wet_audit_schonox">SF DESIGN: 1–5 mm за попиваща керамика, до 10 mm само за подходящи големи глазирани плочки.</string>
+</resources>

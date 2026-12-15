@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Canapé</string>
+    <string name="eq_armchair">Fauteuil</string>
+    <string name="eq_bed">Lit</string>
+    <string name="eq_table">Table</string>
+    <string name="eq_chair">Chaise</string>
+    <string name="eq_desk">Bureau</string>
+    <string name="eq_fridge">Réfrigérateur</string>
+    <string name="eq_stove">Cuisinière</string>
+    <string name="eq_dishwasher">Lave-vaisselle</string>
+    <string name="eq_bathtub">Baignoire</string>
+    <string name="eq_wardrobe">Armoire</string>
+    <string name="eq_cat_bath">Salle de bains et WC</string>
+    <string name="eq_cat_kitchen">Cuisine</string>
+    <string name="eq_cat_living">Salon et bureau</string>
+    <string name="eq_cat_bed">Chambre</string>
+    <string name="eq_cat_utility">Buanderie et sauna</string>
+    <string name="eq_cat_other">Autres équipements</string>
+    <string name="eq_layout_note">Planification simplifiée des pièces avec objets schématiques modifiables, pas un système complet de CAO.</string>
+</resources>

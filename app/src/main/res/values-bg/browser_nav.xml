@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_forward">Напред</string>
+    <string name="store_reload">Презареждане на страницата</string>
+    <string name="store_close_browser">Затваряне на браузъра</string>
+</resources>

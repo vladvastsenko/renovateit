@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Legyen felújítása királya!</string>
+    <string name="premium_features">Minden funkció ingyenes. A Premium eltávolítja a hirdetéseket.</string>
+    <string name="premium_active">A Premium aktív</string>
+    <string name="premium_unavailable">A vásárlás ebben a verzióban nem érhető el.</string>
+    <string name="premium_developer">Fejlesztői tesztmód</string>
+    <string name="ad_privacy">Adatvédelmi lehetőségek</string>
+    <string name="premium_terms">Felhasználási feltételek</string>
+</resources>

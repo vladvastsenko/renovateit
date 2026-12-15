@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_from_floor">Cela ploščica od tal</string>
+    <string name="tile_from_floor_note">Vsi vzorci ostanejo na voljo. Mreža se začne pri tleh; stranski rezi se preverijo. Zamaknjeni vzorci in ribja kost lahko zahtevajo reze za ohranitev vzorca.</string>
+</resources>

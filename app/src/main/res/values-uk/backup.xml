@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Резервна копія</string>
+    <string name="backup_note">Локальна ZIP-копія містить збережені проєкти й налаштування. Архів не зашифровано. Зберігайте його в безпечному місці.</string>
+    <string name="backup_export">Експортувати ZIP</string>
+    <string name="backup_open">Відкрити ZIP</string>
+    <string name="backup_exported">Резервну копію експортовано й перевірено.</string>
+    <string name="backup_imported">Імпортовано проєктів: %1$d</string>
+    <string name="backup_invalid">Неприпустимий, пошкоджений або непідтримуваний архів.</string>
+    <string name="backup_settings_failed">Імпортовано %1$d проєктів; не вдалося відновити налаштування.</string>
+    <string name="backup_preview">Попередній перегляд архіву</string>
+    <string name="backup_counts">Проєкти: %1$d · Приміщення: %2$d</string>
+    <string name="backup_all">Вибрати все</string>
+    <string name="backup_none">Скасувати вибір</string>
+    <string name="backup_detail">Приміщення: %1$d · Розрахунки: %2$d · Історія: %3$d</string>
+    <string name="backup_settings">Відновити також налаштування</string>
+    <string name="backup_import">Імпортувати</string>
+    <string name="backup_confirm">Імпортувати %1$d проєктів як нові копії? Наявні проєкти не буде перезаписано.</string>
+</resources>

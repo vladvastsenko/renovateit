@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wet_title">Materialen voor natte ruimten</string>
+    <string name="wet_note">Alleen een schatting. Controleer de goedgekeurde ondergrond, primer, afvoer en alle onderdelen aan de hand van actuele instructies. Verbruikswaarden zijn totalen, niet per laag.</string>
+    <string name="wet_details">Controleer verbruik, werkelijke verpakkingsgroottes en prijzen. Voer de gemeten bandlengte inclusief overlappingen en elk hulpstuk eenmaal in. Neem extra membraan voor details op in het verbruik; de algemene reserve volgt de tegelreserve. Siliconenkit wordt geschat met een rechthoekige voeg. Nul betekent niet gebruikt.</string>
+    <string name="wet_rate">Verbruik</string>
+    <string name="wet_quantity">Gemeten hoeveelheid</string>
+    <string name="wet_width">Breedte siliconenvoeg</string>
+    <string name="wet_depth">Diepte siliconenvoeg</string>
+    <string name="wet_variant">Exact model / maat</string>
+    <string name="wet_invalid">Controleer verbruik, verpakkingsgroottes, prijzen, varianten van hulpstukken en de keuze van wand- en vloervoegmiddel.</string>
+    <string name="wet_choose_grout">Kies eerst een passende voegkleur.</string>
+    <string name="wet_total">Kosten van materialen voor natte ruimten</string>
+</resources>

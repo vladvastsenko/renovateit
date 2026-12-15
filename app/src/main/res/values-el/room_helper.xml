@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">Στο κατάστημα</string>
+    <string name="helper_compare">Σύγκριση υλικών</string>
+    <string name="helper_store_note">Επιλέξτε ένα προϊόν για υπολογισμό αγοράς.</string>
+    <string name="helper_compare_note">Επιλέξτε έως τρία προϊόντα. Ο υπολογισμός δεν αλλάζει το έργο μέχρι την αποθήκευση.</string>
+    <string name="helper_defaults">Προεπιλογές: κεντραρισμένα πλακίδια, διάκενο δαπέδου 10 mm, περιθώριο ταπετσαρίας 50 mm σε κάθε άκρο. Ελέγξτε τις απαιτήσεις κατασκευαστή· ελλείπον χρώμα βαφής εμφανίζεται λευκό.</string>
+    <string name="helper_price_unknown">Δεν εισήχθη τιμή</string>
+    <string name="helper_unused">Αχρησιμοποίητο μαζί με κοπές και απόθεμα</string>
+    <string name="helper_replace_note">Αντικατάσταση επένδυσης στις επιλεγμένες επιφάνειες; Οι άλλες επιφάνειες και το ιστορικό διατηρούνται. Ελέγξτε την καταλληλότητα προϊόντος και τις ρυθμίσεις.</string>
+    <string name="helper_steps">Βήματα ανακαίνισης</string>
+    <string name="helper_prepared">Προετοιμασία υποστρώματος</string>
+    <string name="helper_bought">Αγορά υλικών</string>
+    <string name="helper_finished">Ολοκλήρωση εργασίας</string>
+    <string name="helper_local_steps">Οι χειροκίνητες σημάνσεις αποθηκεύονται στη συσκευή.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Sigurnosna kopija</string>
+    <string name="backup_note">Lokalna ZIP kopija uključuje spremljene projekte i postavke. Arhiva nije šifrirana. Čuvajte je na sigurnom mjestu.</string>
+    <string name="backup_export">Izvezi ZIP</string>
+    <string name="backup_open">Otvori ZIP</string>
+    <string name="backup_exported">Sigurnosna kopija izvezena i provjerena.</string>
+    <string name="backup_imported">Uvezeni projekti: %1$d</string>
+    <string name="backup_invalid">Neispravna, oštećena ili nepodržana arhiva.</string>
+    <string name="backup_settings_failed">Uvezeno projekata: %1$d; postavke nije bilo moguće vratiti.</string>
+    <string name="backup_preview">Pregled arhive</string>
+    <string name="backup_counts">Projekti: %1$d · Prostorije: %2$d</string>
+    <string name="backup_all">Odaberi sve</string>
+    <string name="backup_none">Poništi odabir</string>
+    <string name="backup_detail">Prostorije: %1$d · Izračuni: %2$d · Povijest: %3$d</string>
+    <string name="backup_settings">Vrati i postavke</string>
+    <string name="backup_import">Uvezi</string>
+    <string name="backup_confirm">Uvesti %1$d projekata kao nove kopije? Postojeći projekti neće biti prebrisani.</string>
+</resources>

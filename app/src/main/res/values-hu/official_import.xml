@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Importálás a gyártótól</string>
+    <string name="catalog_online_note">Nyissa meg a gyártó katalógusát, válasszon terméket, és illessze be ide az oldal linkjét. Egy nyilvános oldalt olvasunk be; a kiválasztott adatok helyben tárolódnak.</string>
+    <string name="catalog_product_link">Hivatalos termékoldal URL-je</string>
+    <string name="catalog_load_product">Termék betöltése</string>
+    <string name="catalog_import_failed">A termékoldal nem olvasható. Ellenőrizze a linket vagy adja meg az adatokat kézzel.</string>
+    <string name="catalog_confirm_import">Ellenőrizze a méreteket és a mintaillesztést. Mentés előtt töltse ki a hiányzó értékeket és a tényleges árat.</string>
+    <string name="catalog_use_data">Ezek az adatok használata</string>
+</resources>

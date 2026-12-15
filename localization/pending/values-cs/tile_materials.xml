@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_materials">Další materiály</string>
+    <string name="grout_waterproofing">Hydroizolace</string>
+    <string name="grout_adhesive">Lepidlo na dlaždice</string>
+    <string name="grout_reference_note">Pouze odkazy na výrobky. Ověřte schválený systém pro skutečný podklad a zatížení. Nekombinujte systémy podle tohoto seznamu.</string>
+</resources>

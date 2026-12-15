@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_title">Copie de siguranță</string>
+    <string name="backup_note">Copia ZIP locală include proiectele și setările salvate. Arhiva nu este criptată. Păstrați-o într-un loc sigur.</string>
+    <string name="backup_export">Exportă ZIP</string>
+    <string name="backup_open">Deschide ZIP</string>
+    <string name="backup_exported">Copie de siguranță exportată și verificată.</string>
+    <string name="backup_imported">Proiecte importate: %1$d</string>
+    <string name="backup_invalid">Arhivă nevalidă, deteriorată sau neacceptată.</string>
+    <string name="backup_settings_failed">Importate %1$d proiecte; setările nu au putut fi restaurate.</string>
+    <string name="backup_preview">Previzualizare arhivă</string>
+    <string name="backup_counts">Proiecte: %1$d · Încăperi: %2$d</string>
+    <string name="backup_all">Selectează tot</string>
+    <string name="backup_none">Deselectează tot</string>
+    <string name="backup_detail">Încăperi: %1$d · Calcule: %2$d · Istoric: %3$d</string>
+    <string name="backup_settings">Restaurează și setările</string>
+    <string name="backup_import">Importă</string>
+    <string name="backup_confirm">Importați %1$d proiecte drept copii noi? Proiectele existente nu vor fi suprascrise.</string>
+</resources>

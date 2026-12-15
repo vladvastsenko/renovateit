@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_country_all">Egész Európa</string>
+    <string name="store_other">Másik üzlet</string>
+    <string name="store_name_or_site">Üzlet neve vagy weboldala</string>
+    <string name="store_manual_entry">Anyag kézi megadása</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Моите материали</string>
+    <string name="catalog_scan">Сканиране на баркод</string>
+    <string name="catalog_add">Добавяне на материал</string>
+    <string name="catalog_search">Търсене по име или баркод</string>
+    <string name="catalog_empty">Няма материали</string>
+    <string name="catalog_choose">Избор от моите материали</string>
+    <string name="catalog_brand">Производител</string>
+    <string name="catalog_barcode">Баркод</string>
+    <string name="catalog_photo">Снимка на опаковката</string>
+    <string name="catalog_color">Цвят</string>
+    <string name="catalog_note">Сканирайте баркода на опаковката и въведете данните на продукта. Самият баркод не предоставя размери или цена.</string>
+    <string name="catalog_error">Проверете данните на продукта или дублирания баркод.</string>
+    <string name="catalog_restore">Възстановяване на материали (обединяване)</string>
+    <string name="guide_welcome">Добре дошли в RenovateIt!</string>
+    <string name="guide_reminder">Прочетете ръководството преди да започнете. То обяснява помещенията, материалите, изчисленията и PDF отчетите.</string>
+    <string name="guide_read">Прочетете ръководството</string>
+    <string name="guide_continue">Продължи</string>
+    <string name="guide_hide">Да не се показва отново</string>
+</resources>

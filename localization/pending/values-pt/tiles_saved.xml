@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_restore_saved">Carregar parâmetros guardados</string>
+    <string name="tile_restored">Parâmetros restaurados. Recalcule para visualizar.</string>
+    <string name="tile_not_saved">Sem cálculo guardado para esta superfície.</string>
+    <string name="tile_stale">A geometria da divisão foi alterada. Recalcule antes de utilizar a disposição.</string>
+    <string name="tile_saved">Cálculo guardado.</string>
+</resources>

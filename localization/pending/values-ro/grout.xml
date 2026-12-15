@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grout_title">Chit de rosturi și silicon asortat</string>
+    <string name="grout_match">Silicon asortat</string>
+    <string name="grout_clear">Șterge selecția</string>
+    <string name="grout_note">Denumirile și codurile nuanțelor producătorului; deschideți paletarul oficial pentru mostre de culoare. Confirmați mostrele fizice și adecvarea produsului. Cantitățile nu sunt calculate.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_plan">Felles plantegning</string>
+    <string name="combined_select">Velg rom som skal flyttes</string>
+    <string name="combined_anchor">Plasser i forhold til rom</string>
+    <string name="combined_gap">Mellomrom / nominell skilleveggtykkelse</string>
+    <string name="combined_overlap">Rommene overlapper. Flytt dem fra hverandre før lagring.</string>
+    <string name="combined_saved_only">Bare rom med lagret plassering vises.</string>
+</resources>

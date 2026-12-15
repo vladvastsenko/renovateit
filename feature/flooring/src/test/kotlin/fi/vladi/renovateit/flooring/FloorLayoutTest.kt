@@ -6,6 +6,19 @@ import org.junit.Test
 class FloorLayoutTest {
     private val m=1_000_000L
     private val s=FloorSpec(m,200_000,0,3000,0,0,0,500_000,5,BigDecimal.ZERO,BigDecimal("20"))
+    @Test fun quarterTurnRetainsAllProductAndLayoutParameters(){
+        val room=RoomPlan.rectangle(3*m,2*m,2_500_000)
+        val spec=s.copy(material=FloorMaterial.PARQUET,angle=0.0,phase=100_000,crossPhase=20_000)
+        val rotated=spec.quarterTurn()
+        assertEquals(spec.copy(angle=90.0),rotated)
+        assertEquals(spec,rotated.quarterTurn().quarterTurn().quarterTurn())
+        val original=FloorEngine.layout(room,spec)
+        val result=FloorEngine.layout(room,rotated)
+        assertEquals(original.netM2,result.netM2,1e-8)
+        assertEquals(result.netM2,result.pieces.sumOf{it.areaM2},1e-7)
+        val saved=SavedFloor(rotated,FloorSavedCodec.fingerprint(room))
+        assertEquals(saved,FloorSavedCodec.decode(FloorSavedCodec.encode(saved)))
+    }
     @Test fun exactArea() {
         val r=FloorEngine.quick(2*m,m,s)
         assertEquals(2.0,r.netM2,1e-8);assertEquals(2.0,r.pieces.sumOf{it.areaM2},1e-8)

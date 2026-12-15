@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Poravnaj odgovarajuće otvore za vrata</string>
+    <string name="combined_door_failed">Poravnanje nije moguće: koristite po jedan otvor za vrata jednake širine na svakom nasuprotnom zidu.</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="eq_sofa">Диван</string>
+    <string name="eq_armchair">Крісло</string>
+    <string name="eq_bed">Ліжко</string>
+    <string name="eq_table">Стіл</string>
+    <string name="eq_chair">Стілець</string>
+    <string name="eq_desk">Письмовий стіл</string>
+    <string name="eq_fridge">Холодильник</string>
+    <string name="eq_stove">Плита</string>
+    <string name="eq_dishwasher">Посудомийна машина</string>
+    <string name="eq_bathtub">Ванна</string>
+    <string name="eq_wardrobe">Шафа для одягу</string>
+    <string name="eq_cat_bath">Ванна кімната і туалет</string>
+    <string name="eq_cat_kitchen">Кухня</string>
+    <string name="eq_cat_living">Вітальня та кабінет</string>
+    <string name="eq_cat_bed">Спальня</string>
+    <string name="eq_cat_utility">Пральня і сауна</string>
+    <string name="eq_cat_other">Інше обладнання</string>
+    <string name="eq_layout_note">Спрощене проєктування приміщень зі схематичними редагованими предметами, не повноцінна система CAD.</string>
+</resources>

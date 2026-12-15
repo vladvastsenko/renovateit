@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eq_title">Equipamento</string>
+    <string name="eq_add">Adicionar equipamento</string>
+    <string name="eq_touch_wall">Toque ou arraste na parede para colocar o objeto</string>
+    <string name="eq_reattach">Voltar a associar a uma parede</string>
+    <string name="eq_invalid">O objeto não cabe na parede selecionada ou na divisão</string>
+    <string name="eq_offset">Distância desde o início da parede</string>
+    <string name="eq_width">Largura</string>
+    <string name="eq_depth">Profundidade</string>
+    <string name="eq_height">Altura</string>
+    <string name="eq_bottom">Altura acima do pavimento</string>
+    <string name="eq_vanity">Móvel de lavatório e lavatório</string>
+    <string name="eq_toilet">Sanita</string>
+    <string name="eq_shower">Duche</string>
+    <string name="eq_washer">Máquina de lavar roupa</string>
+    <string name="eq_dryer">Máquina de secar roupa</string>
+    <string name="eq_cabinet">Armário</string>
+    <string name="eq_mirror">Espelho</string>
+    <string name="eq_radiator">Radiador</string>
+    <string name="eq_bench">Banco de sauna</string>
+    <string name="eq_heater">Aquecedor de sauna</string>
+    <string name="eq_socket">Tomada</string>
+    <string name="eq_switch">Interruptor</string>
+    <string name="eq_custom">Objeto personalizado</string>
+    <string name="eq_wall_mode">Junto à parede</string>
+    <string name="eq_free_mode">Colocação livre</string>
+    <string name="eq_touch_free">Toque ou arraste para posicionar o objeto</string>
+    <string name="eq_rotate">Rodar 90°</string>
+    <string name="eq_free_invalid">O objeto não cabe na divisão</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_type">Helyiségtípus</string>
+    <string name="room_kitchen">Konyha</string>
+    <string name="room_living">Szoba</string>
+    <string name="room_corridor">Folyosó</string>
+    <string name="room_toilet">WC</string>
+    <string name="room_bathroom">Fürdőszoba</string>
+    <string name="room_other">Egyéb</string>
+    <string name="room_waterproof">Vízszigetelés</string>
+    <string name="room_wet_brand">Gyártó kiválasztása</string>
+    <string name="room_wet_note">Egyetlen teljes, kompatibilis rendszert használjon. A gyártó utasításai alapján ellenőrizze az aljzatot, az alapozó fogyását és a tényleges szerelvényeket.</string>
+    <string name="room_wet_measure">Adja meg a mért szalaghosszt, a sarkok számát, a csőátmérőket és a lefolyó típusát. Az árak megadása opcionális.</string>
+    <string name="room_wet_conflict">A vízszigetelés már szerepel egy mentett burkolati rendszerben. A kettős beszerzés elkerülése érdekében előbb törölje azt a számítást.</string>
+</resources>

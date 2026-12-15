@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Materiaallabel fotograferen</string>
+    <string name="material_label_note">Gratis tekstherkenning op het apparaat. Controleer de zoektekst en voorgestelde waarden. Zoek het exacte product via de browser; onbekende waarden moeten handmatig worden ingevoerd.</string>
+</resources>

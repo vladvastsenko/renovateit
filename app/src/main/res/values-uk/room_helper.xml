@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="helper_store">У магазині</string>
+    <string name="helper_compare">Порівняти матеріали</string>
+    <string name="helper_store_note">Виберіть один продукт для розрахунку закупівлі.</string>
+    <string name="helper_compare_note">Виберіть до трьох продуктів. Розрахунок не змінює проєкт до збереження.</string>
+    <string name="helper_defaults">Типові налаштування: центрована плитка, зазор підлоги 10 мм, припуск шпалер 50 мм на кожному кінці. Перевірте вимоги виробника; відсутній колір фарби показано білим.</string>
+    <string name="helper_price_unknown">Ціну не введено</string>
+    <string name="helper_unused">Невикористане, включно з підрізками й запасом</string>
+    <string name="helper_replace_note">Замінити оздоблення вибраних поверхонь? Інші поверхні та історія збережуться. Перевірте придатність продукту й налаштування.</string>
+    <string name="helper_steps">Етапи ремонту</string>
+    <string name="helper_prepared">Підготувати основу</string>
+    <string name="helper_bought">Купити матеріали</string>
+    <string name="helper_finished">Завершити роботу</string>
+    <string name="helper_local_steps">Ручні позначки зберігаються на цьому пристрої.</string>
+</resources>

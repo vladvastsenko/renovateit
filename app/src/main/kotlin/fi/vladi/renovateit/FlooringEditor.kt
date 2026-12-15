@@ -200,9 +200,9 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     }
     val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
-        if(busy||!dimensionsReady)return
-        if(pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
-        busy=true;failed=false;notice=0;variants=emptyList()
+        if(busy||(overrideSpec==null&&!dimensionsReady))return
+        if(overrideSpec==null&&pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
+        busy=true;failed=false;notice=0
         scope.launch{
             try{
                 val s=overrideSpec?:formSpec()
@@ -306,6 +306,10 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                         crossPhase=(r.spec.crossPhase+y).coerceIn(-1_000_000_000L,1_000_000_000L))
                     calculate(false,moved)
                 }
+            }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                Button(enabled=!busy,onClick={calculate(false,r.spec.quarterTurn())},modifier=Modifier.weight(1f)){Text("↻ "+stringResource(R.string.eq_rotate))}
+                Text(nf.format(r.spec.angle)+"°",style=MaterialTheme.typography.titleMedium)
             }
             LayoutActions {
                 OutlinedButton(enabled=!busy,onClick={shiftMode=!shiftMode}){Text(stringResource(if(shiftMode)R.string.pan_mode else R.string.floor_move_layout))}

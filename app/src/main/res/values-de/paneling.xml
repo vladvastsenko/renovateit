@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Holzverkleidung</string>
+    <string name="panel_vertical">Vertikal</string>
+    <string name="panel_horizontal">Horizontal</string>
+    <string name="panel_coverage">Nutzbreite des Bretts</string>
+    <string name="panel_stock_length">Einkaufslänge</string>
+    <string name="panel_reserve" formatted="false">Reserve (%)</string>
+    <string name="panel_net_area">Nettofläche</string>
+    <string name="panel_cut_length">Gesamte Zuschnittlänge</string>
+    <string name="panel_stock">Bretter ohne Reserve</string>
+    <string name="panel_purchase">Zu kaufende Bretter</string>
+    <string name="panel_conservative">Konservative Schätzung: ein Brett pro Zuschnitt, keine Wiederverwendung von Resten. Fugen und Herstelleranforderungen prüfen. Einkaufspreis nicht enthalten.</string>
+    <string name="panel_recalculate">Der Raum wurde geändert. Verlegung prüfen und erneut speichern.</string>
+</resources>

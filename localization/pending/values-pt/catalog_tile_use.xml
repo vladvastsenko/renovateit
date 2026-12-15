@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_tile_use">Utilização do ladrilho</string>
+    <string name="catalog_tile_walls">Paredes</string>
+    <string name="catalog_tile_both">Pavimento e paredes</string>
+    <string name="catalog_tile_all">Todos</string>
+    <string name="catalog_tile_wrong_surface">Este ladrilho está atribuído a outra superfície. Escolha um adequado ou limpe a seleção.</string>
+</resources>

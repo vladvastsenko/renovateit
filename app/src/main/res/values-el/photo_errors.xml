@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_camera_permission">Επιτρέψτε πρόσβαση στην κάμερα για λήψη φωτογραφίας. Μπορείτε επίσης να επιλέξετε υπάρχουσα εικόνα.</string>
+    <string name="photo_camera_failed">Δεν ήταν δυνατό το άνοιγμα της κάμερας. Δοκιμάστε ξανά ή επιλέξτε υπάρχουσα εικόνα.</string>
+    <string name="photo_read_failed">Δεν ήταν δυνατή η ανάγνωση της φωτογραφίας. Τραβήξτε ή επιλέξτε άλλη εικόνα.</string>
+    <string name="photo_permission_settings">Άνοιγμα ρυθμίσεων εφαρμογής</string>
+</resources>

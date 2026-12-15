@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_editor">Helyiség alaprajza</string>
+    <string name="floor_area">Nettó padlófelület</string>
+    <string name="wall_area">Nettó falfelület</string>
+    <string name="perimeter">Kerület</string>
+    <string name="no_plan">Még nincs alaprajz</string>
+    <string name="rectangle">Téglalap</string>
+    <string name="l_shape">L alak</string>
+    <string name="u_shape">U alak</string>
+    <string name="edit_plan">Alaprajz szerkesztése</string>
+    <string name="undo">Visszavonás</string>
+    <string name="redo">Újra</string>
+    <string name="plan_format">Mértékegységek: %1$s. Elemenként egy sor, szóközzel elválasztva. Csúcspontok: x y. Akadályok: x y szélesség hossz. Nyílások: fal száma (1-től), távolság, szélesség, parapetmagasság, magasság, DOOR vagy WINDOW.</string>
+    <string name="invalid_plan">Érvénytelen geometria vagy méretek.</string>
+    <string name="wall_height">Falmagasság</string>
+    <string name="vertices">Csúcspontok: x y</string>
+    <string name="obstacles">Akadályok: x y szélesség hossz</string>
+    <string name="openings">Nyílások</string>
+</resources>

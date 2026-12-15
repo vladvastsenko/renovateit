@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Revestimento em madeira</string>
+    <string name="panel_vertical">Vertical</string>
+    <string name="panel_horizontal">Horizontal</string>
+    <string name="panel_coverage">Largura útil da tábua</string>
+    <string name="panel_stock_length">Comprimento da tábua comprada</string>
+    <string name="panel_reserve" formatted="false">Reserva (%)</string>
+    <string name="panel_net_area">Área líquida</string>
+    <string name="panel_cut_length">Comprimento total dos cortes</string>
+    <string name="panel_stock">Tábuas sem reserva</string>
+    <string name="panel_purchase">Tábuas a comprar</string>
+    <string name="panel_conservative">Estimativa conservadora: uma tábua por peça cortada, sem reutilização de sobras. Confirme as juntas e os requisitos do fornecedor. O preço de compra não está incluído.</string>
+    <string name="panel_recalculate">A divisão foi alterada. Reveja e guarde novamente a disposição.</string>
+</resources>

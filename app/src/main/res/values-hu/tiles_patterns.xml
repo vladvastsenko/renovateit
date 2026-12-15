@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_herringbone">Halszálka</string>
+    <string name="tile_herringbone_rule">A halszálkához eltérő oldalhosszúságú téglalap alakú lapok szükségesek. A tényleges lapméretek és fugaszélesség változatlanok.</string>
+    <string name="tile_area_min">Területalapú becslés</string>
+    <string name="tile_installed">Burkolt felület</string>
+</resources>

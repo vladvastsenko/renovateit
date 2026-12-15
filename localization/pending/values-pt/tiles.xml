@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_surface_w">Largura da superfície</string>
+    <string name="tile_surface_h">Altura da superfície</string>
+    <string name="tile_floor">Pavimento</string>
+    <string name="tile_wall">Parede %1$d</string>
+    <string name="tile_width">Largura do ladrilho</string>
+    <string name="tile_height">Altura do ladrilho</string>
+    <string name="tile_joint">Largura da junta</string>
+    <string name="tile_kerf">Largura do corte da serra</string>
+    <string name="tile_narrow_limit">Limite para cortes estreitos</string>
+    <string name="tile_straight">Direto</string>
+    <string name="tile_half">Desfasamento de metade</string>
+    <string name="tile_third">Desfasamento de um terço</string>
+    <string name="tile_angle">Ângulo (graus)</string>
+    <string name="tile_shift_x">Deslocamento horizontal</string>
+    <string name="tile_shift_y">Deslocamento vertical</string>
+    <string name="tile_centered">Disposição centrada</string>
+    <string name="tile_per_pack">Ladrilhos por embalagem</string>
+    <string name="tile_reserve">Reserva (%)</string>
+    <string name="tile_price">Preço por embalagem</string>
+    <string name="tile_calculate">Calcular</string>
+    <string name="tile_compare">Comparar variantes</string>
+    <string name="tile_best">Melhores variantes encontradas: ladrilhos necessários / cortes estreitos</string>
+    <string name="tile_full">Ladrilhos inteiros</string>
+    <string name="tile_cut">Peças cortadas</string>
+    <string name="tile_stock">Ladrilhos necessários</string>
+    <string name="tile_packs">Embalagens</string>
+    <string name="tile_purchased">Ladrilhos comprados</string>
+    <string name="tile_total">Custo total</string>
+    <string name="tile_narrow_count">Cortes estreitos</string>
+    <string name="tile_review">Cortes complexos: revisão necessária</string>
+    <string name="tile_cut_list">Lista de cortes</string>
+</resources>

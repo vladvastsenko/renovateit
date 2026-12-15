@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_label_photo">Fotografiază eticheta materialului</string>
+    <string name="material_label_note">Recunoaștere gratuită a textului pe dispozitiv. Verificați textul de căutare și valorile sugerate. Utilizați browserul pentru a găsi produsul exact; valorile necunoscute trebuie introduse manual.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_slogan">Bodite kralj svoje prenove!</string>
+    <string name="premium_features">Vse funkcije so brezplačne. Premium odstrani oglase.</string>
+    <string name="premium_active">Premium je aktiven</string>
+    <string name="premium_unavailable">Nakupi v tej različici niso na voljo.</string>
+    <string name="premium_developer">Preizkusni način za razvijalce</string>
+    <string name="ad_privacy">Možnosti zasebnosti</string>
+    <string name="premium_terms">Pogoji uporabe</string>
+</resources>

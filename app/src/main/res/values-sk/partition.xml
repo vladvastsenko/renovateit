@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Zarovnať zodpovedajúce dverové otvory</string>
+    <string name="combined_door_failed">Zarovnanie nie je možné: na každej protiľahlej stene musí byť jeden rovnako široký dverový otvor.</string>
+</resources>

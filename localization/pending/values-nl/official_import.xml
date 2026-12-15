@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_online_import">Importeren van fabrikant</string>
+    <string name="catalog_online_note">Open de catalogus van de fabrikant, kies een product en plak de link naar de pagina hier. Eén openbare pagina wordt gelezen; de geselecteerde gegevens worden lokaal opgeslagen.</string>
+    <string name="catalog_product_link">URL officiële productpagina</string>
+    <string name="catalog_load_product">Product laden</string>
+    <string name="catalog_import_failed">Productpagina kon niet worden gelezen. Controleer de link of voer de gegevens handmatig in.</string>
+    <string name="catalog_confirm_import">Controleer afmetingen en patroonaansluiting. Vul ontbrekende waarden en werkelijke prijs in voor opslaan.</string>
+    <string name="catalog_use_data">Deze gegevens gebruiken</string>
+</resources>

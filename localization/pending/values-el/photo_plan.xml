@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_plan">Κάτοψη από φωτογραφία</string>
+    <string name="photo_flat_note">Χρησιμοποιήστε μετωπική φωτογραφία επίπεδου σχεδίου. Φωτογραφίες χώρων με προοπτική δεν δίνουν ακριβείς διαστάσεις με μία αναφορά.</string>
+    <string name="photo_replace_note">Η νέα κάτοψη αντικαθιστά το περίγραμμα, τα ανοίγματα και τα εμπόδια μόνο αφού αποθηκεύσετε το επεξεργασμένο μοντέλο.</string>
+    <string name="photo_capture">Λήψη φωτογραφίας</string>
+    <string name="photo_gallery">Επιλογή φωτογραφίας</string>
+    <string name="photo_reference">Αναφορά</string>
+    <string name="photo_outline">Περίγραμμα</string>
+    <string name="photo_reference_note">Αγγίξτε τα δύο άκρα γνωστής απόστασης.</string>
+    <string name="photo_outline_note">Αγγίξτε τις γωνίες με τη σειρά. Το περίγραμμα κλείνει αυτόματα.</string>
+    <string name="photo_clear">Εκκαθάριση</string>
+    <string name="photo_known_length">Γνωστή απόσταση</string>
+    <string name="photo_flat_mode">Επίπεδο σχέδιο</string>
+    <string name="photo_perspective_mode">Προοπτική</string>
+    <string name="photo_perspective_note">Σημειώστε γνωστό ορθογώνιο στο ίδιο επίπεδο δαπέδου, όπως ένα πλακίδιο. Σχεδιάστε μόνο τις ορατές ακμές δαπέδου. Επαληθεύστε τις μετρήσεις χειροκίνητα.</string>
+    <string name="photo_rectangle_note">Αγγίξτε με τη σειρά τις τέσσερις γωνίες του ορθογωνίου αναφοράς: η πρώτη πλευρά είναι το πλάτος, η επόμενη το μήκος.</string>
+    <string name="photo_known_depth">Μήκος επιφάνειας</string>
+    <string name="room_dimension_width">Πλάτος χώρου</string>
+</resources>

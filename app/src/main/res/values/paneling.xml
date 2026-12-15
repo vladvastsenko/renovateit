@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_title">Wood paneling</string>
+    <string name="panel_vertical">Vertical</string>
+    <string name="panel_horizontal">Horizontal</string>
+    <string name="panel_coverage">Effective board width</string>
+    <string name="panel_stock_length">Stock board length</string>
+    <string name="panel_reserve" formatted="false">Reserve (%)</string>
+    <string name="panel_net_area">Net area</string>
+    <string name="panel_cut_length">Total cut length</string>
+    <string name="panel_stock">Stock boards</string>
+    <string name="panel_purchase">Boards to buy</string>
+    <string name="panel_conservative">Conservative estimate: one board per cut piece, no offcut reuse. Confirm joint placement and supplier requirements. Shopping price is not included.</string>
+    <string name="panel_recalculate">Room changed. Review and save the layout again.</string>
+</resources>

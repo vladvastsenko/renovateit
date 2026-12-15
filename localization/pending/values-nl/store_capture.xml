@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_capture_note">Fotografeer het productetiket. De app leest tekst en een eventuele zichtbare barcode lokaal.</string>
+    <string name="store_capture_review">Geen exacte catalogusovereenkomst. Controleer de herkende gegevens en vul ontbrekende velden in.</string>
+</resources>

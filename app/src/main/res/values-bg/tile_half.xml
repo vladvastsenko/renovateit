@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Центрираното редене цели крайните парчета да са поне 50% от всеки размер на плочката. Сложните форми може да изискват по-малки парчета.</string>
+    <string name="tile_half_warning" formatted="false">Парчетата под 50% — проверете разпределението</string>
+</resources>

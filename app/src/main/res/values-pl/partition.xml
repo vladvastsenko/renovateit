@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combined_align_doors">Wyrównaj otwory drzwiowe</string>
+    <string name="combined_door_failed">Nie można wyrównać: każda przeciwległa ściana musi mieć jeden otwór o tej samej szerokości.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Technische PDF op schaal</string>
+    <string name="technical_actual_size" formatted="false">Druk af op ware grootte (100%), zonder aanpassen aan de pagina.</string>
+    <string name="technical_too_large" formatted="false">De tekening past niet. Kies een groter vel of een kleinere schaal.</string>
+</resources>

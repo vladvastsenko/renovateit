@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="technical_pdf" formatted="false">Teknisk PDF i målestok</string>
+    <string name="technical_actual_size" formatted="false">Udskriv i faktisk størrelse (100 %) uden sidetilpasning.</string>
+    <string name="technical_too_large" formatted="false">Planen passer ikke. Vælg et større ark eller mindre målestok.</string>
+</resources>

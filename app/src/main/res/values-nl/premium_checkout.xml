@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="premium_free">Gratis · alle functies beschikbaar</string>
+    <string name="premium_pending">Betaling in behandeling</string>
+    <string name="premium_register">Betaling geverifieerd. Voltooi de registratie of verifieer uw e-mailadres.</string>
+    <string name="premium_checking">Aankoop controleren…</string>
+    <string name="premium_error">Aankoop of aanmelding kon niet worden geverifieerd. Herstel of probeer opnieuw.</string>
+    <string name="premium_verify_email">Verificatie-e-mail opnieuw verzenden</string>
+    <string name="premium_signout">Afmelden</string>
+    <string name="premium_buy">Premium worden</string>
+    <string name="premium_month">maand</string>
+    <string name="premium_restore">Aankoop herstellen</string>
+    <string name="premium_register_google">Registreren met Google</string>
+    <string name="premium_signin_google">Aanmelden met Google</string>
+    <string name="premium_register_email">Registreren via e-mail</string>
+    <string name="premium_signin_email">Aanmelden via e-mail</string>
+    <string name="premium_email">E-mail</string>
+    <string name="premium_password">Wachtwoord</string>
+    <string name="premium_reset_password">Wachtwoord opnieuw instellen</string>
+</resources>

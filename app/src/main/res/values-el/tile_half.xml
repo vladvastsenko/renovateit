@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_half_rule" formatted="false">Η κεντραρισμένη διάταξη στοχεύει σε ακραία κομμάτια τουλάχιστον 50% κάθε διάστασης του πλακιδίου. Τα σύνθετα σχήματα μπορεί να απαιτούν μικρότερα κομμάτια.</string>
+    <string name="tile_half_warning" formatted="false">Κοπές κάτω από 50% — ελέγξτε τη διάταξη</string>
+</resources>
