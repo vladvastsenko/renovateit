@@ -1,7 +1,7 @@
 name: Compile and test (no APK)
 on:
   push:
-    branches: [main]
+    branches: [main, work/standalone-wall-tile-floor-start]
   pull_request:
   workflow_dispatch:
 permissions:
