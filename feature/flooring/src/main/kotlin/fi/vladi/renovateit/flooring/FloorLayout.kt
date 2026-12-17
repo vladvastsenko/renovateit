@@ -216,8 +216,20 @@ object FloorEngine {
         val candidates=listOf(spec,spec.copy(phase=spec.length/4),spec.copy(phase=spec.length/2),
             spec.copy(crossPhase=spec.width/2),spec.copy(phase=spec.length/2,crossPhase=spec.width/2),
             spec.copy(angle=(spec.angle+90)%360)).distinct()
-        val valid=candidates.mapNotNull{try{layout(plan,it)}catch(_:IllegalArgumentException){null}}
-        require(valid.isNotEmpty()) { "No feasible floor layout" }
-        return valid.sortedWith(compareBy<FloorResult>{it.short+it.narrow+it.staggerViolations}.thenBy{it.total}.thenBy{it.stock})
+        fun evaluate(options:List<FloorSpec>)=options.mapNotNull{try{layout(plan,it)}catch(_:IllegalArgumentException){null}}
+        val results=evaluate(candidates).toMutableList()
+        if(spec.pattern==FloorPattern.ROWS && spec.minStagger>0 && results.none{it.valid}) {
+            // Periodic rows have two neighbouring seam distances: step and board length - step.
+            val low=spec.minStagger
+            val high=spec.length-low
+            if(low<=high) {
+                val steps=listOf(spec.stagger.coerceIn(low,high),spec.length/2).distinct()
+                val alternate=steps.flatMap{step->candidates.map{it.copy(stagger=step)}}
+                    .distinct().filterNot{it in candidates}
+                results.addAll(evaluate(alternate))
+            }
+        }
+        require(results.isNotEmpty()) { "No feasible floor layout" }
+        return results.sortedWith(compareBy<FloorResult>{it.short+it.narrow+it.staggerViolations}.thenBy{it.total}.thenBy{it.stock})
     }
 }
