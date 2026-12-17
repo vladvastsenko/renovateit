@@ -50,6 +50,27 @@ class FloorLayoutTest {
         assertTrue(r.staggerViolations>0);assertFalse(r.valid)
         assertEquals(0,FloorEngine.quick(3*m,m,s.copy(minStagger=300_000)).staggerViolations)
     }
+    @Test fun compareFindsOffsetsThatMeetManufacturerMinimumWithoutChangingManualLayout() {
+        val room=RoomPlan.rectangle(3*m,2*m,2_500_000)
+        for(material in listOf(FloorMaterial.LAMINATE,FloorMaterial.PARQUET)) {
+            for(step in listOf(0L,200_000L,800_000L)) {
+                val spec=s.copy(material=material,minStagger=350_000,stagger=step)
+                assertFalse(FloorEngine.layout(room,spec).valid)
+                val options=FloorEngine.compare(room,spec)
+                assertTrue(options.first().valid)
+                assertTrue(options.first().spec.stagger in 350_000L..650_000L)
+                assertEquals(350_000L,options.first().spec.minStagger)
+                assertTrue(options.any{it.spec==spec && !it.valid})
+            }
+        }
+    }
+    @Test fun compareDoesNotInventValidPeriodicOffsetWhenMinimumExceedsHalfBoard() {
+        val room=RoomPlan.rectangle(3*m,2*m,2_500_000)
+        val spec=s.copy(minStagger=550_000,stagger=500_000)
+        val options=FloorEngine.compare(room,spec)
+        assertTrue(options.none{it.valid})
+        assertTrue(options.all{it.spec.minStagger==550_000L && it.spec.stagger==500_000L})
+    }
     @Test fun minimumSizes() {
         val r=FloorEngine.quick(1_100_000,250_000,s.copy(minEnd=200_000,minWidth=100_000,stagger=0))
         assertTrue(r.short>0 && r.narrow>0)
