@@ -73,7 +73,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     // Canonical field order, all text survives rotation.
     var values by rememberSaveable(units){mutableStateOf<List<String>>(arrayListOf(
         "","","","",
-        dim(10_000,units),dim(3000,units),dim(300_000,units),dim(50_000,units),dim(300_000,units),
+        dim(10_000,units),dim(3000,units),dim(300_000,units),dim(50_000,units),"",
         dim(400_000,units),"0","0","0","8","10","0","0","0","0","0"))}
     val scope=rememberCoroutineScope()
     val context=LocalContext.current
@@ -104,7 +104,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         stringResource(R.string.floor_underlay)+": "+nf.format(q.underlayM2/areaFactor(units).toDouble())+" "+areaLabel+" · "+q.underlayPacks+" "+stringResource(R.string.tile_packs),
         stringResource(R.string.floor_skirting)+": "+nf.format(q.skirtingM*(if(units==UnitSystem.METRIC)1.0 else 3.280839895))+" "+lengthLabel+" · "+q.skirtingPieces,
         stringResource(R.string.floor_short)+": "+q.short+" · "+stringResource(R.string.tile_narrow_count)+": "+q.narrow,
-        stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations,
+        if(q.spec.pattern==FloorPattern.ROWS)stringResource(R.string.floor_min_stagger)+": "+dim(q.spec.minStagger,units)+" "+unitLabel else null,
+        if(q.spec.pattern==FloorPattern.ROWS)stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations else null,
         stringResource(R.string.tile_review)+": "+q.review,
         stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(q.total)
     )}
@@ -170,7 +171,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
     fun formSpec():FloorSpec {
         fun n(i:Int)=len(values[i],units)
         val herringbone=pattern==FloorPattern.HERRINGBONE.name
-        return FloorSpec(n(2),n(3),n(4),n(5),n(6),n(7),if(herringbone)0L else n(8),if(herringbone)0L else n(9),values[13].takeIf{it.isNotBlank()}?.toInt(),dec(values[14]),dec(values[15]),
+        return FloorSpec(n(2),n(3),n(4),n(5),n(6),n(7),if(herringbone || values[8].isBlank())0L else n(8),if(herringbone)0L else n(9),values[13].takeIf{it.isNotBlank()}?.toInt(),dec(values[14]),dec(values[15]),
             FloorMaterial.valueOf(material),Connection.valueOf(connection),FloorPattern.valueOf(pattern),
             dec(values[10]).toDouble(),n(11),n(12),areaInput(values[16],units),dec(values[17]),n(18),dec(values[19]),cartonArea.takeIf{it.isNotBlank()}?.let(::dec))
     }
@@ -192,13 +193,20 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         productKey=""
     }
     fun changeField(i:Int,newValue:String) {
+        val changedCatalogSize=i in 2..3 && productIdentity.isNotBlank() &&
+            !fi.vladi.renovateit.flooring.sameFloorPackageFact(values[i],newValue)
         if(i in 2..3 || i==13) {
             if(!fi.vladi.renovateit.flooring.sameFloorPackageFact(values[i],newValue))
                 forgetCatalogPackaging()
         }
-        values=ArrayList(values).also{it[i]=newValue}
+        values=ArrayList(values).also{it[i]=newValue;if(changedCatalogSize)it[8]=""}
     }
-    val dimensionsReady=(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
+    val minimumRequired=pattern==FloorPattern.ROWS.name &&
+        material in setOf(FloorMaterial.LAMINATE.name,FloorMaterial.PARQUET.name)
+    val minimumInRange=runCatching{len(values[8],units) in 0L..len(values[2],units)}.getOrDefault(false)
+    val minimumReady=pattern!=FloorPattern.ROWS.name ||
+        (if(values[8].isBlank())!minimumRequired else minimumInRange)
+    val dimensionsReady=minimumReady&&(2..3).all{dimensionValid(values[it],units)}&&(roomId!=null||(0..1).all{dimensionValid(values[it],units,roomDimension=true)})
     fun calculate(compare:Boolean,overrideSpec:FloorSpec?=null){
         if(busy||(overrideSpec==null&&!dimensionsReady))return
         if(overrideSpec==null&&pattern==FloorPattern.HERRINGBONE.name&&runCatching{len(values[2],units)<=len(values[3],units)}.getOrDefault(false)){failed=false;return}
@@ -245,7 +253,7 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId!=null)OutlinedButton(onClick={restore()},enabled=!busy){Text(stringResource(R.string.tile_restore_saved))}
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                    for(m in FloorMaterial.entries)FilterChip(selected=material==m.name,onClick={if(material!=m.name){forgetCatalogPackaging();material=m.name}},label={Text(stringResource(materialLabel(m)))},enabled=!busy)
+                    for(m in FloorMaterial.entries)FilterChip(selected=material==m.name,onClick={if(material!=m.name){forgetCatalogPackaging();material=m.name;values=ArrayList(values).also{it[8]=""}}},label={Text(stringResource(materialLabel(m)))},enabled=!busy)
                 }
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(c in Connection.entries)FilterChip(selected=connection==c.name,onClick={connection=c.name;if(c==Connection.CLICK)pattern=FloorPattern.ROWS.name},label={Text(stringResource(if(c==Connection.CLICK)R.string.floor_click else R.string.floor_glue))},enabled=!busy)
@@ -258,17 +266,28 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
                 key(material){CatalogPicker(setOf(CatalogKind.valueOf(material)),!busy,false){v->
                     material=v.kind.name
                     cartonArea=v.packAreaM2
-                    values=ArrayList(values).also{it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price}
-                    productIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v));productKey="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"
+                    val selectedIdentity=CatalogIdentityCodec.encode(CatalogIdentity.from(v))
+                    values=ArrayList(values).also{
+                        it[2]=catalogDimension(v.length,units);it[3]=catalogDimension(v.width,units);it[13]=v.pack;it[15]=v.price
+                        if(productIdentity!=selectedIdentity)it[8]=""
+                    }
+                    productIdentity=selectedIdentity;productKey="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"
                 }}
                 if(productIdentity.isNotBlank()&&runCatching{productKey=="${material}/${len(values[2],units)}/${len(values[3],units)}/${values[13]}/${cartonArea.takeIf{it.isNotBlank()}?.let(::dec)?.stripTrailingZeros()?.toPlainString().orEmpty()}"}.getOrDefault(false))ConstructorCatalogMaterial(CatalogIdentityCodec.decode(productIdentity))
                 ManualMaterialSize(values[3],values[2],R.string.tile_width,R.string.floor_board_length,units,!busy){a,b->
                     changeField(3,a);changeField(2,b)
                 }
+                if(pattern==FloorPattern.ROWS.name)OutlinedTextField(
+                    values[8],{v->changeField(8,v)},
+                    label={Text(stringResource(R.string.floor_min_stagger)+" ("+unitLabel+")"+if(minimumRequired)" *" else "")},
+                    isError=values[8].isNotBlank() && dimensionValid(values[2],units) && !minimumInRange,
+                    singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),
+                    enabled=!busy,modifier=Modifier.fillMaxWidth()
+                )
                 val labels=listOf(R.string.room_dimension_width,R.string.paint_depth,R.string.floor_board_length,R.string.tile_width,R.string.floor_gap,R.string.tile_kerf,R.string.floor_min_end,R.string.floor_min_width,R.string.floor_min_stagger,R.string.floor_offset,R.string.tile_angle,R.string.tile_shift_x,R.string.tile_shift_y,R.string.floor_per_pack,R.string.tile_reserve,R.string.tile_price,R.string.floor_underlay_pack,R.string.floor_underlay_price,R.string.floor_skirting_length,R.string.floor_skirting_price)
                 for(i in labels.indices){
                     if(i<2&&roomId!=null)continue
-                    if(i in 8..9&&pattern==FloorPattern.HERRINGBONE.name)continue
+                    if(i==8 || (i==9&&pattern==FloorPattern.HERRINGBONE.name))continue
                     if(i<4)DimensionField(values[i],{v->changeField(i,v)},labels[i],units,listOf(4000L,3000L,1200L,200L)[i],!busy,roomDimension=i<2)
                     else OutlinedTextField(values[i],{v->changeField(i,v)},label={Text(stringResource(labels[i])+(if(i==16)" ("+areaLabel+")" else ""))},singleLine=true,keyboardOptions=if(i in 10..12)KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
                     if(i==13)OutlinedTextField(cartonArea,{if(!fi.vladi.renovateit.flooring.sameFloorPackageFact(cartonArea,it))forgetCatalogPackaging();cartonArea=it},label={Text(stringResource(R.string.tile_packs)+" (m²)")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=!busy,modifier=Modifier.fillMaxWidth())
@@ -285,11 +304,13 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 if(variants.size>1){
                     val options=variants.indices.toList()
-                    val valid=options.filter{variants[it].valid}.ifEmpty{options}
-                    val balanced=options.minByOrNull{variants[it].short+variants[it].narrow+variants[it].staggerViolations}?:0
-                    val economical=valid.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].packs}.thenBy{variants[it].stock})?:0
-                    val fewerCuts=valid.minByOrNull{i->variants[i].pieces.count{it.length<variants[i].spec.length||it.width<variants[i].spec.width||!it.rectangular}}?:0
-                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id},label={Text(stringResource(label))},enabled=!busy)}
+                    val valid=options.filter{variants[it].valid}
+                    if(valid.isNotEmpty()){
+                        val balanced=valid.first()
+                        val economical=valid.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].packs}.thenBy{variants[it].stock})?:balanced
+                        val fewerCuts=valid.minByOrNull{i->variants[i].pieces.count{it.length<variants[i].spec.length||it.width<variants[i].spec.width||!it.rectangular}}?:balanced
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id},label={Text(stringResource(label))},enabled=!busy)}
+                    }
                 }
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i},label={Text("#"+(i+1)+" · "+variants[i].stock)},enabled=!busy)
