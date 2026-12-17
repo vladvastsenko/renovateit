@@ -104,7 +104,8 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
         stringResource(R.string.floor_underlay)+": "+nf.format(q.underlayM2/areaFactor(units).toDouble())+" "+areaLabel+" · "+q.underlayPacks+" "+stringResource(R.string.tile_packs),
         stringResource(R.string.floor_skirting)+": "+nf.format(q.skirtingM*(if(units==UnitSystem.METRIC)1.0 else 3.280839895))+" "+lengthLabel+" · "+q.skirtingPieces,
         stringResource(R.string.floor_short)+": "+q.short+" · "+stringResource(R.string.tile_narrow_count)+": "+q.narrow,
-        stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations,
+        if(q.spec.pattern==FloorPattern.ROWS)stringResource(R.string.floor_min_stagger)+": "+dim(q.spec.minStagger,units)+" "+unitLabel else null,
+        if(q.spec.pattern==FloorPattern.ROWS)stringResource(R.string.floor_stagger_warning)+": "+q.staggerViolations else null,
         stringResource(R.string.tile_review)+": "+q.review,
         stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(q.total)
     )}
@@ -285,11 +286,13 @@ private fun materialLabel(m:FloorMaterial)=when(m){FloorMaterial.PARQUET->R.stri
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())){
                 if(variants.size>1){
                     val options=variants.indices.toList()
-                    val valid=options.filter{variants[it].valid}.ifEmpty{options}
-                    val balanced=options.minByOrNull{variants[it].short+variants[it].narrow+variants[it].staggerViolations}?:0
-                    val economical=valid.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].packs}.thenBy{variants[it].stock})?:0
-                    val fewerCuts=valid.minByOrNull{i->variants[i].pieces.count{it.length<variants[i].spec.length||it.width<variants[i].spec.width||!it.rectangular}}?:0
-                    FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id},label={Text(stringResource(label))},enabled=!busy)}
+                    val valid=options.filter{variants[it].valid}
+                    if(valid.isNotEmpty()){
+                        val balanced=valid.first()
+                        val economical=valid.minWithOrNull(compareBy<Int>{variants[it].total}.thenBy{variants[it].packs}.thenBy{variants[it].stock})?:balanced
+                        val fewerCuts=valid.minByOrNull{i->variants[i].pieces.count{it.length<variants[i].spec.length||it.width<variants[i].spec.width||!it.rectangular}}?:balanced
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))FilterChip(selected=index==id,onClick={index=id},label={Text(stringResource(label))},enabled=!busy)}
+                    }
                 }
                 if(variants.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for(i in variants.indices)FilterChip(selected=i==index,onClick={index=i},label={Text("#"+(i+1)+" · "+variants[i].stock)},enabled=!busy)
