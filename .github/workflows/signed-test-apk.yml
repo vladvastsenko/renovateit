@@ -2,7 +2,7 @@ name: Build signed RenovateIt test APK
 on:
   workflow_dispatch:
   push:
-    branches: [feature/room-equipment-design]
+    branches: [feature/room-equipment-design, qa/renovateit-0.13.6-huawei]
     paths:
       - '.github/workflows/signed-test-apk.yml'
       - 'app/build.gradle.kts'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   signed:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/room-equipment-design'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/room-equipment-design' || github.ref == 'refs/heads/qa/renovateit-0.13.6-huawei'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,7 +27,7 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
-      - name: Build with permanent signing key (developer Premium, test ads, checkout disabled)
+      - name: Build with permanent signing key (developer Premium, production ads and checkout disabled)
         env:
           RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
           RENOVATE_KEYSTORE_PASSWORD: ${{ secrets.RENOVATE_KEYSTORE_PASSWORD }}
@@ -57,6 +57,11 @@ jobs:
           grep -F "package: name='fi.vladi.renovateit'" <<< "$badging"
           if grep -q '^native-code:' <<< "$badging"; then
             grep '^native-code:' <<< "$badging" | grep -q "'arm64-v8a'"
+          fi
+          if [[ "$GITHUB_REF" == "refs/heads/qa/renovateit-0.13.6-huawei" ]]; then
+            grep -F "versionCode='38' versionName='0.13.6'" <<< "$badging"
+            grep -Fx "sdkVersion:'26'" <<< "$badging"
+            grep -Fx "native-code: 'arm64-v8a'" <<< "$badging"
           fi
           mkdir -p dist
           cp "$apk" dist/RenovateIt-signed-test.apk
