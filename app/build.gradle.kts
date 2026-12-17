@@ -1,5 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
 val signedDeveloperTest = providers.gradleProperty("signedDeveloperTest").orNull == "true"
+val signedLegacyArmTest = providers.gradleProperty("signedLegacyArmTest").orNull == "true"
+require(!signedLegacyArmTest || signedDeveloperTest) { "Legacy ARM coverage is limited to signed QA" }
 val developerTest = providers.gradleProperty("developerTest").orNull == "true" || signedDeveloperTest
 // Public AdMob identifiers for RenovateIt only. Never reuse another app's ad units.
 val adsEnabled = !developerTest && providers.gradleProperty("renovateAds").orNull != "false"
@@ -34,8 +36,11 @@ android {
         targetSdk = 36
         versionCode = 38
         versionName = "0.13.6"
-        // The signed developer APK is restricted to ARM64; production ABI coverage is unchanged.
-        if(developerTest) ndk { abiFilters.add("arm64-v8a") }
+        // Keep existing developer ABI defaults except for the explicitly requested legacy-device build.
+        if(developerTest) ndk {
+            abiFilters.add("arm64-v8a")
+            if(signedLegacyArmTest) abiFilters.add("armeabi-v7a")
+        }
         manifestPlaceholders["adMobAppId"] = if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713"
         buildConfigField("boolean","PRODUCTION_ADS",adsEnabled.toString())
         buildConfigField("String","AD_APP_ID","\""+(if(adsEnabled)adAppId else "ca-app-pub-3940256099942544~3347511713")+"\"")

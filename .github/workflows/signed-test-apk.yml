@@ -44,7 +44,9 @@ jobs:
           test "$RENOVATE_KEY_ALIAS" = renovateit
           printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$RENOVATE_KEYSTORE_PATH"
           unset RENOVATE_KEYSTORE_BASE64
-          gradle --no-daemon -PrenovateSigned=true -PsignedDeveloperTest=true -PpremiumCheckout=false :app:assembleDebug
+          extra=()
+          [[ "$GITHUB_REF" != "refs/heads/qa/renovateit-0.13.6-huawei" ]] || extra+=(-PsignedLegacyArmTest=true)
+          gradle --no-daemon -PrenovateSigned=true -PsignedDeveloperTest=true -PpremiumCheckout=false "${extra[@]}" :app:assembleDebug
       - name: Verify registered certificate and package
         run: |
           set -euo pipefail
@@ -61,7 +63,15 @@ jobs:
           if [[ "$GITHUB_REF" == "refs/heads/qa/renovateit-0.13.6-huawei" ]]; then
             grep -F "versionCode='38' versionName='0.13.6'" <<< "$badging"
             grep -Fx "sdkVersion:'26'" <<< "$badging"
-            grep -Fx "native-code: 'arm64-v8a'" <<< "$badging"
+            grep '^native-code:' <<< "$badging" | grep -q "'arm64-v8a'"
+            grep '^native-code:' <<< "$badging" | grep -q "'armeabi-v7a'"
+            python3 - "$apk" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              libs = lambda abi: {n.split("/", 2)[2] for n in apk.namelist() if n.startswith(f"lib/{abi}/") and n.endswith(".so")}
+              arm64, arm32 = libs("arm64-v8a"), libs("armeabi-v7a")
+              assert arm32 and arm64 <= arm32, f"Missing ARM32 libraries: {sorted(arm64 - arm32)}"
+          PY
           fi
           mkdir -p dist
           cp "$apk" dist/RenovateIt-signed-test.apk
