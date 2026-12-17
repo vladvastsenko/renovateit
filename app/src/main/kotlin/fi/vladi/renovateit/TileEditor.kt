@@ -102,7 +102,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val tileFloor=if(roomId==null)quickFloor else !wallMode
     val unsuitable=productIdentity.isNotBlank()&&!TileUse.valueOf(productUse).allows(tileFloor)
     fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW="";tileH="";pack="4";price="0";variants=emptyList();wallVariants=emptyList()}
-    val floorStart=wallMode&&fromFloor
+    val floorStart=!tileFloor&&fromFloor
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
     val targetWalls=if(allWalls)groupWalls.ifEmpty{room?.vertices?.indices?.toList().orEmpty()} else if(edge>=0)listOf(edge)else emptyList()
@@ -239,11 +239,12 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             try {
                 val spec=TileSpec(length(tileW,units),length(tileH,units),length(joint,units),length(kerf,units),length(narrow,units),
                     pack.toInt(),decimal(reserve),decimal(price))
-                val placement=if(floorStart)Placement(TilePattern.valueOf(pattern),centered=true,floorAnchor=requireNotNull(room).wallHeight)
-                    else overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 val p=room
                 val w=if(roomId==null) roomLength(surfaceW,units) else 0L
                 val h=if(roomId==null) roomLength(surfaceH,units) else 0L
+                val placement=if(floorStart)Placement(TilePattern.valueOf(pattern),centered=true,
+                    floorAnchor=if(roomId==null) h else requireNotNull(p).wallHeight)
+                    else overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 if(allWalls){
                     val plan=requireNotNull(p)
                     val computed=runInterruptible(Dispatchers.Default){
@@ -280,7 +281,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId==null) {
                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                        FilterChip(selected=quickFloor,onClick={quickFloor=true},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
+                        FilterChip(selected=quickFloor,onClick={quickFloor=true;fromFloor=false},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
                         FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
                     }
                     DimensionField(surfaceW,{surfaceW=it},if(quickFloor)R.string.room_dimension_width else R.string.tile_surface_w,units,4000,!busy,roomDimension=true)
@@ -298,6 +299,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         },label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
+                if(!tileFloor){
+                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Checkbox(checked=fromFloor,onCheckedChange={fromFloor=it;if(it){angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}},enabled=!busy)
+                        Text(floorStartLabel)
+                    }
+                    if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
+                }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
                 if(unsuitable){
                     Text(stringResource(R.string.catalog_tile_wrong_surface),color=MaterialTheme.colorScheme.error)
@@ -314,13 +322,6 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 }
                 DimensionField(tileW,{tileW=it},R.string.tile_width,units,600,!busy);DimensionField(tileH,{tileH=it},R.string.tile_height,units,600,!busy)
                 Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
-                if(wallMode){
-                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                        Checkbox(checked=fromFloor,onCheckedChange={fromFloor=it;if(it){angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}},enabled=!busy)
-                        Text(floorStartLabel)
-                    }
-                    if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
-                }
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
