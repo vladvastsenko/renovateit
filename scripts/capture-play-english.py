@@ -23,9 +23,13 @@ def tap(pattern,tries=3,mandatory=True):
         raise RuntimeError(f"No {pattern}: {[n.get('text') for n in nodes if n.get('text')]}")
     return False
 def shot(name, pattern):
-    nodes=elements()
-    labels=[n.get("text","") for n in nodes if n.get("text")]
-    assert any(re.search(pattern,v,re.I) for v in labels), labels
+    labels=[]
+    for _ in range(7):
+        nodes=elements()
+        labels=[n.get("text","") for n in nodes if n.get("text")]
+        if any(re.search(pattern,v,re.I) for v in labels): break
+        time.sleep(0.7)
+    else: raise RuntimeError(f"No screenshot state {pattern}: {labels}")
     assert not any(re.search(r"Publisher Test Ads|Test advertisement|Premium is active|DEVELOPER_TEST",v,re.I) for v in labels), labels
     (diag/(name+".txt")).write_text("\n".join(labels))
     img=adb("exec-out","screencap","-p")
