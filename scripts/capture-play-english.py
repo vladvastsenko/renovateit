@@ -3,10 +3,18 @@ out=pathlib.Path("screens"); out.mkdir()
 diag=pathlib.Path("qa-ui"); diag.mkdir()
 def adb(*args, check=True): return sp.run(["adb",*args],check=check,capture_output=True).stdout
 def elements():
-    adb("shell","uiautomator","dump","/sdcard/reno-ui.xml")
-    raw=adb("exec-out","cat","/sdcard/reno-ui.xml")
-    (diag/"last.xml").write_bytes(raw)
-    return list(ET.fromstring(raw).iter("node"))
+    for _ in range(7):
+        adb("shell","rm","-f","/sdcard/reno-ui.xml",check=False)
+        adb("shell","uiautomator","dump","/sdcard/reno-ui.xml",check=False)
+        raw=adb("exec-out","cat","/sdcard/reno-ui.xml",check=False)
+        (diag/"last.xml").write_bytes(raw)
+        try:
+            nodes=list(ET.fromstring(raw).iter("node"))
+            if nodes: return nodes
+        except ET.ParseError:
+            pass
+        time.sleep(0.7)
+    return []
 def click_node(n):
     x1,y1,x2,y2=map(int,re.findall(r"\d+",n.attrib["bounds"]))
     adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
