@@ -2,7 +2,7 @@ name: Capture RenovateIt Play phone screenshots (English)
 on:
   push:
     branches: [qa/play-screens-renovateit-en]
-    paths: ['.github/workflows/qa-play-screens-renovateit.yml']
+    paths: ['.github/workflows/qa-play-screens-renovateit.yml', 'scripts/capture-play-english.py']
 permissions:
   contents: read
 jobs:

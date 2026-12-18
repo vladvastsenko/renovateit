@@ -40,15 +40,21 @@ for idx,value in enumerate(("350","280","250")):
     nodes=[n for n in elements() if n.get("class")=="android.widget.EditText"]
     if idx>=len(nodes): raise RuntimeError("Missing dimension field "+str(idx))
     click_node(nodes[idx]); adb("shell","input","text",value)
-    adb("shell","input","keyevent","4",check=False)
+    keyboard=adb("shell","dumpsys","input_method").decode(errors="replace")
+    if re.search(r"mInputShown=true|mShowRequested=true",keyboard): adb("shell","input","keyevent","4",check=False)
     time.sleep(0.4)
-if not tap(r"^Choose finishes$",tries=1,mandatory=False):
-    adb("shell","input","swipe","500","1450","500","450","400")
-    tap(r"^Choose finishes$")
+shot("02-dimensions",r"Confirm dimensions|Net floor area")
+def scroll_tap(pattern,limit=5):
+    for _ in range(limit):
+        if tap(pattern,tries=1,mandatory=False): return True
+        adb("shell","input","swipe","500","1450","500","570","350")
+        time.sleep(0.3)
+    raise RuntimeError("Not found after scroll: "+pattern)
+scroll_tap(r"^Choose finishes$")
 shot("03-surface-plan",r"Net floor area|Renovation steps|Tap a wall")
-if not tap(r"^Tiles$",tries=1,mandatory=False):
-    adb("shell","input","swipe","500","1500","500","550","350")
-    tap(r"^Tiles$",tries=2,mandatory=False)
-if tap(r"Tile width|Tile length|Tile height|Tiles calculator",tries=1,mandatory=False):
-    adb("shell","input","keyevent","4",check=False)
-    shot("04-tile-layout",r"Tile width|Tile length|Tile height|Tiles calculator")
+scroll_tap(r"^Floor$")
+scroll_tap(r"^Tiles$")
+for _ in range(3):
+    if any(re.search(r"Tile width|Tile length|Tile height|Tiles calculator|^Tiles$",n.get("text",""),re.I) for n in elements()): break
+    time.sleep(.8)
+shot("04-tile-settings",r"Tile width|Tile length|Tile height|Tiles calculator|^Tiles$")
