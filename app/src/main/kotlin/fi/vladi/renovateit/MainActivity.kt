@@ -298,7 +298,7 @@ private enum class Screen(val title: Int) {
         topBar = {
             TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
                 colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
-                actions={if(settings.chosen){CrownButton(monetization.premium,!backBlocked){premiumOpen=true}}},
+                actions={if(settings.chosen){CrownButton(monetization.paidOrDeveloperPremium,!backBlocked,monetization.trialStatus.days){premiumOpen=true}}},
                 navigationIcon = {
                     if (showBack) RenovateBackButton(enabled=!backBlocked,onClick=::back)
                 })
@@ -349,7 +349,9 @@ private enum class Screen(val title: Int) {
                     item {
                         HorizontalDivider()
                         Button(onClick={premiumOpen=true},modifier=Modifier.fillMaxWidth()){
-                            Text(stringResource(if(monetization.premium)R.string.premium_active else R.string.premium_buy))
+                            Text(if(monetization.trialStatus.active&&!monetization.paidOrDeveloperPremium)
+                                stringResource(R.string.premium_trial_days,monetization.trialStatus.days)
+                            else stringResource(if(monetization.paidOrDeveloperPremium)R.string.premium_active else R.string.premium_buy))
                         }
                         val uri = androidx.compose.ui.platform.LocalUriHandler.current
                         OutlinedButton(

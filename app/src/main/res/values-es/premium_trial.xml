@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Iniciar la prueba de Premium de 7 días</string>
+    <string name="premium_trial_terms">Prueba Premium sin anuncios, sin pago, sin cuenta y sin renovación automática.</string>
+    <string name="premium_trial_days">Prueba de Premium: días restantes %1$d</string>
+    <string name="premium_trial_online">Conéctate a internet para iniciar la prueba.</string>
+    <string name="premium_trial_ended">Tu prueba de Premium ha terminado.</string>
+</resources>

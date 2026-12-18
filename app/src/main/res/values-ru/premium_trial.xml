@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Начать 7-дневный пробный Premium</string>
+    <string name="premium_trial_terms">Попробуйте Premium без рекламы, оплаты, регистрации и автопродления.</string>
+    <string name="premium_trial_days">Пробный Premium: дней осталось %1$d</string>
+    <string name="premium_trial_online">Подключитесь к интернету, чтобы начать пробный период.</string>
+    <string name="premium_trial_ended">Пробный период Premium завершился.</string>
+</resources>

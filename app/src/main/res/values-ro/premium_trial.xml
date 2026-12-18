@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Începeți perioada de probă Premium de 7 zile</string>
+    <string name="premium_trial_terms">Încercați Premium fără reclame, plăți, cont sau reînnoire automată.</string>
+    <string name="premium_trial_days">Probă Premium: zile rămase %1$d</string>
+    <string name="premium_trial_online">Conectați-vă la internet pentru a începe perioada de probă.</string>
+    <string name="premium_trial_ended">Perioada de probă Premium a expirat.</string>
+</resources>

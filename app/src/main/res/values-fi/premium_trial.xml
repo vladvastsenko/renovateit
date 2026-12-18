@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Aloita 7 päivän Premium-kokeilu</string>
+    <string name="premium_trial_terms">Kokeile Premiumia ilman mainoksia. Ei maksua, tiliä eikä automaattista uusimista.</string>
+    <string name="premium_trial_days">Premium-kokeilu: päiviä jäljellä %1$d</string>
+    <string name="premium_trial_online">Muodosta internetyhteys aloittaaksesi kokeilun.</string>
+    <string name="premium_trial_ended">Premium-kokeilusi on päättynyt.</string>
+</resources>

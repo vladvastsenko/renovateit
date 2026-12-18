@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">7 Tage Premium testen</string>
+    <string name="premium_trial_terms">Testen Sie Premium ohne Werbung. Keine Zahlung, kein Konto und keine automatische Verlängerung.</string>
+    <string name="premium_trial_days">Premium-Test: verbleibende Tage %1$d</string>
+    <string name="premium_trial_online">Stellen Sie eine Internetverbindung her, um den Test zu starten.</string>
+    <string name="premium_trial_ended">Ihr Premium-Test ist beendet.</string>
+</resources>

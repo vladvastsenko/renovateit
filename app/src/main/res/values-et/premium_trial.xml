@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Alusta 7-päevast Premiumi prooviperioodi</string>
+    <string name="premium_trial_terms">Proovi Premiumi reklaamideta. Pole vaja maksta ega kontot luua ning prooviperiood ei pikene automaatselt.</string>
+    <string name="premium_trial_days">Premiumi prooviperiood: päevi jäänud %1$d</string>
+    <string name="premium_trial_online">Prooviperioodi alustamiseks ühendu internetiga.</string>
+    <string name="premium_trial_ended">Sinu Premiumi prooviperiood on lõppenud.</string>
+</resources>

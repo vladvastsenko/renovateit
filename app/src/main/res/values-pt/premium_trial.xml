@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Iniciar a experiência Premium de 7 dias</string>
+    <string name="premium_trial_terms">Experimente o Premium sem anúncios, sem pagamento, sem conta e sem renovação automática.</string>
+    <string name="premium_trial_days">Experiência Premium: dias restantes %1$d</string>
+    <string name="premium_trial_online">Ligue-se à Internet para iniciar o período experimental.</string>
+    <string name="premium_trial_ended">O período experimental do Premium terminou.</string>
+</resources>

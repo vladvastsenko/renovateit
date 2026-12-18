@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Rozpocznij 7-dniowy okres próbny Premium</string>
+    <string name="premium_trial_terms">Wypróbuj Premium bez reklam, opłat, konta i automatycznego odnawiania.</string>
+    <string name="premium_trial_days">Okres próbny Premium: pozostałe dni %1$d</string>
+    <string name="premium_trial_online">Połącz się z internetem, aby rozpocząć okres próbny.</string>
+    <string name="premium_trial_ended">Okres próbny Premium się zakończył.</string>
+</resources>

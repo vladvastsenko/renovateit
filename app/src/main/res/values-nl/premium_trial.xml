@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Start de Premium-proefperiode van 7 dagen</string>
+    <string name="premium_trial_terms">Probeer Premium zonder advertenties. Geen betaling, account of automatische verlenging.</string>
+    <string name="premium_trial_days">Premium-proefperiode: resterende dagen %1$d</string>
+    <string name="premium_trial_online">Maak verbinding met internet om de proefperiode te starten.</string>
+    <string name="premium_trial_ended">Je Premium-proefperiode is afgelopen.</string>
+</resources>

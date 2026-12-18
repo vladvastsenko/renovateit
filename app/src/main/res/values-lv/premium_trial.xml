@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Sāciet 7 dienu Premium izmēģinājumu</string>
+    <string name="premium_trial_terms">Izmēģiniet Premium bez reklāmām, maksājuma, konta un automātiskas pagarināšanas.</string>
+    <string name="premium_trial_days">Premium izmēģinājums: atlikušās dienas %1$d</string>
+    <string name="premium_trial_online">Lai sāktu izmēģinājumu, izveidojiet savienojumu ar internetu.</string>
+    <string name="premium_trial_ended">Jūsu Premium izmēģinājums ir beidzies.</string>
+</resources>

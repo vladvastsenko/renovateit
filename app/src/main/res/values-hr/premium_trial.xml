@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Započnite 7-dnevno probno razdoblje za Premium</string>
+    <string name="premium_trial_terms">Isprobajte Premium bez oglasa, plaćanja, računa i automatske obnove.</string>
+    <string name="premium_trial_days">Probno razdoblje za Premium: preostali dani %1$d</string>
+    <string name="premium_trial_online">Povežite se s internetom da biste započeli probno razdoblje.</string>
+    <string name="premium_trial_ended">Probno razdoblje za Premium je završilo.</string>
+</resources>

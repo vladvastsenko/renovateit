@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Pradėkite 7 dienų „Premium“ bandomąjį laikotarpį</string>
+    <string name="premium_trial_terms">Išbandykite „Premium“ be reklamų, mokėjimo, paskyros ar automatinio pratęsimo.</string>
+    <string name="premium_trial_days">„Premium“ bandomasis laikotarpis: liko dienų %1$d</string>
+    <string name="premium_trial_online">Norėdami pradėti bandomąjį laikotarpį, prisijunkite prie interneto.</string>
+    <string name="premium_trial_ended">„Premium“ bandomasis laikotarpis baigėsi.</string>
+</resources>

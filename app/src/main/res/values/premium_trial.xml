@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Start 7-day Premium trial</string>
+    <string name="premium_trial_terms">Try Premium without ads. No payment, account or automatic renewal.</string>
+    <string name="premium_trial_days">Premium trial: days left %1$d</string>
+    <string name="premium_trial_online">Connect to the internet to start your trial.</string>
+    <string name="premium_trial_ended">Your Premium trial has ended.</string>
+</resources>

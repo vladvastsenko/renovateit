@@ -34,8 +34,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.13.6"
+        versionCode = 39
+        versionName = "0.13.7"
         // Keep existing developer ABI defaults except for the explicitly requested legacy-device build.
         if(developerTest) ndk {
             abiFilters.add("arm64-v8a")
@@ -79,6 +79,7 @@ android {
     bundle { language { enableSplit = false } }
 }
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     implementation(project(":core:math"))

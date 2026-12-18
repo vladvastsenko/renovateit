@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Ξεκινήστε τη δοκιμή Premium 7 ημερών</string>
+    <string name="premium_trial_terms">Δοκιμάστε το Premium χωρίς διαφημίσεις, πληρωμή, λογαριασμό ή αυτόματη ανανέωση.</string>
+    <string name="premium_trial_days">Δοκιμή Premium: ημέρες που απομένουν %1$d</string>
+    <string name="premium_trial_online">Συνδεθείτε στο διαδίκτυο για να ξεκινήσει η δοκιμή.</string>
+    <string name="premium_trial_ended">Η δοκιμή Premium έληξε.</string>
+</resources>

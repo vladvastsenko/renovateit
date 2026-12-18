@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Commencer un essai Premium de 7 jours</string>
+    <string name="premium_trial_terms">Essayez Premium sans publicité, sans paiement, sans compte et sans renouvellement automatique.</string>
+    <string name="premium_trial_days">Essai Premium : jours restants %1$d</string>
+    <string name="premium_trial_online">Connectez-vous à Internet pour commencer votre essai.</string>
+    <string name="premium_trial_ended">Votre essai Premium est terminé.</string>
+</resources>

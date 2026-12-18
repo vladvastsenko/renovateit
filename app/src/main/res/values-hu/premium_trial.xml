@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">7 napos Premium-próba indítása</string>
+    <string name="premium_trial_terms">Próbálja ki a Premiumot hirdetések, fizetés, fiók és automatikus megújítás nélkül.</string>
+    <string name="premium_trial_days">Premium-próba: hátralévő napok %1$d</string>
+    <string name="premium_trial_online">A próba indításához csatlakozzon az internethez.</string>
+    <string name="premium_trial_ended">A Premium-próba véget ért.</string>
+</resources>

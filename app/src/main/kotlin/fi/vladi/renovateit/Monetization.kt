@@ -49,11 +49,18 @@ internal class Monetization(private val activity:Activity){
     val developer=PremiumPolicy.developerAllowed(BuildConfig.DEBUG,BuildConfig.DEVELOPER_TEST,BuildConfig.PREMIUM_CHECKOUT_ENABLED)
     val checkout=PremiumCheckout(activity,::applyPremium)
     private val configured=BuildConfig.PRODUCTION_ADS||developer
-    private val progress=(activity.application as RenovateApplication).adProgress
+    private val app=activity.application as RenovateApplication
+    private val progress=app.adProgress
+    private val trial=app.installationTrial
     private val consent by lazy{UserMessagingPlatform.getConsentInformation(activity)}
     private val developerPrefs by lazy{activity.applicationContext.getSharedPreferences("private_ad_test",Context.MODE_PRIVATE)}
-    var premium by mutableStateOf(developer&&developerPrefs.getBoolean("premium",false));private set
-    init{(activity.application as RenovateApplication).adFree=premium||checkout.adsBlocked;if(premium)progress.clear()}
+    private var paidPremium by mutableStateOf(false)
+    var developerPremium by mutableStateOf(developer && developerPrefs.getBoolean("premium",false)); private set
+    var trialStatus by mutableStateOf(trial.refresh()); private set
+    var trialOnline by mutableStateOf(online()); private set
+    val paidOrDeveloperPremium: Boolean get() = paidPremium || developerPremium
+    val premium: Boolean get() = renovatePremiumAccess(paidPremium, developerPremium, trialStatus)
+    init{app.adFree=premium||checkout.adsBlocked;if(premium)progress.clear()}
     var privacyRequired by mutableStateOf(false);private set
     var bannerAllowed by mutableStateOf(false);private set
     private var requested=false
@@ -73,13 +80,31 @@ internal class Monetization(private val activity:Activity){
     private var foreground=false
     private var lastScreen:String?=null
     private var showUntil=0L
-    private fun applyPremium(value:Boolean){
-        if(premium==value)return
-        premium=value
-        (activity.application as RenovateApplication).adFree=value||checkout.adsBlocked
-        if(value){progress.clear();invalidateAds()}
+    private fun syncPremium(wasPremium:Boolean){
+        app.adFree=premium||checkout.adsBlocked
+        if(premium && !wasPremium){progress.clear();invalidateAds()}
     }
-    fun selectDeveloper(value:Boolean){if(developer){developerPrefs.edit().putBoolean("premium",value).apply();applyPremium(value)}}
+    private fun applyPremium(value:Boolean){
+        if(paidPremium==value)return
+        val was=premium
+        paidPremium=value
+        syncPremium(was)
+    }
+    fun selectDeveloper(value:Boolean){
+        if(!developer)return
+        val was=premium
+        developerPrefs.edit().putBoolean("premium",value).apply()
+        developerPremium=value
+        syncPremium(was)
+    }
+    fun startTrial(){
+        if(disposed||developer||paidOrDeveloperPremium||trialStatus.started)return
+        trialOnline=online()
+        val was=premium
+        trial.start(trialOnline)
+        trialStatus=trial.refresh()
+        syncPremium(was)
+    }
     private fun online():Boolean=runCatching{
         val cm=activity.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
@@ -115,8 +140,14 @@ internal class Monetization(private val activity:Activity){
             lastScreen=screen
         }
         if(!safe||!resumed)showUntil=0L
-        if(resumed)checkout.tick()
-        (activity.application as RenovateApplication).adFree=premium||checkout.adsBlocked
+        if(resumed){
+            val was=premium
+            trialOnline=online()
+            trialStatus=trial.refresh()
+            syncPremium(was)
+            checkout.tick()
+        }
+        app.adFree=premium||checkout.adsBlocked
         if(!configured||disposed||premium||checkout.adsBlocked){bannerAllowed=false;return}
         if(!safe||!foreground||!online()){bannerAllowed=false;return}
         if(!requested&&!privacyOpen&&(consentAttemptAt==0L||elapsed-consentAttemptAt>=60_000)){updateConsent();return}
@@ -147,7 +178,7 @@ internal class Monetization(private val activity:Activity){
         }
         ad.show(activity)
     }
-    fun close(){disposed=true;checkout.close();invalidateAds();(activity.application as RenovateApplication).adFree=developer&&developerPrefs.getBoolean("premium",false)}
+    fun close(){disposed=true;checkout.close();invalidateAds();app.adFree=developerPremium||trial.refresh().active}
 }
 @Composable internal fun rememberMonetization():Monetization{
     val host=requireNotNull(LocalActivity.current)
@@ -172,8 +203,9 @@ internal class Monetization(private val activity:Activity){
     DisposableEffect(view){onDispose{view.destroy()}}
     Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.Center){AndroidView(factory={view},modifier=Modifier.width(320.dp).height(50.dp))}
 }
-@Composable internal fun CrownButton(premium:Boolean,enabled:Boolean,onClick:()->Unit){
-    val description=stringResource(if(premium)R.string.premium_active else R.string.premium_features)
+@Composable internal fun CrownButton(premium:Boolean,enabled:Boolean,trialDays:Int=0,onClick:()->Unit){
+    val description=if(trialDays>0&&!premium)stringResource(R.string.premium_trial_days,trialDays)
+        else stringResource(if(premium)R.string.premium_active else R.string.premium_features)
     IconButton(onClick=onClick,enabled=enabled,modifier=Modifier.semantics{contentDescription=description}){
         val color=if(premium)Color(0xFFD4A72C)else MaterialTheme.colorScheme.onSurfaceVariant
         Canvas(Modifier.size(28.dp)){
@@ -197,10 +229,21 @@ internal class Monetization(private val activity:Activity){
     }
     AlertDialog(onDismissRequest=close,title={Text("RenovateIt Premium")},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            CrownButton(controller.premium,true){}
+            CrownButton(controller.paidOrDeveloperPremium,true,controller.trialStatus.days){}
             Text(stringResource(R.string.premium_slogan),style=MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.premium_features))
-            Text(stringResource(if(controller.premium)R.string.premium_active else when(billing.stage){PurchaseStage.FREE->R.string.premium_free;PurchaseStage.PENDING->R.string.premium_pending;PurchaseStage.REGISTER->R.string.premium_register;PurchaseStage.CHECKING->R.string.premium_checking;PurchaseStage.ACTIVE->R.string.premium_active;PurchaseStage.ERROR->R.string.premium_error;PurchaseStage.UNAVAILABLE->R.string.premium_unavailable}))
+            if(controller.trialStatus.active && !controller.paidOrDeveloperPremium){
+                Text(stringResource(R.string.premium_trial_days,controller.trialStatus.days))
+            } else Text(stringResource(if(controller.paidOrDeveloperPremium)R.string.premium_active else when(billing.stage){PurchaseStage.FREE->R.string.premium_free;PurchaseStage.PENDING->R.string.premium_pending;PurchaseStage.REGISTER->R.string.premium_register;PurchaseStage.CHECKING->R.string.premium_checking;PurchaseStage.ACTIVE->R.string.premium_active;PurchaseStage.ERROR->R.string.premium_error;PurchaseStage.UNAVAILABLE->R.string.premium_unavailable}))
+            if(!controller.developer&&!controller.paidOrDeveloperPremium){
+                if(!controller.trialStatus.started){
+                    Text(stringResource(R.string.premium_trial_terms))
+                    Button(onClick=controller::startTrial,enabled=controller.trialOnline,modifier=Modifier.fillMaxWidth()){
+                        Text(stringResource(R.string.premium_trial_start))
+                    }
+                    if(!controller.trialOnline)Text(stringResource(R.string.premium_trial_online))
+                }else if(!controller.trialStatus.active)Text(stringResource(R.string.premium_trial_ended))
+            }
             if(BuildConfig.PREMIUM_CHECKOUT_ENABLED){
                 if(billing.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(billing.account.isNotBlank()){
@@ -209,7 +252,7 @@ internal class Monetization(private val activity:Activity){
                     TextButton(onClick=billing::signOut,enabled=!billing.busy){Text(stringResource(R.string.premium_signout))}
                     TextButton(onClick={confirmDelete=true},enabled=!billing.busy){Text(stringResource(R.string.premium_delete_account),color=MaterialTheme.colorScheme.error)}
                 }
-                if(billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))}
+                if(!controller.trialStatus.active&&billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))}
                 OutlinedButton(onClick=billing::refresh,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_restore))}
                 if(billing.account.isBlank()){
                     val registering=billing.stage==PurchaseStage.REGISTER
@@ -229,8 +272,8 @@ internal class Monetization(private val activity:Activity){
             if(controller.developer){
                 Text(stringResource(R.string.premium_developer))
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    FilterChip(selected=!controller.premium,onClick={controller.selectDeveloper(false)},label={Text("Free")})
-                    FilterChip(selected=controller.premium,onClick={controller.selectDeveloper(true)},label={Text("Premium")})
+                    FilterChip(selected=!controller.developerPremium,onClick={controller.selectDeveloper(false)},label={Text("Free")})
+                    FilterChip(selected=controller.developerPremium,onClick={controller.selectDeveloper(true)},label={Text("Premium")})
                 }
             }
             TextButton(onClick={uri.openUri(RenovateLegal.PRIVACY_POLICY)}){Text(stringResource(R.string.privacy_policy_link))}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Zahájit 7denní zkušební období Premium</string>
+    <string name="premium_trial_terms">Vyzkoušejte Premium bez reklam, platby, účtu a automatického prodloužení.</string>
+    <string name="premium_trial_days">Zkušební období Premium: zbývající dny %1$d</string>
+    <string name="premium_trial_online">Před zahájením zkušebního období se připojte k internetu.</string>
+    <string name="premium_trial_ended">Zkušební období Premium skončilo.</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="premium_trial_start">Start en 7-dagers prøveperiode med Premium</string>
+    <string name="premium_trial_terms">Prøv Premium uten annonser. Ingen betaling, konto eller automatisk fornyelse.</string>
+    <string name="premium_trial_days">Premium-prøveperiode: dager igjen %1$d</string>
+    <string name="premium_trial_online">Koble til internett for å starte prøveperioden.</string>
+    <string name="premium_trial_ended">Prøveperioden med Premium er avsluttet.</string>
+</resources>
