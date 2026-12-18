@@ -61,7 +61,14 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: gradle --no-daemon :app:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.renovateit.RenovateTrialAndroidTest
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.renovateit.RenovateTrialAndroidTest
+            adb install app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm clear fi.vladi.renovateit
+            adb shell wm size 1080x1920
+            adb shell wm density 440
+            adb shell monkey -p fi.vladi.renovateit 1
+            python3 tools/test_renovate_trial_ui.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
