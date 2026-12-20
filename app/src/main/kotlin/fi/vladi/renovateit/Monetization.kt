@@ -37,14 +37,6 @@ import com.google.android.ump.*
 import fi.vladi.renovateit.ads.*
 import kotlinx.coroutines.delay
 
-internal class AdProgressStore(context:Context){
-    private val prefs=context.applicationContext.getSharedPreferences("ad_progress",Context.MODE_PRIVATE)
-    @Synchronized fun read()=InterstitialProgress(prefs.getInt("count",0).coerceIn(0,4),prefs.getBoolean("owed",false),prefs.getLong("shown",0).coerceAtLeast(0))
-    @Synchronized private fun write(p:InterstitialProgress){prefs.edit().putInt("count",p.completed).putBoolean("owed",p.owed).putLong("shown",p.lastShownMillis).commit()}
-    @Synchronized fun complete(premium:Boolean){write(read().complete(premium))}
-    @Synchronized fun clear(){write(read().withoutDebt())}
-    @Synchronized fun shown(){write(read().shown(System.currentTimeMillis()))}
-}
 internal class Monetization(private val activity:Activity){
     val developer=PremiumPolicy.developerAllowed(BuildConfig.DEBUG,BuildConfig.DEVELOPER_TEST,BuildConfig.PREMIUM_CHECKOUT_ENABLED)
     val checkout=PremiumCheckout(activity,::applyPremium)
@@ -60,7 +52,7 @@ internal class Monetization(private val activity:Activity){
     var trialOnline by mutableStateOf(online()); private set
     val paidOrDeveloperPremium: Boolean get() = paidPremium || developerPremium
     val premium: Boolean get() = renovatePremiumAccess(paidPremium, developerPremium, trialStatus)
-    init{app.adFree=premium||checkout.adsBlocked;if(premium)progress.clear()}
+    init{app.adFree=premium||checkout.adsBlocked;if(premium)progress.clearActions()}
     var privacyRequired by mutableStateOf(false);private set
     var bannerAllowed by mutableStateOf(false);private set
     private var requested=false
@@ -79,10 +71,9 @@ internal class Monetization(private val activity:Activity){
     private var safe=false
     private var foreground=false
     private var lastScreen:String?=null
-    private var showUntil=0L
     private fun syncPremium(wasPremium:Boolean){
         app.adFree=premium||checkout.adsBlocked
-        if(premium && !wasPremium){progress.clear();invalidateAds()}
+        if(premium && !wasPremium){progress.clearActions();invalidateAds()}
     }
     private fun applyPremium(value:Boolean){
         if(paidPremium==value)return
@@ -112,7 +103,7 @@ internal class Monetization(private val activity:Activity){
     private fun state()=AdState(AdConfiguration(BuildConfig.AD_APP_ID,BuildConfig.BANNER_ID),
         if(consentReady)Consent.ALLOWED else Consent.DENIED_OR_UNAVAILABLE,
         foreground,online(),sdkReady,!safe||showing,privacyOpen,consentReady,premium||checkout.adsBlocked)
-    private fun invalidateAds(){epoch++;interstitial=null;loading=false;loadAttemptAt=0L;showUntil=0L;bannerAllowed=false}
+    private fun invalidateAds(){epoch++;interstitial=null;loading=false;loadAttemptAt=0L;bannerAllowed=false}
     fun privacyOptions(){
         if(!configured||!privacyRequired||privacyOpen||disposed)return
         privacyOpen=true;consentReady=false;invalidateAds()
@@ -134,12 +125,10 @@ internal class Monetization(private val activity:Activity){
     fun tick(p:Placement,screen:String,allowed:Boolean,resumed:Boolean){
         placement=p;safe=allowed&&p in setOf(Placement.HOME,Placement.PROJECT_LIST);foreground=resumed
         val elapsed=android.os.SystemClock.elapsedRealtime()
-        if(lastScreen!=screen){
-            // Never interrupt startup or wait indefinitely on a screen to surprise a user.
-            showUntil=if(lastScreen!=null&&safe&&resumed&&progress.read().owed)elapsed+8_000 else 0L
-            lastScreen=screen
-        }
-        if(!safe||!resumed)showUntil=0L
+        val transitioned = lastScreen != null && lastScreen != screen && safe && resumed
+        lastScreen = screen
+        // Consume completion only at a natural boundary; never wait for an ad to load.
+        val eligible = transitioned && progress.transition()
         if(resumed){
             val was=premium
             trialOnline=online()
@@ -167,12 +156,11 @@ internal class Monetization(private val activity:Activity){
             })
             return
         }
-        if(!progress.read().mayShow(state(),placement,System.currentTimeMillis()))return
-        if(showUntil==0L||elapsed>showUntil)return
+        if(!eligible || !activity.hasWindowFocus() || activity.isFinishing || activity.isDestroyed) return
         val ad=interstitial?:return
-        showUntil=0L;interstitial=null;showing=true;bannerAllowed=false
+        interstitial=null;showing=true;bannerAllowed=false
         ad.fullScreenContentCallback=object:FullScreenContentCallback(){
-            override fun onAdShowedFullScreenContent(){progress.shown()}
+            override fun onAdShowedFullScreenContent(){progress.displayed()}
             override fun onAdDismissedFullScreenContent(){showing=false}
             override fun onAdFailedToShowFullScreenContent(error:AdError){showing=false}
         }
