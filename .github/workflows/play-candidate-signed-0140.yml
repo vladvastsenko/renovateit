@@ -1,4 +1,4 @@
-name: RenovateIt 0.14.1 signed Premium candidate
+name: RenovateIt 0.14.2 signed Premium candidate
 on:
   push:
     branches: ['work/renovateit-paid-test-0.14.0']
@@ -66,20 +66,20 @@ jobs:
           m = ET.parse(sys.argv[1]).getroot()
           a = "{http://schemas.android.com/apk/res/android}"
           assert m.get("package") == "fi.vladi.renovateit"
-          assert m.get(a+"versionCode") == "43"
-          assert m.get(a+"versionName") == "0.14.1"
+          assert m.get(a+"versionCode") == "44"
+          assert m.get(a+"versionName") == "0.14.2"
           assert m.find("application").get(a+"debuggable") != "true"
           sdk = m.find("uses-sdk")
           assert sdk.get(a+"targetSdkVersion") == "36" and sdk.get(a+"minSdkVersion") == "26"
           PY
           mkdir -p dist
-          cp "$aab" dist/RenovateIt-0.14.1-43-play-upload.aab
+          cp "$aab" dist/RenovateIt-0.14.2-44-play-upload.aab
           echo "Upload certificate SHA-256: $actual" > dist/certificate.txt
           git rev-parse HEAD > dist/source.txt
-          (cd dist && sha256sum RenovateIt-0.14.1-43-play-upload.aab > SHA256SUMS.txt)
+          (cd dist && sha256sum RenovateIt-0.14.2-44-play-upload.aab > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: RenovateIt-0.14.1-43-play-upload
+          name: RenovateIt-0.14.2-44-play-upload
           path: dist/
           if-no-files-found: error
           retention-days: 30
