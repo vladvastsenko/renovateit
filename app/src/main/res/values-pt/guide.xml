@@ -8,4 +8,8 @@
     <string name="guide_paint">Atribua tinta e primário às paredes ou teto selecionados. Defina demãos, rendimento e reserva. Introduza tamanhos de embalagem e preços reais; compare custo mínimo e sobra mínima. As cores são ilustrativas.</string>
     <string name="guide_shopping">Guarde primeiro os cálculos. Confirme o mesmo código apenas para produto, lote e cor idênticos. Verifique avisos, introduza o stock utilizável uma vez e marque compras. Exporte PDF ou CSV.</string>
     <string name="guide_backup">Exporte um ZIP local e guarde-o em segurança; não está encriptado. Abra um ZIP, reveja e selecione projetos e restaure opcionalmente as definições. A importação cria novas cópias sem substituir projetos existentes. PDF/imagens exportados não estão incluídos.</string>
+    <string name="guide_reminder_title">Consulte o manual do utilizador</string>
+    <string name="guide_reminder_message">Veja como criar um projeto, calcular os materiais necessários e exportar desenhos.</string>
+    <string name="guide_open_full">Abrir o manual completo online</string>
+    <string name="guide_hide_reminder">Não mostrar novamente</string>
 </resources>

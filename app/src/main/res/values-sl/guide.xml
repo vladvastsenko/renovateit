@@ -8,4 +8,8 @@
     <string name="guide_paint">Dodelite barvo in temeljni premaz izbranim stenam ali stropu. Nastavite nanose, pokrivnost in rezervo. Vnesite velikosti pakiranj in dejanske cene; primerjajte najnižji strošek in najmanjši ostanek. Barve so informativne.</string>
     <string name="guide_shopping">Najprej shranite izračune. Enako kodo potrdite samo za enak izdelek, serijo in barvo. Preverite opozorila, uporabno zalogo vnesite enkrat in označite nakupe. Izvozite PDF ali CSV.</string>
     <string name="guide_backup">Izvozite lokalni ZIP in ga varno shranite; ni šifriran. Odprite ZIP, preglejte in izberite projekte ter po želji obnovite nastavitve. Uvoz ustvari nove kopije brez prepisovanja obstoječih projektov. Izvoženi PDF-ji/slike niso vključeni.</string>
+    <string name="guide_reminder_title">Preberite uporabniški priročnik</string>
+    <string name="guide_reminder_message">Preberite, kako ustvariti projekt, izračunati količino materiala in izvoziti načrte.</string>
+    <string name="guide_open_full">Odprite celoten priročnik na spletu</string>
+    <string name="guide_hide_reminder">Ne prikaži več</string>
 </resources>

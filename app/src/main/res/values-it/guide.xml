@@ -7,4 +7,8 @@
 <string name="guide_paint">Assegna pittura e primer a pareti o soffitto. Inserisci mani, resa e riserva. Indica confezioni e prezzi reali; confronta costo e residuo. Colori indicativi.</string>
 <string name="guide_shopping">Salva i calcoli. Conferma lo stesso codice solo per prodotto, lotto e colore identici. Verifica avvisi, inserisci scorte una volta e marca acquisti. Esporta PDF o CSV.</string>
 <string name="guide_backup">Esporta ZIP locale e conserva in sicurezza; non cifrato. Apri ZIP, verifica e seleziona progetti ed eventualmente impostazioni. Importa copie. PDF e immagini esportati esclusi.</string>
+    <string name="guide_reminder_title">Consulta il manuale utente</string>
+    <string name="guide_reminder_message">Scopri come creare un progetto, calcolare i materiali ed esportare i disegni.</string>
+    <string name="guide_open_full">Apri il manuale completo online</string>
+    <string name="guide_hide_reminder">Non mostrare più</string>
 </resources>

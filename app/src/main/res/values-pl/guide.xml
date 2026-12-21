@@ -7,4 +7,8 @@
 <string name="guide_paint">Przypisz farbę i grunt ścianom lub sufitowi. Podaj warstwy, zużycie i zapas. Wpisz opakowania i rzeczywiste ceny; porównaj koszt i resztę. Kolory poglądowe.</string>
 <string name="guide_shopping">Zapisz obliczenia. Potwierdź kod tylko dla identycznego produktu, partii i koloru. Sprawdź ostrzeżenia, wpisz zapasy raz i oznacz zakupy. Eksportuj PDF lub CSV.</string>
 <string name="guide_backup">Eksportuj lokalny ZIP i przechowuj bezpiecznie; nie jest szyfrowany. Otwórz ZIP, sprawdź i wybierz projekty oraz opcjonalnie ustawienia. Import tworzy kopie. Wyeksportowane PDF i obrazy nie są zawarte.</string>
+    <string name="guide_reminder_title">Zapoznaj się z instrukcją obsługi</string>
+    <string name="guide_reminder_message">Sprawdź, jak utworzyć projekt, obliczyć ilość materiałów i wyeksportować rysunki.</string>
+    <string name="guide_open_full">Otwórz pełną instrukcję online</string>
+    <string name="guide_hide_reminder">Nie pokazuj ponownie</string>
 </resources>

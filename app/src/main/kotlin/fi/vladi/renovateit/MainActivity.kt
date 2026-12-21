@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +69,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by app.settings.settings.collectAsStateWithLifecycle(initialValue = null)
             var welcomeDone by rememberSaveable{mutableStateOf(false)}
+            var guideContinued by rememberSaveable { mutableStateOf(false) }
+            val guideScope = rememberCoroutineScope()
+            LaunchedEffect(sharedUrl) { if (sharedUrl != null) guideContinued = true }
             var welcomeDeadline by rememberSaveable{mutableLongStateOf(0L)}
             LaunchedEffect(settings?.chosen,welcomeDone){
                 if(settings?.chosen==true&&!welcomeDone){
@@ -107,6 +111,20 @@ class MainActivity : ComponentActivity() {
                         }
                     }else if(!welcomeDone){
                         LaunchGreeting(localGreeting(current.preferredName))
+                    }else if (!guideContinued && !current.guideDismissed && sharedUrl == null) {
+                        Surface(Modifier.fillMaxSize()) {}
+                        GuideReminder(current.language) { neverShowAgain ->
+                            guideContinued = true
+                            if (neverShowAgain) guideScope.launch {
+                                try {
+                                    app.settings.dismissGuide()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: java.io.IOException) {
+                                    // The current launch can continue even if the preference cannot be saved.
+                                }
+                            }
+                        }
                     }else Surface(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize()) {
                             Image(painter = painterResource(R.drawable.background), contentDescription = null,
@@ -334,7 +352,7 @@ private enum class Screen(val title: Int) {
                     else listOf(Screen.TILES, Screen.FLOORING, Screen.WALLPAPER, Screen.PAINT)
                 ) { origin = page.name; tileRoom=null;guidedSurface=-1;guidedFloor="LAMINATE"; open(it) }
                 Screen.BACKUP -> BackupScreen(repository,preferences,settings) { editorBusy=it }
-                Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                Screen.SETTINGS -> LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("settingsList"),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { Text(stringResource(R.string.units), style = MaterialTheme.typography.titleLarge) }
                     items(UnitSystem.entries) { unit ->
@@ -392,7 +410,7 @@ private enum class Screen(val title: Int) {
                 Screen.FLOORING -> FlooringEditor(repository,tileRoom,settings.units,guidedFloor)
                 Screen.WALLPAPER -> WallpaperEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else -1,if(editorReturn==Screen.FINISH_ROOM.name)guidedWalls else emptyList())
                 Screen.PAINT -> PaintingEditor(repository,tileRoom,settings.units,if(tileRoom!=null&&editorReturn==Screen.FINISH_ROOM.name)guidedSurface else null,if(editorReturn==Screen.FINISH_ROOM.name)guidedWalls else emptyList())
-                Screen.MANUAL -> UserGuide()
+                Screen.MANUAL -> UserGuide(settings.language)
                 else -> Text(stringResource(R.string.coming_soon), Modifier.padding(24.dp))
             }
             }
@@ -432,9 +450,9 @@ private enum class Screen(val title: Int) {
 }
 
 @Composable private fun Menu(entries: List<Screen>, onSelect: (Screen) -> Unit) {
-    LazyVerticalGrid(columns=GridCells.Adaptive(220.dp),modifier=Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+    LazyVerticalGrid(columns=GridCells.Adaptive(220.dp),modifier=Modifier.fillMaxSize().padding(16.dp).testTag("toolMenu"),verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         items(entries, key = { it.name }) { item ->
-            ElevatedCard(onClick = { onSelect(item) }, modifier = Modifier.fillMaxWidth()) {
+            ElevatedCard(onClick = { onSelect(item) }, modifier = Modifier.fillMaxWidth().testTag("toolMenu_${item.name}")) {
                 Text(stringResource(item.title), Modifier.padding(24.dp), style = MaterialTheme.typography.titleLarge)
             }
         }

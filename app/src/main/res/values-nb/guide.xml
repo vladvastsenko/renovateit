@@ -7,4 +7,8 @@
 <string name="guide_paint">Tildel maling og grunning til vegger eller tak. Oppgi strøk, forbruk og reserve. Oppgi pakker og reelle priser; sammenlign kostnad og rest. Farger er illustrative.</string>
 <string name="guide_shopping">Lagre beregninger først. Bekreft samme kode kun for samme produkt, parti og farge. Kontroller varsler, oppgi lager én gang og merk kjøp. Eksporter PDF eller CSV.</string>
 <string name="guide_backup">Eksporter lokal ZIP og oppbevar trygt; den er ikke kryptert. Åpne ZIP, kontroller og velg prosjekter og eventuelt innstillinger. Import lager kopier. Eksporterte PDF-er og bilder inngår ikke.</string>
+    <string name="guide_reminder_title">Les brukerveiledningen</string>
+    <string name="guide_reminder_message">Se hvordan du oppretter et prosjekt, beregner materialbehov og eksporterer tegninger.</string>
+    <string name="guide_open_full">Åpne hele veiledningen på nettet</string>
+    <string name="guide_hide_reminder">Ikke vis igjen</string>
 </resources>

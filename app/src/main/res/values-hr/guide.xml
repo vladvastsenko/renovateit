@@ -8,4 +8,8 @@
     <string name="guide_paint">Dodijelite boju i temeljni premaz odabranim zidovima ili stropu. Postavite slojeve, pokrivnost i rezervu. Unesite veličine pakiranja i stvarne cijene; usporedite najmanji trošak i ostatak. Boje su ilustrativne.</string>
     <string name="guide_shopping">Najprije spremite izračune. Potvrdite istu šifru samo za identičan proizvod, seriju i boju. Provjerite upozorenja, unesite iskoristive zalihe jednom i označite kupnje. Izvezite PDF ili CSV.</string>
     <string name="guide_backup">Izvezite lokalni ZIP i čuvajte ga sigurno; nije šifriran. Otvorite ZIP, pregledajte i odaberite projekte te po želji vratite postavke. Uvoz stvara nove kopije bez prepisivanja postojećih projekata. Izvezeni PDF/slike nisu uključeni.</string>
+    <string name="guide_reminder_title">Pročitajte korisnički priručnik</string>
+    <string name="guide_reminder_message">Saznajte kako izraditi projekt, izračunati količinu materijala i izvesti nacrte.</string>
+    <string name="guide_open_full">Otvorite cijeli priručnik na webu</string>
+    <string name="guide_hide_reminder">Ne prikazuj više</string>
 </resources>

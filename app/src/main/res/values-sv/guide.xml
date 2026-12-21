@@ -7,4 +7,8 @@
 <string name="guide_paint">Tilldela färg och grundfärg till väggar eller tak. Ange strykningar, åtgång och reserv. Ange förpackningar och verkliga priser; jämför lägsta kostnad och rest. Kulörer är illustrativa.</string>
 <string name="guide_shopping">Spara beräkningar först. Bekräfta samma kod endast för samma produkt, parti och kulör. Kontrollera varningar, ange lager en gång och markera inköp. Exportera PDF eller CSV.</string>
 <string name="guide_backup">Exportera lokal ZIP och förvara säkert; den är inte krypterad. Öppna ZIP, granska och välj projekt och eventuellt inställningar. Import skapar kopior. Exporterade PDF-filer och bilder ingår inte.</string>
+    <string name="guide_reminder_title">Läs användarhandboken</string>
+    <string name="guide_reminder_message">Se hur du skapar ett projekt, beräknar materialåtgång och exporterar ritningar.</string>
+    <string name="guide_open_full">Öppna hela handboken på webben</string>
+    <string name="guide_hide_reminder">Visa inte igen</string>
 </resources>
