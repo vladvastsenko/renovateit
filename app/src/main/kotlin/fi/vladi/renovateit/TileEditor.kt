@@ -307,13 +307,6 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         },label={Text(stringResource(R.string.tile_wall,i+1))},enabled=!busy)
                     }
                 }
-                if(!tileFloor){
-                    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                        Checkbox(checked=fromFloor,onCheckedChange={fromFloor=it;if(it){angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}},enabled=!busy)
-                        Text(floorStartLabel)
-                    }
-                    if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
-                }
                 if(roomId!=null) OutlinedButton(enabled=!busy,onClick={restoreSaved()}) { Text(stringResource(R.string.tile_restore_saved)) }
                 if(unsuitable){
                     Text(stringResource(R.string.catalog_tile_wrong_surface),color=MaterialTheme.colorScheme.error)
@@ -347,9 +340,21 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     for(a in listOf("0","45","90")) AssistChip(onClick={angle=a},label={Text(a+"°")},enabled=!busy)
                 }
                 Field(shiftX,{shiftX=it},R.string.tile_shift_x,!busy);Field(shiftY,{shiftY=it},R.string.tile_shift_y,!busy)
-                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(centered,{centered=it},enabled=!busy);Text(stringResource(R.string.tile_centered))}
-                Text(stringResource(R.string.tile_half_rule),style=MaterialTheme.typography.bodySmall)
                 }
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    Checkbox(centered,{centered=it},enabled=!busy&&!floorStart&&!leftStart)
+                    Text(stringResource(R.string.tile_centered))
+                }
+                if(!tileFloor){
+                    Row(Modifier.fillMaxWidth().testTag("tileStartFloor").toggleable(fromFloor,enabled=!busy,role=Role.Checkbox,
+                        onValueChange={fromFloor=it;if(it){angle="0";shiftX="0";shiftY="0";centered=true;shiftMode=false}}),
+                        verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Checkbox(checked=fromFloor,onCheckedChange=null,enabled=!busy,modifier=Modifier.padding(12.dp))
+                        Text(floorStartLabel)
+                    }
+                    if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
+                }
+                if(!floorStart&&!leftStart) Text(stringResource(R.string.tile_half_rule),style=MaterialTheme.typography.bodySmall)
                 if(roomId!=null)roomWet.brands.singleOrNull()?.let{Text(stringResource(R.string.room_wet_brand)+": "+it,style=MaterialTheme.typography.bodySmall)}
                 if(roomWet.allowedBrands.isEmpty())Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
                 OutlinedButton(enabled=!busy&&roomWet.allowedBrands.isNotEmpty(),onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
