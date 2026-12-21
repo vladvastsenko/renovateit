@@ -82,6 +82,31 @@ class TileLayoutTest {
             assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
         }
     }
+    @Test fun rightWallMirrorsHalfRowsWithGroutAndSurvivesSaving() {
+        val spec=s.copy(width=400_000,height=200_000,joint=3_000,narrow=50_000)
+        val width=1_040_000L
+        val height=403_000L
+        val wall=rect(width,height)
+        val plan=RoomPlan.rectangle(width,m,height)
+        for(anchor in listOf(null,height)){
+            val right=Placement(TilePattern.HALF,centered=true,floorAnchor=anchor,fromRight=true)
+            val left=right.copy(fromRight=false,fromLeft=true)
+            val result=TileEngine.layout(wall,spec,right)
+            fun ranges(r:LayoutResult, reflected:Boolean)=r.pieces.map { tile->
+                val pts=tile.shapes.single().shell.points
+                val x0=pts.minOf{it.x}; val x1=pts.maxOf{it.x}
+                listOf(pts.minOf{it.y},if(reflected) width-x1 else x0,if(reflected) width-x0 else x1)
+            }.toSet()
+            assertEquals(ranges(TileEngine.layout(wall,spec,left),true),ranges(result,false))
+            val bottom=result.pieces.filter{it.shapes.single().shell.points.maxOf{p->p.y}==height.toDouble()}
+            assertEquals(listOf(234_000L,400_000L,400_000L),bottom.map{it.width})
+            assertEquals(32_500L,result.pieces.single{it.narrow}.width)
+            val saved=SavedTile(spec,right,TileSavedCodec.fingerprint(plan))
+            assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
+            assertTrue(TileEngine.compare(wall,spec,left,wall=true).any{it.placement==right})
+        }
+    }
+
     @Test fun floorAnchoredWallAlsoReportsNarrowCeilingCuts() {
         val spec=s.copy(width=400_000,height=200_000,narrow=50_000)
         val height=420_000L

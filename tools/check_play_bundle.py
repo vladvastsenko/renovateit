@@ -52,6 +52,11 @@ def main():
     unexpected = permissions & {"android.permission." + p for p in RESTRICTED}
     assert not unexpected, f"Unexpected Play-sensitive permissions: {sorted(unexpected)}"
     application = manifest.find("application")
+    assert "com.android.vending.BILLING" in permissions, "Play Billing permission missing"
+    firebase_components = [tag.get(ANDROID + "name", "") for tag in application
+                           if tag.tag in {"activity", "service", "receiver", "provider"}
+                           and tag.get(ANDROID + "name", "").startswith("com.google.firebase.")]
+    assert not firebase_components, f"Unexpected Firebase components: {firebase_components}"
     assert application.get(ANDROID + "debuggable") != "true"
     assert application.get(ANDROID + "allowBackup") == "false"
     assert application.get(ANDROID + "usesCleartextTraffic") == "false"
@@ -61,6 +66,14 @@ def main():
     print(f"Package: {manifest.get('package')}; target API: {sdk.get(ANDROID + 'targetSdkVersion')}")
     print("Merged permissions:", ", ".join(sorted(permissions)))
     with zipfile.ZipFile(args.aab) as archive:
+        forbidden_dex = (b"Lcom/google/firebase/auth/FirebaseAuth;",
+                         b"Lcom/google/firebase/functions/FirebaseFunctions;",
+                         b"Lcom/google/firebase/appcheck/FirebaseAppCheck;",
+                         b"preparePremiumRegistration")
+        for path in archive.namelist():
+            if path.startswith("base/dex/") and path.endswith(".dex"):
+                data = archive.read(path)
+                assert not any(marker in data for marker in forbidden_dex), f"Legacy Firebase checkout in {path}"
         native = [n for n in archive.namelist() if re.match(r"[^/]+/lib/[^/]+/[^/]+\.so$", n)]
         if native:
             assert "PAGE_ALIGNMENT_16K" in bundle("dump config"), "Bundle does not request 16 KB ZIP alignment"

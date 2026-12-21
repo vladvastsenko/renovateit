@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Cela ploščica od tal</string>
     <string name="tile_from_floor_note">Vsi vzorci ostanejo na voljo. Mreža se začne pri tleh; stranski rezi se preverijo. Zamaknjeni vzorci in ribja kost lahko zahtevajo reze za ohranitev vzorca.</string>
-    <string name="tile_from_left_wall">Začni s celo ploščico ob levi steni</string>
+    <string name="tile_from_wall">Začni s celo ploščico ob steni</string>
+    <string name="tile_wall_side_left">Z leve</string>
+    <string name="tile_wall_side_right">Z desne</string>
 </resources>

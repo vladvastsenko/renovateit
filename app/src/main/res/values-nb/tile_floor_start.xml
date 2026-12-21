@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Hel flis fra gulvet</string>
     <string name="tile_from_floor_note">Alle leggemønstre er tilgjengelige. Leggingen starter ved gulvet; sidekutt kontrolleres. Forskyvning og fiskebein kan kreve kutt.</string>
-    <string name="tile_from_left_wall">Start med en hel flis ved venstre vegg</string>
+    <string name="tile_from_wall">Start med en hel flis ved veggen</string>
+    <string name="tile_wall_side_left">Fra venstre</string>
+    <string name="tile_wall_side_right">Fra høyre</string>
 </resources>

@@ -5,12 +5,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -172,7 +166,7 @@ internal class Monetization(private val activity:Activity){
     val host=requireNotNull(LocalActivity.current)
     val value=remember(host){Monetization(host)}
     DisposableEffect(value){onDispose{value.close()}}
-    // Existing paid users are checked on startup; no anonymous account is created.
+    // Restore the Google Play subscription on startup without app sign-in.
     LaunchedEffect(value){if(BuildConfig.PREMIUM_CHECKOUT_ENABLED)value.checkout.open()}
     return value
 }
@@ -206,15 +200,7 @@ internal class Monetization(private val activity:Activity){
 }
 @Composable internal fun PremiumDialog(controller:Monetization,close:()->Unit){
     val uri=androidx.compose.ui.platform.LocalUriHandler.current
-    val host=requireNotNull(LocalActivity.current)
     val billing=controller.checkout
-    var email by rememberSaveable{mutableStateOf("")}
-    var password by remember{mutableStateOf("")}
-    var form by rememberSaveable{mutableStateOf(false)}
-    var confirmDelete by rememberSaveable{mutableStateOf(false)}
-    val googleLauncher=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
-        runCatching{GoogleSignIn.getSignedInAccountFromIntent(result.data).getResult(com.google.android.gms.common.api.ApiException::class.java).idToken}.getOrNull()?.let(billing::google)
-    }
     AlertDialog(onDismissRequest=close,title={Text("RenovateIt Premium")},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             CrownButton(controller.paidOrDeveloperPremium,true,controller.trialStatus.days){}
@@ -222,7 +208,7 @@ internal class Monetization(private val activity:Activity){
             Text(stringResource(R.string.premium_features))
             if(controller.trialStatus.active && !controller.paidOrDeveloperPremium){
                 Text(stringResource(R.string.premium_trial_days,controller.trialStatus.days))
-            } else Text(stringResource(if(controller.paidOrDeveloperPremium)R.string.premium_active else when(billing.stage){PurchaseStage.FREE->R.string.premium_free;PurchaseStage.PENDING->R.string.premium_pending;PurchaseStage.REGISTER->R.string.premium_register;PurchaseStage.CHECKING->R.string.premium_checking;PurchaseStage.ACTIVE->R.string.premium_active;PurchaseStage.ERROR->R.string.premium_error;PurchaseStage.UNAVAILABLE->R.string.premium_unavailable}))
+            } else Text(stringResource(if(controller.paidOrDeveloperPremium)R.string.premium_active else when(billing.stage){PurchaseStage.FREE->R.string.premium_free;PurchaseStage.PENDING->R.string.premium_pending;PurchaseStage.CHECKING->R.string.premium_checking;PurchaseStage.ACTIVE->R.string.premium_active;PurchaseStage.ERROR->R.string.premium_error;PurchaseStage.UNAVAILABLE->R.string.premium_unavailable}))
             if(!controller.developer&&!controller.paidOrDeveloperPremium){
                 if(!controller.trialStatus.started){
                     Text(stringResource(R.string.premium_trial_terms))
@@ -234,28 +220,10 @@ internal class Monetization(private val activity:Activity){
             }
             if(BuildConfig.PREMIUM_CHECKOUT_ENABLED){
                 if(billing.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
-                if(billing.account.isNotBlank()){
-                    Text(billing.account)
-                    if(!billing.emailVerified)TextButton(onClick=billing::resendVerification){Text(stringResource(R.string.premium_verify_email))}
-                    TextButton(onClick=billing::signOut,enabled=!billing.busy){Text(stringResource(R.string.premium_signout))}
-                    TextButton(onClick={confirmDelete=true},enabled=!billing.busy){Text(stringResource(R.string.premium_delete_account),color=MaterialTheme.colorScheme.error)}
+                if(!controller.trialStatus.active&&billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){
+                    Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))
                 }
-                if(!controller.trialStatus.active&&billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))}
                 OutlinedButton(onClick=billing::refresh,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_restore))}
-                if(billing.account.isBlank()){
-                    val registering=billing.stage==PurchaseStage.REGISTER
-                    OutlinedButton(enabled=!billing.busy,onClick={
-                        val options=GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).requestEmail().requestIdToken(BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
-                        googleLauncher.launch(GoogleSignIn.getClient(host,options).signInIntent)
-                    },modifier=Modifier.fillMaxWidth()){Text(stringResource(if(registering)R.string.premium_register_google else R.string.premium_signin_google))}
-                    TextButton(onClick={form=!form}){Text(stringResource(if(registering)R.string.premium_register_email else R.string.premium_signin_email))}
-                    if(form){
-                        OutlinedTextField(email,{email=it.take(254)},label={Text(stringResource(R.string.premium_email))},singleLine=true,enabled=!billing.busy)
-                        OutlinedTextField(password,{password=it.take(128)},label={Text(stringResource(R.string.premium_password))},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!billing.busy)
-                        Button(onClick={if(registering)billing.registerEmail(email,password)else billing.signInEmail(email,password);password=""},enabled=!billing.busy&&email.isNotBlank()&&password.isNotBlank()){Text(stringResource(if(registering)R.string.premium_register_email else R.string.premium_signin_email))}
-                        if(!registering)TextButton(onClick={billing.resetPassword(email)},enabled=email.isNotBlank()&&!billing.busy){Text(stringResource(R.string.premium_reset_password))}
-                    }
-                }
             }
             if(controller.developer){
                 Text(stringResource(R.string.premium_developer))
@@ -268,5 +236,4 @@ internal class Monetization(private val activity:Activity){
             TextButton(onClick={uri.openUri("https://vladi.fi/renovateit/terms/")}){Text(stringResource(R.string.premium_terms))}
         }
     },confirmButton={TextButton(onClick=close){Text(stringResource(R.string.cancel))}})
-    if(confirmDelete)AlertDialog(onDismissRequest={confirmDelete=false},title={Text(stringResource(R.string.premium_delete_account))},text={Text(stringResource(R.string.premium_delete_warning))},confirmButton={TextButton(onClick={confirmDelete=false;billing.deleteAccount()}){Text(stringResource(R.string.delete),color=MaterialTheme.colorScheme.error)}},dismissButton={TextButton(onClick={confirmDelete=false}){Text(stringResource(R.string.cancel))}})
 }

@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Egész lap a padlótól</string>
     <string name="tile_from_floor_note">Minden minta elérhető marad. A rács a padlótól indul; az oldalsó vágásokat ellenőrizzük. Eltolt és halszálkaminták esetén a minta megtartásához vágások szükségesek lehetnek.</string>
-    <string name="tile_from_left_wall">Kezdés egész csempével a bal falnál</string>
+    <string name="tile_from_wall">Kezdés egész csempével a falnál</string>
+    <string name="tile_wall_side_left">Balról</string>
+    <string name="tile_wall_side_right">Jobbról</string>
 </resources>

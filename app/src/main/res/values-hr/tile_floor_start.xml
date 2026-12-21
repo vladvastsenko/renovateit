@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Cijela pločica od poda</string>
     <string name="tile_from_floor_note">Svi uzorci ostaju dostupni. Mreža počinje od poda; provjeravaju se bočni rezovi. Pomaknuti uzorci i riblja kost mogu zahtijevati rezove radi očuvanja uzorka.</string>
-    <string name="tile_from_left_wall">Počni cijelom pločicom uz lijevi zid</string>
+    <string name="tile_from_wall">Počni cijelom pločicom uz zid</string>
+    <string name="tile_wall_side_left">Slijeva</string>
+    <string name="tile_wall_side_right">Zdesna</string>
 </resources>

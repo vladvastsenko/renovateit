@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Cała płytka od podłogi</string>
     <string name="tile_from_floor_note">Wszystkie wzory są dostępne. Siatka zaczyna się od podłogi; sprawdzane są cięcia boczne. Przesunięcie i jodełka mogą wymagać cięć.</string>
-    <string name="tile_from_left_wall">Zacznij od całej płytki przy lewej ścianie</string>
+    <string name="tile_from_wall">Zacznij od całej płytki przy ścianie</string>
+    <string name="tile_wall_side_left">Od lewej</string>
+    <string name="tile_wall_side_right">Od prawej</string>
 </resources>

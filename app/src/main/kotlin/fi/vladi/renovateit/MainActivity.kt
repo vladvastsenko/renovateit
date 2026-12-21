@@ -354,6 +354,10 @@ private enum class Screen(val title: Int) {
                             else stringResource(if(monetization.paidOrDeveloperPremium)R.string.premium_active else R.string.premium_buy))
                         }
                         val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                        if(BuildConfig.PREMIUM_CHECKOUT_ENABLED) OutlinedButton(
+                            onClick={runCatching{uri.openUri("https://play.google.com/store/account/subscriptions")}.onFailure{error=true}},
+                            modifier=Modifier.fillMaxWidth()
+                        ) { Text(stringResource(R.string.premium_manage_subscription)) }
                         OutlinedButton(
                             onClick = {
                                 runCatching { uri.openUri(RenovateLegal.PRIVACY_POLICY) }

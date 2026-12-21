@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Full tile from floor</string>
     <string name="tile_from_floor_note">All patterns remain available. The grid starts at the floor; side cuts are checked. Staggered and herringbone patterns may require cuts to preserve the pattern.</string>
-    <string name="tile_from_left_wall">Start with a whole tile at the left wall</string>
+    <string name="tile_from_wall">Start with a whole tile at the wall</string>
+    <string name="tile_wall_side_left">Left</string>
+    <string name="tile_wall_side_right">Right</string>
 </resources>
