@@ -6,4 +6,5 @@
     <string name="premium_buy">Bli Premium</string>
     <string name="premium_month">månad</string>
     <string name="premium_restore">Återställ köp</string>
+    <string name="premium_manage_subscription">Hantera prenumeration</string>
 </resources>

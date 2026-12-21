@@ -6,4 +6,5 @@
     <string name="premium_buy">Passer à Premium</string>
     <string name="premium_month">mois</string>
     <string name="premium_restore">Restaurer l’achat</string>
+    <string name="premium_manage_subscription">Gérer l’abonnement</string>
 </resources>

@@ -7,4 +7,5 @@
     <string name="premium_buy">Отримати Premium</string>
     <string name="premium_month">місяць</string>
     <string name="premium_restore">Відновити покупку</string>
+    <string name="premium_manage_subscription">Керувати підпискою</string>
 </resources>

@@ -7,4 +7,5 @@
     <string name="premium_buy">Преминаване към Premium</string>
     <string name="premium_month">месец</string>
     <string name="premium_restore">Възстановяване на покупката</string>
+    <string name="premium_manage_subscription">Управление на абонамента</string>
 </resources>
