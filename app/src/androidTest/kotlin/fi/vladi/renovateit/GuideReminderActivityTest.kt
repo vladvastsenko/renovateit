@@ -66,6 +66,7 @@ class GuideReminderActivityTest {
                 activity.recreate()
                 clickWhenVisible(R.string.repair_advanced)
                 compose.onNodeWithTag("guideContinue").assertDoesNotExist()
+                compose.onNode(hasScrollAction()).performScrollToNode(hasText(resources.getString(R.string.settings)))
                 clickWhenVisible(R.string.settings)
                 waitForTag("settingsList")
                 compose.onNodeWithTag("settingsList").performScrollToNode(hasText(resources.getString(R.string.guide_read)))
