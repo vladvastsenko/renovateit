@@ -1,0 +1,48 @@
+package fi.vladi.renovateit
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import fi.vladi.renovateit.database.ProjectDatabase
+import fi.vladi.renovateit.database.ProjectRepository
+import fi.vladi.renovateit.settings.UnitSystem
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class WallTileEditorTest {
+    @get:Rule val compose=createComposeRule()
+
+    @Test fun standaloneWallHalfOffsetMarksCutsAndCompareCanAvoidThem() {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        ProjectDatabase.open(ctx).use { db->
+            val repo=ProjectRepository(db.projects())
+            compose.setContent { MaterialTheme { TileEditor(repo,null,UnitSystem.METRIC) } }
+            fun label(id:Int)=ctx.getString(id)
+            fun replace(tag:String,value:String) {
+                compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
+            }
+            fun waitForCount(n:Int) {
+                val matcher=hasText(label(R.string.tile_narrow_count)+": "+n,substring=true)
+                compose.waitUntil(20_000){compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()}
+            }
+            compose.onNodeWithText(label(R.string.catalog_tile_walls)).performClick()
+            replace("tileSurfaceWidth","104")
+            replace("tileSurfaceHeight","40.3")
+            replace("tileWidth","400")
+            replace("tileHeight","200")
+            replace("tileNarrowThreshold","50")
+            compose.onNodeWithText(label(R.string.tile_half)).performScrollTo().performClick()
+            compose.onNodeWithTag("tileStartLeft").performScrollTo().performClick().assertIsOn()
+            compose.onNodeWithText(label(R.string.tile_calculate)).performClick()
+            waitForCount(1)
+            compose.onNodeWithText(label(R.string.tile_from_left_wall)).assertExists()
+            compose.onNodeWithText(label(R.string.edit_plan)).performClick()
+            compose.onNodeWithText(label(R.string.tile_compare)).performClick()
+            waitForCount(0)
+        }
+    }
+}

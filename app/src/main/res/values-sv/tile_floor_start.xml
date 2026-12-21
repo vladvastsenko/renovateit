@@ -1,4 +1,5 @@
 <resources>
     <string name="tile_from_floor">Hel platta från golvet</string>
     <string name="tile_from_floor_note">Alla läggningsmönster är tillgängliga. Läggningen börjar vid golvet; sidokap kontrolleras. Förskjutning och fiskben kan kräva kapning.</string>
+    <string name="tile_from_left_wall">Börja med en hel platta vid vänster vägg</string>
 </resources>

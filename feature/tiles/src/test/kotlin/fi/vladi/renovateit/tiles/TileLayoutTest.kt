@@ -20,7 +20,8 @@ class TileLayoutTest {
         assertTrue(row.first().width>=spec.width/2)
         assertTrue(r.pieces.filter{top(it)<0.001}.all{it.height<spec.height/2})
         assertEquals(0,r.belowHalf)
-        assertEquals(0,r.narrow)
+        assertTrue(r.narrow>0)
+        assertTrue(r.pieces.filter{it.narrow}.all{top(it)<0.001 && it.height<spec.narrow})
         assertEquals(r.placement,TileEngine.compare(rect(1_900_000,height),spec,r.placement).single().placement)
     }
     @Test fun floorStartKeepsAllPatternsAndFullBottomRowWherePossible(){
@@ -47,6 +48,47 @@ class TileLayoutTest {
         assertTrue(r.pieces.any{it.height==200_000L})
         assertEquals(0,r.belowHalf)
         assertEquals(1_500_000.0,r.pieces.flatMap{it.shapes}.flatMap{it.shell.points}.maxOf{it.y},0.001)
+    }
+    @Test fun wallHalfStartsWithWholeTileAndReportsActualThreshold() {
+        val spec=s.copy(width=400_000,height=200_000,narrow=50_000)
+        val wall=rect(1_040_000,400_000)
+        val left=Placement(TilePattern.HALF,centered=true,fromLeft=true)
+        val result=TileEngine.layout(wall,spec,left)
+        fun row(y:Double)=result.pieces.filter{it.shapes.first().shell.points.minOf{p->p.y}==y}
+        assertEquals(listOf(400_000L,400_000L,240_000L),row(200_000.0).map{it.width})
+        assertEquals(listOf(200_000L,400_000L,400_000L,40_000L),row(0.0).map{it.width})
+        assertEquals(1,result.narrow)
+        assertEquals(40_000L,result.pieces.single{it.narrow}.width)
+        assertEquals(0,TileEngine.layout(wall,spec.copy(narrow=40_000),left).narrow)
+        assertEquals(0,TileEngine.layout(wall,spec.copy(narrow=0),left).narrow)
+        val compared=TileEngine.compare(wall,spec,left,wall=true)
+        assertEquals(0,compared.first().narrow)
+        assertTrue(compared.any{it.placement==left && it.narrow==1})
+    }
+    @Test fun groutAndOptionalFloorDatumArePreservedInWallStart() {
+        val spec=s.copy(width=400_000,height=200_000,joint=3_000,narrow=32_501)
+        val height=403_000L
+        val wall=rect(1_040_000,height)
+        val left=Placement(TilePattern.HALF,centered=true,floorAnchor=height,fromLeft=true)
+        val result=TileEngine.layout(wall,spec,left)
+        assertEquals(listOf(400_000L,400_000L,234_000L),result.pieces.filter{
+            it.shapes.first().shell.points.maxOf{p->p.y}==height.toDouble()
+        }.map{it.width})
+        assertEquals(32_500L,result.pieces.single{it.narrow}.width)
+        assertEquals(0,TileEngine.layout(wall,spec.copy(narrow=32_500),left).narrow)
+        assertTrue(TileEngine.compare(wall,spec,left,wall=true).any{!it.placement.fromLeft && it.placement.floorAnchor==height})
+        for(placement in listOf(left,left.copy(floorAnchor=null))){
+            val saved=SavedTile(spec,placement,TileSavedCodec.fingerprint(RoomPlan.rectangle(1_040_000,m,height)))
+            assertEquals(saved,TileSavedCodec.decode(TileSavedCodec.encode(saved)))
+        }
+    }
+    @Test fun floorAnchoredWallAlsoReportsNarrowCeilingCuts() {
+        val spec=s.copy(width=400_000,height=200_000,narrow=50_000)
+        val height=420_000L
+        val result=TileEngine.layout(rect(1_200_000,height),spec,Placement(centered=true,floorAnchor=height))
+        assertEquals(3,result.narrow)
+        assertTrue(result.pieces.filter{it.narrow}.all{it.height==20_000L})
+        assertEquals(0,result.belowHalf) // The existing half-tile hint is lateral in this mode.
     }
     @Test fun exactFit() {
         val r=TileEngine.layout(rect(1_200_000,1_200_000),s,Placement())
@@ -78,7 +120,7 @@ class TileLayoutTest {
     }
     @Test fun unavoidableSmallSurfaceIsReported(){
         val r=TileEngine.layout(rect(200_000,600_000),s,Placement(centered=true))
-        assertEquals(1,r.belowHalf);assertEquals(1,r.narrow)
+        assertEquals(1,r.belowHalf);assertEquals(0,r.narrow)
     }
     @Test fun obstacles() {
         val plan=RoomPlan.rectangle(2*m,2*m,2*m).copy(obstacles=listOf(Obstacle(500_000,500_000,m,m)))

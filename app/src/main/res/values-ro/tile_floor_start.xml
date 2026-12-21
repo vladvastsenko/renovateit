@@ -2,4 +2,5 @@
 <resources>
     <string name="tile_from_floor">Placă întreagă de la pardoseală</string>
     <string name="tile_from_floor_note">Toate modelele rămân disponibile. Grila începe de la pardoseală; tăieturile laterale sunt verificate. Modelele decalate și spic pot necesita tăieturi pentru păstrarea modelului.</string>
+    <string name="tile_from_left_wall">Începe cu o placă întreagă la peretele din stânga</string>
 </resources>

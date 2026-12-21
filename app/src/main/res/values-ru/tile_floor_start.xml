@@ -1,4 +1,5 @@
 <resources>
     <string name="tile_from_floor">С пола целой плиткой</string>
     <string name="tile_from_floor_note">Доступны все раскладки. Сетка начинается от пола; проверяются боковые подрезки. Смещение и ёлочка могут требовать подрезок для сохранения рисунка.</string>
+    <string name="tile_from_left_wall">От левой стены целой плиткой</string>
 </resources>
