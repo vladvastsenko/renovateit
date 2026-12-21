@@ -7,4 +7,8 @@
 <string name="guide_paint">Määra seintele või laele värv ja krunt. Sisesta kihid, kulu ja varu. Lisa pakendimahud ja tegelikud hinnad; võrdle vähimat hinda ja jääki. Värvid on näitlikud.</string>
 <string name="guide_shopping">Salvesta arvutused. Kinnita sama tootekood ainult samale tootele, partiile ja värvile. Kontrolli hoiatusi, sisesta varu üks kord ja märgi ostud. Ekspordi PDF või CSV.</string>
 <string name="guide_backup">Ekspordi kohalik ZIP ja hoia turvaliselt; see pole krüpteeritud. Ava ZIP, kontrolli ja vali projektid, soovi korral seaded. Import loob koopiad. Eksporditud PDF-id ja pildid ei kuulu arhiivi.</string>
+    <string name="guide_reminder_title">Tutvu kasutusjuhendiga</string>
+    <string name="guide_reminder_message">Vaata, kuidas luua projekti, arvutada materjalikulu ja eksportida jooniseid.</string>
+    <string name="guide_open_full">Ava täielik juhend veebis</string>
+    <string name="guide_hide_reminder">Ära kuva enam</string>
 </resources>

@@ -7,4 +7,8 @@
 <string name="guide_paint">Assign paint and primer to selected walls or ceiling. Set layers, coverage and reserve. Enter package sizes and real prices; compare minimum cost and minimum leftover. Colours are illustrative.</string>
 <string name="guide_shopping">Save calculations first. Confirm the same product code only for identical product, batch and colour. Check warnings, enter usable stock once and mark purchases. Export PDF or CSV.</string>
 <string name="guide_backup">Export a local ZIP and keep it safely; it is not encrypted. Open a ZIP, review and select projects, optionally restore settings. Import creates new copies without overwriting existing projects. Exported PDF/images are not included.</string>
+    <string name="guide_reminder_title">Please read the user guide</string>
+    <string name="guide_reminder_message">Take a moment to learn how to set up a project, calculate materials and export drawings.</string>
+    <string name="guide_open_full">Open the full guide online</string>
+    <string name="guide_hide_reminder">Don\'t show again</string>
 </resources>

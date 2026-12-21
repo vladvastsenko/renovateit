@@ -7,4 +7,8 @@
 <string name="guide_paint">Tildel maling og grunder til vægge eller loft. Indtast lag, forbrug og reserve. Angiv pakker og reelle priser; sammenlign pris og rest. Farver er illustrative.</string>
 <string name="guide_shopping">Gem beregninger først. Bekræft samme kode kun for samme produkt, parti og farve. Kontrollér advarsler, angiv lager én gang og markér køb. Eksportér PDF eller CSV.</string>
 <string name="guide_backup">Eksportér lokal ZIP og opbevar sikkert; den er ikke krypteret. Åbn ZIP, kontrollér og vælg projekter og eventuelt indstillinger. Import opretter kopier. Eksporterede PDF-filer og billeder medfølger ikke.</string>
+    <string name="guide_reminder_title">Læs brugervejledningen</string>
+    <string name="guide_reminder_message">Se, hvordan du opretter et projekt, beregner materialeforbrug og eksporterer tegninger.</string>
+    <string name="guide_open_full">Åbn hele vejledningen på nettet</string>
+    <string name="guide_hide_reminder">Vis ikke igen</string>
 </resources>

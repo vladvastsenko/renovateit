@@ -7,5 +7,9 @@
     <string name="guide_paper">Vyberte stěny, rozměry rolí, opakování a posun vzoru, přídavky a typ sesazení. Zadejte zbytky v plné šířce a jejich počáteční fáze. Zkontrolujte směry pásů a seznam řezů rolí. Návaznost vzoru v rozích není automatická.</string>
     <string name="guide_paint">Přiřaďte barvu a penetraci vybraným stěnám nebo stropu. Nastavte vrstvy, vydatnost a rezervu. Zadejte velikosti balení a skutečné ceny; porovnejte minimální cenu a minimální zbytek. Barvy jsou ilustrativní.</string>
     <string name="guide_shopping">Nejprve uložte výpočty. Stejný kód potvrďte pouze pro totožný výrobek, šarži a barvu. Zkontrolujte upozornění, zadejte použitelné zásoby jednou a označte nákupy. Exportujte PDF nebo CSV.</string>
-    <string name="guide_backup">Exportujte místní ZIP a bezpečně jej uložte; není šifrovaný. Otevřete ZIP, zkontrolujte a vyberte projekty, případně obnovte nastavení. Import vytvoří nové kopie bez přepsání stávajících projektů. Exportované PDF/obrázky nejsou zahrnuty.</string>
+    <string name="guide_backup">Exportujte místní ZIP a bezpečně jej uložte; není šifrovaný. Ot…597 tokens truncated…ler og billeder medfølger ikke.</string>
+    <string name="guide_reminder_title">Læs brugervejledningen</string>
+    <string name="guide_reminder_message">Se, hvordan du opretter et projekt, beregner materialeforbrug og eksporterer tegninger.</string>
+    <string name="guide_open_full">Åbn hele vejledningen på nettet</string>
+    <string name="guide_hide_reminder">Vis ikke igen</string>
 </resources>

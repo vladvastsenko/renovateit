@@ -7,4 +7,8 @@
 <string name="guide_paint">Piešķiriet krāsu un grunti sienām vai griestiem. Ievadiet kārtas, patēriņu un rezervi. Norādiet iepakojumus un reālās cenas; salīdziniet izmaksas un atlikumu. Krāsas ir orientējošas.</string>
 <string name="guide_shopping">Saglabājiet aprēķinus. Vienādu kodu apstipriniet tikai vienādai precei, partijai un krāsai. Pārbaudiet brīdinājumus, krājumus ievadiet vienreiz un atzīmējiet pirkumus. Eksportējiet PDF vai CSV.</string>
 <string name="guide_backup">Eksportējiet vietējo ZIP un glabājiet droši; tas nav šifrēts. Atveriet ZIP, pārbaudiet un izvēlieties projektus un vajadzības gadījumā iestatījumus. Imports veido kopijas. Eksportētie PDF un attēli nav iekļauti.</string>
+    <string name="guide_reminder_title">Iepazīstieties ar lietošanas instrukciju</string>
+    <string name="guide_reminder_message">Uzziniet, kā izveidot projektu, aprēķināt materiālu daudzumu un eksportēt rasējumus.</string>
+    <string name="guide_open_full">Atvērt pilno instrukciju tiešsaistē</string>
+    <string name="guide_hide_reminder">Vairs nerādīt</string>
 </resources>

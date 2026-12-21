@@ -7,4 +7,8 @@
 <string name="guide_paint">Asigna pintura e imprimación a paredes o techo. Introduce capas, consumo y reserva. Indica envases y precios reales; compara coste y sobrante. Colores orientativos.</string>
 <string name="guide_shopping">Guarda los cálculos. Confirma el mismo código solo para producto, lote y color idénticos. Revisa avisos, introduce existencias una vez y marca compras. Exporta PDF o CSV.</string>
 <string name="guide_backup">Exporta ZIP local y guárdalo de forma segura; no está cifrado. Abre ZIP, revisa y selecciona proyectos y ajustes opcionales. Importa copias. No incluye PDF ni imágenes exportados.</string>
+    <string name="guide_reminder_title">Consulta el manual de usuario</string>
+    <string name="guide_reminder_message">Descubre cómo crear un proyecto, calcular los materiales y exportar los planos.</string>
+    <string name="guide_open_full">Abrir el manual completo en línea</string>
+    <string name="guide_hide_reminder">No volver a mostrar</string>
 </resources>

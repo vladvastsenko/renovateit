@@ -7,4 +7,8 @@
 <string name="guide_paint">Valitse maali ja pohjamaali seinille tai kattoon. Syötä kerrokset, menekki ja vara. Anna pakkauskoot ja todelliset hinnat; vertaa hintaa ja jäännöstä. Värit ovat suuntaa antavia.</string>
 <string name="guide_shopping">Tallenna laskelmat ensin. Vahvista sama tuotetunnus vain samalle tuotteelle, erälle ja värille. Tarkista varoitukset, syötä varasto kerran ja merkitse ostot. Vie PDF tai CSV.</string>
 <string name="guide_backup">Vie paikallinen ZIP ja säilytä turvallisesti; sitä ei ole salattu. Avaa ZIP, tarkista ja valitse projektit sekä halutessasi asetukset. Tuonti luo uusia kopioita. Vietyjä PDF-tiedostoja ja kuvia ei sisälly.</string>
+    <string name="guide_reminder_title">Tutustu käyttöohjeeseen</string>
+    <string name="guide_reminder_message">Katso, miten luot projektin, lasket materiaalit ja viet piirustukset.</string>
+    <string name="guide_open_full">Avaa koko käyttöohje verkossa</string>
+    <string name="guide_hide_reminder">Älä näytä uudelleen</string>
 </resources>

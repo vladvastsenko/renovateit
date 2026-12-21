@@ -7,4 +7,8 @@
 <string name="guide_paint">Attribuer peinture et primaire aux murs ou plafond. Saisir couches, rendement et réserve. Indiquer volumes et prix réels ; comparer coût et reste. Couleurs indicatives.</string>
 <string name="guide_shopping">Enregistrer les calculs. Confirmer le même code uniquement pour produit, lot et couleur identiques. Vérifier les alertes, saisir le stock une fois et cocher les achats. Exporter PDF ou CSV.</string>
 <string name="guide_backup">Exporter le ZIP local et le conserver en lieu sûr ; non chiffré. Ouvrir le ZIP, vérifier et sélectionner les projets et éventuellement les paramètres. Import par copies. PDF et images exportés non inclus.</string>
+    <string name="guide_reminder_title">Consultez le guide utilisateur</string>
+    <string name="guide_reminder_message">Découvrez comment créer un projet, calculer les quantités de matériaux et exporter les plans.</string>
+    <string name="guide_open_full">Ouvrir le guide complet en ligne</string>
+    <string name="guide_hide_reminder">Ne plus afficher</string>
 </resources>

@@ -7,4 +7,8 @@
 <string name="guide_paint">Farbe und Grundierung Wänden oder Decke zuweisen. Anstriche, Verbrauch und Reserve eingeben. Gebinde und echte Preise angeben; Kosten und Rest vergleichen. Farben sind illustrativ.</string>
 <string name="guide_shopping">Berechnungen zuerst speichern. Gleiche Artikelnummer nur für identisches Produkt, Charge und Farbe bestätigen. Warnungen prüfen, Bestand einmal eingeben und Käufe markieren. PDF oder CSV exportieren.</string>
 <string name="guide_backup">Lokale ZIP exportieren und sicher aufbewahren; nicht verschlüsselt. ZIP öffnen, Projekte prüfen und auswählen, optional Einstellungen. Import erzeugt Kopien. Exportierte PDF und Bilder sind nicht enthalten.</string>
+    <string name="guide_reminder_title">Bitte lesen Sie die Anleitung</string>
+    <string name="guide_reminder_message">Erfahren Sie, wie Sie ein Projekt anlegen, den Materialbedarf berechnen und Zeichnungen exportieren.</string>
+    <string name="guide_open_full">Vollständige Anleitung online öffnen</string>
+    <string name="guide_hide_reminder">Nicht mehr anzeigen</string>
 </resources>

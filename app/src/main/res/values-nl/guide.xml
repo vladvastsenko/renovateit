@@ -8,4 +8,8 @@
     <string name="guide_paint">Wijs verf en primer toe aan gekozen wanden of plafond. Stel lagen, dekking en reserve in. Voer verpakkingsgroottes en werkelijke prijzen in; vergelijk minimale kosten en minimaal restant. Kleuren zijn indicatief.</string>
     <string name="guide_shopping">Sla eerst berekeningen op. Bevestig dezelfde productcode alleen voor identiek product, partij en kleur. Controleer waarschuwingen, voer bruikbare voorraad eenmaal in en markeer aankopen. Exporteer PDF of CSV.</string>
     <string name="guide_backup">Exporteer een lokale ZIP en bewaar deze veilig; hij is niet versleuteld. Open een ZIP, controleer en selecteer projecten en herstel eventueel instellingen. Import maakt nieuwe kopieën zonder bestaande projecten te overschrijven. Geëxporteerde PDF’s/afbeeldingen zijn niet inbegrepen.</string>
+    <string name="guide_reminder_title">Lees de handleiding</string>
+    <string name="guide_reminder_message">Ontdek hoe je een project maakt, de benodigde materialen berekent en tekeningen exporteert.</string>
+    <string name="guide_open_full">Volledige handleiding online openen</string>
+    <string name="guide_hide_reminder">Niet meer weergeven</string>
 </resources>

@@ -8,4 +8,8 @@
     <string name="guide_paint">Rendeljen festéket és alapozót a kiválasztott falakhoz vagy mennyezethez. Állítsa be a rétegeket, kiadósságot és tartalékot. Adja meg a csomagméreteket és tényleges árakat; hasonlítsa össze a minimális költséget és maradékot. A színek tájékoztató jellegűek.</string>
     <string name="guide_shopping">Először mentse a számításokat. Azonos termékkódot csak azonos termékhez, tételhez és színhez erősítsen meg. Ellenőrizze a figyelmeztetéseket, egyszer adja meg a használható készletet, és jelölje a vásárlásokat. Exportáljon PDF-et vagy CSV-t.</string>
     <string name="guide_backup">Exportáljon helyi ZIP-fájlt, és őrizze biztonságosan; nincs titkosítva. Nyissa meg a ZIP-et, ellenőrizze és válassza ki a projekteket, és opcionálisan állítsa vissza a beállításokat. Az import új másolatokat hoz létre felülírás nélkül. Az exportált PDF-ek/képek nincsenek benne.</string>
+    <string name="guide_reminder_title">Olvassa el a használati útmutatót</string>
+    <string name="guide_reminder_message">Ismerje meg a projekt létrehozását, az anyagszükséglet kiszámítását és a rajzok exportálását.</string>
+    <string name="guide_open_full">A teljes útmutató megnyitása online</string>
+    <string name="guide_hide_reminder">Ne jelenjen meg újra</string>
 </resources>
