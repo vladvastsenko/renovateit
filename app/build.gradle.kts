@@ -54,8 +54,8 @@ android {
             buildConfigField("boolean","DEVELOPER_TEST",developerTest.toString())
             // Debug uses test ad units even with the real app ID for UMP configuration.
             // Production ad units are reserved for release builds.
-            buildConfigField("String","BANNER_ID",quoted("ca-app-pub-3940256099942544/6300978111"))
-            buildConfigField("String","INTERSTITIAL_ID",quoted("ca-app-pub-3940256099942544/1033173712"))
+            buildConfigField("String","BANNER_ID","\"ca-app-pub-3940256099942544/6300978111\"")
+            buildConfigField("String","INTERSTITIAL_ID","\"ca-app-pub-3940256099942544/1033173712\"")
             if(developerTest && !signedDeveloperTest){applicationIdSuffix=".dev";versionNameSuffix="-ad-test"}
         }
         getByName("release"){
