@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Puitvooder</string>
+    <string name="panel_title">Seinapaneelid / voodrilauad</string>
     <string name="panel_vertical">Vertikaalselt</string>
     <string name="panel_horizontal">Horisontaalselt</string>
     <string name="panel_coverage">Laua kasulik laius</string>
@@ -12,4 +12,6 @@
     <string name="panel_purchase">Ostetavad lauad</string>
     <string name="panel_conservative">Konservatiivne hinnang: üks laud iga detaili kohta, jääke ei kasutata uuesti. Kontrolli ühendusi ja tootja nõudeid. Ostuhinda ei arvestata.</string>
     <string name="panel_recalculate">Ruum on muutunud. Kontrolli ja salvesta paigutus uuesti.</string>
+    <string name="panel_wall_width">Seina laius</string>
+    <string name="panel_quick_note">Kiirarvutus ühe ristkülikukujulise seina jaoks. Uste ja akende arvestamiseks kasuta ruumiprojekti.</string>
 </resources>

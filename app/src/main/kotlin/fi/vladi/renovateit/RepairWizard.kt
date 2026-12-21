@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Color
@@ -144,6 +145,7 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
     var selected by rememberSaveable(roomId){mutableIntStateOf(-4)}
     var walls by rememberSaveable(roomId){mutableStateOf<List<Int>>(arrayListOf())}
     var openingKind by rememberSaveable(roomId){mutableIntStateOf(0)}
+    var panelOpen by rememberSaveable(roomId){mutableStateOf(false)}
     var roomKind by remember(roomId){mutableStateOf(RoomKind.OTHER)}
     var typeBusy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
@@ -245,10 +247,12 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
                 Button(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 OutlinedButton(enabled=!removing,onClick={onFinish("painting",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
                 OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                PanelFinishButton(!removing){panelOpen=true}
             }else{
                 Button(enabled=!removing,onClick={onFinish("painting",if(selected==-2)-1 else wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.paint))}
                 if(selected>=0||selected==-3){
                     OutlinedButton(enabled=!removing,onClick={onFinish("wallpaper",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.wallpaper))}
+                    PanelFinishButton(!removing){panelOpen=true}
                     OutlinedButton(enabled=!removing,onClick={onFinish("tiles",wallTarget,"LAMINATE",chosenWalls)},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.tiles))}
                 }
             }
@@ -282,6 +286,10 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
             Button(enabled=!removing,onClick=onShopping,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.shopping))}
         }
         OutlinedButton(onClick=editPlan,enabled=loaded&&!removing,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.edit_plan))}
+    }
+    if(panelOpen&&p!=null&&chosenWalls.isNotEmpty()){
+        PanelDialog(repo,roomId,p,units,onBusy,initialSurfaces=chosenWalls.toSet(),
+            onSaved={recorded=repo.currentCalculations(roomId)}){panelOpen=false}
     }
     if(compareMode!=0&&p!=null&&targetSurfaces.isNotEmpty())key(compareMode,targetSurfaces){
         val exclude=remember(recorded){recorded.firstOrNull{it.kind=="painting"}?.let{runCatching{PaintSavedCodec.decode(it.payload).excludeCeilingObstacles}.getOrDefault(false)}?:false}
@@ -319,6 +327,12 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
                         if(groups.isEmpty())repo.archiveCalculation(roomId,"wallpaper",-1)
                         else repo.saveRoomCalculation(roomId,"wallpaper",PaperSavedCodec.encodeAll(groups))
                     }
+                    PanelCodec.KIND->repo.loadRoomCalculation(roomId,PanelCodec.KIND)?.let{raw->
+                        val saved=PanelCodec.decode(raw)
+                        val remaining=saved.surfaces-(if(f.surface==-2)-1 else f.surface)
+                        if(remaining.isEmpty())repo.archiveCalculation(roomId,PanelCodec.KIND,-1)
+                        else repo.saveRoomCalculation(roomId,PanelCodec.KIND,PanelCodec.encode(saved.copy(surfaces=remaining)))
+                    }
                     "painting"->repo.loadRoomCalculation(roomId,"painting")?.let{raw->
                         val saved=PaintSavedCodec.decode(raw)
                         val groups=PaintAssignments.removeFinish(saved.coatings,if(f.surface==-2)-1 else f.surface)
@@ -331,6 +345,11 @@ private fun homeRoomLabel(kind:RoomKind)=when(kind){
         }){Text(stringResource(R.string.delete))}},dismissButton={TextButton(onClick={remove=null}){Text(stringResource(R.string.cancel))}})
     }
 }
+@Composable private fun PanelFinishButton(enabled:Boolean,onClick:()->Unit){
+    OutlinedButton(enabled=enabled,onClick=onClick,modifier=Modifier.fillMaxWidth().testTag("roomFinishPaneling")){
+        Text(stringResource(R.string.panel_title))
+    }
+}
 private data class SurfaceFinish(val surface:Int,val label:Int,val name:String="",val rgb:Int?=null,val kind:String)
 private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.database.CalculationHistoryEntity>):List<SurfaceFinish>{
     val hash=PaintSavedCodec.fingerprint(plan)
@@ -341,6 +360,11 @@ private fun surfaceFinishes(plan:RoomPlan,records:List<fi.vladi.renovateit.datab
                 FloorMaterial.PARQUET->R.string.floor_parquet;FloorMaterial.LAMINATE->R.string.floor_laminate;FloorMaterial.VINYL->R.string.floor_vinyl
             },s.product?.name.orEmpty(),kind=r.kind))}
             "wallpaper"->PaperSavedCodec.decodeAll(r.payload).filter{it.hash==hash}.flatMap{s->s.walls.map{SurfaceFinish(it,R.string.wallpaper,s.product?.name.orEmpty(),kind=r.kind)}}
+            PanelCodec.KIND->PanelCodec.decode(r.payload).let{s->
+                s.surfaces.filter{it==-1||it in plan.vertices.indices}.map{
+                    SurfaceFinish(if(it==-1)-2 else it,R.string.panel_title,kind=r.kind)
+                }
+            }
             "painting"->PaintSavedCodec.decode(r.payload).let{s->if(s.hash!=hash)emptyList()else s.coatings.filter{it.kind==ProductKind.PAINT}.flatMap{c->
                 c.surfaces.map{SurfaceFinish(if(it==-1)-2 else it,R.string.paint,c.product?.name?:c.displayName,c.rgb,kind=r.kind)}
             }}

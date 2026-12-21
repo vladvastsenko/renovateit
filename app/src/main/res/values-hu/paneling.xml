@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Fa lambéria</string>
+    <string name="panel_title">Falipanelek / lambéria</string>
     <string name="panel_vertical">Függőleges</string>
     <string name="panel_horizontal">Vízszintes</string>
     <string name="panel_coverage">Deszka hasznos szélessége</string>
@@ -12,4 +12,6 @@
     <string name="panel_purchase">Megvásárolandó deszkák</string>
     <string name="panel_conservative">Óvatos becslés: vágott darabonként egy deszka, a maradékok újrahasználata nélkül. Ellenőrizze az illesztéseket és a szállító előírásait. A vételár nincs benne.</string>
     <string name="panel_recalculate">A helyiség megváltozott. Ellenőrizze és mentse újra a kiosztást.</string>
+    <string name="panel_wall_width">Fal szélessége</string>
+    <string name="panel_quick_note">Gyors becslés egy téglalap alakú falhoz. Az ajtók és ablakok figyelembevételéhez használjon helyiségprojektet.</string>
 </resources>

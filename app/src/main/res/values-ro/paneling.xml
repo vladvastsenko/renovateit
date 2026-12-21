@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Lambriu din lemn</string>
+    <string name="panel_title">Panouri de perete / lambriu</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Orizontal</string>
     <string name="panel_coverage">Lățimea utilă a scândurii</string>
@@ -12,4 +12,6 @@
     <string name="panel_purchase">Scânduri de cumpărat</string>
     <string name="panel_conservative">Estimare conservatoare: o scândură pentru fiecare piesă tăiată, fără reutilizarea resturilor. Verificați îmbinările și cerințele furnizorului. Prețul de achiziție nu este inclus.</string>
     <string name="panel_recalculate">Încăperea s-a modificat. Verificați și salvați din nou dispunerea.</string>
+    <string name="panel_wall_width">Lățimea peretelui</string>
+    <string name="panel_quick_note">Estimare rapidă pentru un perete dreptunghiular. Pentru a ține cont de uși și ferestre, folosiți un proiect de cameră.</string>
 </resources>

@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Lambris</string>
+    <string name="panel_title">Panneaux muraux / lambris</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Largeur utile de la lame</string>
-    <string name="panel_stock_length">Longueur des lames achetées</string>
+    <string name="panel_stock_length">Longueur de la lame avant découpe</string>
     <string name="panel_reserve" formatted="false">Marge (%)</string>
     <string name="panel_net_area">Surface nette</string>
-    <string name="panel_cut_length">Longueur totale des découpes</string>
+    <string name="panel_cut_length">Longueur totale des pièces découpées</string>
     <string name="panel_stock">Lames sans marge</string>
     <string name="panel_purchase">Lames à acheter</string>
     <string name="panel_conservative">Estimation prudente : une lame par pièce découpée, sans réemploi des chutes. Vérifiez les joints et les exigences du fabricant. Prix non inclus.</string>
     <string name="panel_recalculate">La pièce a changé. Vérifiez et enregistrez à nouveau le calepinage.</string>
+    <string name="panel_wall_width">Largeur du mur</string>
+    <string name="panel_quick_note">Estimation rapide pour un mur rectangulaire. Utilisez un projet de pièce pour tenir compte des portes et des fenêtres.</string>
 </resources>

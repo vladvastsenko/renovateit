@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Dřevěný obklad</string>
+    <string name="panel_title">Stěnové panely / dřevěný obklad</string>
     <string name="panel_vertical">Svisle</string>
     <string name="panel_horizontal">Vodorovně</string>
     <string name="panel_coverage">Krycí šířka palubky</string>
@@ -12,4 +12,6 @@
     <string name="panel_purchase">Palubky k nákupu</string>
     <string name="panel_conservative">Konzervativní odhad: jedna palubka na každý přířez, bez využití odřezků. Ověřte spoje a požadavky dodavatele. Nákupní cena není zahrnuta.</string>
     <string name="panel_recalculate">Místnost se změnila. Zkontrolujte a znovu uložte rozložení.</string>
+    <string name="panel_wall_width">Šířka stěny</string>
+    <string name="panel_quick_note">Rychlý odhad pro jednu obdélníkovou stěnu. Chcete-li zohlednit dveře a okna, použijte projekt místnosti.</string>
 </resources>

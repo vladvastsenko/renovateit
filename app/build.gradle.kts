@@ -26,8 +26,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 46
-        versionName = "0.14.4"
+        versionCode = 47
+        versionName = "0.14.5"
         // Keep existing developer ABI defaults except for the explicitly requested legacy-device build.
         if(developerTest) ndk {
             abiFilters.add("arm64-v8a")
