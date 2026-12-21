@@ -25,9 +25,9 @@ def nodes():
     adb("shell", "rm", "-f", DUMP)
     adb("shell", "uiautomator", "dump", DUMP, check=False)
     try:
-        return list(ET.fromstring(adb("exec-out", "cat", DUMP, check=False)).iter("node"))
+        return ET.fromstring(adb("exec-out", "cat", DUMP, check=False))
     except ET.ParseError:
-        return []
+        return ET.Element("hierarchy")
 
 
 def labels(node):
@@ -42,11 +42,23 @@ def wait_node(*names, timeout=30, selector=None, scroll=False):
     end = time.monotonic() + timeout
     visible = []
     while time.monotonic() < end:
-        current = [n for n in nodes() if n.get("package") == PKG]
+        root = nodes()
+        parents = {child: parent for parent in root.iter() for child in parent}
+        current = [n for n in root.iter("node") if n.get("package") == PKG]
         visible = sorted({line for n in current for line in labels(n) if line})
         for n in current:
-            if (not names or labels(n).intersection(names)) and (selector is None or selector(n)):
-                return n
+            if names and not labels(n).intersection(names):
+                continue
+            # Compose can expose a text label as a separate child of its action.
+            target = n
+            while target is not None and target.get("package") == PKG:
+                if selector is None or selector(target):
+                    x1, y1, x2, y2 = bounds(target)
+                    if x2 > x1 and y2 > y1:
+                        return target
+                if not names:
+                    break
+                target = parents.get(target)
         if scroll:
             # Scroll the actual UI surface rather than injecting test-only
             # application data or altering the production build.
@@ -63,7 +75,8 @@ def wait_node(*names, timeout=30, selector=None, scroll=False):
 
 
 def bounds(node):
-    return tuple(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+    coordinates = tuple(map(int, re.findall(r"-?\d+", node.get("bounds", ""))))
+    return coordinates if len(coordinates) == 4 else (0, 0, 0, 0)
 
 
 def tap(node):
