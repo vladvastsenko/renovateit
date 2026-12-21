@@ -1,4 +1,4 @@
-name: RenovateIt 0.14.2 signed Premium candidate
+name: RenovateIt 0.14.3 signed Premium candidate
 on:
   push:
     branches: ['work/renovateit-paid-test-0.14.0']
@@ -66,20 +66,85 @@ jobs:
           m = ET.parse(sys.argv[1]).getroot()
           a = "{http://schemas.android.com/apk/res/android}"
           assert m.get("package") == "fi.vladi.renovateit"
-          assert m.get(a+"versionCode") == "44"
-          assert m.get(a+"versionName") == "0.14.2"
+          assert m.get(a+"versionCode") == "45"
+          assert m.get(a+"versionName") == "0.14.3"
           assert m.find("application").get(a+"debuggable") != "true"
           sdk = m.find("uses-sdk")
           assert sdk.get(a+"targetSdkVersion") == "36" and sdk.get(a+"minSdkVersion") == "26"
           PY
           mkdir -p dist
-          cp "$aab" dist/RenovateIt-0.14.2-44-play-upload.aab
+          cp "$aab" dist/RenovateIt-0.14.3-45-play-upload.aab
           echo "Upload certificate SHA-256: $actual" > dist/certificate.txt
           git rev-parse HEAD > dist/source.txt
-          (cd dist && sha256sum RenovateIt-0.14.2-44-play-upload.aab > SHA256SUMS.txt)
+          (cd dist && sha256sum RenovateIt-0.14.3-45-play-upload.aab > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: RenovateIt-0.14.2-44-play-upload
+          name: RenovateIt-0.14.3-45-play-upload
           path: dist/
           if-no-files-found: error
           retention-days: 30
+  verify-signed-aab:
+    needs: signed-aab
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: RenovateIt-0.14.3-45-play-upload
+          path: play45/
+      - name: Produce local emulator APK from the signed candidate
+        run: |
+          set -euo pipefail
+          (cd play45 && sha256sum --check SHA256SUMS.txt)
+          bundle="play45/RenovateIt-0.14.3-45-play-upload.aab"
+          test -f "$bundle"
+          gradle --no-daemon :app:assembleDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false
+          jar="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$jar"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $jar" | sha256sum --check
+          keytool -genkeypair -keystore "$RUNNER_TEMP/qa-signing.jks" -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 2 -dname "CN=RenovateIt disposable emulator test"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$RUNNER_TEMP/qa-signing.jks" --ks-pass pass:android --key-pass pass:android --out "$RUNNER_TEMP/qa-instrumentation.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          java -jar "$jar" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/play45.apks" --mode=universal --ks="$RUNNER_TEMP/qa-signing.jks" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+          unzip -p "$RUNNER_TEMP/play45.apks" universal.apk > "$RUNNER_TEMP/play45.apk"
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb shell cmd connectivity airplane-mode enable
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb logcat -c
+            adb install "$RUNNER_TEMP/play45.apk"
+            adb install "$RUNNER_TEMP/qa-instrumentation.apk"
+            adb shell dumpsys package fi.vladi.renovateit | grep 'versionCode=45 '
+            adb shell am instrument -w -e class fi.vladi.renovateit.QuickTileActivityTest fi.vladi.renovateit.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
+            adb logcat -d -b crash > android-crash.txt
+            cat android-crash.txt
+            grep -Fx 'OK (1 test)' instrumentation.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-release-quick-tile-diagnostics
+          path: |
+            instrumentation.txt
+            android-crash.txt

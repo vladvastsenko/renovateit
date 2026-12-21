@@ -142,55 +142,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val exportRows=if(allWalls)wallRows.getOrNull(chosen)?.getOrNull(wallView).orEmpty() else variantRows.getOrNull(chosen).orEmpty()
     val wallLabels=room?.vertices?.indices?.map{stringResource(R.string.tile_wall,it+1)}.orEmpty()
     var landscape by rememberSaveable { mutableStateOf(true) }
-    val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        if(uri!=null && result!=null) scope.launch {
-            try { withContext(Dispatchers.IO) {
-                val doc=PdfDocument()
-                try {
-                    val w=if(landscape)842 else 595
-                    val h=if(landscape)595 else 842
-                    if(allWalls){
-                        for((i,group) in wallVariants.withIndex())for((j,entry) in group.withIndex()){
-                            val label=exportTitle+" · "+wallLabels[entry.first]+" · #"+(i+1)+(if(i==chosen)" ✓" else "")
-                            val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                            renderTilePage(page.canvas,entry.second,label,wallRows[i][j],units,w,h,room.tileOpeningMarks(entry.first))
-                            doc.finishPage(page)
-                        }
-                    }else for((i,variant) in variants.withIndex()){
-                        val label=exportTitle+(if(variants.size>1) " · #"+(i+1)+(if(i==chosen)" ✓" else "") else "")
-                        val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
-                        renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h,room.tileOpeningMarks(edge))
-                        doc.finishPage(page)
-                    }
-                    context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
-                } finally { doc.close() }
-            };(context.applicationContext as RenovateApplication).completedAdEvent() } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
-        }
-    }
-    val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if(uri!=null && result!=null) scope.launch {
-            try { withContext(Dispatchers.IO) {
-                val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
-                try {
-                    val c=android.graphics.Canvas(image);c.scale(2f,2f)
-                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
-                    context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.PNG,100,it)) } ?: kotlin.error("No stream")
-                } finally { image.recycle() }
-            } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
-        }
-    }
-    val jpg=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
-        if(uri!=null && result!=null) scope.launch {
-            try { withContext(Dispatchers.IO) {
-                val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
-                try {
-                    val c=android.graphics.Canvas(image);c.scale(2f,2f)
-                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
-                    context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.JPEG,95,it)) } ?: kotlin.error("No stream")
-                } finally { image.recycle() }
-            } } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
-        }
-    }
+    val (pdf,png,jpg)=tileExportLaunchers(result,units,room,edge,allWalls,wallView,chosen,
+        wallGroup,wallVariants,variants,wallLabels,wallRows,variantRows,exportRows,exportTitle,landscape,scope){error=true}
     LaunchedEffect(roomId) {
         if(roomId!=null) try { room=repository.loadPlan(roomId);roomWet=roomWetSelection(repository.currentCalculations(roomId));loaded=true } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
     }
@@ -283,12 +236,14 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     }
     if(!loaded) { if(error) Text(stringResource(R.string.operation_failed)) else CircularProgressIndicator();return }
     if(roomId!=null && room==null) { Text(stringResource(R.string.no_plan));return }
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
+    // Keep the large form and preview in separate composable methods. Combining
+    // them with state and export registration produced invalid DEX in release.
+    tileEditorFrame(params,result,notice={
         if(wetConflict)Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
         if(error) Text(stringResource(R.string.invalid_plan),color=MaterialTheme.colorScheme.error)
         if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if(savedNotice!=0) Text(stringResource(when(savedNotice){1->R.string.tile_restored;2->R.string.tile_not_saved;3->R.string.tile_stale;else->R.string.tile_saved}))
-        if(params || result==null) {
+    },form={
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.units)+": "+if(roomId==null&&units==UnitSystem.METRIC) "cm / mm" else unitLabel)
                 if(roomId==null) {
@@ -375,7 +330,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Button(enabled=!busy && !unsuitable && dimensionsReady,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
                 OutlinedButton(enabled=!busy && !unsuitable && (!floorStart || wallStartAvailable) && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
-        } else {
+    },preview={ result ->
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
             if(variants.size>1) {
                 Text(stringResource(R.string.tile_best))
@@ -422,12 +377,11 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }
-                OutlinedButton(onClick={pdf.launch("renovateit-tiles.pdf")}) { Text("PDF") }
-                OutlinedButton(onClick={png.launch("renovateit-tiles.png")}) { Text("PNG") }
-                OutlinedButton(onClick={jpg.launch("renovateit-tiles.jpg")}) { Text("JPG") }
+                OutlinedButton(onClick=pdf) { Text("PDF") }
+                OutlinedButton(onClick=png) { Text("PNG") }
+                OutlinedButton(onClick=jpg) { Text("JPG") }
             }
-        }
-    }
+    })
     if(groutOpen&&roomWet.allowedBrands.isNotEmpty())GroutPicker({groutOpen=false},allowedBrands=roomWet.allowedBrands,floor=tileFloor){groutKey=GroutCatalogue.encode(it);groutOpen=false;wetConflict=false}
     if(showCuts && result!=null) AlertDialog(onDismissRequest={showCuts=false},title={Text(stringResource(R.string.tile_cut_list))},text={
         androidx.compose.foundation.lazy.LazyColumn {
@@ -438,6 +392,79 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     },confirmButton={RenovateBackButton(onClick={showCuts=false})})
 }
+
+@Composable private fun tileEditorFrame(showForm:Boolean,result:LayoutResult?,
+    notice:@Composable ColumnScope.()->Unit,form:@Composable ColumnScope.()->Unit,
+    preview:@Composable ColumnScope.(LayoutResult)->Unit) {
+    Column(Modifier.fillMaxSize().padding(12.dp)) {
+        notice()
+        if(showForm||result==null) form() else preview(result)
+    }
+}
+
+private data class TileExportActions(val pdf:()->Unit,val png:()->Unit,val jpg:()->Unit)
+
+@Composable private fun tileExportLaunchers(result:LayoutResult?,units:UnitSystem,room:RoomPlan?,edge:Int,
+    allWalls:Boolean,wallView:Int,chosen:Int,wallGroup:List<Pair<Int,LayoutResult>>,wallVariants:List<List<Pair<Int,LayoutResult>>>,
+    variants:List<LayoutResult>,wallLabels:List<String>,wallRows:List<List<List<String>>>,variantRows:List<List<String>>,
+    exportRows:List<String>,exportTitle:String,landscape:Boolean,scope:CoroutineScope,onError:()->Unit):TileExportActions {
+    val context=LocalContext.current
+    val pdf=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if(uri!=null && result!=null) scope.launch {
+            try { withContext(Dispatchers.IO) {
+                val doc=PdfDocument()
+                try {
+                    val w=if(landscape)842 else 595
+                    val h=if(landscape)595 else 842
+                    if(allWalls){
+                        for((i,group) in wallVariants.withIndex())for((j,entry) in group.withIndex()){
+                            val label=exportTitle+" · "+wallLabels[entry.first]+" · #"+(i+1)+(if(i==chosen)" ✓" else "")
+                            val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                            renderTilePage(page.canvas,entry.second,label,wallRows[i][j],units,w,h,room.tileOpeningMarks(entry.first))
+                            doc.finishPage(page)
+                        }
+                    }else for((i,variant) in variants.withIndex()){
+                        val label=exportTitle+(if(variants.size>1) " · #"+(i+1)+(if(i==chosen)" ✓" else "") else "")
+                        val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,doc.pages.size+1).create())
+                        renderTilePage(page.canvas,variant,label,variantRows[i],units,w,h,room.tileOpeningMarks(edge))
+                        doc.finishPage(page)
+                    }
+                    context.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } ?: kotlin.error("No stream")
+                } finally { doc.close() }
+            };(context.applicationContext as RenovateApplication).completedAdEvent() } catch(e:CancellationException){throw e} catch(_:Exception){onError()}
+        }
+    }
+    val png=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        if(uri!=null && result!=null) scope.launch {
+            try { withContext(Dispatchers.IO) {
+                val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
+                try {
+                    val c=android.graphics.Canvas(image);c.scale(2f,2f)
+                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
+                    context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.PNG,100,it)) } ?: kotlin.error("No stream")
+                } finally { image.recycle() }
+            } } catch(e:CancellationException){throw e} catch(_:Exception){onError()}
+        }
+    }
+    val jpg=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri ->
+        if(uri!=null && result!=null) scope.launch {
+            try { withContext(Dispatchers.IO) {
+                val image=Bitmap.createBitmap(1684,1190,Bitmap.Config.ARGB_8888)
+                try {
+                    val c=android.graphics.Canvas(image);c.scale(2f,2f)
+                    renderTilePage(c,result,exportTitle,exportRows,units,842,595,room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge))
+                    context.contentResolver.openOutputStream(uri)?.use { check(image.compress(Bitmap.CompressFormat.JPEG,95,it)) } ?: kotlin.error("No stream")
+                } finally { image.recycle() }
+            } } catch(e:CancellationException){throw e} catch(_:Exception){onError()}
+        }
+    }
+    return TileExportActions(
+        {pdf.launch("renovateit-tiles.pdf")},
+        {png.launch("renovateit-tiles.png")},
+        {jpg.launch("renovateit-tiles.jpg")}
+    )
+}
+
 @Composable private fun Field(value:String,change:(String)->Unit,label:Int,enabled:Boolean,modifier:Modifier=Modifier) {
     OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,keyboardOptions=if(label in listOf(R.string.tile_shift_x,R.string.tile_shift_y,R.string.tile_angle))KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=enabled,modifier=modifier.fillMaxWidth())
 }
