@@ -40,7 +40,9 @@ jobs:
           jar="$RUNNER_TEMP/bundletool.jar"
           curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$jar"
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $jar" | sha256sum --check
-          java -jar "$jar" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/play44.apks" --mode=universal --ks="$HOME/.android/debug.keystore" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+          keytool -genkeypair -keystore "$RUNNER_TEMP/qa-signing.jks" -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 2 -dname "CN=RenovateIt disposable emulator test"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$RUNNER_TEMP/qa-signing.jks" --ks-pass pass:android --key-pass pass:android --out "$RUNNER_TEMP/qa-instrumentation.apk" app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          java -jar "$jar" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/play44.apks" --mode=universal --ks="$RUNNER_TEMP/qa-signing.jks" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
           unzip -p "$RUNNER_TEMP/play44.apks" universal.apk > "$RUNNER_TEMP/play44.apk"
       - name: Enable emulator acceleration
         run: |
@@ -58,7 +60,7 @@ jobs:
             adb shell svc data disable
             adb logcat -c
             adb install "$RUNNER_TEMP/play44.apk"
-            adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb install "$RUNNER_TEMP/qa-instrumentation.apk"
             adb shell dumpsys package fi.vladi.renovateit | grep 'versionCode=44 '
             adb shell am instrument -w -e class fi.vladi.renovateit.QuickTileActivityTest fi.vladi.renovateit.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
             adb logcat -d -b crash > android-crash.txt
