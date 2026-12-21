@@ -26,8 +26,8 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 36
-        versionCode = 47
-        versionName = "0.14.5"
+        versionCode = 48
+        versionName = "0.14.6"
         // Keep existing developer ABI defaults except for the explicitly requested legacy-device build.
         if(developerTest) ndk {
             abiFilters.add("arm64-v8a")
@@ -59,6 +59,9 @@ android {
             if(developerTest && !signedDeveloperTest){applicationIdSuffix=".dev";versionNameSuffix="-ad-test"}
         }
         getByName("release"){
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if(signedBuild)signingConfig=signingConfigs.getByName("renovatePermanent")
             buildConfigField("boolean","DEVELOPER_TEST","false")
         }
@@ -83,7 +86,7 @@ dependencies {
     implementation(project(":feature:shopping"))
     implementation(project(":core:backup"))
     implementation(project(":core:ads"))
-    implementation("com.google.android.gms:play-services-ads:24.7.0")
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("com.android.billingclient:billing:8.1.0")
     implementation("org.locationtech.jts:jts-core:1.20.0")

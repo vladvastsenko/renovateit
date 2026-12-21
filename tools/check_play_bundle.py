@@ -22,16 +22,26 @@ def check_elf(data, path):
     table = struct.unpack_from(order + ("Q" if is_64 else "I"), data, 32 if is_64 else 28)[0]
     stride, count = struct.unpack_from(order + "HH", data, 54 if is_64 else 42)
     assert stride >= (56 if is_64 else 32) and 0 < count < 65535
-    segments = 0
+    loads = []
+    relro = []
     for i in range(count):
         fields = struct.unpack_from(order + ("II6Q" if is_64 else "8I"), data, table + i * stride)
-        if fields[0] != 1:  # PT_LOAD
-            continue
-        segments += 1
         offset, address = fields[2:4] if is_64 else fields[1:3]
-        align = fields[-1]
-        assert align >= 16384 and (address - offset) % 16384 == 0, f"{path}: LOAD alignment {align}"
-    assert segments, f"{path}: no PT_LOAD"
+        filesz, memsz = fields[5:7] if is_64 else fields[4:6]
+        end = address + memsz
+        if fields[0] == 1:  # PT_LOAD
+            loads.append((address, address + filesz, end))
+            align = fields[-1]
+            assert align >= 16384 and (address - offset) % 16384 == 0, f"{path}: LOAD alignment {align}"
+        elif fields[0] == 0x6474e552:  # PT_GNU_RELRO
+            relro.append((address, address + filesz, end))
+    assert loads, f"{path}: no PT_LOAD"
+    # Play's older-NDK check also catches a RELRO that starts inside a LOAD
+    # and whose end does not reach a 16 KB boundary, e.g. DataStore 1.2.0.
+    for start, file_end, end in relro:
+        containing = [base for base, limit, _ in loads if base <= start < limit and file_end <= limit]
+        if containing and start not in containing:
+            assert end % 16384 == 0, f"{path}: unsafe 16 KB RELRO boundary {end:#x}"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -84,7 +94,7 @@ def main():
             for path in native:
                 if path.split("/")[2] in {"arm64-v8a", "x86_64"}:
                     check_elf(archive.read(path), path)
-            print(f"Native files: {len(native)}; 64-bit ELF and bundle alignment checked; ABIs: {sorted(abis)}")
+            print(f"Native files: {len(native)}; 64-bit ELF LOAD/RELRO and bundle alignment checked; ABIs: {sorted(abis)}")
         else:
             print("No native libraries in bundle")
     print("Structural bundle checks passed; no Play Console approval is inferred.")

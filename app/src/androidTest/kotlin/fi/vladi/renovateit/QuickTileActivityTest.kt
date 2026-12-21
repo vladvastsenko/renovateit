@@ -1,6 +1,10 @@
 package fi.vladi.renovateit
 
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import com.journeyapps.barcodescanner.CaptureActivity
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -17,6 +21,13 @@ import java.util.Locale
 @RunWith(AndroidJUnit4::class)
 class QuickTileActivityTest {
     @get:Rule val compose = createEmptyComposeRule()
+
+    @Suppress("DEPRECATION")
+    @Test fun mergedManifestDoesNotLockScannerOrientation() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val scanner = ctx.packageManager.getActivityInfo(ComponentName(ctx, CaptureActivity::class.java), 0)
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, scanner.screenOrientation)
+    }
 
     @Test fun quickTilesOpenInRussianAndSurviveActivityRecreation() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -49,10 +60,11 @@ class QuickTileActivityTest {
                 quick.performClick()
                 compose.onNode(hasText(ru.getString(R.string.tiles)) and hasClickAction()).performClick()
                 compose.waitUntil(20_000) { compose.onAllNodesWithTag("tileWidth").fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithTag("tileWidth").assertExists()
+                compose.onNodeWithTag("tileWidth").performScrollTo().performTextInput("420")
+                compose.onNodeWithTag("tileWidth").assertTextContains("420")
                 activity.recreate()
                 compose.waitUntil(20_000) { compose.onAllNodesWithTag("tileWidth").fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithTag("tileWidth").assertExists()
+                compose.onNodeWithTag("tileWidth").assertTextContains("420")
             }
         } finally {
             runBlocking { app.settings.restore(previous) }

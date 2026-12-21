@@ -298,10 +298,13 @@ private enum class Screen(val title: Int) {
     BackHandler(enabled = showBack) { back() }
     Scaffold(
         containerColor=Color.Transparent,
+        contentWindowInsets=WindowInsets.safeDrawing,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if(showBack||monetization.bannerAllowed) Surface(color=MaterialTheme.colorScheme.surface.copy(alpha=.9f),tonalElevation=2.dp) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=4.dp)){
+                Column(Modifier.fillMaxWidth().windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                ).padding(horizontal=16.dp,vertical=4.dp)){
                     if(pdfBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(monetization.bannerAllowed&&!monetization.checkout.adsBlocked&&adPlacement in setOf(fi.vladi.renovateit.ads.Placement.HOME,fi.vladi.renovateit.ads.Placement.PROJECT_LIST)&&!premiumOpen&&!editorBusy&&!pdfBusy)AdBanner(monetization)
                     if(showBack)Row(Modifier.fillMaxWidth(),horizontalArrangement=if(showProjectPdf)Arrangement.spacedBy(12.dp)else Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
@@ -315,7 +318,9 @@ private enum class Screen(val title: Int) {
             }
         },
         topBar = {
-            TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title)) },
+            TopAppBar(title = { Text(stringResource(if (!settings.chosen) R.string.choose_language else page.title),
+                    maxLines=2,overflow=TextOverflow.Ellipsis) },
+                windowInsets=WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.surface.copy(alpha=0.88f)),
                 actions={if(settings.chosen){CrownButton(monetization.paidOrDeveloperPremium,!backBlocked,monetization.trialStatus.days){premiumOpen=true}}},
                 navigationIcon = {
@@ -324,7 +329,7 @@ private enum class Screen(val title: Int) {
         }
     ) { padding ->
         CompositionLocalProvider(LocalProjectMarket provides activeMarket,LocalStoreCountry provides settings.storeCountry){
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
             if(projectPage&&(loadedMarket==null||marketBusy)){if(marketFailed)Text(stringResource(R.string.operation_failed))else LinearProgressIndicator(Modifier.fillMaxWidth())}
             else {
             if(projectPage){
