@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,7 @@ internal fun kindLabel(k:CatalogKind)=when(k){
     CatalogKind.PAINT->R.string.paint
     CatalogKind.PRIMER->R.string.paint_primer
     CatalogKind.WATERPROOFING->R.string.catalog_waterproofing
+    CatalogKind.PANELING->R.string.panel_title
 }
 internal fun tileUseLabel(use:TileUse)=when(use){TileUse.FLOOR->R.string.tile_floor;TileUse.WALL->R.string.catalog_tile_walls;TileUse.BOTH->R.string.catalog_tile_both}
 internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).divide(
@@ -91,7 +93,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(v.barcode.isNotBlank())Text(v.barcode,style=MaterialTheme.typography.bodySmall)
                 Text(when(v.kind){
                     CatalogKind.PAINT,CatalogKind.PRIMER->v.volume+" L · "+v.rate+" m²/L"
-                    CatalogKind.WALLPAPER->v.width+" × "+v.length+" mm"
+                    CatalogKind.WALLPAPER,CatalogKind.PANELING->v.width+" × "+v.length+" mm"
                     CatalogKind.WATERPROOFING->v.pack+" "+catalogWetUnit(v.wetUnit)+(if(v.rate.isNotBlank())" · "+v.rate+" "+catalogWetUnit(v.wetUnit)+"/m²" else "")+(if(v.color.isNotBlank())" · "+v.color else "")
                     else->listOfNotNull(
                         if(v.width.isBlank()&&v.length.isBlank()&&v.thicknessMm.isBlank())null else
@@ -99,7 +101,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                         v.pack.takeIf{it.isNotBlank()}?.let{stringResource(if(v.kind==CatalogKind.TILE)R.string.tile_per_pack else R.string.floor_per_pack)+" · "+it},
                         v.packAreaM2.takeIf{it.isNotBlank()}?.let{stringResource(R.string.catalog_pack_area_m2)+" · "+it}
                     ).joinToString(" · ")
-                }+" · "+v.price+" "+v.currency,style=MaterialTheme.typography.bodySmall)
+                }+(if(v.kind==CatalogKind.PANELING)"" else " · "+v.price+" "+v.currency),style=MaterialTheme.typography.bodySmall)
             }
             if(onDelete!=null)IconButton(enabled=deleteEnabled,onClick=onDelete){
                 Icon(painterResource(R.drawable.ic_catalog_delete),contentDescription=stringResource(R.string.delete)+" · "+v.displayName,tint=MaterialTheme.colorScheme.error)
@@ -159,7 +161,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
             }
         }
     }else if(k==null){
-        LazyColumn(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        LazyColumn(Modifier.fillMaxSize().padding(12.dp).testTag("catalogCategories"),verticalArrangement=Arrangement.spacedBy(8.dp)){
             item{
                 if(storeMode){
                     Text(stringResource(R.string.helper_store),style=MaterialTheme.typography.headlineSmall)
@@ -167,7 +169,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     OutlinedButton(onClick={storeMode=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.back))}
                 }else Button(onClick={storeMode=true;query="";tileFilter="ALL";savedName="";failure=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.helper_store))}
             }
-            items(CatalogKind.entries.toList()){kind->
+            items(CatalogKind.entries.filterNot{storeMode&&it==CatalogKind.PANELING}){kind->
                 OutlinedCard(onClick={category=kind.name;query="";tileFilter="ALL";failure=false},modifier=Modifier.fillMaxWidth()){
                     Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
                         Text(stringResource(kindLabel(kind)),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
@@ -186,6 +188,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 if(storeMode){
                     Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=true;editId=""},modifier=Modifier.fillMaxWidth()){
                         Text(stringResource(R.string.material_label_photo))
+                    }
+                }else if(k==CatalogKind.PANELING){
+                    Button(enabled=!busy,onClick={failure=false;newCode="";importedDraft="";photoFirst=false;editId=""},modifier=Modifier.fillMaxWidth()){
+                        Text(stringResource(R.string.catalog_add))
                     }
                 }else{
                 EuropeanRetailSearch(query,!busy,setOf(k),onProduct={v->
@@ -419,10 +425,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 Text(stringResource(R.string.catalog_tile_use))
                 TileUseFilter(tileUse,includeAll=false,enabled=!busy){tileUse=it}
             }
-            OutlinedButton(enabled=!busy,onClick={labelOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
+            if(k!=CatalogKind.PANELING)OutlinedButton(enabled=!busy,onClick={labelOpen=true},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedTextField(name,{name=it},label={Text(stringResource(R.string.name))},enabled=!busy,singleLine=true)
             OutlinedTextField(brand,{brand=it},label={Text(stringResource(R.string.catalog_brand))},enabled=!busy,singleLine=true)
-            if(!physicalStore){
+            if(!physicalStore&&k!=CatalogKind.PANELING){
             EuropeanRetailSearch(code.ifBlank{labelQuery.ifBlank{listOf(brand,name).filter{it.isNotBlank()}.joinToString(" ")}},!busy,setOf(k),expectedBarcode=code,autoOpen=scanSearch&&!labelOpen,onProduct={v->scanSearch=false;applyStoreCard(v)}){invalid=true}
             TextButton(enabled=!busy,onClick={advancedImport=!advancedImport}){Text(stringResource(R.string.repair_advanced)+(if(advancedImport)" −" else " +"))}
             if(advancedImport){
@@ -450,6 +456,9 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 }
                 OutlinedTextField(pack,{pack=it},label={Text(stringResource(R.string.shop_package_size)+" ("+catalogWetUnit(wetUnit)+")")},enabled=!busy,singleLine=true)
                 if(wetUnit=="KG"||wetUnit=="L")OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.wet_rate)+" ("+catalogWetUnit(wetUnit)+"/m²)")},enabled=!busy,singleLine=true)
+            }else if(k==CatalogKind.PANELING){
+                DimensionField(width,{width=it},R.string.panel_coverage,UnitSystem.METRIC,85,!busy)
+                DimensionField(length,{length=it},R.string.panel_stock_length,UnitSystem.METRIC,2400,!busy)
             }else if(liquid){
                 OutlinedTextField(volume,{volume=it},label={Text(stringResource(R.string.paint_package_volume)+" (L)")},enabled=!busy,singleLine=true)
                 OutlinedTextField(rate,{rate=it},label={Text(stringResource(R.string.paint_rate)+" (m²/L)")},enabled=!busy,singleLine=true)
@@ -465,8 +474,10 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     OutlinedTextField(pack,{pack=it},label={Text(stringResource(if(k==CatalogKind.TILE)R.string.tile_per_pack else R.string.floor_per_pack))},enabled=!busy,singleLine=true)
                 }
             }
-            CurrencyChoice(currency,!busy){currency=it;price="0"}
-            OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},enabled=!busy,singleLine=true)
+            if(k!=CatalogKind.PANELING){
+                CurrencyChoice(currency,!busy){currency=it;price="0"}
+                OutlinedTextField(price,{price=it},label={Text(stringResource(R.string.tile_price)+" ("+currency+")")},enabled=!busy,singleLine=true)
+            }
             if(invalid||saveError)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
             if(remove!=null)TextButton(enabled=!busy,onClick=remove){Text(stringResource(R.string.delete))}
         }
@@ -475,12 +486,13 @@ internal fun thumbnail(bitmap:Bitmap):String{
         try{
             val liquid=k==CatalogKind.PAINT||k==CatalogKind.PRIMER
             val wet=k==CatalogKind.WATERPROOFING
+            val panel=k==CatalogKind.PANELING
             val v=CatalogMaterial(id,k,name.trim().ifBlank{if(wet)defaultName else defaultName+" "+if(liquid)volume+" L" else width+" × "+length},brand.trim(),code.trim(),color.trim(),
                 if(liquid||wet)"" else decimal(width),if(liquid||wet)"" else decimal(length),
-                if(wet)decimal(pack)else if(liquid||k==CatalogKind.WALLPAPER)"" else pack.trim(),decimal(price).ifBlank{"0"},
+                if(wet)decimal(pack)else if(liquid||panel||k==CatalogKind.WALLPAPER)"" else pack.trim(),if(panel)"0" else decimal(price).ifBlank{"0"},
                 if(liquid)decimal(volume)else"",if(liquid||(wet&&wetUnit in setOf("KG","L")))decimal(rate)else"",
                 if(k==CatalogKind.WALLPAPER)decimal(repeat)else"0",if(k==CatalogKind.WALLPAPER)decimal(offset)else"0",photo,sourceUrl,if(wet)wetUnit else "",if(k==CatalogKind.TILE)TileUse.valueOf(tileUse)else TileUse.BOTH,currency,
-                packAreaM2=decimal(packAreaM2),thicknessMm=decimal(thicknessMm))
+                packAreaM2=if(panel)"" else decimal(packAreaM2),thicknessMm=if(panel)"" else decimal(thicknessMm))
             invalid=false;save(v)
         }catch(_:Exception){invalid=true}
     }
