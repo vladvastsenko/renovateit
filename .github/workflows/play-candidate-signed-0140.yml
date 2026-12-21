@@ -137,7 +137,7 @@ jobs:
             adb install "$RUNNER_TEMP/play46.apk"
             adb install "$RUNNER_TEMP/qa-instrumentation.apk"
             adb shell dumpsys package fi.vladi.renovateit | grep 'versionCode=46 '
-            adb shell am instrument -w -e class fi.vladi.renovateit.GuideReminderActivityTest,fi.vladi.renovateit.PanelCatalogActivityTest,fi.vladi.renovateit.QuickTileActivityTest fi.vladi.renovateit.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
+            adb shell am instrument -w -e class fi.vladi.renovateit.GuideReminderActivityTest,fi.vladi.renovateit.PanelCatalogReleaseTest,fi.vladi.renovateit.QuickTileActivityTest fi.vladi.renovateit.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.txt
             adb logcat -d -b crash > android-crash.txt
             cat android-crash.txt
             grep -Fx 'OK (3 tests)' instrumentation.txt
