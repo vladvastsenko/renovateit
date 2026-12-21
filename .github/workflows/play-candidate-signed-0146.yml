@@ -134,6 +134,11 @@ jobs:
             page_size="$(adb shell getconf PAGE_SIZE | tr -d "\r")";
             echo "Android PAGE_SIZE=$page_size";
             test "$page_size" = 16384;
+            adb shell setprop bionic.linker.16kb.app_compat.enabled false;
+            adb shell setprop pm.16kb.app_compat.disabled true;
+            test "$(adb shell getprop bionic.linker.16kb.app_compat.enabled | tr -d "\r")" = false;
+            test "$(adb shell getprop pm.16kb.app_compat.disabled | tr -d "\r")" = true;
+            echo "16 KB compatibility fallback disabled";
             "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$RUNNER_TEMP/play48.apk";
             adb install "$RUNNER_TEMP/play48.apk";
             adb shell dumpsys package fi.vladi.renovateit | grep "versionCode=48 ";
@@ -146,3 +151,66 @@ jobs:
           path: |
             instrumentation.txt
             android-crash.txt
+  verify-upgrade-47-to-48:
+    needs: signed-aab
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50826441580
+          name: RenovateIt-0.14.5-47-play-upload
+          path: play47/
+      - uses: actions/download-artifact@v4
+        with:
+          name: RenovateIt-0.14.6-48-play-upload
+          path: play48/
+      - name: Build both exact AABs into locally signed emulator APKs
+        run: |
+          set -euo pipefail
+          (cd play47 && sha256sum --check SHA256SUMS.txt)
+          (cd play48 && sha256sum --check SHA256SUMS.txt)
+          test "$(cat play47/source.txt)" = 52ca9fe9eeb0475741338d43adbe7b02699dbd99
+          jar="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$jar"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $jar" | sha256sum --check
+          keytool -genkeypair -keystore "$RUNNER_TEMP/qa-signing.jks" -storetype JKS -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 2 -dname "CN=RenovateIt disposable emulator upgrade test"
+          for version in 47 48; do
+            bundle="$(find "play$version" -maxdepth 1 -name '*.aab' -print -quit)"
+            test -f "$bundle"
+            java -jar "$jar" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/play$version.apks" --mode=universal --ks="$RUNNER_TEMP/qa-signing.jks" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+            unzip -p "$RUNNER_TEMP/play$version.apks" universal.apk > "$RUNNER_TEMP/play$version.apk"
+          done
+      - name: Enable emulator acceleration and PDF rendering
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          command -v pdftoppm || { sudo apt-get update && sudo apt-get install -y poppler-utils; }
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_tablet
+          script: >-
+            bash -euo pipefail -c
+            'python3 -u tools/test_release_upgrade_ui.py 2>&1 | tee upgrade-smoke.txt;
+            grep -Fq "project and room preserved, exported PDF reopened, draft preserved on resize." upgrade-smoke.txt'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signed-47-to-48-upgrade-diagnostics
+          path: upgrade-smoke.txt
+          if-no-files-found: warn
