@@ -128,19 +128,17 @@ jobs:
           arch: x86_64
           target: google_apis_ps16k
           profile: pixel_tablet
-          script: |
-            adb shell cmd connectivity airplane-mode enable
-            adb shell svc wifi disable
-            adb shell svc data disable
-            adb logcat -c
-            test "$(adb shell getconf PAGE_SIZE | tr -d '\r')" = 16384
-            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$RUNNER_TEMP/play48.apk"
-            adb install "$RUNNER_TEMP/play48.apk"
-            adb shell dumpsys package fi.vladi.renovateit | grep 'versionCode=48 '
-            set -o pipefail
-            python3 tools/test_minified_release_ui.py | tee instrumentation.txt
-            adb logcat -d -b crash > android-crash.txt
-            cat android-crash.txt
+          script: >-
+            bash -euo pipefail -c
+            'trap "adb logcat -d -b crash > android-crash.txt || true" EXIT;
+            page_size="$(adb shell getconf PAGE_SIZE | tr -d "\r")";
+            echo "Android PAGE_SIZE=$page_size";
+            test "$page_size" = 16384;
+            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$RUNNER_TEMP/play48.apk";
+            adb install "$RUNNER_TEMP/play48.apk";
+            adb shell dumpsys package fi.vladi.renovateit | grep "versionCode=48 ";
+            python3 -u tools/test_minified_release_ui.py 2>&1 | tee instrumentation.txt;
+            grep -Fq "and PDF entry point passed." instrumentation.txt'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
