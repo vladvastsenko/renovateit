@@ -1,13 +1,13 @@
-name: RenovateIt balanced ads signed candidate
+name: RenovateIt 0.13.9 signed wall-tile test
 on:
   push:
-    branches: ['release/balanced-ads-candidate']
+    branches: ['work/wall-tile-test-0.13.9']
     paths: ['.github/workflows/play-internal-signed-0137.yml']
 permissions:
   contents: read
 jobs:
   signed-aab:
-    if: github.ref == 'refs/heads/release/balanced-ads-candidate'
+    if: github.ref == 'refs/heads/work/wall-tile-test-0.13.9'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -62,20 +62,20 @@ jobs:
           m = ET.parse(sys.argv[1]).getroot()
           a = "{http://schemas.android.com/apk/res/android}"
           assert m.get("package") == "fi.vladi.renovateit"
-          assert m.get(a+"versionCode") == "40"
-          assert m.get(a+"versionName") == "0.13.8"
+          assert m.get(a+"versionCode") == "41"
+          assert m.get(a+"versionName") == "0.13.9"
           assert m.find("application").get(a+"debuggable") != "true"
           sdk = m.find("uses-sdk")
           assert sdk.get(a+"targetSdkVersion") == "36" and sdk.get(a+"minSdkVersion") == "26"
           PY
           mkdir -p dist
-          cp "$aab" dist/RenovateIt-0.13.8-40-play-upload.aab
+          cp "$aab" dist/RenovateIt-0.13.9-41-play-upload.aab
           echo "Upload certificate SHA-256: $actual" > dist/certificate.txt
           git rev-parse HEAD > dist/source.txt
-          (cd dist && sha256sum RenovateIt-0.13.8-40-play-upload.aab > SHA256SUMS.txt)
+          (cd dist && sha256sum RenovateIt-0.13.9-41-play-upload.aab > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: RenovateIt-0.13.8-40-play-upload
+          name: RenovateIt-0.13.9-41-play-upload
           path: dist/
           if-no-files-found: error
           retention-days: 30
