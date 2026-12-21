@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Celá dlaždica od podlahy</string>
     <string name="tile_from_floor_note">Všetky vzory zostávajú dostupné. Mriežka začína pri podlahe; bočné prírezy sa kontrolujú. Posunuté vzory a rybia kosť môžu vyžadovať prírezy na zachovanie vzoru.</string>
-    <string name="tile_from_left_wall">Začať celou dlaždicou pri ľavej stene</string>
+    <string name="tile_from_wall">Začať celou dlaždicou pri stene</string>
+    <string name="tile_wall_side_left">Zľava</string>
+    <string name="tile_wall_side_right">Sprava</string>
 </resources>

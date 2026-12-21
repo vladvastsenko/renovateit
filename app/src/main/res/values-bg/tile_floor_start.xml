@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Цяла плочка от пода</string>
     <string name="tile_from_floor_note">Всички шарки остават налични. Мрежата започва от пода; страничните парчета се проверяват. Разместените шарки и рибената кост може да изискват срезове за запазване на шарката.</string>
-    <string name="tile_from_left_wall">Започнете с цяла плочка от лявата стена</string>
+    <string name="tile_from_wall">Започнете с цяла плочка от стената</string>
+    <string name="tile_wall_side_left">Отляво</string>
+    <string name="tile_wall_side_right">Отдясно</string>
 </resources>

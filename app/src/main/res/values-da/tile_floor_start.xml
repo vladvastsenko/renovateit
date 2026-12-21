@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Hel flise fra gulvet</string>
     <string name="tile_from_floor_note">Alle læggemønstre er tilgængelige. Lægningen starter ved gulvet; sidesnit kontrolleres. Forskydning og sildeben kan kræve snit.</string>
-    <string name="tile_from_left_wall">Start med en hel flise ved venstre væg</string>
+    <string name="tile_from_wall">Start med en hel flise ved væggen</string>
+    <string name="tile_wall_side_left">Fra venstre</string>
+    <string name="tile_wall_side_right">Fra højre</string>
 </resources>
