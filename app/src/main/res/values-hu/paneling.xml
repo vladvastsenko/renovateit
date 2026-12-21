@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Fa lambéria</string>
+    <string name="panel_title">Falipanelek / lambéria</string>
     <string name="panel_vertical">Függőleges</string>
     <string name="panel_horizontal">Vízszintes</string>
     <string name="panel_coverage">Deszka hasznos szélessége</string>

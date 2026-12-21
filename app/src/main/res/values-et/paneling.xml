@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Puitvooder</string>
+    <string name="panel_title">Seinapaneelid / voodrilauad</string>
     <string name="panel_vertical">Vertikaalselt</string>
     <string name="panel_horizontal">Horisontaalselt</string>
     <string name="panel_coverage">Laua kasulik laius</string>

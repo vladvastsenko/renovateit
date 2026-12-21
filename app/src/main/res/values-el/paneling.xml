@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Ξύλινη επένδυση</string>
+    <string name="panel_title">Πάνελ τοίχου / ξύλινη επένδυση</string>
     <string name="panel_vertical">Κατακόρυφα</string>
     <string name="panel_horizontal">Οριζόντια</string>
     <string name="panel_coverage">Ωφέλιμο πλάτος σανίδας</string>

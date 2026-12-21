@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Panelointi</string>
+    <string name="panel_title">Seinäpaneelit / puupaneelit</string>
     <string name="panel_vertical">Pystysuoraan</string>
     <string name="panel_horizontal">Vaakasuoraan</string>
     <string name="panel_coverage">Paneelin hyötyleveys</string>

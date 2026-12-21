@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Koka apšuvums</string>
+    <string name="panel_title">Sienu paneļi / apdares dēļi</string>
     <string name="panel_vertical">Vertikāli</string>
     <string name="panel_horizontal">Horizontāli</string>
     <string name="panel_coverage">Dēļa lietderīgais platums</string>

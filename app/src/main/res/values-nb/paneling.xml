@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Trepanel</string>
+    <string name="panel_title">Veggpaneler / trepanel</string>
     <string name="panel_vertical">Vertikalt</string>
     <string name="panel_horizontal">Horisontalt</string>
     <string name="panel_coverage">Effektiv bordbredde</string>

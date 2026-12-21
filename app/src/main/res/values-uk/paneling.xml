@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Дерев’яна вагонка</string>
+    <string name="panel_title">Стінові панелі / вагонка</string>
     <string name="panel_vertical">Вертикально</string>
     <string name="panel_horizontal">Горизонтально</string>
     <string name="panel_coverage">Корисна ширина дошки</string>

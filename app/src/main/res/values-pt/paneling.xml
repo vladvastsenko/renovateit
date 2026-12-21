@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Revestimento em madeira</string>
+    <string name="panel_title">Painéis de parede / revestimento em madeira</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Largura útil da tábua</string>

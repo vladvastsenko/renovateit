@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Medinės dailylentės</string>
+    <string name="panel_title">Sienų plokštės / dailylentės</string>
     <string name="panel_vertical">Vertikaliai</string>
     <string name="panel_horizontal">Horizontaliai</string>
     <string name="panel_coverage">Naudingasis lentos plotis</string>

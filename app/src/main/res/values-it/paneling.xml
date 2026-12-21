@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Rivestimento in legno</string>
+    <string name="panel_title">Pannelli da parete / rivestimento in legno</string>
     <string name="panel_vertical">Verticale</string>
     <string name="panel_horizontal">Orizzontale</string>
     <string name="panel_coverage">Larghezza utile della tavola</string>

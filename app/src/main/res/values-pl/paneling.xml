@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Boazeria</string>
+    <string name="panel_title">Panele ścienne / boazeria</string>
     <string name="panel_vertical">Pionowo</string>
     <string name="panel_horizontal">Poziomo</string>
     <string name="panel_coverage">Szerokość krycia deski</string>

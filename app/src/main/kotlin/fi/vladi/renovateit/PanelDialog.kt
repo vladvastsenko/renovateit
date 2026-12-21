@@ -30,13 +30,14 @@ import kotlinx.coroutines.runInterruptible
 import java.text.NumberFormat
 
 @Composable internal fun PanelDialog(repository:ProjectRepository,roomId:String,plan:RoomPlan,units:UnitSystem,
-    onBusy:(Boolean)->Unit,close:()->Unit){
+    onBusy:(Boolean)->Unit,initialSurfaces:Set<Int>? = null,
+    onSaved:suspend ()->Unit = {},close:()->Unit){
     var width by remember{mutableStateOf(roomLengthText(85000,units))}
     var length by remember{mutableStateOf(roomLengthText(2400000,units))}
     var reserve by remember{mutableStateOf("10")}
     var direction by remember{mutableStateOf(PanelDirection.VERTICAL)}
-    var selected by remember{mutableStateOf(setOf(0))}
-    var preview by remember{mutableIntStateOf(0)}
+    var selected by remember{mutableStateOf(initialSurfaces?:setOf(0))}
+    var preview by remember{mutableIntStateOf(initialSurfaces?.firstOrNull()?:0)}
     var loaded by remember{mutableStateOf(false)}
     var failed by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
@@ -51,8 +52,8 @@ import java.text.NumberFormat
             old?.let{s->
                 width=roomLengthText(s.spec.coverage,units);length=roomLengthText(s.spec.stockLength,units)
                 reserve=s.spec.reservePercent.toString();direction=s.spec.direction
-                selected=s.surfaces.filter{it==-1||it in plan.vertices.indices}.toSet()
-                preview=selected.firstOrNull()?:0
+                selected=(s.surfaces+initialSurfaces.orEmpty()).filter{it==-1||it in plan.vertices.indices}.toSet()
+                preview=initialSurfaces?.firstOrNull()?:selected.firstOrNull()?:0
             }
             loaded=true
         }catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
@@ -121,7 +122,7 @@ import java.text.NumberFormat
     },confirmButton={TextButton(enabled=result!=null&&request!=null&&!busy,onClick={
         val saved=requireNotNull(request);busy=true;onBusy(true)
         scope.launch{
-            try{repository.saveRoomCalculation(roomId,PanelCodec.KIND,PanelCodec.encode(saved));close()}
+            try{repository.saveRoomCalculation(roomId,PanelCodec.KIND,PanelCodec.encode(saved));onSaved();close()}
             catch(e:CancellationException){throw e}catch(_:Exception){failed=true}
             finally{busy=false;onBusy(false)}
         }
@@ -135,7 +136,7 @@ import java.text.NumberFormat
 }
 
 @Composable
-private fun PanelCatalogDialog(close: () -> Unit, select: (String, Long, Long) -> Unit) {
+internal fun PanelCatalogDialog(close: () -> Unit, select: (String, Long, Long) -> Unit) {
     val application = LocalContext.current.applicationContext as RenovateApplication
     val materials by application.settings.materials.collectAsState(initial=emptyList())
     var query by rememberSaveable { mutableStateOf("") }
@@ -170,7 +171,7 @@ private fun PanelCatalogDialog(close: () -> Unit, select: (String, Long, Long) -
     )
 }
 
-@Composable private fun PanelPreview(face:PanelFace){
+@Composable internal fun PanelPreview(face:PanelFace){
     val points=remember(face){face.pieces.flatMap{it.rings.flatten()}}
     if(points.isEmpty())return
     val minX=points.minOf{it.u};val minY=points.minOf{it.v}

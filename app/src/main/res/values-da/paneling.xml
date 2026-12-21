@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Træpanel</string>
+    <string name="panel_title">Vægpaneler / træpanel</string>
     <string name="panel_vertical">Lodret</string>
     <string name="panel_horizontal">Vandret</string>
     <string name="panel_coverage">Brættets dækkende bredde</string>

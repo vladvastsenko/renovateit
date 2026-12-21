@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Drvena obloga</string>
+    <string name="panel_title">Zidni paneli / drvena obloga</string>
     <string name="panel_vertical">Okomito</string>
     <string name="panel_horizontal">Vodoravno</string>
     <string name="panel_coverage">Korisna širina daske</string>

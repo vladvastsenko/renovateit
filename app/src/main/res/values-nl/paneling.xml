@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Houten wandbekleding</string>
+    <string name="panel_title">Wandpanelen / houten wandbekleding</string>
     <string name="panel_vertical">Verticaal</string>
     <string name="panel_horizontal">Horizontaal</string>
     <string name="panel_coverage">Werkende plankbreedte</string>

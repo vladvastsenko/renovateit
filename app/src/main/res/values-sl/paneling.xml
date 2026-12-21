@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Lesena obloga</string>
+    <string name="panel_title">Stenske plošče / lesena obloga</string>
     <string name="panel_vertical">Navpično</string>
     <string name="panel_horizontal">Vodoravno</string>
     <string name="panel_coverage">Pokrivna širina deske</string>

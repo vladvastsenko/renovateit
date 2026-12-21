@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Revestimiento de madera</string>
+    <string name="panel_title">Paneles de pared / revestimiento de madera</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Anchura útil de la tabla</string>

@@ -297,7 +297,8 @@ class ProjectRepository(private val dao: ProjectDao) {
     suspend fun setMarket(id:String,market:ProjectMarket)=dao.changeMarket(id,market)
     suspend fun currentCalculations(roomId:String)=dao.currentCalculations(roomId)
     suspend fun archiveCalculation(roomId:String,kind:String,surface:Int){
-        require(kind in setOf("tiles","flooring","wallpaper","painting","waterproofing") && surface in -1..127)
+        require(kind in setOf("tiles","flooring","wallpaper","painting","waterproofing") && surface in -1..127 ||
+            kind == "paneling" && surface == -1)
         dao.archiveCalculation(roomId,kind,surface,System.currentTimeMillis())
     }
     suspend fun history(roomId:String)=dao.history(roomId)

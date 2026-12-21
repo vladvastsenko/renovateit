@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Träpanel</string>
+    <string name="panel_title">Väggpaneler / träpanel</string>
     <string name="panel_vertical">Vertikalt</string>
     <string name="panel_horizontal">Horisontellt</string>
     <string name="panel_coverage">Brädans täckbredd</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Дървена ламперия</string>
+    <string name="panel_title">Стенни панели / ламперия</string>
     <string name="panel_vertical">Вертикално</string>
     <string name="panel_horizontal">Хоризонтално</string>
     <string name="panel_coverage">Полезна ширина на дъската</string>

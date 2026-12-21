@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Drevený obklad</string>
+    <string name="panel_title">Stenové panely / drevený obklad</string>
     <string name="panel_vertical">Zvislo</string>
     <string name="panel_horizontal">Vodorovne</string>
     <string name="panel_coverage">Krycia šírka dosky</string>

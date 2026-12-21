@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Lambriu din lemn</string>
+    <string name="panel_title">Panouri de perete / lambriu</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Orizontal</string>
     <string name="panel_coverage">Lățimea utilă a scândurii</string>

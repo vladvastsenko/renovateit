@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Wood paneling</string>
+    <string name="panel_title">Wall panels / wood paneling</string>
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Effective board width</string>

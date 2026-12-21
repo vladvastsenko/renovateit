@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="panel_title">Holzverkleidung</string>
+    <string name="panel_title">Wandpaneele / Holzverkleidung</string>
     <string name="panel_vertical">Vertikal</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Nutzbreite des Bretts</string>
