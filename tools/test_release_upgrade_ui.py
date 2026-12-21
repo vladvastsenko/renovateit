@@ -19,8 +19,9 @@ def action(label):
 
 
 def edit_name(text):
-    tap(wait_node(selector=lambda n: n.get("class") == "android.widget.EditText"))
+    tap(wait_node("Name", selector=lambda n: n.get("class") == "android.widget.EditText"))
     adb("shell", "input", "text", text)
+    wait_node(text, selector=lambda n: n.get("class") == "android.widget.EditText")
     tap(action("Save"))
 
 
@@ -43,7 +44,8 @@ def export_pdf():
     while time.monotonic() < end:
         button = next((n for n in nodes().iter("node")
                        if n.get("package") in DOCS and n.get("clickable") == "true"
-                       and n.get("enabled") == "true" and "Save" in labels(n)), None)
+                       and n.get("enabled") == "true"
+                       and any(label.casefold() == "save" for label in labels(n))), None)
         if button is not None:
             tap(button)
             break
@@ -87,6 +89,7 @@ def main():
         tap(action("New room"))
         edit_name(ROOM)
         wait_node(ROOM)
+        print("Saved project and room on build 47.")
 
         assert "Success" in adb("install", "-r", os.path.join(os.environ["RUNNER_TEMP"], "play48.apk"))
         assert "versionCode=48 " in adb("shell", "dumpsys", "package", PKG)
@@ -94,13 +97,16 @@ def main():
         tap(action("My projects"))
         tap(action(PROJECT))
         wait_node(ROOM)
+        print("Build 48 preserved the project and room without clearing data.")
         export_pdf()
+        print("Exported and rendered the project PDF.")
 
         back()
         back()
         tap(action("Advanced tools"))
         tap(action("Quick calculation"))
         tap(action("Wall panels / wood paneling"))
+        adb("shell", "wm", "user-rotation", "lock", "0")
         geometry_size(900, 1400)
         tap(wait_node("Wall width", selector=lambda n: n.get("class") == "android.widget.EditText", scroll=True))
         adb("shell", "input", "text", "321")
@@ -111,6 +117,7 @@ def main():
         print("47 to 48 upgrade: project and room preserved, exported PDF reopened, draft preserved on resize.")
     finally:
         adb("shell", "wm", "size", "reset", check=False)
+        adb("shell", "wm", "user-rotation", "free", check=False)
         crashes = adb("logcat", "-d", "-b", "crash")
         print(crashes)
         assert f"Process: {PKG}," not in crashes
