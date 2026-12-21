@@ -18,7 +18,8 @@ class WallTileEditorTest {
 
     @Test fun standaloneWallHalfOffsetMarksCutsAndCompareCanAvoidThem() {
         val ctx=InstrumentationRegistry.getInstrumentation().targetContext
-        ProjectDatabase.open(ctx).use { db->
+        val db=ProjectDatabase.open(ctx)
+        try {
             val repo=ProjectRepository(db.projects())
             compose.setContent { MaterialTheme { TileEditor(repo,null,UnitSystem.METRIC) } }
             fun label(id:Int)=ctx.getString(id)
@@ -43,6 +44,6 @@ class WallTileEditorTest {
             compose.onNodeWithText(label(R.string.edit_plan)).performClick()
             compose.onNodeWithText(label(R.string.tile_compare)).performClick()
             waitForCount(0)
-        }
+        } finally { db.close() }
     }
 }
