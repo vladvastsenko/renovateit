@@ -36,6 +36,13 @@ class QuickTileActivityTest {
                 compose.onAllNodesWithText(ru.getString(id)).fetchSemanticsNodes().isNotEmpty()
             }
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                compose.waitUntil(20_000) {
+                    compose.onAllNodesWithTag("guideContinue").fetchSemanticsNodes().isNotEmpty() ||
+                        compose.onAllNodesWithText(ru.getString(R.string.repair_advanced)).fetchSemanticsNodes().isNotEmpty()
+                }
+                if (compose.onAllNodesWithTag("guideContinue").fetchSemanticsNodes().isNotEmpty()) {
+                    compose.onNodeWithTag("guideContinue").performClick()
+                }
                 await(R.string.repair_advanced)
                 click(R.string.repair_advanced)
                 val quick = compose.onNode(hasText(ru.getString(R.string.quick)) and hasClickAction())

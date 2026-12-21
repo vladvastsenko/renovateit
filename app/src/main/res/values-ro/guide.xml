@@ -8,4 +8,8 @@
     <string name="guide_paint">Atribuiți vopsea și amorsă pereților sau tavanului selectat. Stabiliți straturile, acoperirea și rezerva. Introduceți dimensiunile ambalajelor și prețurile reale; comparați costul minim și restul minim. Culorile sunt ilustrative.</string>
     <string name="guide_shopping">Salvați mai întâi calculele. Confirmați același cod numai pentru produs, lot și culoare identice. Verificați avertismentele, introduceți stocul utilizabil o singură dată și marcați achizițiile. Exportați PDF sau CSV.</string>
     <string name="guide_backup">Exportați un ZIP local și păstrați-l în siguranță; nu este criptat. Deschideți un ZIP, verificați și selectați proiectele, restaurați opțional setările. Importul creează copii noi fără a suprascrie proiectele existente. PDF-urile/imaginile exportate nu sunt incluse.</string>
+    <string name="guide_reminder_title">Consultați ghidul de utilizare</string>
+    <string name="guide_reminder_message">Aflați cum să creați un proiect, să calculați necesarul de materiale și să exportați planurile.</string>
+    <string name="guide_open_full">Deschideți ghidul complet online</string>
+    <string name="guide_hide_reminder">Nu mai afișa</string>
 </resources>
