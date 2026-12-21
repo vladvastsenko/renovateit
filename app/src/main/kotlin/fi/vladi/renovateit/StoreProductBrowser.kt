@@ -337,7 +337,7 @@ internal fun selectedProduct(page:SelectedStorePage,kind:CatalogKind,expected:St
     var page by remember(url){mutableStateOf<SelectedStorePage?>(null)}
     if(raw.isBlank()){
         StoreBrowser(url,close=close){page=it}
-        page?.let{v->StorePageReview(v,CatalogKind.entries.toSet(),close={page=null}){card->page=null;raw=CatalogCodec.encode(listOf(card))}}
+        page?.let{v->StorePageReview(v,CatalogKind.entries.filterNot{it==CatalogKind.PANELING}.toSet(),close={page=null}){card->page=null;raw=CatalogCodec.encode(listOf(card))}}
     }else{
         val draft=remember(raw){CatalogCodec.decode(raw).single()}
         CatalogEdit(draft,"",setOf(draft.kind),busy,error,close,null){v->

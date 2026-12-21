@@ -103,6 +103,7 @@ object RetailProductSource{
             CatalogKind.LAMINATE->Regex("laminaatti|laminate|laminat|stratifié|laminado|laminowan|lamineeritud",RegexOption.IGNORE_CASE)
             CatalogKind.VINYL->Regex("vinyyli|vinyl|vinyle|vinilo|vinil|winyl",RegexOption.IGNORE_CASE)
             CatalogKind.WALLPAPER->Regex("tapetti|wallpaper|tapet|papier peint|papel pintado|tapeta|carta da parati|tapeet",RegexOption.IGNORE_CASE)
+            CatalogKind.PANELING->error("Enter the working board width manually")
             CatalogKind.WATERPROOFING->Regex("vedenerist|waterproof|laasti|grout|siliko|silicone|primer|pohjust|kiinnitys|sauma|manset|nauha|abdichtung|fliesenkleber|fugenmörtel|étanchéité|mortier|imperméabil|impermeabil|adhesivo|hydroizol|zapraw|silikon|hüdroisol|segu",RegexOption.IGNORE_CASE)
         }
         require(expectedKind.containsMatchIn(name))

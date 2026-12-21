@@ -1,9 +1,10 @@
 package fi.vladi.renovateit.math
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.Base64
 
-enum class CatalogKind { TILE, PARQUET, LAMINATE, VINYL, WALLPAPER, PAINT, PRIMER, WATERPROOFING }
+enum class CatalogKind { TILE, PARQUET, LAMINATE, VINYL, WALLPAPER, PAINT, PRIMER, WATERPROOFING, PANELING }
 
 /** User-declared intended surface, not a manufacturer's slip-resistance or suitability approval. */
 enum class TileUse { FLOOR, WALL, BOTH;
@@ -40,6 +41,14 @@ data class CatalogMaterial(
                 if(width.isNotBlank())n(width,true)
                 if(length.isNotBlank())n(length,true)
                 if(pack.isNotBlank())require(pack.toInt() in 1..100000)
+            }
+            CatalogKind.PANELING->{
+                val coverage = n(width,true)
+                val stockLength = n(length,true)
+                // Match the layout editor's PanelSpec limits. Width means working coverage, not overall width.
+                require(coverage in BigDecimal("10")..BigDecimal("1000"))
+                require(stockLength in BigDecimal("100")..BigDecimal("20000"))
+                require(pack.isEmpty() && price.toBigDecimal().signum()==0)
             }
             CatalogKind.WALLPAPER->{
                 if(width.isNotBlank())n(width,true)
@@ -81,9 +90,15 @@ data class CatalogMaterial(
         CatalogKind.TILE->width.isNotBlank()&&length.isNotBlank()&&pack.isNotBlank()
         CatalogKind.PARQUET,CatalogKind.LAMINATE,CatalogKind.VINYL->
             width.isNotBlank() && length.isNotBlank() && (pack.isNotBlank() || packAreaM2.isNotBlank())
+        CatalogKind.PANELING->true // Both board dimensions are required when saving the card.
         CatalogKind.WALLPAPER->width.isNotBlank()&&length.isNotBlank()&&repeat.isNotBlank()&&offset.isNotBlank()
         CatalogKind.PAINT,CatalogKind.PRIMER->volume.isNotBlank()&&rate.isNotBlank()
         CatalogKind.WATERPROOFING->wetUnit.isNotBlank()&&pack.isNotBlank()
+    }
+    fun panelDimensionsMicrometres(): Pair<Long, Long> {
+        require(kind == CatalogKind.PANELING)
+        fun micrometres(mm: String) = BigDecimal(mm).movePointRight(3).setScale(0, RoundingMode.HALF_UP).longValueExact()
+        return micrometres(width) to micrometres(length)
     }
     fun packsForArea(requiredM2: BigDecimal, reservePercent: BigDecimal = BigDecimal.ZERO): Long {
         require(requiredM2.signum() > 0 && packAreaM2.isNotEmpty())
