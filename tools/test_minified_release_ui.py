@@ -41,13 +41,15 @@ def labels(node):
 def wait_node(*names, timeout=30, selector=None, scroll=False):
     end = time.monotonic() + timeout
     visible = []
+    scroll_count = 0
     while time.monotonic() < end:
         root = nodes()
         parents = {child: parent for parent in root.iter() for child in parent}
         current = [n for n in root.iter("node") if n.get("package") == PKG]
         visible = sorted({line for n in current for line in labels(n) if line})
         for n in current:
-            if names and not labels(n).intersection(names):
+            if names and not any(line == name or line.startswith(name + " (")
+                                 for name in names for line in labels(n)):
                 continue
             # Compose can expose a text label as a separate child of its action.
             target = n
@@ -68,8 +70,11 @@ def wait_node(*names, timeout=30, selector=None, scroll=False):
             if container is not None:
                 x1, y1, x2, y2 = bounds(container)
                 x = (x1 + x2) // 2
-                adb("shell", "input", "swipe", str(x), str((y1 + 4*y2) // 5),
-                    str(x), str((4*y1 + y2) // 5), "300")
+                low, high = (y1 + 4*y2) // 5, (4*y1 + y2) // 5
+                if scroll_count % 8 >= 4:
+                    low, high = high, low
+                adb("shell", "input", "swipe", str(x), str(low), str(x), str(high), "300")
+                scroll_count += 1
         time.sleep(0.35)
     raise RuntimeError(f"Did not find {names}: {visible}")
 
@@ -87,12 +92,13 @@ def tap(node):
 
 def start():
     assert "Status: ok" in adb("shell", "am", "start", "-W", "-n", ACTIVITY)
-    first = wait_node("Continue", "What are we renovating today?")
-    if "Continue" in labels(first):
-        tap(first)
-        guide = wait_node("Please read the user guide", "What are we renovating today?")
-        if "Please read the user guide" in labels(guide):
-            tap(wait_node("Continue", selector=lambda n: n.get("enabled") == "true"))
+    for _ in range(4):
+        screen = wait_node("Choose language", "Please read the user guide",
+                           "What are we renovating today?", "Continue")
+        if "What are we renovating today?" in labels(screen):
+            return
+        tap(wait_node("Continue", selector=lambda n: n.get("clickable") == "true"
+                      and n.get("enabled") == "true"))
     wait_node("What are we renovating today?")
 
 
@@ -126,9 +132,11 @@ def main():
         tap(wait_node("My projects", scroll=True,
                       selector=lambda n: n.get("clickable") == "true"))
         tap(wait_node("New project", selector=lambda n: n.get("clickable") == "true"))
-        tap(wait_node(selector=lambda n: n.get("class") == "android.widget.EditText"))
+        tap(wait_node("Name", selector=lambda n: n.get("class") == "android.widget.EditText"))
         adb("shell", "input", "text", PROJECT)
-        tap(wait_node("Save", selector=lambda n: n.get("enabled") == "true"))
+        wait_node(PROJECT, selector=lambda n: n.get("class") == "android.widget.EditText")
+        tap(wait_node("Save", selector=lambda n: n.get("clickable") == "true"
+                      and n.get("enabled") == "true"))
         wait_node(PROJECT)
         adb("shell", "am", "force-stop", PKG)
         start()
