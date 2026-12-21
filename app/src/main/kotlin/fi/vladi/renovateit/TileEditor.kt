@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +27,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fi.vladi.renovateit.database.ProjectRepository
@@ -77,6 +80,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var angle by rememberSaveable { mutableStateOf("0") }
     var centered by rememberSaveable { mutableStateOf(true) }
     var fromFloor by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
+    var fromLeft by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
     var pattern by rememberSaveable { mutableStateOf(TilePattern.STRAIGHT.name) }
     var edge by rememberSaveable(roomId,initialSurface) { mutableIntStateOf(initialSurface) }
     var groupWalls by rememberSaveable(roomId,initialSurface){mutableStateOf<List<Int>>(ArrayList(initialWalls))}
@@ -103,10 +107,13 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val unsuitable=productIdentity.isNotBlank()&&!TileUse.valueOf(productUse).allows(tileFloor)
     fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW="";tileH="";pack="4";price="0";variants=emptyList();wallVariants=emptyList()}
     val floorStart=!tileFloor&&fromFloor
+    val leftAvailable=!tileFloor&&pattern!=TilePattern.HERRINGBONE.name
+    val leftStart=leftAvailable&&fromLeft
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
     val targetWalls=if(allWalls)groupWalls.ifEmpty{room?.vertices?.indices?.toList().orEmpty()} else if(edge>=0)listOf(edge)else emptyList()
     val allWallsLabel=if(targetWalls.size==room?.vertices?.size)stringResource(R.string.room_all_walls)else targetWalls.joinToString(", "){(it+1).toString()}.let{stringResource(R.string.room_selected_walls,targetWalls.size)+" · "+it}
+    val leftStartLabel=stringResource(R.string.tile_from_left_wall)
     val floorStartLabel=stringResource(R.string.tile_from_floor)
     val exportTitle=stringResource(R.string.tiles)
     val cutTitle=stringResource(R.string.tile_cut_list)
@@ -124,7 +131,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_price)+" ("+currency+"): "+nf.format(it.spec.packPrice),stringResource(R.string.tile_full)+": "+it.full,stringResource(R.string.tile_cut)+": "+it.trimmed,
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(it.price),
-        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.placement.floorAnchor!=null)listOf(floorStartLabel)else emptyList())+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels }
+        stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_limit)+": "+formatDimension(it.spec.narrow,units),
+        stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.placement.fromLeft)listOf(leftStartLabel)else emptyList())+(if(it.placement.floorAnchor!=null)listOf(floorStartLabel)else emptyList())+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels }
     val variantRows=variants.map{rowsFor(it,surfaceLabel)}
     val wallRows=wallVariants.map{group->group.map{(i,r)->rowsFor(r,stringResource(R.string.tile_wall,i+1))}}
     val exportRows=if(allWalls)wallRows.getOrNull(chosen)?.getOrNull(wallView).orEmpty() else variantRows.getOrNull(chosen).orEmpty()
@@ -200,7 +208,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
-                shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name;fromFloor=p.floorAnchor!=null
+                shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name;fromFloor=p.floorAnchor!=null;fromLeft=p.fromLeft;shiftMode=false
                 variants=emptyList();params=true
                 savedNotice=if(saved.planHash==TileSavedCodec.fingerprint(current)) 1 else 3
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -242,16 +250,16 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val p=room
                 val w=if(roomId==null) roomLength(surfaceW,units) else 0L
                 val h=if(roomId==null) roomLength(surfaceH,units) else 0L
-                val placement=if(floorStart)Placement(TilePattern.valueOf(pattern),centered=true,
-                    floorAnchor=if(roomId==null) h else requireNotNull(p).wallHeight)
-                    else overridePlacement ?: Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
+                val placement=overridePlacement ?: if(floorStart||leftStart)Placement(TilePattern.valueOf(pattern),centered=true,
+                    floorAnchor=if(floorStart) (if(roomId==null) h else requireNotNull(p).wallHeight) else null,fromLeft=leftStart)
+                    else Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 if(allWalls){
                     val plan=requireNotNull(p)
                     val computed=runInterruptible(Dispatchers.Default){
                         val surfaces=targetWalls.map{it to TileSurface.wall(plan,it)}.filter{it.second.area>0}
                         require(surfaces.isNotEmpty())
-                        val placements=if(compare)TileEngine.compare(surfaces.first().second,spec,placement).map{it.placement}else listOf(placement)
-                        placements.map{pos->surfaces.map{(i,g)->i to TileEngine.layout(g,spec,pos)}}.sortedWith(compareBy<List<Pair<Int,LayoutResult>>>{it.sumOf{v->v.second.narrow}}.thenBy{it.sumOf{v->v.second.stock}})
+                        val placements=if(compare)TileEngine.compare(surfaces.first().second,spec,placement,wall=true).map{it.placement}else listOf(placement)
+                        placements.map{pos->surfaces.map{(i,g)->i to TileEngine.layout(g,spec,pos)}}.sortedWith(compareBy<List<Pair<Int,LayoutResult>>>{it.sumOf{v->v.second.narrow}}.thenBy{it.sumOf{v->v.second.belowHalf}}.thenBy{it.sumOf{v->v.second.packs}}.thenBy{it.sumOf{v->v.second.stock}})
                     }
                     wallVariants=computed;variants=computed.map{it.first().second};chosen=0;wallView=0;params=false
                     if(overridePlacement==null)(context.applicationContext as RenovateApplication).completedAdEvent()
@@ -259,7 +267,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 }
                 val computed=runInterruptible(Dispatchers.Default) {
                     val surface=if(roomId==null) TileSurface.rectangle(w.toDouble(),h.toDouble()) else if(edge<0) TileSurface.floor(requireNotNull(p)) else TileSurface.wall(requireNotNull(p),edge)
-                    if(compare) TileEngine.compare(surface,spec,placement) else listOf(TileEngine.layout(surface,spec,placement))
+                    if(compare) TileEngine.compare(surface,spec,placement,wall=!tileFloor) else listOf(TileEngine.layout(surface,spec,placement))
                 }
                 variants=computed
                 chosen=0;params=false
@@ -284,8 +292,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         FilterChip(selected=quickFloor,onClick={quickFloor=true;fromFloor=false},enabled=!busy,label={Text(stringResource(R.string.tile_floor))})
                         FilterChip(selected=!quickFloor,onClick={quickFloor=false},enabled=!busy,label={Text(stringResource(R.string.catalog_tile_walls))})
                     }
-                    DimensionField(surfaceW,{surfaceW=it},if(quickFloor)R.string.room_dimension_width else R.string.tile_surface_w,units,4000,!busy,roomDimension=true)
-                    DimensionField(surfaceH,{surfaceH=it},if(quickFloor)R.string.paint_depth else R.string.tile_surface_h,units,3000,!busy,roomDimension=true)
+                    DimensionField(surfaceW,{surfaceW=it},if(quickFloor)R.string.room_dimension_width else R.string.tile_surface_w,units,4000,!busy,modifier=Modifier.fillMaxWidth().testTag("tileSurfaceWidth"),roomDimension=true)
+                    DimensionField(surfaceH,{surfaceH=it},if(quickFloor)R.string.paint_depth else R.string.tile_surface_h,units,3000,!busy,modifier=Modifier.fillMaxWidth().testTag("tileSurfaceHeight"),roomDimension=true)
                 } else {
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         FilterChip(selected=edge==-1,onClick={edge=-1;fromFloor=false;savedNotice=0},label={Text(stringResource(R.string.tile_floor))},enabled=!busy)
@@ -320,13 +328,20 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 ManualMaterialSize(tileW,tileH,R.string.tile_width,R.string.tile_height,units,!busy){a,b->
                     tileW=a;tileH=b
                 }
-                DimensionField(tileW,{tileW=it},R.string.tile_width,units,600,!busy);DimensionField(tileH,{tileH=it},R.string.tile_height,units,600,!busy)
-                Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy)
+                DimensionField(tileW,{tileW=it},R.string.tile_width,units,600,!busy,modifier=Modifier.fillMaxWidth().testTag("tileWidth"));DimensionField(tileH,{tileH=it},R.string.tile_height,units,600,!busy,modifier=Modifier.fillMaxWidth().testTag("tileHeight"))
+                Field(joint,{joint=it},R.string.tile_joint,!busy);Field(kerf,{kerf=it},R.string.tile_kerf,!busy);Field(narrow,{narrow=it},R.string.tile_narrow_limit,!busy,Modifier.testTag("tileNarrowThreshold"))
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
                 if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall,color=if(runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                if(!floorStart){
+                if(leftAvailable){
+                    Row(Modifier.fillMaxWidth().testTag("tileStartLeft").toggleable(leftStart,enabled=!busy,role=Role.Checkbox,
+                        onValueChange={fromLeft=it;shiftMode=false}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Checkbox(checked=leftStart,onCheckedChange=null,enabled=!busy,modifier=Modifier.padding(12.dp))
+                        Text(leftStartLabel)
+                    }
+                }
+                if(!floorStart&&!leftStart){
                 Field(angle,{angle=it},R.string.tile_angle,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(a in listOf("0","45","90")) AssistChip(onClick={angle=a},label={Text(a+"°")},enabled=!busy)
@@ -345,7 +360,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 Button(enabled=!busy && !unsuitable && dimensionsReady,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
-                OutlinedButton(enabled=!busy && !unsuitable && !floorStart && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
+                OutlinedButton(enabled=!busy && !unsuitable && (!floorStart || leftAvailable) && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
@@ -353,15 +368,15 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Text(stringResource(R.string.tile_best))
                 val options=variants.indices.toList()
                 fun layouts(i:Int)=if(allWalls)wallVariants[i].map{it.second}else listOf(variants[i])
-                val balanced=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.belowHalf}}.thenBy{i->layouts(i).count{!it.placement.centered}})?:0
-                val economical=options.minWithOrNull(compareBy<Int>{i->layouts(i).fold(BigDecimal.ZERO){a,b->a+b.price}}.thenBy{i->layouts(i).sumOf{it.packs}}.thenBy{i->layouts(i).sumOf{it.stock}})?:0
-                val fewerCuts=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.trimmed}}.thenBy{i->layouts(i).sumOf{it.narrow}})?:0
+                val balanced=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.belowHalf}}.thenBy{i->layouts(i).count{!it.placement.centered||it.placement.fromLeft}})?:0
+                val economical=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).fold(BigDecimal.ZERO){a,b->a+b.price}}.thenBy{i->layouts(i).sumOf{it.packs}}.thenBy{i->layouts(i).sumOf{it.stock}})?:0
+                val fewerCuts=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.trimmed}})?:0
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     for((id,label) in listOf(balanced to R.string.helper_balanced,economical to R.string.helper_economical,fewerCuts to R.string.helper_fewer_cuts))
                         FilterChip(selected=chosen==id,onClick={chosen=id;wallView=0},label={Text(stringResource(label))})
                 }
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow))}) }
+                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow)+(if(variants[i].placement.fromLeft)" · "+leftStartLabel else ""))}) }
                 }
             }
             if(allWalls){
@@ -370,16 +385,18 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     items(wallGroup.size){i->FilterChip(selected=wallView==i,onClick={wallView=i},label={Text(wallLabels[wallGroup[i].first])})}
                 }
             }
+            if(result.placement.fromLeft)Text(leftStartLabel,style=MaterialTheme.typography.bodyMedium)
             if(result.placement.floorAnchor!=null)Text(floorStartLabel,style=MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.tile_area_min)+": "+result.theoreticalMinimum+"  ·  "+stringResource(R.string.tile_installed)+": "+nf.format(result.installedM2*(if(units==UnitSystem.METRIC) 1.0 else 10.7639104167))+" "+if(units==UnitSystem.METRIC) "m²" else "ft²")
             Text(stringResource(R.string.tile_full)+": "+result.full+"  ·  "+stringResource(R.string.tile_cut)+": "+result.trimmed)
             Text(stringResource(R.string.tile_stock)+": "+result.stock+"  ·  "+stringResource(R.string.tile_packs)+": "+result.packs+"  ·  "+stringResource(R.string.tile_purchased)+": "+result.purchasedTiles)
             Text(stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(result.price)+"  ·  "+stringResource(R.string.tile_narrow_count)+": "+result.narrow)
+            if(result.narrow>0) Text(stringResource(R.string.tile_narrow_limit)+": "+formatDimension(result.spec.narrow,units)+" · "+unitLabel,color=MaterialTheme.colorScheme.error)
             groutLabels.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
             if(result.belowHalf>0) Text(stringResource(R.string.tile_half_warning)+": "+result.belowHalf,color=MaterialTheme.colorScheme.error)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
-            TileCanvas(result,units,shiftMode&&!allWalls&&!floorStart,Modifier.weight(1f).fillMaxWidth(),room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge)) { dx,dy ->
+            TileCanvas(result,units,shiftMode&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromLeft,Modifier.weight(1f).fillMaxWidth(),room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge)) { dx,dy ->
                 val a=result.placement.angle*PI/180
                 val x=(cos(a)*dx+sin(a)*dy).roundToLong()
                 val y=(-sin(a)*dx+cos(a)*dy).roundToLong()
@@ -388,7 +405,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
             LayoutActions {
                 if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
-                OutlinedButton(enabled=!busy&&!allWalls&&!floorStart,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
+                OutlinedButton(enabled=!busy&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromLeft,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }
@@ -408,8 +425,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         }
     },confirmButton={RenovateBackButton(onClick={showCuts=false})})
 }
-@Composable private fun Field(value:String,change:(String)->Unit,label:Int,enabled:Boolean) {
-    OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,keyboardOptions=if(label in listOf(R.string.tile_shift_x,R.string.tile_shift_y,R.string.tile_angle))KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=enabled,modifier=Modifier.fillMaxWidth())
+@Composable private fun Field(value:String,change:(String)->Unit,label:Int,enabled:Boolean,modifier:Modifier=Modifier) {
+    OutlinedTextField(value,change,label={Text(stringResource(label))},singleLine=true,keyboardOptions=if(label in listOf(R.string.tile_shift_x,R.string.tile_shift_y,R.string.tile_angle))KeyboardOptions.Default else KeyboardOptions(keyboardType=KeyboardType.Decimal),enabled=enabled,modifier=modifier.fillMaxWidth())
 }
 private data class View(val minX:Double,val minY:Double,val maxX:Double,val maxY:Double) {
     val w get()=maxX-minX

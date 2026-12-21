@@ -1,4 +1,5 @@
 <resources>
     <string name="tile_from_floor">Baldosa entera desde el suelo</string>
     <string name="tile_from_floor_note">Todos los patrones están disponibles. La cuadrícula comienza en el suelo; se comprueban los cortes laterales. El aparejo y la espiga pueden requerir cortes.</string>
+    <string name="tile_from_left_wall">Empezar con una baldosa entera en la pared izquierda</string>
 </resources>

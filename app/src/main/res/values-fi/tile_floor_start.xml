@@ -1,4 +1,5 @@
 <resources>
     <string name="tile_from_floor">Täysi laatta lattiasta</string>
     <string name="tile_from_floor_note">Kaikki ladonnat ovat käytettävissä. Ladonta alkaa lattiasta; sivuleikkaukset tarkistetaan. Limitys ja kalanruoto voivat vaatia leikkauksia kuvion säilyttämiseksi.</string>
+    <string name="tile_from_left_wall">Aloita vasemmalta seinältä kokonaisella laatalla</string>
 </resources>

@@ -19,11 +19,12 @@ data class TileSpec(val width: Long, val height: Long, val joint: Long, val kerf
     }
 }
 data class Placement(val pattern: TilePattern=TilePattern.STRAIGHT, val angle: Double=0.0,
-    val shiftX: Long=0, val shiftY: Long=0, val centered: Boolean=false, val floorAnchor: Long?=null) {
+    val shiftX: Long=0, val shiftY: Long=0, val centered: Boolean=false, val floorAnchor: Long?=null, val fromLeft: Boolean=false) {
     init {
         require(angle.isFinite() && angle in -360.0..360.0 && shiftX in -MAX_COORD..MAX_COORD && shiftY in -MAX_COORD..MAX_COORD)
         // True floor datum in the top-left wall coordinate system, including openings.
         require(floorAnchor==null || (floorAnchor in 1..MAX_COORD && angle==0.0 && centered && shiftX==0L && shiftY==0L))
+        require(!fromLeft || (pattern!=TilePattern.HERRINGBONE && angle==0.0 && centered && shiftX==0L && shiftY==0L))
     }
 }
 data class XY(val x: Double,val y: Double)
@@ -108,12 +109,16 @@ object TileEngine {
         val local=toGrid.transform(factory.createGeometry(surface))
         val bounds=local.envelopeInternal
         val px=spec.width+spec.joint; val py=spec.height+spec.joint
-        val sx=bounds.minX+(if(placement.centered) phase(bounds.width,spec.width,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftX,px)
+        val sx=if(placement.fromLeft) 0.0 else bounds.minX+(if(placement.centered) phase(bounds.width,spec.width,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftX,px)
         val rowPeriod=when(placement.pattern){TilePattern.HALF->2L;TilePattern.THIRD->3L;else->1L}
         val sy=placement.floorAnchor?.let{floor->
             require(bounds.minY>=-EPS && bounds.maxY<=floor+EPS)
             floor.toDouble()-spec.height
-        } ?: (bounds.minY+(if(placement.centered) phase(bounds.height,spec.height,spec.joint,placement.pattern) else 0.0)+Math.floorMod(placement.shiftY,py*rowPeriod))
+        } ?: (bounds.minY+(when {
+            placement.fromLeft -> balancedPhase(bounds.height,spec.height,spec.joint)
+            placement.centered -> phase(bounds.height,spec.height,spec.joint,placement.pattern)
+            else -> 0.0
+        })+Math.floorMod(placement.shiftY,py*rowPeriod))
         val pieces=ArrayList<TilePiece>()
         fun addCell(x:Double,y:Double,vertical:Boolean=false) {
             val width=if(vertical) spec.height else spec.width
@@ -130,7 +135,7 @@ object TileEngine {
                 val sideWidth=if(vertical)h else w
                 val sideBelow=placement.floorAnchor!=null&&sideWidth*2<width
                 pieces.add(TilePiece(pieces.size+1,polygons(toWorld.transform(p)).map(::shape),w,h,full,rect,
-                    !full && (if(placement.floorAnchor!=null) sideWidth<spec.narrow || sideBelow else min(w,h)<spec.narrow || w*2<spec.width || h*2<spec.height),p.area/1e12,sideBelow))
+                    !full && min(e.width,e.height)+EPS<spec.narrow,p.area/1e12,sideBelow))
             }
         }
         if(placement.pattern==TilePattern.HERRINGBONE) {
@@ -147,9 +152,13 @@ object TileEngine {
             val lastY=ceil((bounds.maxY-sy)/py).toLong()
             val cols=ceil(bounds.width/px).toLong()+5
             require(lastY>=firstY && lastY-firstY+1<=20000 && cols<=20000 && (lastY-firstY+1)*cols<=20000) { "Layout exceeds cell limit" }
+            // The first wall row is the lowest one; a door must not shift the pattern
+            // when the floor datum was explicitly chosen.
+            val startRow=if(placement.floorAnchor!=null) 0L else ceil((bounds.maxY-sy-EPS)/py).toLong()-1
             for(row in firstY..lastY) {
                 if(Thread.currentThread().isInterrupted) throw InterruptedException()
-                val shift=when(placement.pattern) { TilePattern.STRAIGHT->0.0;TilePattern.HALF->Math.floorMod(row,2L)*px/2.0;TilePattern.THIRD->Math.floorMod(row,3L)*px/3.0;TilePattern.HERRINGBONE->error("unreachable") }
+                val patternRow=if(placement.fromLeft) startRow-row else row
+                val shift=when(placement.pattern) { TilePattern.STRAIGHT->0.0;TilePattern.HALF->Math.floorMod(patternRow,2L)*px/2.0;TilePattern.THIRD->Math.floorMod(patternRow,3L)*px/3.0;TilePattern.HERRINGBONE->error("unreachable") }
                 val x0=sx+shift;val y=sy+row*py
                 val start=floor((bounds.minX-x0-spec.width)/px).toLong()
                 val end=ceil((bounds.maxX-x0)/px).toLong()
@@ -163,16 +172,20 @@ object TileEngine {
             pieces.sumOf { it.areaM2 },Math.multiplyExact(packs,spec.perPack.toLong()),pieces.count { !it.reusableRectangle },spec.width.toDouble()*spec.height/1e12,spec)
     }
     // Finite candidate search, not proof of optimality.
-    fun compare(surface: Geometry,spec: TileSpec,base: Placement): List<LayoutResult> {
-        if(base.floorAnchor!=null)return listOf(layout(surface,spec,base))
-        val candidates=listOf(base,base.copy(centered=true,shiftX=0,shiftY=0),
-            base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=0),
-            base.copy(centered=true,shiftX=0,shiftY=(spec.height+spec.joint)/2),
-            base.copy(centered=true,shiftX=(spec.width+spec.joint)/2,shiftY=(spec.height+spec.joint)/2),
-            base.copy(angle=(base.angle+90)%360,centered=true,shiftX=0,shiftY=0)).distinct()
-        val valid=candidates.mapNotNull { try{layout(surface,spec,it)}catch(_:IllegalArgumentException){null} }
+    fun compare(surface: Geometry,spec: TileSpec,base: Placement,wall: Boolean=false): List<LayoutResult> {
+        val centered=base.copy(centered=true,shiftX=0,shiftY=0,fromLeft=false)
+        val wallEdge=if(wall && base.pattern!=TilePattern.HERRINGBONE)
+            listOf(centered.copy(angle=0.0,fromLeft=true),centered.copy(angle=0.0)) else emptyList()
+        val candidates=if(base.floorAnchor!=null) listOf(base)+wallEdge else listOf(base,centered,
+            centered.copy(shiftX=(spec.width+spec.joint)/2),
+            centered.copy(shiftY=(spec.height+spec.joint)/2),
+            centered.copy(shiftX=(spec.width+spec.joint)/2,shiftY=(spec.height+spec.joint)/2),
+            centered.copy(angle=(base.angle+90)%360))+wallEdge
+        val valid=candidates.distinct().mapNotNull { try{layout(surface,spec,it)}catch(_:IllegalArgumentException){null} }
         require(valid.isNotEmpty()) { "No feasible tile layout" }
-        return valid.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.belowHalf}.thenBy{if(it.placement.centered&&it.placement.shiftX==0L&&it.placement.shiftY==0L)0 else 1}.thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed})
+        return valid.sortedWith(compareBy<LayoutResult>{it.narrow}.thenBy{it.belowHalf}
+            .thenBy{it.packs}.thenBy{it.stock}.thenBy{it.trimmed}
+            .thenBy{if(it.placement.centered&&!it.placement.fromLeft&&it.placement.shiftX==0L&&it.placement.shiftY==0L)0 else 1})
     }
 }
 object CutPlanner {
