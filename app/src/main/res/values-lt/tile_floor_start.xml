@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Visa plytelė nuo grindų</string>
     <string name="tile_from_floor_note">Galimi visi klojimo raštai. Tinklelis prasideda nuo grindų; tikrinami šoniniai pjūviai. Poslinkiui ir eglutei gali reikėti pjūvių.</string>
-    <string name="tile_from_left_wall">Pradėkite nuo visos plytelės ties kairiąja siena</string>
+    <string name="tile_from_wall">Pradėkite nuo visos plytelės ties siena</string>
+    <string name="tile_wall_side_left">Iš kairės</string>
+    <string name="tile_wall_side_right">Iš dešinės</string>
 </resources>

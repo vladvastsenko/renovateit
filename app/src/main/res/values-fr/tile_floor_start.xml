@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Carreau entier depuis le sol</string>
     <string name="tile_from_floor_note">Tous les motifs restent disponibles. La grille démarre au sol ; les coupes latérales sont vérifiées. Les poses décalées et en chevrons peuvent nécessiter des coupes.</string>
-    <string name="tile_from_left_wall">Commencer par un carreau entier au mur gauche</string>
+    <string name="tile_from_wall">Commencer par un carreau entier au mur</string>
+    <string name="tile_wall_side_left">Par la gauche</string>
+    <string name="tile_wall_side_right">Par la droite</string>
 </resources>

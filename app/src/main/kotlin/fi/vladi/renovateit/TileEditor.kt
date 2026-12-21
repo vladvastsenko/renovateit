@@ -80,7 +80,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     var angle by rememberSaveable { mutableStateOf("0") }
     var centered by rememberSaveable { mutableStateOf(true) }
     var fromFloor by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
-    var fromLeft by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
+    var fromWall by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
+    var rightWall by rememberSaveable(roomId,initialSurface){mutableStateOf(false)}
     var pattern by rememberSaveable { mutableStateOf(TilePattern.STRAIGHT.name) }
     var edge by rememberSaveable(roomId,initialSurface) { mutableIntStateOf(initialSurface) }
     var groupWalls by rememberSaveable(roomId,initialSurface){mutableStateOf<List<Int>>(ArrayList(initialWalls))}
@@ -107,13 +108,16 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
     val unsuitable=productIdentity.isNotBlank()&&!TileUse.valueOf(productUse).allows(tileFloor)
     fun clearProduct(){productIdentity="";productKey="";productUse=TileUse.BOTH.name;tileW="";tileH="";pack="4";price="0";variants=emptyList();wallVariants=emptyList()}
     val floorStart=!tileFloor&&fromFloor
-    val leftAvailable=!tileFloor&&pattern!=TilePattern.HERRINGBONE.name
-    val leftStart=leftAvailable&&fromLeft
+    val wallStartAvailable=!tileFloor&&pattern!=TilePattern.HERRINGBONE.name
+    val wallStart=wallStartAvailable&&fromWall
     val wallGroup=wallVariants.getOrNull(chosen).orEmpty()
     val result=if(allWalls)wallGroup.getOrNull(wallView)?.second else variants.getOrNull(chosen)
     val targetWalls=if(allWalls)groupWalls.ifEmpty{room?.vertices?.indices?.toList().orEmpty()} else if(edge>=0)listOf(edge)else emptyList()
     val allWallsLabel=if(targetWalls.size==room?.vertices?.size)stringResource(R.string.room_all_walls)else targetWalls.joinToString(", "){(it+1).toString()}.let{stringResource(R.string.room_selected_walls,targetWalls.size)+" · "+it}
-    val leftStartLabel=stringResource(R.string.tile_from_left_wall)
+    val wallStartLabel=stringResource(R.string.tile_from_wall)
+    val leftLabel=stringResource(R.string.tile_wall_side_left)
+    val rightLabel=stringResource(R.string.tile_wall_side_right)
+    fun edgeStartLabel(p:Placement) = "$wallStartLabel · ${if(p.fromRight) rightLabel else leftLabel}"
     val floorStartLabel=stringResource(R.string.tile_from_floor)
     val exportTitle=stringResource(R.string.tiles)
     val cutTitle=stringResource(R.string.tile_cut_list)
@@ -132,7 +136,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
         stringResource(R.string.tile_stock)+": "+it.stock,stringResource(R.string.tile_packs)+": "+it.packs,
         stringResource(R.string.tile_purchased)+": "+it.purchasedTiles,stringResource(R.string.tile_total)+" ("+currency+"): "+nf.format(it.price),
         stringResource(R.string.tile_review)+": "+it.reviewPieces,stringResource(R.string.tile_narrow_limit)+": "+formatDimension(it.spec.narrow,units),
-        stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.placement.fromLeft)listOf(leftStartLabel)else emptyList())+(if(it.placement.floorAnchor!=null)listOf(floorStartLabel)else emptyList())+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels }
+        stringResource(R.string.tile_narrow_count)+": "+it.narrow)+(if(it.placement.fromWall)listOf(edgeStartLabel(it.placement))else emptyList())+(if(it.placement.floorAnchor!=null)listOf(floorStartLabel)else emptyList())+(if(it.belowHalf>0)listOf(stringResource(R.string.tile_half_warning)+": "+it.belowHalf)else emptyList())+groutLabels }
     val variantRows=variants.map{rowsFor(it,surfaceLabel)}
     val wallRows=wallVariants.map{group->group.map{(i,r)->rowsFor(r,stringResource(R.string.tile_wall,i+1))}}
     val exportRows=if(allWalls)wallRows.getOrNull(chosen)?.getOrNull(wallView).orEmpty() else variantRows.getOrNull(chosen).orEmpty()
@@ -208,7 +212,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 groutKey=saved.grout?.let(GroutCatalogue::encode).orEmpty()
                 tileW=f(s.width);tileH=f(s.height);joint=f(s.joint);kerf=f(s.kerf);narrow=f(s.narrow)
                 pack=s.perPack.toString();reserve=s.reserve.toPlainString();price=s.packPrice.toPlainString()
-                shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name;fromFloor=p.floorAnchor!=null;fromLeft=p.fromLeft;shiftMode=false
+                shiftX=f(p.shiftX);shiftY=f(p.shiftY);angle=p.angle.toString();centered=p.centered;pattern=p.pattern.name;fromFloor=p.floorAnchor!=null;fromWall=p.fromWall;rightWall=p.fromRight;shiftMode=false
                 variants=emptyList();params=true
                 savedNotice=if(saved.planHash==TileSavedCodec.fingerprint(current)) 1 else 3
             } catch(e:CancellationException){throw e} catch(_:Exception){error=true}
@@ -250,8 +254,8 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 val p=room
                 val w=if(roomId==null) roomLength(surfaceW,units) else 0L
                 val h=if(roomId==null) roomLength(surfaceH,units) else 0L
-                val placement=overridePlacement ?: if(floorStart||leftStart)Placement(TilePattern.valueOf(pattern),centered=true,
-                    floorAnchor=if(floorStart) (if(roomId==null) h else requireNotNull(p).wallHeight) else null,fromLeft=leftStart)
+                val placement=overridePlacement ?: if(floorStart||wallStart)Placement(TilePattern.valueOf(pattern),centered=true,
+                    floorAnchor=if(floorStart) (if(roomId==null) h else requireNotNull(p).wallHeight) else null,fromLeft=wallStart&&!rightWall,fromRight=wallStart&&rightWall)
                     else Placement(TilePattern.valueOf(pattern),decimal(angle).toDouble(),length(shiftX,units),length(shiftY,units),centered)
                 if(allWalls){
                     val plan=requireNotNull(p)
@@ -327,14 +331,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     for(p in TilePattern.entries) FilterChip(selected=pattern==p.name,onClick={pattern=p.name},label={Text(stringResource(when(p){TilePattern.STRAIGHT->R.string.tile_straight;TilePattern.HALF->R.string.tile_half;TilePattern.THIRD->R.string.tile_third;TilePattern.HERRINGBONE->R.string.tile_herringbone}))},enabled=!busy)
                 }
                 if(pattern==TilePattern.HERRINGBONE.name) Text(stringResource(R.string.tile_herringbone_rule),style=MaterialTheme.typography.bodySmall,color=if(runCatching{length(tileW,units)==length(tileH,units)}.getOrDefault(false))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-                if(leftAvailable){
-                    Row(Modifier.fillMaxWidth().testTag("tileStartLeft").toggleable(leftStart,enabled=!busy,role=Role.Checkbox,
-                        onValueChange={fromLeft=it;shiftMode=false}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                        Checkbox(checked=leftStart,onCheckedChange=null,enabled=!busy,modifier=Modifier.padding(12.dp))
-                        Text(leftStartLabel)
-                    }
-                }
-                if(!floorStart&&!leftStart){
+                if(!floorStart&&!wallStart){
                 Field(angle,{angle=it},R.string.tile_angle,!busy)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(a in listOf("0","45","90")) AssistChip(onClick={angle=a},label={Text(a+"°")},enabled=!busy)
@@ -342,7 +339,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Field(shiftX,{shiftX=it},R.string.tile_shift_x,!busy);Field(shiftY,{shiftY=it},R.string.tile_shift_y,!busy)
                 }
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-                    Checkbox(centered,{centered=it},enabled=!busy&&!floorStart&&!leftStart)
+                    Checkbox(centered,{centered=it},enabled=!busy&&!floorStart&&!wallStart)
                     Text(stringResource(R.string.tile_centered))
                 }
                 if(!tileFloor){
@@ -354,7 +351,18 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     }
                     if(floorStart)Text(stringResource(R.string.tile_from_floor_note),style=MaterialTheme.typography.bodySmall)
                 }
-                if(!floorStart&&!leftStart) Text(stringResource(R.string.tile_half_rule),style=MaterialTheme.typography.bodySmall)
+                if(wallStartAvailable){
+                    Row(Modifier.fillMaxWidth().testTag("tileStartWall").toggleable(wallStart,enabled=!busy,role=Role.Checkbox,
+                        onValueChange={fromWall=it;shiftMode=false}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Checkbox(checked=wallStart,onCheckedChange=null,enabled=!busy,modifier=Modifier.padding(12.dp))
+                        Text(wallStartLabel)
+                    }
+                    if(wallStart) FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                        FilterChip(selected=!rightWall,onClick={rightWall=false},label={Text(leftLabel)},enabled=!busy,modifier=Modifier.testTag("tileStartWallLeft"))
+                        FilterChip(selected=rightWall,onClick={rightWall=true},label={Text(rightLabel)},enabled=!busy,modifier=Modifier.testTag("tileStartWallRight"))
+                    }
+                }
+                if(!floorStart&&!wallStart) Text(stringResource(R.string.tile_half_rule),style=MaterialTheme.typography.bodySmall)
                 if(roomId!=null)roomWet.brands.singleOrNull()?.let{Text(stringResource(R.string.room_wet_brand)+": "+it,style=MaterialTheme.typography.bodySmall)}
                 if(roomWet.allowedBrands.isEmpty())Text(stringResource(R.string.wet_mix),color=MaterialTheme.colorScheme.error)
                 OutlinedButton(enabled=!busy&&roomWet.allowedBrands.isNotEmpty(),onClick={groutOpen=true}){Text(stringResource(R.string.grout_title))}
@@ -365,7 +373,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 Button(enabled=!busy && !unsuitable && dimensionsReady,onClick={calculate(false)}) { Text(stringResource(R.string.tile_calculate)) }
-                OutlinedButton(enabled=!busy && !unsuitable && (!floorStart || leftAvailable) && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
+                OutlinedButton(enabled=!busy && !unsuitable && (!floorStart || wallStartAvailable) && dimensionsReady,onClick={calculate(true)}) { Text(stringResource(R.string.tile_compare)) }
             }
         } else {
             Column(Modifier.heightIn(max=if(compactWindow())80.dp else 180.dp).verticalScroll(rememberScrollState())) {
@@ -373,7 +381,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                 Text(stringResource(R.string.tile_best))
                 val options=variants.indices.toList()
                 fun layouts(i:Int)=if(allWalls)wallVariants[i].map{it.second}else listOf(variants[i])
-                val balanced=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.belowHalf}}.thenBy{i->layouts(i).count{!it.placement.centered||it.placement.fromLeft}})?:0
+                val balanced=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.belowHalf}}.thenBy{i->layouts(i).count{!it.placement.centered||it.placement.fromWall}})?:0
                 val economical=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).fold(BigDecimal.ZERO){a,b->a+b.price}}.thenBy{i->layouts(i).sumOf{it.packs}}.thenBy{i->layouts(i).sumOf{it.stock}})?:0
                 val fewerCuts=options.minWithOrNull(compareBy<Int>{i->layouts(i).sumOf{it.narrow}}.thenBy{i->layouts(i).sumOf{it.trimmed}})?:0
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -381,7 +389,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                         FilterChip(selected=chosen==id,onClick={chosen=id;wallView=0},label={Text(stringResource(label))})
                 }
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow)+(if(variants[i].placement.fromLeft)" · "+leftStartLabel else ""))}) }
+                    items(variants.size) { i -> FilterChip(selected=chosen==i,onClick={chosen=i;wallView=0},label={Text("#"+(i+1)+" · "+(if(allWalls)wallVariants[i].sumOf{it.second.stock}else variants[i].stock)+" / "+(if(allWalls)wallVariants[i].sumOf{it.second.narrow}else variants[i].narrow)+(if(variants[i].placement.fromWall)" · "+edgeStartLabel(variants[i].placement) else ""))}) }
                 }
             }
             if(allWalls){
@@ -390,7 +398,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
                     items(wallGroup.size){i->FilterChip(selected=wallView==i,onClick={wallView=i},label={Text(wallLabels[wallGroup[i].first])})}
                 }
             }
-            if(result.placement.fromLeft)Text(leftStartLabel,style=MaterialTheme.typography.bodyMedium)
+            if(result.placement.fromWall)Text(edgeStartLabel(result.placement),style=MaterialTheme.typography.bodyMedium)
             if(result.placement.floorAnchor!=null)Text(floorStartLabel,style=MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.tile_area_min)+": "+result.theoreticalMinimum+"  ·  "+stringResource(R.string.tile_installed)+": "+nf.format(result.installedM2*(if(units==UnitSystem.METRIC) 1.0 else 10.7639104167))+" "+if(units==UnitSystem.METRIC) "m²" else "ft²")
             Text(stringResource(R.string.tile_full)+": "+result.full+"  ·  "+stringResource(R.string.tile_cut)+": "+result.trimmed)
@@ -401,7 +409,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             if(result.belowHalf>0) Text(stringResource(R.string.tile_half_warning)+": "+result.belowHalf,color=MaterialTheme.colorScheme.error)
             if(result.reviewPieces>0) Text(stringResource(R.string.tile_review)+": "+result.reviewPieces,color=MaterialTheme.colorScheme.error)
             }
-            TileCanvas(result,units,shiftMode&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromLeft,Modifier.weight(1f).fillMaxWidth(),room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge)) { dx,dy ->
+            TileCanvas(result,units,shiftMode&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromWall,Modifier.weight(1f).fillMaxWidth(),room.tileOpeningMarks(if(allWalls)wallGroup.getOrNull(wallView)?.first?:-3 else edge)) { dx,dy ->
                 val a=result.placement.angle*PI/180
                 val x=(cos(a)*dx+sin(a)*dy).roundToLong()
                 val y=(-sin(a)*dx+cos(a)*dy).roundToLong()
@@ -410,7 +418,7 @@ private fun inputLength(mm:Long,u:UnitSystem)=BigDecimal.valueOf(mm*1000).divide
             }
             LayoutActions {
                 if(roomId!=null) Button(enabled=!busy,onClick={saveSelected(result)}) { Text(stringResource(R.string.save)) }
-                OutlinedButton(enabled=!busy&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromLeft,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
+                OutlinedButton(enabled=!busy&&!allWalls&&result.placement.floorAnchor==null&&!result.placement.fromWall,onClick={shiftMode=!shiftMode}) { Text(stringResource(if(shiftMode) R.string.pan_mode else R.string.tile_move_grid)) }
                 OutlinedButton(onClick={params=true;variants=emptyList()}) { Text(stringResource(R.string.edit_plan)) }
                 OutlinedButton(onClick={showCuts=true}) { Text(stringResource(R.string.tile_cut_list)) }
                 OutlinedButton(onClick={landscape=!landscape}) { Text(if(landscape) "A4 ↔" else "A4 ↕") }

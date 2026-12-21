@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Ολόκληρο πλακίδιο από το δάπεδο</string>
     <string name="tile_from_floor_note">Όλα τα μοτίβα παραμένουν διαθέσιμα. Το πλέγμα αρχίζει από το δάπεδο και οι πλευρικές κοπές ελέγχονται. Τα μετατοπισμένα μοτίβα και το ψαροκόκαλο μπορεί να απαιτούν κοπές για τη διατήρηση του μοτίβου.</string>
-    <string name="tile_from_left_wall">Ξεκίνα με ολόκληρο πλακίδιο στον αριστερό τοίχο</string>
+    <string name="tile_from_wall">Ξεκίνα με ολόκληρο πλακίδιο στον τοίχο</string>
+    <string name="tile_wall_side_left">Από αριστερά</string>
+    <string name="tile_wall_side_right">Από δεξιά</string>
 </resources>

@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Piastrella intera dal pavimento</string>
     <string name="tile_from_floor_note">Tutti gli schemi sono disponibili. La griglia parte dal pavimento; si verificano i tagli laterali. Sfalsamento e spina di pesce possono richiedere tagli.</string>
-    <string name="tile_from_left_wall">Inizia con una piastrella intera sulla parete sinistra</string>
+    <string name="tile_from_wall">Inizia con una piastrella intera sulla parete</string>
+    <string name="tile_wall_side_left">Da sinistra</string>
+    <string name="tile_wall_side_right">Da destra</string>
 </resources>

@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Vesela flīze no grīdas</string>
     <string name="tile_from_floor_note">Pieejami visi ieklāšanas raksti. Režģis sākas no grīdas; pārbauda sānu piegriezumus. Nobīdei un skujiņai var būt vajadzīgi griezumi.</string>
-    <string name="tile_from_left_wall">Sāciet ar veselu flīzi pie kreisās sienas</string>
+    <string name="tile_from_wall">Sāciet ar veselu flīzi pie sienas</string>
+    <string name="tile_wall_side_left">No kreisās</string>
+    <string name="tile_wall_side_right">No labās</string>
 </resources>

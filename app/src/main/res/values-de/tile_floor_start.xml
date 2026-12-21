@@ -1,5 +1,7 @@
 <resources>
     <string name="tile_from_floor">Ganze Fliese ab Boden</string>
     <string name="tile_from_floor_note">Alle Verlegemuster bleiben verfügbar. Das Raster beginnt am Boden; Seitenzuschnitte werden geprüft. Versatz und Fischgrät können Zuschnitte erfordern.</string>
-    <string name="tile_from_left_wall">Mit einer ganzen Fliese an der linken Wand beginnen</string>
+    <string name="tile_from_wall">Mit einer ganzen Fliese an der Wand beginnen</string>
+    <string name="tile_wall_side_left">Von links</string>
+    <string name="tile_wall_side_right">Von rechts</string>
 </resources>

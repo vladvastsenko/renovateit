@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Hele tegel vanaf de vloer</string>
     <string name="tile_from_floor_note">Alle patronen blijven beschikbaar. Het raster begint bij de vloer; zijstukken worden gecontroleerd. Verspringende patronen en visgraat kunnen sneden vereisen om het patroon te behouden.</string>
-    <string name="tile_from_left_wall">Begin met een hele tegel bij de linkerwand</string>
+    <string name="tile_from_wall">Begin met een hele tegel bij de wand</string>
+    <string name="tile_wall_side_left">Van links</string>
+    <string name="tile_wall_side_right">Van rechts</string>
 </resources>

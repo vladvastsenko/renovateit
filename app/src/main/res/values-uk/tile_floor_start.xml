@@ -2,5 +2,7 @@
 <resources>
     <string name="tile_from_floor">Ціла плитка від підлоги</string>
     <string name="tile_from_floor_note">Усі візерунки залишаються доступними. Сітка починається від підлоги; бічні підрізки перевіряються. Зміщені візерунки та ялинка можуть потребувати підрізок для збереження малюнка.</string>
-    <string name="tile_from_left_wall">Від лівої стіни цілою плиткою</string>
+    <string name="tile_from_wall">Від стіни цілою плиткою</string>
+    <string name="tile_wall_side_left">Зліва</string>
+    <string name="tile_wall_side_right">Справа</string>
 </resources>
