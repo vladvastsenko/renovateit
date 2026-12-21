@@ -40,7 +40,7 @@ jobs:
           script: |
             adb logcat -c
             rc=0
-            gradle --no-daemon :app:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=true -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.renovateit.QuickTileActivityTest || rc=$?
+            gradle --no-daemon :app:connectedDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false -Pandroid.testInstrumentationRunnerArguments.class=fi.vladi.renovateit.QuickTileActivityTest || rc=$?
             adb logcat -d -b crash > android-crash.txt
             cat android-crash.txt
             exit "$rc"
