@@ -1,13 +1,12 @@
-name: Reproduce quick tile entry with Play build 44
+name: Verify release tile editor DEX hotfix
 on:
   push:
     branches: ['work/renovateit-room-tile-crash']
     paths: ['.github/workflows/quick-tile-play44-diagnostic.yml']
 permissions:
   contents: read
-  actions: read
 jobs:
-  exact-play-bundle:
+  patched-release-bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,19 +23,12 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-36 build-tools;36.0.0'
-      - uses: actions/download-artifact@v4
-        with:
-          name: RenovateIt-0.14.2-44-play-upload
-          path: play44
-          run-id: 50795664061
-          github-token: ${{ github.token }}
-      - name: Produce local emulator APK from the verified Play bundle
+      - name: Build patched release bundle and local instrumentation APK
         run: |
           set -euo pipefail
-          bundle="$(find play44 -name '*.aab' -print -quit)"
+          gradle --no-daemon :app:bundleRelease :app:assembleDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false
+          bundle="app/build/outputs/bundle/release/app-release.aab"
           test -f "$bundle"
-          echo "667be006425b4cfe6a35117d4e31514c1ebcf28ad660f2376a1011cf0645baaf  $bundle" | sha256sum --check
-          gradle --no-daemon :app:assembleDebugAndroidTest -PrenovateAds=false -PpremiumCheckout=false
           jar="$RUNNER_TEMP/bundletool.jar"
           curl --fail --silent --show-error --location --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$jar"
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $jar" | sha256sum --check
@@ -69,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: play44-quick-tile-diagnostics
+          name: patched-release-quick-tile-diagnostics
           path: |
             instrumentation.txt
             android-crash.txt
