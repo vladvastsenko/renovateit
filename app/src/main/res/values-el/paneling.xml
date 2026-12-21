@@ -4,12 +4,14 @@
     <string name="panel_vertical">Κατακόρυφα</string>
     <string name="panel_horizontal">Οριζόντια</string>
     <string name="panel_coverage">Ωφέλιμο πλάτος σανίδας</string>
-    <string name="panel_stock_length">Μήκος σανίδας αγοράς</string>
-    <string name="panel_reserve" formatted="false">Απόθεμα (%)</string>
+    <string name="panel_stock_length">Μήκος σανίδας πριν από την κοπή</string>
+    <string name="panel_reserve" formatted="false">Προσαύξηση (%)</string>
     <string name="panel_net_area">Καθαρή επιφάνεια</string>
     <string name="panel_cut_length">Συνολικό μήκος κομμένων τεμαχίων</string>
-    <string name="panel_stock">Σανίδες χωρίς απόθεμα</string>
+    <string name="panel_stock">Σανίδες πριν από την προσαύξηση</string>
     <string name="panel_purchase">Σανίδες για αγορά</string>
     <string name="panel_conservative">Συντηρητική εκτίμηση: μία σανίδα ανά κομμένο τεμάχιο, χωρίς επαναχρησιμοποίηση υπολειμμάτων. Επιβεβαιώστε τις ενώσεις και τις απαιτήσεις του προμηθευτή. Η τιμή αγοράς δεν περιλαμβάνεται.</string>
     <string name="panel_recalculate">Ο χώρος άλλαξε. Ελέγξτε και αποθηκεύστε ξανά τη διάταξη.</string>
+    <string name="panel_wall_width">Πλάτος τοίχου</string>
+    <string name="panel_quick_note">Γρήγορη εκτίμηση για έναν ορθογώνιο τοίχο. Για να ληφθούν υπόψη πόρτες και παράθυρα, χρησιμοποιήστε ένα έργο δωματίου.</string>
 </resources>

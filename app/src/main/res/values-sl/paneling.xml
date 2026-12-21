@@ -12,4 +12,6 @@
     <string name="panel_purchase">Deske za nakup</string>
     <string name="panel_conservative">Konservativna ocena: ena deska na odrezan kos, brez ponovne uporabe ostankov. Preverite spoje in zahteve dobavitelja. Nakupna cena ni vključena.</string>
     <string name="panel_recalculate">Prostor se je spremenil. Preglejte in znova shranite razporeditev.</string>
+    <string name="panel_wall_width">Širina stene</string>
+    <string name="panel_quick_note">Hitra ocena za eno pravokotno steno. Če želite upoštevati vrata in okna, uporabite projekt prostora.</string>
 </resources>

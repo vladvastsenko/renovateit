@@ -12,4 +12,6 @@
     <string name="panel_purchase">Dosky na nákup</string>
     <string name="panel_conservative">Konzervatívny odhad: jedna doska na každý prírez, bez využitia odrezkov. Overte spoje a požiadavky dodávateľa. Nákupná cena nie je zahrnutá.</string>
     <string name="panel_recalculate">Miestnosť sa zmenila. Skontrolujte a znova uložte rozloženie.</string>
+    <string name="panel_wall_width">Šírka steny</string>
+    <string name="panel_quick_note">Rýchly odhad pre jednu obdĺžnikovú stenu. Ak chcete zohľadniť dvere a okná, použite projekt miestnosti.</string>
 </resources>

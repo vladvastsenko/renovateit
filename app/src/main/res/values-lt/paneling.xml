@@ -12,4 +12,6 @@
     <string name="panel_purchase">Perkamos lentos</string>
     <string name="panel_conservative">Konservatyvus įvertis: viena lenta kiekvienai detalei, atraižos nenaudojamos pakartotinai. Patikrinkite sujungimus ir gamintojo reikalavimus. Kaina neįtraukta.</string>
     <string name="panel_recalculate">Patalpa pasikeitė. Patikrinkite ir vėl išsaugokite išdėstymą.</string>
+    <string name="panel_wall_width">Sienos plotis</string>
+    <string name="panel_quick_note">Greitas skaičiavimas vienai stačiakampei sienai. Jei reikia įtraukti duris ir langus, naudokite patalpos projektą.</string>
 </resources>

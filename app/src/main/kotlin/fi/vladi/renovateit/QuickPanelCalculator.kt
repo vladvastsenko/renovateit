@@ -17,7 +17,6 @@ import fi.vladi.renovateit.settings.UnitSystem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-import java.text.NumberFormat
 
 private data class QuickPanelRequest(val plan: RoomPlan, val spec: PanelSpec)
 
@@ -57,7 +56,8 @@ private data class QuickPanelRequest(val plan: RoomPlan, val spec: PanelSpec)
         Modifier.fillMaxSize().testTag("quickPanelCalculator").verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        DimensionField(wallWidth, { wallWidth=it }, R.string.eq_width, units, 3000,
+        Text(stringResource(R.string.panel_quick_note), style=MaterialTheme.typography.bodyMedium)
+        DimensionField(wallWidth, { wallWidth=it }, R.string.panel_wall_width, units, 3000,
             modifier=Modifier.fillMaxWidth().testTag("quickPanelWallWidth"), roomDimension=true)
         DimensionField(wallHeight, { wallHeight=it }, R.string.wall_height, units, 2400,
             modifier=Modifier.fillMaxWidth().testTag("quickPanelWallHeight"), roomDimension=true)
@@ -84,11 +84,12 @@ private data class QuickPanelRequest(val plan: RoomPlan, val spec: PanelSpec)
             failed -> Text(stringResource(R.string.operation_failed), color=MaterialTheme.colorScheme.error)
             computed != null -> {
                 computed.faces.singleOrNull()?.let { PanelPreview(it) }
-                val format=remember { NumberFormat.getNumberInstance().apply { maximumFractionDigits=2 } }
+                val format=rememberPanelNumberFormat()
                 val metric=units==UnitSystem.METRIC
                 val area=format.format(computed.netAreaM2*(if(metric)1.0 else 10.7639104167))
                 val cut=format.format(computed.cutMetres*(if(metric)1.0 else 3.280839895))
-                Text(stringResource(R.string.panel_net_area)+": "+area+(if(metric)" m²" else " ft²"))
+                Text(stringResource(R.string.panel_net_area)+": "+area+(if(metric)" m²" else " ft²"),
+                    modifier=Modifier.testTag("quickPanelArea"))
                 Text(stringResource(R.string.panel_cut_length)+": "+cut+(if(metric)" m" else " ft"))
                 Text(stringResource(R.string.panel_stock)+": "+computed.stockBoards)
                 Text(stringResource(R.string.panel_purchase)+": "+computed.purchaseBoards,

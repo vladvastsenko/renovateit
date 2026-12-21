@@ -66,6 +66,7 @@ class QuickPanelActivityTest {
                 compose.onNodeWithTag("quickPanelWallWidth").performScrollTo().performTextReplacement("300")
                 compose.onNodeWithTag("quickPanelWallHeight").performScrollTo().performTextReplacement("240")
                 waitTag("quickPanelPurchase")
+                compose.onNodeWithTag("quickPanelArea").assertTextContains(ru.getString(R.string.panel_net_area)+": 7,2 m²")
                 // 36 vertical boards at 85 mm coverage; 10% reserve rounds up to 40.
                 compose.onNodeWithTag("quickPanelPurchase").assertTextContains(
                     ru.getString(R.string.panel_purchase)+": 40")

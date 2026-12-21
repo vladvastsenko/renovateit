@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,6 +29,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import java.text.NumberFormat
+
+@Composable internal fun rememberPanelNumberFormat():NumberFormat {
+    val locale=LocalConfiguration.current.locales[0]
+    return remember(locale){NumberFormat.getNumberInstance(locale).apply{maximumFractionDigits=2}}
+}
 
 @Composable internal fun PanelDialog(repository:ProjectRepository,roomId:String,plan:RoomPlan,units:UnitSystem,
     onBusy:(Boolean)->Unit,initialSurfaces:Set<Int>? = null,
@@ -74,7 +80,7 @@ import java.text.NumberFormat
         }catch(e:CancellationException){throw e}catch(_:Exception){calcFailed=true}
     }
     val result=computed?.takeIf{it.request==request}?.result
-    val nf=remember{NumberFormat.getNumberInstance().apply{maximumFractionDigits=2}}
+    val nf=rememberPanelNumberFormat()
     val metric=units==UnitSystem.METRIC
     AlertDialog(onDismissRequest={if(!busy)close()},title={Text(stringResource(R.string.panel_title))},text={
         Column(Modifier.heightIn(max=if(compactWindow())230.dp else 520.dp).verticalScroll(rememberScrollState()),

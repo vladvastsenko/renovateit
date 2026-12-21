@@ -1,3 +1,4 @@
+# Includes the checked paneling translations and selected-locale decimal formatting.
 name: RenovateIt 0.14.5 signed Premium candidate
 on:
   push:

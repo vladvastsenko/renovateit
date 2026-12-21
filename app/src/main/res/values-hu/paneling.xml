@@ -12,4 +12,6 @@
     <string name="panel_purchase">Megvásárolandó deszkák</string>
     <string name="panel_conservative">Óvatos becslés: vágott darabonként egy deszka, a maradékok újrahasználata nélkül. Ellenőrizze az illesztéseket és a szállító előírásait. A vételár nincs benne.</string>
     <string name="panel_recalculate">A helyiség megváltozott. Ellenőrizze és mentse újra a kiosztást.</string>
+    <string name="panel_wall_width">Fal szélessége</string>
+    <string name="panel_quick_note">Gyors becslés egy téglalap alakú falhoz. Az ajtók és ablakok figyelembevételéhez használjon helyiségprojektet.</string>
 </resources>

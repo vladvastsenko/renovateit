@@ -7,9 +7,11 @@
     <string name="panel_stock_length">Indkøbslængde</string>
     <string name="panel_reserve" formatted="false">Reserve (%)</string>
     <string name="panel_net_area">Nettoareal</string>
-    <string name="panel_cut_length">Samlet skærelængde</string>
+    <string name="panel_cut_length">Samlet længde af de afskårne stykker</string>
     <string name="panel_stock">Brædder uden reserve</string>
     <string name="panel_purchase">Brædder til indkøb</string>
     <string name="panel_conservative">Forsigtigt skøn: ét bræt pr. afskåret del, ingen genbrug af afskær. Kontrollér samlinger og producentkrav. Indkøbspris er ikke medregnet.</string>
     <string name="panel_recalculate">Rummet er ændret. Kontrollér og gem layoutet igen.</string>
+    <string name="panel_wall_width">Væggens bredde</string>
+    <string name="panel_quick_note">Hurtigt overslag for én rektangulær væg. Brug et rumprojekt for at tage højde for døre og vinduer.</string>
 </resources>

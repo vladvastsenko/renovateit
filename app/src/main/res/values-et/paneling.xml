@@ -12,4 +12,6 @@
     <string name="panel_purchase">Ostetavad lauad</string>
     <string name="panel_conservative">Konservatiivne hinnang: üks laud iga detaili kohta, jääke ei kasutata uuesti. Kontrolli ühendusi ja tootja nõudeid. Ostuhinda ei arvestata.</string>
     <string name="panel_recalculate">Ruum on muutunud. Kontrolli ja salvesta paigutus uuesti.</string>
+    <string name="panel_wall_width">Seina laius</string>
+    <string name="panel_quick_note">Kiirarvutus ühe ristkülikukujulise seina jaoks. Uste ja akende arvestamiseks kasuta ruumiprojekti.</string>
 </resources>

@@ -12,4 +12,6 @@
     <string name="panel_purchase">Daske za kupnju</string>
     <string name="panel_conservative">Konzervativna procjena: jedna daska po izrezanom dijelu, bez ponovne uporabe ostataka. Provjerite spojeve i zahtjeve dobavljača. Nabavna cijena nije uključena.</string>
     <string name="panel_recalculate">Prostorija je izmijenjena. Pregledajte i ponovno spremite raspored.</string>
+    <string name="panel_wall_width">Širina zida</string>
+    <string name="panel_quick_note">Brza procjena za jedan pravokutni zid. Za uračunavanje vrata i prozora upotrijebite projekt prostorije.</string>
 </resources>

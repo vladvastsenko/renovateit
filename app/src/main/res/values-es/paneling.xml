@@ -4,12 +4,14 @@
     <string name="panel_vertical">Vertical</string>
     <string name="panel_horizontal">Horizontal</string>
     <string name="panel_coverage">Anchura útil de la tabla</string>
-    <string name="panel_stock_length">Longitud de compra</string>
+    <string name="panel_stock_length">Longitud de la tabla antes de cortar</string>
     <string name="panel_reserve" formatted="false">Reserva (%)</string>
     <string name="panel_net_area">Superficie neta</string>
-    <string name="panel_cut_length">Longitud total de cortes</string>
+    <string name="panel_cut_length">Longitud total de las piezas cortadas</string>
     <string name="panel_stock">Tablas sin reserva</string>
     <string name="panel_purchase">Tablas para comprar</string>
     <string name="panel_conservative">Estimación conservadora: una tabla por pieza cortada, sin reutilizar recortes. Comprueba las juntas y los requisitos del fabricante. No incluye el precio.</string>
     <string name="panel_recalculate">La habitación ha cambiado. Revisa y guarda de nuevo la distribución.</string>
+    <string name="panel_wall_width">Anchura de la pared</string>
+    <string name="panel_quick_note">Cálculo rápido para una pared rectangular. Usa un proyecto de habitación para tener en cuenta las puertas y las ventanas.</string>
 </resources>

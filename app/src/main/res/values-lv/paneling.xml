@@ -12,4 +12,6 @@
     <string name="panel_purchase">Pērkamie dēļi</string>
     <string name="panel_conservative">Piesardzīgs aprēķins: viens dēlis katrai detaļai, atgriezumus neizmanto atkārtoti. Pārbaudiet savienojumus un ražotāja prasības. Cena nav iekļauta.</string>
     <string name="panel_recalculate">Telpa ir mainīta. Pārbaudiet un saglabājiet izkārtojumu vēlreiz.</string>
+    <string name="panel_wall_width">Sienas platums</string>
+    <string name="panel_quick_note">Ātrs aprēķins vienai taisnstūrveida sienai. Lai ņemtu vērā durvis un logus, izmantojiet telpas projektu.</string>
 </resources>
