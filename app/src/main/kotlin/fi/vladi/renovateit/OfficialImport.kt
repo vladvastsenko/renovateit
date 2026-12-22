@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -176,6 +175,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
     var job by remember{mutableStateOf<Job?>(null)}
     val canImport=OfficialBrand.entries.any{it.kind==kind}
     val prompt=stringResource(R.string.catalog_scan)
+    val scannerBack=stringResource(R.string.back)
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{query=it.take(240);failed=false;mismatch=false;product=null}
     }
@@ -187,7 +187,7 @@ private fun fetchListing(brand:OfficialBrand,page:Int):List<OnlineProductLink>{
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedTextField(query,{query=it.take(240);product=null;failed=false;mismatch=false},label={Text(stringResource(R.string.catalog_internet_query))},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedButton(enabled=!busy,onClick={
-                try{scanner.launch(ScanOptions().apply{setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES);setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)})}
+                try{scanner.launch(renovateScanOptions(prompt,scannerBack))}
                 catch(_:Exception){failed=true}
             },modifier=Modifier.fillMaxWidth()){Text(prompt)}
             Button(enabled=!busy&&query.isNotBlank(),onClick={
