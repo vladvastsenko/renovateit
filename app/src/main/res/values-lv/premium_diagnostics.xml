@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play neatgrieza abonementa cenu. Mēģiniet vēlāk.</string>
+    <string name="premium_retry_offer">Pārbaudīt cenu vēlreiz</string>
+    <string name="premium_no_purchase">Google Play nav atrasts aktīvs pirkums.</string>
+</resources>

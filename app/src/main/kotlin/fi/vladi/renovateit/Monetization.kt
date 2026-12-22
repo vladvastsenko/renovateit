@@ -223,7 +223,24 @@ internal class Monetization(private val activity:Activity){
                 if(!controller.trialStatus.active&&billing.stage==PurchaseStage.FREE&&billing.price.isNotBlank())Button(onClick=billing::buy,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){
                     Text(stringResource(R.string.premium_buy)+" · "+billing.price+" / "+stringResource(R.string.premium_month))
                 }
-                OutlinedButton(onClick=billing::refresh,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_restore))}
+                if(!controller.trialStatus.active&&!controller.paidOrDeveloperPremium&&billing.stage==PurchaseStage.FREE&&billing.price.isBlank()){
+                    if(billing.offerLoading)Text(stringResource(R.string.premium_checking))
+                    else{
+                        Text(stringResource(R.string.premium_offer_not_available)+" ("+billing.offerDiagnostic+")")
+                        OutlinedButton(onClick=billing::retryOffer,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){
+                            Text(stringResource(R.string.premium_retry_offer))
+                        }
+                    }
+                }
+                if(billing.restoreReported&&!billing.busy){
+                    when(billing.stage){
+                        PurchaseStage.FREE->Text(stringResource(R.string.premium_no_purchase))
+                        PurchaseStage.ERROR->Text(stringResource(R.string.premium_error))
+                        PurchaseStage.PENDING->Text(stringResource(R.string.premium_pending))
+                        else->Unit
+                    }
+                }
+                OutlinedButton(onClick=billing::restore,enabled=!billing.busy,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.premium_restore))}
             }
             if(controller.developer){
                 Text(stringResource(R.string.premium_developer))

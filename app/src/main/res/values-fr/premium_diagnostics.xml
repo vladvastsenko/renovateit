@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play n’a pas fourni le prix de l’abonnement. Réessayez plus tard.</string>
+    <string name="premium_retry_offer">Vérifier à nouveau le prix</string>
+    <string name="premium_no_purchase">Aucun achat actif trouvé dans Google Play.</string>
+</resources>

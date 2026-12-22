@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play ei tagastanud tellimuse hinda. Proovi hiljem uuesti.</string>
+    <string name="premium_retry_offer">Kontrolli hinda uuesti</string>
+    <string name="premium_no_purchase">Google Playst ei leitud aktiivset ostu.</string>
+</resources>

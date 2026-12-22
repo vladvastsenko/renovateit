@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play nepateikė prenumeratos kainos. Bandykite vėliau.</string>
+    <string name="premium_retry_offer">Tikrinti kainą dar kartą</string>
+    <string name="premium_no_purchase">Google Play nerasta galiojančio pirkinio.</string>
+</resources>

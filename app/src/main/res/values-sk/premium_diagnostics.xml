@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play nevrátil cenu predplatného. Skúste to znova neskôr.</string>
+    <string name="premium_retry_offer">Skontrolovať cenu znova</string>
+    <string name="premium_no_purchase">V Google Play sa nenašiel žiadny aktívny nákup.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play не повернув ціну підписки. Спробуйте пізніше.</string>
+    <string name="premium_retry_offer">Перевірити ціну ще раз</string>
+    <string name="premium_no_purchase">У Google Play не знайдено активної покупки.</string>
+</resources>

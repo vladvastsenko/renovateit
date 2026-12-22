@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Το Google Play δεν επέστρεψε την τιμή της συνδρομής. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="premium_retry_offer">Ελέγξτε ξανά την τιμή</string>
+    <string name="premium_no_purchase">Δεν βρέθηκε ενεργή αγορά στο Google Play.</string>
+</resources>

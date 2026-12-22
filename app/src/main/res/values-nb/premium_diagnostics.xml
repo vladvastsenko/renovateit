@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play returnerte ingen abonnementspris. Prøv igjen senere.</string>
+    <string name="premium_retry_offer">Sjekk prisen på nytt</string>
+    <string name="premium_no_purchase">Fant ingen aktivt kjøp i Google Play.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">O Google Play não devolveu o preço da subscrição. Tente novamente mais tarde.</string>
+    <string name="premium_retry_offer">Verificar novamente o preço</string>
+    <string name="premium_no_purchase">Não foi encontrada nenhuma compra ativa no Google Play.</string>
+</resources>

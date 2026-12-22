@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">A Google Play nem adta vissza az előfizetés árát. Próbálkozzon később.</string>
+    <string name="premium_retry_offer">Ár újbóli ellenőrzése</string>
+    <string name="premium_no_purchase">Nem található aktív vásárlás a Google Playen.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play heeft geen abonnementsprijs teruggegeven. Probeer het later opnieuw.</string>
+    <string name="premium_retry_offer">Prijs opnieuw controleren</string>
+    <string name="premium_no_purchase">Geen actieve aankoop gevonden in Google Play.</string>
+</resources>

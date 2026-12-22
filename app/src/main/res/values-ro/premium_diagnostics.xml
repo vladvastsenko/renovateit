@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play nu a returnat prețul abonamentului. Încearcă din nou mai târziu.</string>
+    <string name="premium_retry_offer">Verifică din nou prețul</string>
+    <string name="premium_no_purchase">Nu a fost găsită nicio achiziție activă în Google Play.</string>
+</resources>

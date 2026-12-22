@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play did not return the subscription price. Try again later.</string>
+    <string name="premium_retry_offer">Check price again</string>
+    <string name="premium_no_purchase">No active purchase found in Google Play.</string>
+</resources>

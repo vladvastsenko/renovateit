@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play ni vrnil cene naročnine. Poskusite znova pozneje.</string>
+    <string name="premium_retry_offer">Ponovno preverite ceno</string>
+    <string name="premium_no_purchase">V Google Play ni bilo najdenega aktivnega nakupa.</string>
+</resources>

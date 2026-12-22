@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play hat keinen Abopreis zurückgegeben. Versuche es später erneut.</string>
+    <string name="premium_retry_offer">Preis erneut prüfen</string>
+    <string name="premium_no_purchase">Kein aktiver Kauf in Google Play gefunden.</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play ei palauttanut tilauksen hintaa. Yritä myöhemmin uudelleen.</string>
+    <string name="premium_retry_offer">Tarkista hinta uudelleen</string>
+    <string name="premium_no_purchase">Google Playsta ei löytynyt voimassa olevaa ostosta.</string>
+</resources>

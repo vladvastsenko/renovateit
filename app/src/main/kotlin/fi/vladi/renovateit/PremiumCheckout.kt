@@ -12,6 +12,11 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
     var stage by mutableStateOf(PurchaseStage.UNAVAILABLE);private set
     var price by mutableStateOf("");private set
     var busy by mutableStateOf(false);private set
+    var offerLoading by mutableStateOf(false);private set
+    var offerDiagnostic by mutableStateOf("PBL:—");private set
+    var restoreReported by mutableStateOf(false);private set
+    private var offerGeneration=0L
+    private var offerRequestAt=0L
     // Avoid showing ads for a few seconds while restoring an existing purchase on startup.
     var adsBlocked by mutableStateOf(BuildConfig.PREMIUM_CHECKOUT_ENABLED);private set
     private var billing:BillingClient?=null
@@ -66,19 +71,35 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
         })
     }
     private fun loadOffer(client:BillingClient){
+        if(offerLoading)return
+        val call=++offerGeneration
+        offerLoading=true;offerRequestAt=SystemClock.elapsedRealtime()
+        product=null;offer=null;price=""
         val q=QueryProductDetailsParams.Product.newBuilder().setProductId(RENOVATE_PREMIUM_PRODUCT)
             .setProductType(BillingClient.ProductType.SUBS).build()
         client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(listOf(q)).build()){result,response->
             dispatch {
-                if(client!==billing)return@dispatch
+                if(client!==billing||call!=offerGeneration)return@dispatch
+                offerLoading=false
                 if(result.responseCode==BillingClient.BillingResponseCode.OK){
                     product=response.productDetailsList.firstOrNull{it.productId==RENOVATE_PREMIUM_PRODUCT}
-                    offer=product?.subscriptionOfferDetails?.firstOrNull{it.basePlanId==RENOVATE_PREMIUM_PLAN&&it.offerId==null}
+                    offer=product?.subscriptionOfferDetails?.firstOrNull{isRenovateMonthlyBasePlan(it.basePlanId,it.offerId)}
                     price=offer?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice.orEmpty()
-                }else{product=null;offer=null;price=""}
+                    // Only numeric service codes and non-sensitive result categories: no account, token or receipt data.
+                    val unfetched=response.unfetchedProductList.firstOrNull{it.productId==RENOVATE_PREMIUM_PRODUCT}
+                    offerDiagnostic=when{
+                        price.isNotBlank()->"PBL:0"
+                        unfetched!=null->"PBL:0/${unfetched.statusCode}"
+                        product==null->"PBL:0/EMPTY"
+                        offer==null->"PBL:0/PLAN"
+                        else->"PBL:0/PRICE"
+                    }
+                }else{offerDiagnostic="PBL:${result.responseCode}"}
             }
         }
     }
+    fun retryOffer(){refresh(forceOffer=true)}
+    fun restore(){restoreReported=true;refresh(forceOffer=true)}
     fun buy(){
         val client=billing?:return;val d=product?:return;val o=offer?:return
         if(closed||busy||purchaseUi||stage!=PurchaseStage.FREE||!client.isReady)return
@@ -90,13 +111,13 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
             else->failed()
         }
     }
-    fun refresh(){
+    fun refresh(forceOffer:Boolean=false){
         if(closed||!BuildConfig.PREMIUM_CHECKOUT_ENABLED||purchaseUi)return
         val client=billing?:run{open();return}
         if(!client.isReady){connect(client);return}
         val call=++generation;busy=true;stage=PurchaseStage.CHECKING
         requestAt=SystemClock.elapsedRealtime();lastAttempt=requestAt
-        if(price.isEmpty())loadOffer(client)
+        if(forceOffer||price.isEmpty())loadOffer(client)
         val q=QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).includeSuspendedSubscriptions(true).build()
         client.queryPurchasesAsync(q){result,items->dispatch {
             if(call!=generation)return@dispatch
@@ -131,10 +152,13 @@ internal class PremiumCheckout(private val activity:Activity,private val onActiv
         val timeout=if(purchaseUi)5*60_000L else 20_000L
         if(busy&&now-requestAt>=timeout){
             ++generation
-            if(connecting){connecting=false;billing?.endConnection();billing=null}
+            if(connecting){connecting=false;billing?.endConnection();billing=null;++offerGeneration;offerLoading=false}
             failed()
+        }
+        if(offerLoading&&now-offerRequestAt>=20_000L){
+            ++offerGeneration;offerLoading=false;offerDiagnostic="PBL:TIMEOUT"
         }
         if(!busy&&!purchaseUi&&now-lastAttempt>=120_000L)refresh()
     }
-    fun close(){closed=true;generation++;billing?.endConnection();billing=null}
+    fun close(){closed=true;generation++;offerGeneration++;billing?.endConnection();billing=null}
 }

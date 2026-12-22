@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PlayPremiumPolicyTest {
+    @Test fun onlyMonthlyBasePlanIsOffered(){
+        assertEquals(true,isRenovateMonthlyBasePlan("monthly",null))
+        assertEquals(true,isRenovateMonthlyBasePlan("monthly",""))
+        assertEquals(false,isRenovateMonthlyBasePlan("monthly","intro"))
+        assertEquals(false,isRenovateMonthlyBasePlan("annual",null))
+    }
     private val paid=PlayReceipt(listOf(RENOVATE_PREMIUM_PRODUCT),ReceiptState.PURCHASED,false,true,"owned")
     @Test fun noReceiptOrAnotherProductIsFree(){
         assertEquals(PlayPremiumDecision.Free,decidePlayPremium(emptyList()))

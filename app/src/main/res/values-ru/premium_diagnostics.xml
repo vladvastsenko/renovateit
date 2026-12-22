@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play не передал цену подписки. Повторите попытку позже.</string>
+    <string name="premium_retry_offer">Проверить цену снова</string>
+    <string name="premium_no_purchase">В Google Play не найдено действующих покупок.</string>
+</resources>

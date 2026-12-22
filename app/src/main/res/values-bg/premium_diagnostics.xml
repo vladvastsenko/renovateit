@@ -1,0 +1,5 @@
+<resources>
+    <string name="premium_offer_not_available">Google Play не върна цената на абонамента. Опитайте отново по-късно.</string>
+    <string name="premium_retry_offer">Проверете цената отново</string>
+    <string name="premium_no_purchase">Не е намерена активна покупка в Google Play.</string>
+</resources>

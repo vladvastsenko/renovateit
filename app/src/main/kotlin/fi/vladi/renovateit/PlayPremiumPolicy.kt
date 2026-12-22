@@ -3,6 +3,11 @@ package fi.vladi.renovateit
 internal const val RENOVATE_PREMIUM_PRODUCT="renovateit_premium"
 internal const val RENOVATE_PREMIUM_PLAN="monthly"
 
+/** Never select an introductory offer or an unrelated plan. Some clients represent the base
+ * plan offer ID as an empty string, as well as null. */
+internal fun isRenovateMonthlyBasePlan(basePlanId:String,offerId:String?):Boolean=
+    basePlanId==RENOVATE_PREMIUM_PLAN&&offerId.isNullOrEmpty()
+
 internal enum class ReceiptState { OTHER, PENDING, PURCHASED }
 internal data class PlayReceipt(val products:List<String>,val state:ReceiptState,
     val suspended:Boolean,val acknowledged:Boolean,val token:String)
