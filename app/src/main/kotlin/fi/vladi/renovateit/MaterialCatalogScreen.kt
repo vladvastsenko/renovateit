@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import fi.vladi.renovateit.settings.UnitSystem
 import fi.vladi.renovateit.math.*
 import fi.vladi.renovateit.settings.*
@@ -55,10 +54,6 @@ internal fun catalogDimension(value:String,units:UnitSystem)=BigDecimal(value).d
 internal fun ImportedProduct.card()=CatalogMaterial(
     UUID.randomUUID().toString(),page.brand.kind,(name+if(article.isBlank())""else " · "+article).take(120),page.brand.display,barcode,
     width=width,length=length,pack=pack,repeat=repeat,offset=offset,sourceUrl=page.url,packAreaM2=packageArea)
-private fun scanOptions(prompt:String)=ScanOptions().apply{
-    setDesiredBarcodeFormats(ScanOptions.ONE_D_CODE_TYPES)
-    setPrompt(prompt);setBeepEnabled(false);setOrientationLocked(false)
-}
 internal fun thumbnail(bitmap:Bitmap):String{
     val scale=minOf(1f,360f/maxOf(bitmap.width,bitmap.height))
     val small=Bitmap.createScaledBitmap(bitmap,(bitmap.width*scale).toInt().coerceAtLeast(1),(bitmap.height*scale).toInt().coerceAtLeast(1),true)
@@ -142,6 +137,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     SideEffect{onBackHandler(::back)}
     DisposableEffect(Unit){onDispose{onBackHandler(null)}}
     val prompt=stringResource(R.string.catalog_scan)
+    val scannerBack=stringResource(R.string.back)
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->
         r.contents?.let{code->
             failure=false;importedDraft=""
@@ -203,7 +199,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                     importedDraft=CatalogCodec.encode(listOf(v.copy(tileUse=if(k==CatalogKind.TILE&&tileFilter!="ALL")TileUse.valueOf(tileFilter)else v.tileUse)));newCode="";failure=false;editId=""
                 }
                 ManufacturerBrowserButton(setOf(k),!busy,onProduct=::reviewImported)
-                OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+                OutlinedButton(enabled=!busy,onClick={try{scanner.launch(renovateScanOptions(prompt,scannerBack))}catch(_:Exception){failure=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
                 }
                 if(!storeMode)OutlinedTextField(query,{query=it},label={Text(stringResource(R.string.catalog_search))},singleLine=true,modifier=Modifier.fillMaxWidth())
                 if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -243,6 +239,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val prompt=stringResource(R.string.catalog_scan)
+    val scannerBack=stringResource(R.string.back)
     fun accepts(v:CatalogMaterial)=v.kind in allowed&&(v.kind!=CatalogKind.TILE||tileFloor==null||v.tileUse.allows(tileFloor))
     fun reviewStoreCard(card:CatalogMaterial){
         val use=if(card.kind==CatalogKind.TILE&&tileFloor!=null){if(tileFloor)TileUse.FLOOR else TileUse.WALL}else card.tileUse
@@ -280,7 +277,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     fun startPhoto(){editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=true;code="";open=false;error=false}
     OutlinedButton(enabled=enabled&&!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
     if(scanShortcut){
-        OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+        OutlinedButton(enabled=enabled&&!busy,onClick={try{scanner.launch(renovateScanOptions(prompt,scannerBack))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
         OutlinedButton(enabled=enabled&&!busy,onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
     }
     if(foreignPrice)Text(stringResource(R.string.catalog_price_currency_note)+" ("+targetCurrency+")",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
@@ -288,7 +285,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
     if(error)Text(stringResource(R.string.catalog_error),color=MaterialTheme.colorScheme.error)
     if(open)AlertDialog(onDismissRequest={open=false},title={Text(stringResource(R.string.catalog_title))},text={
         Column(Modifier.heightIn(max=if(compactWindow())220.dp else 520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            OutlinedButton(onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
+            OutlinedButton(onClick={try{scanner.launch(renovateScanOptions(prompt,scannerBack))}catch(_:Exception){error=true}},modifier=Modifier.fillMaxWidth()){Text(prompt)}
             OutlinedButton(enabled=!busy,onClick=::startPhoto,modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.material_label_photo))}
             OutlinedButton(onClick={editExisting=null;suggestedBrand="";suggestedKind=null;photoFirst=false;code="";open=false},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.store_manual_entry))}
             // Product selection goes directly to real cards, not an empty brand form.
@@ -353,6 +350,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
         if(uri!=null){photoBusy=true;photoScope.launch{try{photo=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){val bitmap=readLabelBitmap(photoContext,uri);try{thumbnail(bitmap)}finally{bitmap.recycle()}}}catch(e:CancellationException){throw e}catch(_:Exception){invalid=true}finally{photoBusy=false}}}
     }
     val prompt=stringResource(R.string.catalog_scan)
+    val scannerBack=stringResource(R.string.back)
     var labelOpen by rememberSaveable{mutableStateOf(autoLabel)}
     var scanSearch by rememberSaveable{mutableStateOf(initial==null&&MaterialLabelParser.gtin(barcode)!=null)}
     var advancedImport by rememberSaveable{mutableStateOf(false)}
@@ -443,7 +441,7 @@ internal fun thumbnail(bitmap:Bitmap):String{
                 TextButton(onClick={sourceUrl=""}){Text(stringResource(R.string.delete)+" · "+stringResource(R.string.catalog_product_link))}
             }
             OutlinedTextField(code,{code=it},label={Text(stringResource(R.string.catalog_barcode))},enabled=!busy,singleLine=true)
-            if(!physicalStore)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(scanOptions(prompt))}catch(_:Exception){invalid=true}}){Text(prompt)}
+            if(!physicalStore)OutlinedButton(enabled=!busy,onClick={try{scanner.launch(renovateScanOptions(prompt,scannerBack))}catch(_:Exception){invalid=true}}){Text(prompt)}
             CatalogPhoto(photo)
             OutlinedButton(enabled=!busy&&!photoBusy,onClick={try{picturePicker.launch("image/*")}catch(_:Exception){invalid=true}},modifier=Modifier.fillMaxWidth()){Text(stringResource(R.string.photo_gallery)+" · "+stringResource(R.string.catalog_photo))}
             if(photoBusy)LinearProgressIndicator(Modifier.fillMaxWidth())
