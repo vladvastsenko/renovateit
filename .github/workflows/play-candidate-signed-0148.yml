@@ -25,6 +25,8 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.0.0'
       - name: Validate translations
         run: python3 tools/check_translations.py
+      - name: Unit test payment policy
+        run: gradle --no-daemon -PrenovateAds=false :app:testDebugUnitTest
       - name: Build signed release App Bundle (Play Billing, no developer overrides)
         env:
           RENOVATE_KEYSTORE_BASE64: ${{ secrets.RENOVATE_KEYSTORE_BASE64 }}
@@ -40,7 +42,7 @@ jobs:
           trap 'rm -f "$RENOVATE_KEYSTORE_PATH"' EXIT
           printf '%s' "$RENOVATE_KEYSTORE_BASE64" | base64 --decode > "$RENOVATE_KEYSTORE_PATH"
           unset RENOVATE_KEYSTORE_BASE64
-          gradle --no-daemon :app:testReleaseUnitTest :app:bundleRelease -PrenovateSigned=true -PrenovateAds=true -PpremiumCheckout=true -PdeveloperTest=false
+          gradle --no-daemon :app:bundleRelease -PrenovateSigned=true -PrenovateAds=true -PpremiumCheckout=true -PdeveloperTest=false
           config="$(find app/build/generated -name BuildConfig.java -path '*/release/*' -print -quit)"
           test -n "$config"
           grep -E 'PREMIUM_CHECKOUT_ENABLED *= *true;' "$config"
