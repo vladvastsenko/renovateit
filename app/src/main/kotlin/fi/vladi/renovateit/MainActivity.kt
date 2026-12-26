@@ -394,6 +394,20 @@ private enum class Screen(val title: Int) {
                         OutlinedButton(onClick={guideReturn=Screen.SETTINGS.name;open(Screen.MANUAL)},modifier=Modifier.fillMaxWidth()){
                             Text(stringResource(R.string.guide_read))
                         }
+                        HorizontalDivider(Modifier.padding(top = 8.dp))
+                        TextButton(
+                            onClick = {
+                                runCatching { uri.openUri("https://vladi.fi/") }
+                                    .onFailure { error = true }
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("settingsBrandWebsite")
+                        ) {
+                            Text(
+                                "VLADI Mobile Tools & Vision · vladi.fi",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
                 Screen.PROJECTS, Screen.DESIGN_PROJECTS -> Projects(repository, onOpen = { id, name ->
